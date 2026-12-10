@@ -11,6 +11,9 @@ import { LIMITS } from "@/lib/limits";
 /**
  * Every admin action needs a reason (F19 §4): the dialog asks for the action's own fields and the
  * reason, and stays open until the action succeeds. Errors are told by the app's global handler.
+ *
+ * Opened by its `trigger`, or (an action in a ⋯ menu, P64) controlled by `open` and `onOpenChange`: a menu item
+ * unmounts with its menu, so the dialog lives outside it.
  */
 export function ReasonDialog({
   trigger,
@@ -22,8 +25,10 @@ export function ReasonDialog({
   canSubmit = true,
   testId,
   destructive,
+  open: controlledOpen,
+  onOpenChange,
 }: {
-  trigger: ReactElement;
+  trigger?: ReactElement;
   title: ReactNode;
   body?: ReactNode;
   children?: ReactNode;
@@ -32,10 +37,17 @@ export function ReasonDialog({
   canSubmit?: boolean;
   testId: string;
   destructive?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const t = useTranslations("admin.org");
   const tc = useTranslations("common");
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = (next: boolean) => {
+    setOwnOpen(next);
+    onOpenChange?.(next);
+  };
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const ok = canSubmit && reason.trim().length > 0 && !busy;
@@ -48,7 +60,7 @@ export function ReasonDialog({
         if (!next) setReason("");
       }}
     >
-      <DialogTrigger render={trigger} />
+      {trigger && <DialogTrigger render={trigger} />}
       <DialogContent data-testid={`${testId}-dialog`}>
         <form
           className="flex flex-col gap-4"

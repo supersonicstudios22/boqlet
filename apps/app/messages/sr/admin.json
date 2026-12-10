@@ -45,7 +45,11 @@
       "confirmedBoqs": "Potvrđeni predmeri",
       "shareLinkViews": "Otvaranja linkova za deljenje"
     },
-    "revenueNote": "Po cenama planova, bez probnih perioda; prikazano, ne naplaćeno"
+    "revenueNote": "Po cenama planova, bez probnih perioda; prikazano, ne naplaćeno",
+    "figure": "Pokazatelj",
+    "value": "Vrednost",
+    "before": "Pre",
+    "trend": "Trend"
   },
   "funnel": {
     "title": "Levak aktivacije",
@@ -277,7 +281,8 @@
     "overrideValueHint": "Broj ili true / false. Ostavite prazno da biste uklonili izuzetak.",
     "suspendBody": "Članovi zadržavaju pristup za čitanje i mogu da izvoze; svaka izmena i svako novo generisanje predmera odbijaju se dok se organizacija ponovo ne aktivira.",
     "reactivateBody": "Članovi odmah ponovo mogu da rade.",
-    "saved": "Sačuvano"
+    "saved": "Sačuvano",
+    "more": "Još radnji"
   },
   "planRequests": {
     "title": "Zahtevi za plan",
@@ -410,7 +415,9 @@
     "delete": "Obriši plan",
     "deleteTitle": "Obriši {name}",
     "deleteBody": "Nijedna organizacija nije na ovom planu. Plan se trajno uklanja.",
-    "deleted": "Plan je obrisan"
+    "deleted": "Plan je obrisan",
+    "details": "Plan",
+    "more": "Još radnji"
   },
   "settings": {
     "title": "Podešavanja platforme",
@@ -461,7 +468,8 @@
     "bsddLookupAllowed": "Organizacije mogu da traže nazive u bSDD-u",
     "bsddLookupAllowedHint": "Prvo proverite uslove korišćenja bSDD API-ja organizacije buildingSMART.",
     "nameSuggestionsAllowed": "Organizacije mogu da koriste sistem za predlaganje naziva",
-    "nameSuggestionsAllowedHint": "Prvo proverite zaštitu podataka sistema za predloge. Na serveru je potreban i BOQLET_NAME_SUGGESTER_URL."
+    "nameSuggestionsAllowedHint": "Prvo proverite zaštitu podataka sistema za predloge. Na serveru je potreban i BOQLET_NAME_SUGGESTER_URL.",
+    "general": "Opšte"
   },
   "support": {
     "title": "Poruke podršci",

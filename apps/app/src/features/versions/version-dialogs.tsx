@@ -17,7 +17,7 @@ import { NotInModelsText } from "@/features/boq-sheet/not-in-models";
 import { LIMITS } from "@/lib/limits";
 import { useSubmitOnce } from "@/lib/submit-once";
 
-const TEXTAREA = "rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const TEXTAREA = "rounded-[var(--radius)] border border-input bg-control px-2 py-1 text-ui outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring";
 
 /** The blocking questions still open on the current run: saving is allowed and records them (P29, BR-22). */
 function OpenQuestions({ boq, base }: { boq: Boq; base: string }) {

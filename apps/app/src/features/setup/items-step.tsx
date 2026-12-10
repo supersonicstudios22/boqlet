@@ -136,7 +136,7 @@ export function ItemsStep({ draft, rules, href, onNext }: { draft: Draft<unknown
     <CodesContext.Provider value={codes}>
       <div className="flex flex-col gap-4" data-testid="setup-items">
         <div className="flex flex-col gap-1">
-          <h2 className="text-title">{t("title")}</h2>
+          <h3 className="text-title">{t("title")}</h3>
           <p className="prose-text text-muted-foreground">{codeList.codes.length ? t("tableIntro") : t("cardIntro")}</p>
         </div>
         {codeList.codes.length === 0 ? (

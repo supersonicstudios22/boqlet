@@ -8,6 +8,8 @@ import { useModels } from "@/api/hooks/models";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusTag } from "@/components/ui/status-tag";
+import { EmptyState, Panel } from "@/components/ui/panel";
+import { PageActions } from "@/components/shell/page-chrome";
 import { LazyCreateBoqDialog as CreateBoqDialog } from "@/features/boqs/lazy-create-boq-dialog";
 import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
@@ -33,75 +35,82 @@ export default function BoqsPage() {
   const hasReadyModel = (models.data ?? []).some((m) => m.latestVersion?.status === "ready");
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-4">
-        <h2 className="text-title flex-1">{t("list.title")}</h2>
-        {all.some((b) => b.archived) && (
+    // P64: the project's "BoQs" is the top bar's title, New BoQ its primary; "Show archived" filters the list, so it
+    // is a toolbar row over the table panel, not an action.
+    <div className="flex flex-col gap-4">
+      {can("editBoqs") && (
+        <PageActions>
+          <Button ref={newBoq} onClick={() => setCreating(true)} data-testid="new-boq">
+            {t("list.new")}
+          </Button>
+        </PageActions>
+      )}
+      {all.some((b) => b.archived) && (
+        <div className="flex min-h-8 items-center gap-3">
           <label className="flex items-center gap-2 text-muted-foreground">
             <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} data-testid="show-archived" />
             {t("list.showArchived")}
           </label>
-        )}
-        {can("editBoqs") && (
-          <Button ref={newBoq} onClick={() => setCreating(true)} data-testid="new-boq">
-            {t("list.new")}
-          </Button>
-        )}
-      </div>
-      {boqs.isError && (
-        <InlineError error={boqs.error} onRetry={() => boqs.refetch()} />
+        </div>
       )}
-      {boqs.isPending && <LoadingLines />}
-      {boqs.data && shown.length === 0 && <p className="text-muted-foreground">{hasReadyModel || all.length ? t("list.empty") : t("list.emptyNoModels")}</p>}
-      {shown.length > 0 && (
-        <Table data-testid="boqs-table">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="label-caps">{t("list.name")}</TableHead>
-              <TableHead className="label-caps">{t("list.version")}</TableHead>
-              <TableHead className="label-caps">{t("list.state")}</TableHead>
-              <TableHead className="label-caps text-right">{t("list.lines")}</TableHead>
-              <TableHead className="label-caps">{t("list.updated")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {shown.map((b) => {
-              const run = b.currentRevision.currentRun;
-              return (
-                <TableRow key={b.id} data-testid={`boq-row-${b.name}`}>
-                  <TableCell>
-                    <Link href={`${base}/${b.id}`} className="hover:underline">
-                      {b.name}
-                    </Link>
-                    {b.archived && <StatusTag kind="quiet" className="ml-2">{t("list.archived")}</StatusTag>}
-                    {b.newModelVersionsAvailable && !b.archived && (
-                      <StatusTag kind="attention" className="ml-2" data-testid="boq-new-version">
-                        {t("newVersion.listBadge")}
-                      </StatusTag>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    {b.currentRevision.label} · {t(`status.${b.status === "confirmed" ? "confirmed" : b.currentRevision.status}`)}
-                  </TableCell>
-                  <TableCell>
-                    {run ? (
-                      run.status === "needs_input" ? (
-                        <span>{t("run.needsInput", { count: run.stats?.blockingQuestions ?? 0 })}</span>
+      {boqs.isError && <InlineError error={boqs.error} onRetry={() => boqs.refetch()} />}
+      <Panel title={t("list.title")} end={boqs.data ? <span className="data tabular-nums">{shown.length}</span> : undefined} flush>
+        {boqs.isPending && <LoadingLines />}
+        {boqs.data && shown.length === 0 && <EmptyState>{hasReadyModel || all.length ? t("list.empty") : t("list.emptyNoModels")}</EmptyState>}
+        {shown.length > 0 && (
+          <Table data-testid="boqs-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("list.name")}</TableHead>
+                <TableHead>{t("list.version")}</TableHead>
+                <TableHead>{t("list.state")}</TableHead>
+                <TableHead className="text-right">{t("list.lines")}</TableHead>
+                <TableHead>{t("list.updated")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {shown.map((b) => {
+                const run = b.currentRevision.currentRun;
+                return (
+                  <TableRow key={b.id} data-testid={`boq-row-${b.name}`}>
+                    <TableCell>
+                      <Link href={`${base}/${b.id}`} className="font-medium text-foreground-strong hover:underline">
+                        {b.name}
+                      </Link>
+                      {b.archived && (
+                        <StatusTag kind="quiet" className="ml-2">
+                          {t("list.archived")}
+                        </StatusTag>
+                      )}
+                      {b.newModelVersionsAvailable && !b.archived && (
+                        <StatusTag kind="attention" className="ml-2" data-testid="boq-new-version">
+                          {t("newVersion.listBadge")}
+                        </StatusTag>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {b.currentRevision.label} · {t(`status.${b.status === "confirmed" ? "confirmed" : b.currentRevision.status}`)}
+                    </TableCell>
+                    <TableCell>
+                      {run ? (
+                        run.status === "needs_input" ? (
+                          <span className="text-warning">{t("run.needsInput", { count: run.stats?.blockingQuestions ?? 0 })}</span>
+                        ) : (
+                          t(`run.status.${run.status}`)
+                        )
                       ) : (
-                        t(`run.status.${run.status}`)
-                      )
-                    ) : (
-                      <span className="text-muted-foreground">{t("list.notGenerated")}</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{run?.stats?.lines ?? "—"}</TableCell>
-                  <TableCell className="tabular-nums text-muted-foreground">{b.updatedAt ? relative(b.updatedAt) : ""}</TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      )}
+                        <span className="text-muted-foreground">{t("list.notGenerated")}</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="data text-right tabular-nums">{run?.stats?.lines ?? "—"}</TableCell>
+                    <TableCell className="tabular-nums text-muted-foreground">{b.updatedAt ? relative(b.updatedAt) : ""}</TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        )}
+      </Panel>
       {can("editBoqs") && <CreateBoqDialog orgSlug={org.slug} orgId={org.id} project={project} open={creating} onOpenChange={setCreating} returnFocus={newBoq} />}
     </div>
   );

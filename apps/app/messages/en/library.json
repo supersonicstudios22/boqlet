@@ -328,6 +328,7 @@
     "title": "Library",
     "intro": "Your firm's measuring knowledge, as data you own: rule sets, classifications and dictionaries, versioned and shared by every project.",
     "answersLink": "Answers across projects",
+    "moreActions": "More actions",
     "projectIntro": "Presets that belong to this project only, such as its own dictionary or a patch on a company rule set.",
     "kinds": "Kinds",
     "layer": "Layer",

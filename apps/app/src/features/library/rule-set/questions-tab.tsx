@@ -21,6 +21,8 @@ import { sameFormula } from "../lib/readable";
 import { answerParams, applies, bySection, effectiveSections, followUps, orderQuestions, sameValue, type OwnParams, type ScopeEntry, type Slots } from "./model";
 import { NavLink, Tag } from "./nav";
 import { Tooltip } from "@/components/ui/tooltip";
+import { PanelHeading } from "@/components/ui/panel";
+import { navItemClass, segmentClass } from "@/components/nav-styles";
 
 type Value = Param["value"];
 
@@ -68,6 +70,24 @@ export function QuestionsTab({ doc, onChange, parent, slots, usage, scope, ruleL
     if (focus && focusShown) document.getElementById(questionDomId(focus))?.scrollIntoView?.({ block: "center" });
   }, [focus, focusShown]);
 
+  // The outline's "you are here": the topmost section in the upper part of the view.
+  const groupIds = groups.map((g) => g.id).join(",");
+  const [inView, setInView] = useState<string | null>(null);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const shown = new Map<string, boolean>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) shown.set((e.target as HTMLElement).dataset.section ?? "", e.isIntersecting);
+        const first = groupIds.split(",").find((id) => shown.get(id));
+        if (first) setInView(first);
+      },
+      { rootMargin: "0px 0px -60% 0px" },
+    );
+    for (const el of document.querySelectorAll<HTMLElement>("[data-testid=question-section][data-section]")) observer.observe(el);
+    return () => observer.disconnect();
+  }, [groupIds, onlyChanged]);
+
   if (!patch && sections.length === 0 && names.length === 0) return <p className="text-muted-foreground">{t("none")}</p>;
 
   const included = scope.filter((s) => s.on);
@@ -81,9 +101,40 @@ export function QuestionsTab({ doc, onChange, parent, slots, usage, scope, ruleL
     ));
 
   return (
-    <div className="flex flex-col gap-6" data-testid="questions-tab">
-      <div className="flex flex-col gap-3">
-        <p className="max-w-[72ch] text-prose">
+    // P64: the sections' outline on the left (where you are, answers changed per section), the questions in the middle.
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-[var(--spacing-panel-outline)_minmax(0,1fr)]" data-testid="questions-tab">
+      {/* P64: below 1024 px the section list would push the questions a screen down; only the "only mine" filter stays. */}
+      <aside aria-label={t("outline")} className={cn("flex min-w-0 flex-col self-start border border-border bg-panel lg:sticky lg:top-0", !patch && "max-lg:hidden")}>
+        <div className="max-lg:hidden">
+          <PanelHeading>{t("outline")}</PanelHeading>
+        </div>
+        <nav aria-label={t("outline")} className="flex flex-col py-1 max-lg:hidden">
+          {groups.map((g) => {
+            const mine = (sectionOf.get(g.id) ?? []).filter(answered).length;
+            return (
+              <a
+                key={g.id}
+                href={`#q-${g.id}`}
+                aria-current={inView === g.id ? "location" : undefined}
+                className={navItemClass(inView === g.id, "justify-between gap-2")}
+                data-testid="section-link"
+              >
+                <span className="min-w-0 truncate">{g.title}</span>
+                {patch && mine > 0 && <span className="shrink-0 font-mono text-data text-link tabular-nums">{mine}</span>}
+              </a>
+            );
+          })}
+        </nav>
+        {patch && (
+          <label className="flex items-center gap-2 px-3 py-2 lg:border-t lg:border-border">
+            <input type="checkbox" checked={onlyChanged} onChange={(e) => setOnlyChanged(e.target.checked)} data-testid="only-mine" />
+            <span>{t("onlyMine", { n: changedCount, total: names.length })}</span>
+          </label>
+        )}
+      </aside>
+      <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex flex-col gap-2 border border-border bg-panel px-3 py-2">
+        <p className="max-w-prose">
           {patch
             ? t.rich(parent?.name ? "introPatchNamed" : "introPatch", { id: doc.extends, name: parent?.name ?? "", b: (c) => <b>{c}</b> })
             : t("introStandalone")}
@@ -100,23 +151,6 @@ export function QuestionsTab({ doc, onChange, parent, slots, usage, scope, ruleL
             )}
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-2">
-          {groups.map((g) => {
-            const mine = (sectionOf.get(g.id) ?? []).filter(answered).length;
-            return (
-              <a key={g.id} href={`#q-${g.id}`} className="inline-flex items-center gap-1 rounded-[var(--radius)] border border-border px-2 py-0.5 hover:bg-muted">
-                {g.title}
-                {patch && mine > 0 && <span className="text-link tabular-nums">{mine}</span>}
-              </a>
-            );
-          })}
-          {patch && (
-            <label className="ml-auto inline-flex items-center gap-2">
-              <input type="checkbox" checked={onlyChanged} onChange={(e) => setOnlyChanged(e.target.checked)} data-testid="only-mine" />
-              <span>{t("onlyMine", { n: changedCount, total: names.length })}</span>
-            </label>
-          )}
-        </div>
       </div>
 
       {groups.map((g) => {
@@ -124,9 +158,9 @@ export function QuestionsTab({ doc, onChange, parent, slots, usage, scope, ruleL
         const list = orderQuestions(slots, all).filter(({ n }) => n === focus || (onlyChanged ? answered(n) : applies(slots, n)));
         if (list.length === 0) return null;
         return (
-          <section key={g.id} id={`q-${g.id}`} className="flex flex-col gap-2" data-testid="question-section">
-            <h2 className="label-caps border-b border-border pb-1">{g.title}</h2>
-            {g.intro && <p className="max-w-[72ch] text-muted-foreground">{g.intro}</p>}
+          <section key={g.id} id={`q-${g.id}`} data-section={g.id} className="scroll-mt-2 border border-border bg-panel" data-testid="question-section">
+            <PanelHeading>{g.title}</PanelHeading>
+            {g.intro && <p className="max-w-prose border-b border-divider px-3 py-2 text-muted-foreground">{g.intro}</p>}
             {list.map(({ n, depth }) => {
               const p = slots[n]!;
               const dflt = defaultOf(n);
@@ -142,21 +176,21 @@ export function QuestionsTab({ doc, onChange, parent, slots, usage, scope, ruleL
                   data-mine={mine ? "true" : undefined}
                   data-focused={focused ? "true" : undefined}
                   className={cn(
-                    "grid grid-cols-1 gap-3 rounded-[var(--radius)] border border-border p-3 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]",
-                    mine && "border-l-2 border-l-link",
-                    focused && "border-l-2 border-l-link bg-selection",
+                    "grid grid-cols-1 gap-3 border-b border-divider px-3 py-2 last:border-b-0 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]",
+                    (mine || focused) && "shadow-[inset_2px_0_0_var(--selection-bar)]",
+                    focused && "bg-accent-tint",
                   )}
-                  style={depth ? { marginLeft: 24 * depth } : undefined}
+                  style={depth ? { paddingLeft: 12 + 24 * depth } : undefined}
                 >
                   <div className="flex min-w-0 flex-col gap-1">
                     <Tooltip content={t("storedAs", { name: n })}>
-                      <div className="text-prose font-medium">{p.question ?? p.label}</div>
+                      <div className="font-medium text-foreground-strong">{p.question ?? p.label}</div>
                     </Tooltip>
-                    {p.help && <p className="max-w-[72ch] text-muted-foreground">{p.help}</p>}
+                    {p.help && <p className="max-w-prose text-muted-foreground">{p.help}</p>}
                     {p.example && (
                       <details>
                         <summary className="cursor-pointer text-muted-foreground">{t("example")}</summary>
-                        <p className="max-w-[72ch] text-muted-foreground">{p.example}</p>
+                        <p className="max-w-prose text-muted-foreground">{p.example}</p>
                       </details>
                     )}
                     <div className="flex flex-wrap gap-x-4 text-muted-foreground">
@@ -207,6 +241,7 @@ export function QuestionsTab({ doc, onChange, parent, slots, usage, scope, ruleL
           add: (c) => <NavLink onClick={onOpenSetup}>{c}</NavLink>,
         })}
       </p>
+      </div>
     </div>
   );
 }
@@ -247,7 +282,7 @@ export function Answer({ p, slots, onChange }: { p: Param; slots?: Slots; onChan
       return (
         <div className="flex gap-1" role="radiogroup" aria-label={label}>
           {[true, false].map((b) => (
-            <label key={String(b)} className={cn("inline-flex h-8 cursor-pointer items-center gap-2 rounded-[var(--radius)] border border-border px-3", p.value === b && "border-foreground bg-muted")}>
+            <label key={String(b)} className={segmentClass(p.value === b, "inline-flex h-control cursor-pointer items-center gap-2 px-3")}>
               <input type="radio" checked={p.value === b} onChange={() => onChange(b)} />
               <span>{b ? t("yes") : t("no")}</span>
             </label>

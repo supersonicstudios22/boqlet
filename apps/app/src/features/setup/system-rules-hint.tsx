@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { Run } from "@/api/hooks/boqs";
@@ -35,9 +36,10 @@ export function SystemRulesHint({ run, userId }: { run: Run; userId: string | un
       ) : (
         <span>{t("hint")}</span>
       )}
-      <button
-        type="button"
-        className="ml-auto hover:text-foreground"
+      <Button
+        variant="ghost"
+        size="sm"
+        className="ml-auto"
         onClick={() => {
           setHidden(true);
           try {
@@ -48,7 +50,7 @@ export function SystemRulesHint({ run, userId }: { run: Run; userId: string | un
         }}
       >
         {t("hintDismiss")}
-      </button>
+      </Button>
     </p>
   );
 }

@@ -378,6 +378,13 @@ the module on (`module-suite`: `tests/modules` against the local stack; it passe
 shared exit check, 49 tests); a pricebook batch over 1 MiB is sent in parts by the app (each part all or nothing). The module's email
 category `offers` shows in a person's email preferences by its key (no label in the core's catalogue).
 
+**Technical UI** (P64, [rework plan](../design/rework/plan.md))
+- **Two looks remain outside the shell:** the pricing module's vendor area keeps its own header with the classic
+  theme switch and user menu, and the 404 shown inside the shell (`NotFoundView`) keeps its large title.
+- **Disabled menu items carry no reason:** an item in a ⋯ menu (e.g. a decisions export with nothing to export)
+  can't show the tooltip a disabled button shows; the page itself says why.
+- **The rule-set editor has two tab rows** (the shell's Edit / Versions / Where used, then the editor's own).
+
 **Smaller gaps** (E-45, DEC-337)
 - **Building measures of a model whose storeys are wrong** (N-104): S10's storeys hold elements of several levels, so its
   floor area per storey is too high; the `implausible` warnings say so and no shipped preset reads `building.*`.

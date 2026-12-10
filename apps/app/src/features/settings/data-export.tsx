@@ -9,6 +9,7 @@ import { idempotencyHeaders } from "@/api/idempotency";
 import { keys } from "@/api/keys";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
 import { useOrg } from "@/features/orgs/org-context";
 import { useFileSize } from "@/lib/file-size";
 
@@ -50,9 +51,8 @@ export function DataExport() {
   const error = start.error ?? download.error;
 
   return (
-    <section className="flex flex-col gap-3" data-testid="org-data-export">
-      <h2 className="label-caps">{t("title")}</h2>
-      <p className="prose-text text-muted-foreground">{t("body")}</p>
+    <Panel title={t("title")} bodyClassName="flex flex-col gap-3" data-testid="org-data-export">
+      <p className="max-w-prose text-muted-foreground">{t("body")}</p>
       <div>
         <Button variant="outline" disabled={busy || start.isPending} onClick={() => start.mutate()} data-testid="org-data-export-start">
           {busy ? t("writing") : t("start")}
@@ -64,9 +64,9 @@ export function DataExport() {
         </p>
       )}
       {exports.data && exports.data.length > 0 && (
-        <ul className="flex flex-col divide-y divide-border border-y border-border" aria-label={t("listLabel")}>
+        <ul className="-mx-3 flex flex-col divide-y divide-divider border-t border-divider" aria-label={t("listLabel")}>
           {exports.data.map((e) => (
-            <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2" data-testid={`org-data-export-${e.status}`}>
+            <li key={e.id} className="flex min-h-[30px] flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1" data-testid={`org-data-export-${e.status}`}>
               <span className="flex-1">
                 {t("startedBy", {
                   date: format.dateTime(new Date(e.createdAt), { dateStyle: "medium", timeStyle: "short" }),
@@ -77,7 +77,7 @@ export function DataExport() {
                 {e.status === "succeeded" && e.sizeBytes != null ? t("readySize", { size: fileSize(e.sizeBytes) }) : t(`status.${e.status}`)}
               </span>
               {e.status === "succeeded" && (
-                <Button variant="ghost" disabled={download.isPending} onClick={() => download.mutate(e.id)} data-testid="org-data-export-download">
+                <Button variant="ghost" size="sm" disabled={download.isPending} onClick={() => download.mutate(e.id)} data-testid="org-data-export-download">
                   {t("download")}
                 </Button>
               )}
@@ -89,6 +89,6 @@ export function DataExport() {
           ))}
         </ul>
       )}
-    </section>
+    </Panel>
   );
 }

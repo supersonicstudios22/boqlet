@@ -2,6 +2,8 @@
   "noRun": "Generate the BoQ to see its questions.",
   "none": "No questions in the current run.",
   "summary": "Questions ({unanswered, plural, =0 {all answered} one {# unanswered} other {# unanswered}} · {blocking} blocking)",
+  "toolbar": "Question filters",
+  "listHeading": "{count, plural, one {# question} other {# questions}}",
   "nothingShown": "No questions match these filters.",
   "regenerate": "Regenerate ({count, plural, one {# new answer} other {# new answers}})",
   "toProjectDictionary": "Also add name answers to the project dictionary",

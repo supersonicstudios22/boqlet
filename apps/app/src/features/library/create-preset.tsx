@@ -13,6 +13,8 @@ import { Field } from "@/components/field";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Panel } from "@/components/ui/panel";
+import { PageTitle } from "@/components/shell/page-chrome";
 import { useOrg } from "@/features/orgs/org-context";
 import { presetHref } from "./kinds";
 import { hasTemplate, useDownloadTemplate } from "./template-tools";
@@ -69,13 +71,21 @@ export function CreatePreset({ kind }: { kind: PresetKind }) {
   const templateOf = sourceList.find((p) => p.layer === "system" && (kind !== "rule_set" || p.slug === "as-modelled")) ?? sourceList[0];
   const back = projectId ? `/${org.slug}/projects/${projectId}/library` : `/${org.slug}/library${kind === "rule_set" ? "" : `?kind=${kind}`}`;
 
+  // P64: the title in the top bar ("Library / New rule set"); the form in one panel with its own primary.
+  const title = <PageTitle>{t(`create.title.${kind}`)}</PageTitle>;
   if (projectId && project.isPending) return <div aria-busy="true" />;
-  if (!allowed) return <p className="text-muted-foreground">{t("create.notAllowed")}</p>;
+  if (!allowed)
+    return (
+      <>
+        {title}
+        <p className="text-muted-foreground">{t("create.notAllowed")}</p>
+      </>
+    );
 
   const canSubmit = shownName.trim() && (mode === "empty" || version) && !create.isPending;
   return (
     <form
-      className="flex max-w-xl flex-col gap-5"
+      className="flex max-w-2xl flex-col gap-3"
       data-testid="create-preset"
       onSubmit={(e) => {
         e.preventDefault();
@@ -94,64 +104,64 @@ export function CreatePreset({ kind }: { kind: PresetKind }) {
         );
       }}
     >
+      {title}
+      {project.data && <p className="text-muted-foreground">{t("create.forProject", { project: project.data.name })}</p>}
       {kind === "rule_set" && <LicenceNotice />}
-      <div className="flex flex-col gap-1">
-        <h1 className="text-title">{t(`create.title.${kind}`)}</h1>
-        {project.data && <p className="text-muted-foreground">{t("create.forProject", { project: project.data.name })}</p>}
-      </div>
-      <Field id="preset-name" label={t("create.name")} error={create.error ? message(create.error) : undefined}>
-        <Input id="preset-name" maxLength={LIMITS.name} value={shownName} onChange={(e) => setName(e.target.value)} autoFocus data-testid="preset-name-input" />
-      </Field>
-      <Field id="preset-description" label={tc("optionalLabel", { label: t("create.description") })}>
-        <Input id="preset-description" maxLength={LIMITS.text} value={description} onChange={(e) => setDescription(e.target.value)} />
-      </Field>
-      <Field id="preset-based-on" label={tc("optionalLabel", { label: t("create.basedOn") })} hint={t("create.basedOnHint")}>
-        <Input id="preset-based-on" maxLength={LIMITS.name} value={basedOn} onChange={(e) => setBasedOn(e.target.value)} />
-      </Field>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="label-caps mb-1.5 text-muted-foreground">{t("create.start")}</legend>
-        {(["empty", "copy", ...(kind === "rule_set" ? (["patch"] as const) : [])] as Mode[]).map((m) => (
-          <label key={m} className="flex items-start gap-2">
-            <input type="radio" name="start" value={m} checked={mode === m} onChange={() => setMode(m)} className="mt-1" data-testid={`start-${m}`} />
-            <span className="flex flex-col">
-              <span>{t(`create.modes.${m}`)}</span>
-              <span className="text-muted-foreground">{t(`create.modeHints.${m}`)}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-      {mode !== "empty" && (
-        <div className="flex flex-wrap gap-3">
-          <Field id="preset-source" label={t(mode === "patch" ? "create.patchOn" : "create.copyOf")} className="min-w-64 flex-1">
-            <NativeSelect
-              id="preset-source"
-              value={source}
-              onChange={(e) => {
-                setSourceId(e.target.value);
-                setVersionId(null);
-              }}
-              data-testid="preset-source"
-            >
-              {sourceList.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} · {t(`layers.${p.layer}`)}
-                </option>
-              ))}
-            </NativeSelect>
-            {hasExamples(allSources) && <ShowExamples checked={showExamples} onChange={setShowExamples} />}
-          </Field>
-          <Field id="preset-version" label={t("create.version")}>
-            <NativeSelect id="preset-version" value={version} onChange={(e) => setVersionId(e.target.value)} data-testid="preset-version">
-              {published.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {t("preset.versionN", { n: v.number ?? 0 })}
-                </option>
-              ))}
-            </NativeSelect>
-          </Field>
-        </div>
-      )}
-      <div className="flex flex-wrap gap-3">
+      <Panel bodyClassName="flex flex-col gap-4">
+        <Field id="preset-name" label={t("create.name")} error={create.error ? message(create.error) : undefined}>
+          <Input id="preset-name" maxLength={LIMITS.name} value={shownName} onChange={(e) => setName(e.target.value)} autoFocus data-testid="preset-name-input" />
+        </Field>
+        <Field id="preset-description" label={tc("optionalLabel", { label: t("create.description") })}>
+          <Input id="preset-description" maxLength={LIMITS.text} value={description} onChange={(e) => setDescription(e.target.value)} />
+        </Field>
+        <Field id="preset-based-on" label={tc("optionalLabel", { label: t("create.basedOn") })} hint={t("create.basedOnHint")}>
+          <Input id="preset-based-on" maxLength={LIMITS.name} value={basedOn} onChange={(e) => setBasedOn(e.target.value)} />
+        </Field>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1.5 font-medium text-muted-foreground">{t("create.start")}</legend>
+          {(["empty", "copy", ...(kind === "rule_set" ? (["patch"] as const) : [])] as Mode[]).map((m) => (
+            <label key={m} className="flex items-start gap-2">
+              <input type="radio" name="start" value={m} checked={mode === m} onChange={() => setMode(m)} className="mt-1" data-testid={`start-${m}`} />
+              <span className="flex flex-col">
+                <span>{t(`create.modes.${m}`)}</span>
+                <span className="text-muted-foreground">{t(`create.modeHints.${m}`)}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        {mode !== "empty" && (
+          <div className="flex flex-wrap gap-3">
+            <Field id="preset-source" label={t(mode === "patch" ? "create.patchOn" : "create.copyOf")} className="min-w-64 flex-1">
+              <NativeSelect
+                id="preset-source"
+                value={source}
+                onChange={(e) => {
+                  setSourceId(e.target.value);
+                  setVersionId(null);
+                }}
+                data-testid="preset-source"
+              >
+                {sourceList.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} · {t(`layers.${p.layer}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+              {hasExamples(allSources) && <ShowExamples checked={showExamples} onChange={setShowExamples} />}
+            </Field>
+            <Field id="preset-version" label={t("create.version")}>
+              <NativeSelect id="preset-version" value={version} onChange={(e) => setVersionId(e.target.value)} data-testid="preset-version">
+                {published.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {t("preset.versionN", { n: v.number ?? 0 })}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+          </div>
+        )}
+      </Panel>
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={!canSubmit} reason={!create.isPending && t("create.nameNeeded")} data-testid="create-preset-submit">
           {t("create.submit")}
         </Button>
@@ -182,25 +192,27 @@ function LicenceNotice() {
   });
   if (seen) return null;
   return (
-    <div className="flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-muted p-3" role="note" data-testid="licence-notice">
-      <p className="label-caps">{t("licenceTitle")}</p>
-      <p>{t("licence")}</p>
-      <Button
-        type="button"
-        variant="outline"
-        className="self-start"
-        onClick={() => {
-          setSeen(true);
-          try {
-            window.localStorage.setItem(LICENCE_KEY, "1");
-          } catch {
-            /* storage blocked */
-          }
-        }}
-        data-testid="licence-ok"
-      >
-        {t("licenceOk")}
-      </Button>
+    <div className="flex flex-col border border-border bg-panel shadow-[inset_2px_0_0_var(--border-strong)]" role="note" data-testid="licence-notice">
+      <p className="panel-heading">{t("licenceTitle")}</p>
+      <div className="flex flex-col gap-2 px-3 py-2">
+        <p className="max-w-prose">{t("licence")}</p>
+        <Button
+          type="button"
+          variant="outline"
+          className="self-start"
+          onClick={() => {
+            setSeen(true);
+            try {
+              window.localStorage.setItem(LICENCE_KEY, "1");
+            } catch {
+              /* storage blocked */
+            }
+          }}
+          data-testid="licence-ok"
+        >
+          {t("licenceOk")}
+        </Button>
+      </div>
     </div>
   );
 }

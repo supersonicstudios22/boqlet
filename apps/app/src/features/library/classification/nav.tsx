@@ -2,7 +2,7 @@
 
 import { createContext, useContext, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { segmentClass, tabClass } from "@/components/nav-styles";
+import { segmentClass, tabClass, tabRowClass } from "@/components/nav-styles";
 
 /*
  * Navigation inside the editor (tabs, story jumps, "rule …" links, page turns) must keep working for
@@ -43,9 +43,10 @@ export function Jump({ onClick, children }: { onClick: () => void; children: Rea
   );
 }
 
+/** The editor's tabs: a tab row (P64), or with `small` a compact segmented toggle for a tab's sub-views. */
 export function Tabs<T extends string>({ value, onChange, tabs, small }: { value: T; onChange: (v: T) => void; tabs: { id: T; label: ReactNode; testId?: string }[]; small?: boolean }) {
   return (
-    <div role="tablist" className={cn("flex flex-wrap gap-1 border-b border-border", small && "border-b-0")}>
+    <div role="tablist" className={small ? "flex flex-wrap gap-1" : tabRowClass}>
       {tabs.map((tab) => (
         <span
           key={tab.id}
@@ -53,7 +54,7 @@ export function Tabs<T extends string>({ value, onChange, tabs, small }: { value
           tabIndex={0}
           aria-selected={value === tab.id}
           data-testid={tab.testId}
-          className={small ? segmentClass(value === tab.id, "label-caps cursor-pointer px-2 py-1") : tabClass(value === tab.id, "cursor-pointer px-3 pt-2")}
+          className={small ? segmentClass(value === tab.id, "inline-flex h-control cursor-pointer items-center px-2 text-ui") : tabClass(value === tab.id, "cursor-pointer")}
           onClick={() => onChange(tab.id)}
           onKeyDown={activate(() => onChange(tab.id))}
         >

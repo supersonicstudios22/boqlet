@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { EmptyState, Panel } from "@/components/ui/panel";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMovePresetToLatest, usePresetUsage, type Preset } from "@/api/hooks/library";
@@ -23,20 +24,21 @@ export function PresetUsage({ preset }: { preset: Preset }) {
     );
   }
   if (!usage.data) return <LoadingLines />;
-  if (usage.data.length === 0) return <p className="text-muted-foreground">{t("none")}</p>;
+  if (usage.data.length === 0) return <EmptyState className="border border-border bg-panel">{t("none")}</EmptyState>;
   const latest = preset.latestPublishedVersion?.number ?? null;
   const behind = latest !== null && usage.data.some((u) => u.presetVersionNumber < latest && u.revisionStatus !== "issued");
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {behind && preset.layer !== "system" && <MoveToLatest preset={preset} n={latest} />}
+      <Panel flush>
       <Table data-testid="preset-usage">
       <TableHeader>
         <TableRow>
-          <TableHead className="label-caps">{t("project")}</TableHead>
-          <TableHead className="label-caps">{t("boq")}</TableHead>
-          <TableHead className="label-caps">{t("revision")}</TableHead>
-          <TableHead className="label-caps">{t("status")}</TableHead>
-          <TableHead className="label-caps">{t("version")}</TableHead>
+          <TableHead>{t("project")}</TableHead>
+          <TableHead>{t("boq")}</TableHead>
+          <TableHead>{t("revision")}</TableHead>
+          <TableHead>{t("status")}</TableHead>
+          <TableHead>{t("version")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -68,6 +70,7 @@ export function PresetUsage({ preset }: { preset: Preset }) {
         ))}
       </TableBody>
       </Table>
+      </Panel>
     </div>
   );
 }
@@ -83,7 +86,7 @@ function MoveToLatest({ preset, n }: { preset: Preset; n: number }) {
   const [defaults, setDefaults] = useState(true);
   const result = move.data;
   return (
-    <div className="flex flex-col gap-2 rounded-[var(--radius)] border border-border px-3 py-2" data-testid="move-to-latest">
+    <div className="flex flex-col gap-2 border border-border bg-panel px-3 py-2" data-testid="move-to-latest">
       <p>{t("moveIntro", { n })}</p>
       <label className="flex items-center gap-2">
         <input type="checkbox" checked={defaults} onChange={(e) => setDefaults(e.target.checked)} data-testid="move-defaults" />

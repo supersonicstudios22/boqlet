@@ -31,7 +31,7 @@ test("D-11: the Help menu leads to the guide, How boqlet measures and the suppor
     await page.getByTestId("help-guide").click();
     await expect(page).toHaveURL(/\/help$/);
     // The page itself (`main`): the menu's items carry the same test ids.
-    await expect(page.locator('main[data-testid="help-guide"]')).toBeVisible();
+    await expect(page.locator('[data-testid="help-guide"]')).toBeVisible();
     await expect(page.getByTestId("help-section-support")).toBeVisible();
     // The support line is a mailto link to the platform's address.
     await expect(page.getByTestId("support-line").getByRole("link", { name: support })).toHaveAttribute("href", `mailto:${support}`);
@@ -39,7 +39,7 @@ test("D-11: the Help menu leads to the guide, How boqlet measures and the suppor
     await page.getByTestId("help-menu").click();
     await page.getByTestId("help-measuring").click();
     await expect(page).toHaveURL(/\/help\/measuring$/);
-    await expect(page.locator('main[data-testid="help-measuring"]')).toBeVisible();
+    await expect(page.locator('[data-testid="help-measuring"]')).toBeVisible();
 
     await page.getByTestId("help-menu").click();
     await page.getByTestId("help-contact").click();

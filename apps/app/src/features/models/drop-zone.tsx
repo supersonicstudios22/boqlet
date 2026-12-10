@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
@@ -8,6 +9,8 @@ import { isApiError } from "@/api/errors";
 import { DimensionRule } from "@/components/dimension-rule";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
+import { PageActions } from "@/components/shell/page-chrome";
 import { LIMITS } from "@/lib/limits";
 import { cn } from "@/lib/utils";
 import { sendModelUpload, startModelUpload, UploadInterrupted, type UploadSession } from "./upload";
@@ -41,8 +44,21 @@ interface Entry {
  * the file (discipline detected from its first version) with that file as its first version, several at once
  * for a federated set. One file opens its version, as an upload from a model does.
  */
-export function ModelDropZone({ projectId, onOne }: { projectId: string; onOne?: (modelId: string, version: Schemas["ModelVersion"]) => void }) {
+export function ModelDropZone({
+  projectId,
+  onOne,
+  more,
+  children,
+}: {
+  projectId: string;
+  onOne?: (modelId: string, version: Schemas["ModelVersion"]) => void;
+  /** The page's other actions, before "Upload IFC" in the top bar (its ⋯ menu). */
+  more?: ReactNode;
+  /** The page's content, inside the drop target. */
+  children?: ReactNode;
+}) {
   const t = useTranslations("models.drop");
+  const tl = useTranslations("models.list");
   const message = useErrorMessage();
   const check = useFileCheck();
   const after = useAfterUpload();
@@ -106,29 +122,44 @@ export function ModelDropZone({ projectId, onOne }: { projectId: string; onOne?:
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    // P64: the whole page is the drop target (the rows inside take a file as their model's next version); the zone
+    // itself is one line at the top, and "Upload IFC" is the top bar's primary.
+    <div
+      className="flex min-h-full flex-1 flex-col gap-4"
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        void take(filesOf(e.dataTransfer.files));
+      }}
+      data-testid="model-drop-zone"
+    >
+      <PageActions>
+        {more}
+        <Button onClick={() => input.current?.click()} disabled={busy} data-testid="model-drop-choose">
+          {tl("upload")}
+        </Button>
+      </PageActions>
       <div
         className={cn(
-          "flex flex-col items-center gap-3 rounded-[var(--radius)] border border-dashed p-8 text-center",
-          over ? "border-foreground bg-muted" : "border-input",
+          "flex min-h-8 min-w-0 items-center gap-2 border border-dashed px-3 text-ui",
+          over ? "border-link bg-accent-tint text-accent-text" : "border-border-strong bg-panel text-muted-foreground",
         )}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setOver(false);
-          void take(filesOf(e.dataTransfer.files));
-        }}
-        data-testid="model-drop-zone"
       >
-        <p className="text-title">{t("title")}</p>
-        <p className="max-w-prose text-muted-foreground">{t("hint")}</p>
-        <Button onClick={() => input.current?.click()} disabled={busy} data-testid="model-drop-choose">
-          {t("choose")}
+        <Upload aria-hidden className="size-4 shrink-0 text-faint" />
+        <span className="shrink-0">{t("line")}</span>
+        <Button variant="link" size="sm" className="h-auto shrink-0 px-0" onClick={() => input.current?.click()} disabled={busy}>
+          {t("chooseInline")}
         </Button>
+        <Tooltip content={t("hint")}>
+          <span className="hidden min-w-0 truncate text-muted-foreground md:inline">{t("hint")}</span>
+        </Tooltip>
         <input
           ref={input}
           type="file"
@@ -146,19 +177,19 @@ export function ModelDropZone({ projectId, onOne }: { projectId: string; onOne?:
         />
       </div>
       {entries.length > 0 && (
-        <ul className="flex flex-col gap-2" aria-live="polite" data-testid="model-drop-files">
+        <ul className="flex flex-col border border-border bg-panel" aria-live="polite" data-testid="model-drop-files">
           {entries.map((e) => (
-            <li key={e.key} className="flex flex-col gap-1" data-testid="model-drop-file">
-              <span className="font-mono">{e.name}</span>
-              {e.share !== null && <DimensionRule progress={e.share} label={t("uploading", { pct: Math.round(e.share * 100) })} className="max-w-64" />}
+            <li key={e.key} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-divider px-3 py-1.5 last:border-b-0" data-testid="model-drop-file">
+              <span className="data min-w-0 truncate">{e.name}</span>
+              {e.share !== null && <DimensionRule progress={e.share} label={t("uploading", { pct: Math.round(e.share * 100) })} className="w-64 max-w-full" />}
               {e.done && <span className="text-muted-foreground">{t("uploaded")}</span>}
               {e.error && (
-                <p role="alert" className="max-w-prose text-error">
+                <p role="alert" className="basis-full max-w-prose text-error">
                   {e.error}
                 </p>
               )}
               {e.session && (
-                <Button variant="outline" size="sm" className="self-start" onClick={() => void send(e.key, e.modelId!, e.session!)}>
+                <Button variant="outline" size="sm" onClick={() => void send(e.key, e.modelId!, e.session!)}>
                   {t("resume")}
                 </Button>
               )}
@@ -166,6 +197,7 @@ export function ModelDropZone({ projectId, onOne }: { projectId: string; onOne?:
           ))}
         </ul>
       )}
+      {children}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { Ellipsis } from "lucide-react";
 import { toast } from "sonner";
 import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
@@ -15,6 +16,10 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Field } from "@/components/field";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Panel } from "@/components/ui/panel";
+import { PageActions } from "@/components/shell/page-chrome";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useOrg } from "@/features/orgs/org-context";
@@ -30,11 +35,12 @@ const ROLES: ProjectRole[] = ["lead", "estimator", "approver", "viewer"];
 export default function ProjectSettingsPage() {
   const { project } = useProjectScope();
   return (
-    <div className="flex max-w-3xl flex-col gap-12">
+    // P64: each section a panel; archiving is in the top bar (⋯ while active, Restore when archived).
+    <div className="flex max-w-3xl flex-col gap-4">
+      <ArchiveAction />
       <GeneralForm key={project.updatedAt} />
       <ProjectDefaults />
       <Members />
-      <ArchiveSection />
     </div>
   );
 }
@@ -77,59 +83,60 @@ function GeneralForm() {
     onError: () => {},
   });
   return (
-    <form
-      className="flex flex-col gap-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        save.mutate();
-      }}
-    >
-      <h2 className="label-caps">{t("general")}</h2>
-      <fieldset disabled={!editable || save.isPending} className="flex flex-col gap-4">
-        <Field id="p-name" label={t("name")}>
-          <Input id="p-name" maxLength={LIMITS.name} value={form.name} onChange={set("name")} required data-testid="project-settings-name" />
-        </Field>
-        <div className="grid grid-cols-2 gap-4">
-          <Field id="p-code" label={t("code")}>
-            <Input id="p-code" maxLength={LIMITS.name} value={form.code} onChange={set("code")} />
+    <Panel title={t("general")}>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate();
+        }}
+      >
+        <fieldset disabled={!editable || save.isPending} className="flex flex-col gap-4">
+          <Field id="p-name" label={t("name")}>
+            <Input id="p-name" maxLength={LIMITS.name} value={form.name} onChange={set("name")} required data-testid="project-settings-name" />
           </Field>
-          <Field id="p-client" label={t("client")}>
-            <Input id="p-client" maxLength={LIMITS.name} value={form.client} onChange={set("client")} />
-          </Field>
-        </div>
-        <div className="grid grid-cols-[2fr_1fr] gap-4">
-          <Field id="p-address" label={t("address")}>
-            <Input id="p-address" maxLength={LIMITS.text} value={form.address} onChange={set("address")} />
-          </Field>
-          <Field id="p-country" label={t("country")}>
-            <CountryPicker id="p-country" value={form.country} onChange={(country) => setForm((f) => ({ ...f, country }))} optional />
-          </Field>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <Field id="p-currency" label={t("currency")}>
-            <CurrencyPicker id="p-currency" value={form.currency} onChange={(currency) => setForm((f) => ({ ...f, currency }))} />
-          </Field>
-          <Field id="p-units" label={t("units")} hint={`${t("unitsHint")} ${metricOnly}`}>
-            <NativeSelect id="p-units" value={form.unitSystem} onChange={set("unitSystem")}>
-              <option value="metric">{t("metric")}</option>
-              <option value="imperial">{t("imperial")}</option>
-            </NativeSelect>
-          </Field>
-        </div>
-        {save.error && (
-          <p role="alert" className="text-error">
-            {message(save.error)}
-          </p>
-        )}
-        {editable && (
-          <div>
-            <Button type="submit" disabled={!form.name.trim()} data-testid="project-settings-save">
-              {t("save")}
-            </Button>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field id="p-code" label={t("code")}>
+              <Input id="p-code" maxLength={LIMITS.name} value={form.code} onChange={set("code")} />
+            </Field>
+            <Field id="p-client" label={t("client")}>
+              <Input id="p-client" maxLength={LIMITS.name} value={form.client} onChange={set("client")} />
+            </Field>
           </div>
-        )}
-      </fieldset>
-    </form>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr]">
+            <Field id="p-address" label={t("address")}>
+              <Input id="p-address" maxLength={LIMITS.text} value={form.address} onChange={set("address")} />
+            </Field>
+            <Field id="p-country" label={t("country")}>
+              <CountryPicker id="p-country" value={form.country} onChange={(country) => setForm((f) => ({ ...f, country }))} optional />
+            </Field>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field id="p-currency" label={t("currency")}>
+              <CurrencyPicker id="p-currency" value={form.currency} onChange={(currency) => setForm((f) => ({ ...f, currency }))} />
+            </Field>
+            <Field id="p-units" label={t("units")} hint={`${t("unitsHint")} ${metricOnly}`}>
+              <NativeSelect id="p-units" value={form.unitSystem} onChange={set("unitSystem")}>
+                <option value="metric">{t("metric")}</option>
+                <option value="imperial">{t("imperial")}</option>
+              </NativeSelect>
+            </Field>
+          </div>
+          {save.error && (
+            <p role="alert" className="text-error">
+              {message(save.error)}
+            </p>
+          )}
+          {editable && (
+            <div>
+              <Button type="submit" disabled={!form.name.trim()} loading={save.isPending} data-testid="project-settings-save">
+                {t("save")}
+              </Button>
+            </div>
+          )}
+        </fieldset>
+      </form>
+    </Panel>
   );
 }
 
@@ -210,85 +217,86 @@ function Members() {
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="label-caps">{t("members")}</h2>
-      <p className="text-muted-foreground">{t("membersNote")}</p>
-      {manage && (
-        <form className="flex items-end gap-3" onSubmit={submit} data-testid="add-project-member">
-          <Field id="pm-email" label={t("memberEmail")} className="flex-1" error={hint ?? undefined}>
-            <Input id="pm-email" type="email" list="pm-org-members" value={email} onChange={(e) => setEmail(e.target.value)} required data-testid="project-member-email" />
-            <datalist id="pm-org-members">
-              {orgMembers.data?.map((m) => (
-                <option key={m.user.id} value={m.user.email}>
-                  {m.user.name}
-                </option>
-              ))}
-            </datalist>
-          </Field>
-          <Field id="pm-role" label={t("role")}>
-            <NativeSelect id="pm-role" value={role} onChange={(e) => setRole(e.target.value as ProjectRole)}>
-              {ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {roles(r)}
-                </option>
-              ))}
-            </NativeSelect>
-          </Field>
-          {/* Secondary: "Save changes" is this screen's one primary (P55, C-53; QA BUG-104). */}
-          <Button type="submit" variant="outline" disabled={add.isPending} data-testid="project-member-add">
-            {t("add")}
-          </Button>
-        </form>
-      )}
-      {manage && (
-        <div className="flex flex-wrap items-end gap-3" data-testid="staff-project">
-          <Field id="pm-team" label={t("addTeam")} hint={t("addTeamHint")}>
-            <div className="flex gap-2">
-              <NativeSelect id="pm-team" value={teamId} onChange={(e) => setTeamId(e.target.value)} disabled={!teams.data?.length} data-testid="project-add-team">
-                <option value="">{teams.data?.length ? t("chooseTeam") : t("noTeams")}</option>
-                {teams.data?.map((team) => (
-                  <option key={team.id} value={team.id}>
-                    {t("teamOption", { name: team.name, n: team.members.length, role: roles(team.defaultRole) })}
+    <Panel title={t("members")} flush>
+      <div className="flex flex-col gap-3 px-3 py-3">
+        <p className="max-w-prose text-muted-foreground">{t("membersNote")}</p>
+        {manage && (
+          <form className="flex flex-wrap items-end gap-3" onSubmit={submit} data-testid="add-project-member">
+            <Field id="pm-email" label={t("memberEmail")} className="min-w-48 flex-1" error={hint ?? undefined}>
+              <Input id="pm-email" type="email" list="pm-org-members" value={email} onChange={(e) => setEmail(e.target.value)} required data-testid="project-member-email" />
+              <datalist id="pm-org-members">
+                {orgMembers.data?.map((m) => (
+                  <option key={m.user.id} value={m.user.email}>
+                    {m.user.name}
+                  </option>
+                ))}
+              </datalist>
+            </Field>
+            <Field id="pm-role" label={t("role")}>
+              <NativeSelect id="pm-role" value={role} onChange={(e) => setRole(e.target.value as ProjectRole)}>
+                {ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {roles(r)}
                   </option>
                 ))}
               </NativeSelect>
-              <Button variant="outline" disabled={!teamId || bulk.isPending} reason={!teamId && (teams.data?.length ? t("chooseTeam") : t("noTeams"))} onClick={() => bulk.mutate({ teamIds: [teamId] })} data-testid="project-add-team-submit">
-                {t("add")}
-              </Button>
-            </div>
-          </Field>
-          <Field id="pm-copy" label={t("copyFrom")}>
-            <div className="flex gap-2">
-              <NativeSelect id="pm-copy" value={fromId} onChange={(e) => setFromId(e.target.value)} disabled={!others.length} data-testid="project-copy-from">
-                <option value="">{t("chooseProject")}</option>
-                {others.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </NativeSelect>
-              <Button variant="outline" disabled={!fromId || bulk.isPending} reason={!fromId && t("chooseProject")} onClick={() => bulk.mutate({ fromProjectId: fromId })} data-testid="project-copy-submit">
-                {t("copy")}
-              </Button>
-            </div>
-          </Field>
-          {picked.length > 0 && (
-            <ConfirmDialog
-              trigger={
-                <Button variant="outline" className="ml-auto" disabled={removeMany.isPending} data-testid="project-remove-selected">
-                  {t("removeSelected", { n: picked.length })}
+            </Field>
+            {/* Secondary: "Save changes" is this screen's one primary (P55, C-53; QA BUG-104). */}
+            <Button type="submit" variant="outline" disabled={add.isPending} data-testid="project-member-add">
+              {t("add")}
+            </Button>
+          </form>
+        )}
+        {manage && (
+          <div className="flex flex-wrap items-end gap-3" data-testid="staff-project">
+            <Field id="pm-team" label={t("addTeam")} hint={t("addTeamHint")}>
+              <div className="flex gap-2">
+                <NativeSelect id="pm-team" value={teamId} onChange={(e) => setTeamId(e.target.value)} disabled={!teams.data?.length} data-testid="project-add-team">
+                  <option value="">{teams.data?.length ? t("chooseTeam") : t("noTeams")}</option>
+                  {teams.data?.map((team) => (
+                    <option key={team.id} value={team.id}>
+                      {t("teamOption", { name: team.name, n: team.members.length, role: roles(team.defaultRole) })}
+                    </option>
+                  ))}
+                </NativeSelect>
+                <Button variant="outline" disabled={!teamId || bulk.isPending} reason={!teamId && (teams.data?.length ? t("chooseTeam") : t("noTeams"))} onClick={() => bulk.mutate({ teamIds: [teamId] })} data-testid="project-add-team-submit">
+                  {t("add")}
                 </Button>
-              }
-              title={t("removeSelectedTitle", { n: picked.length, project: project.name })}
-              body={t("removeSelectedBody")}
-              confirm={t("removeSelected", { n: picked.length })}
-              destructive
-              testId="project-remove-selected-confirm"
-              onConfirm={() => removeMany.mutateAsync(picked)}
-            />
-          )}
-        </div>
-      )}
+              </div>
+            </Field>
+            <Field id="pm-copy" label={t("copyFrom")}>
+              <div className="flex gap-2">
+                <NativeSelect id="pm-copy" value={fromId} onChange={(e) => setFromId(e.target.value)} disabled={!others.length} data-testid="project-copy-from">
+                  <option value="">{t("chooseProject")}</option>
+                  {others.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+                <Button variant="outline" disabled={!fromId || bulk.isPending} reason={!fromId && t("chooseProject")} onClick={() => bulk.mutate({ fromProjectId: fromId })} data-testid="project-copy-submit">
+                  {t("copy")}
+                </Button>
+              </div>
+            </Field>
+            {picked.length > 0 && (
+              <ConfirmDialog
+                trigger={
+                  <Button variant="outline" className="ml-auto" disabled={removeMany.isPending} data-testid="project-remove-selected">
+                    {t("removeSelected", { n: picked.length })}
+                  </Button>
+                }
+                title={t("removeSelectedTitle", { n: picked.length, project: project.name })}
+                body={t("removeSelectedBody")}
+                confirm={t("removeSelected", { n: picked.length })}
+                destructive
+                testId="project-remove-selected-confirm"
+                onConfirm={() => removeMany.mutateAsync(picked)}
+              />
+            )}
+          </div>
+        )}
+      </div>
       <Table data-testid="project-members">
         <TableHeader>
           <TableRow>
@@ -297,10 +305,10 @@ function Members() {
                 <span className="sr-only">{t("pick")}</span>
               </TableHead>
             )}
-            <TableHead className="label-caps">{t("name")}</TableHead>
-            <TableHead className="label-caps">{t("email")}</TableHead>
-            <TableHead className="label-caps">{t("role")}</TableHead>
-            <TableHead className="label-caps">{t("via")}</TableHead>
+            <TableHead>{t("name")}</TableHead>
+            <TableHead>{t("email")}</TableHead>
+            <TableHead>{t("role")}</TableHead>
+            <TableHead>{t("via")}</TableHead>
             <TableHead />
           </TableRow>
         </TableHeader>
@@ -340,7 +348,7 @@ function Members() {
               <TableCell className="text-right">
                 {manage && (
                   <ConfirmDialog
-                    trigger={<Button variant="ghost">{t("remove")}</Button>}
+                    trigger={<Button variant="ghost" size="sm">{t("remove")}</Button>}
                     title={t("removeTitle", { name: m.user.name, project: project.name })}
                     body={t("removeBody")}
                     confirm={t("remove")}
@@ -354,40 +362,82 @@ function Members() {
           ))}
         </TableBody>
       </Table>
-    </section>
+    </Panel>
   );
 }
 
-function ArchiveSection() {
+/**
+ * Archive, restore or make writable (F02), in the top bar (P64): while the project is active "Archive project" sits in ⋯
+ * (it is rare and takes the project out of use); archived or made read-only by the plan, getting it back is the next
+ * step, so it is a button of its own. Each asks first, with what it does.
+ */
+function ArchiveAction() {
   const t = useTranslations("projects.settings");
+  const tc = useTranslations("common");
+  const more = useTranslations("boqs.actions")("more");
   const message = useErrorMessage();
   const { project, can } = useProjectScope();
   const refresh = useRefreshProject();
+  const [open, setOpen] = useState(false);
   const toggle = useMutation({
     mutationFn: async () =>
       project.status === "archived"
         ? api.POST("/projects/{projectId}/unarchive", { params: { path: { projectId: project.id } } })
         : api.POST("/projects/{projectId}/archive", { params: { path: { projectId: project.id } } }),
-    onSuccess: refresh,
+    onSuccess: async () => {
+      setOpen(false);
+      await refresh();
+    },
     onError: () => {},
   });
   if (!can("archive")) return null;
+  const archiving = project.status !== "archived";
+  const title = project.lockedByPlan ? t("unlockTitle") : archiving ? t("archiveTitle") : t("restoreTitle");
+  const body = project.lockedByPlan ? t("unlockBody") : archiving ? t("archiveBody") : t("restoreBody");
+  const label = project.lockedByPlan ? t("unlock") : archiving ? t("archive") : t("restore");
+  const show = () => {
+    toggle.reset();
+    setOpen(true);
+  };
   return (
-    <section className="flex flex-col gap-3 border-t border-border pt-6">
-      <h2 className="label-caps">{project.lockedByPlan ? t("unlockTitle") : project.status === "archived" ? t("restoreTitle") : t("archiveTitle")}</h2>
-      <p className="prose-text text-muted-foreground">
-        {project.lockedByPlan ? t("unlockBody") : project.status === "archived" ? t("restoreBody") : t("archiveBody")}
-      </p>
-      {toggle.error && (
-        <p role="alert" className="text-error">
-          {message(toggle.error)}
-        </p>
-      )}
-      <div>
-        <Button variant="outline" onClick={() => toggle.mutate()} disabled={toggle.isPending} data-testid="archive-toggle">
-          {project.lockedByPlan ? t("unlock") : project.status === "archived" ? t("restore") : t("archive")}
-        </Button>
-      </div>
-    </section>
+    <>
+      <PageActions>
+        {archiving ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={more} data-testid="project-settings-menu" />}>
+              <Ellipsis aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem variant="destructive" onClick={show} data-testid="archive-toggle">
+                {label}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <Button variant="outline" onClick={show} data-testid="archive-toggle">
+            {label}
+          </Button>
+        )}
+      </PageActions>
+      <AlertDialog open={open} onOpenChange={(next) => !toggle.isPending && setOpen(next)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{title}</AlertDialogTitle>
+            <AlertDialogDescription>{body}</AlertDialogDescription>
+          </AlertDialogHeader>
+          {toggle.error && (
+            <p role="alert" className="text-error">
+              {message(toggle.error)}
+            </p>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={toggle.isPending}>{tc("cancel")}</AlertDialogCancel>
+            <Button variant={archiving ? "destructive" : "default"} loading={toggle.isPending} onClick={() => toggle.mutate()} data-testid="archive-toggle-confirm">
+              {label}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

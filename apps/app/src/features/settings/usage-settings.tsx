@@ -6,7 +6,6 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { Schemas } from "@ifc-boq/api";
 import { usageCsv, useEntitlements, useUsage } from "@/api/hooks/billing";
 import { saveFile } from "@/api/hooks/exports";
-import { Field } from "@/components/field";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -15,6 +14,8 @@ import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { cn } from "@/lib/utils";
 import { Tooltip } from "@/components/ui/tooltip";
+import { EmptyState, Panel } from "@/components/ui/panel";
+import { PageActions } from "@/components/shell/page-chrome";
 
 type Usage = Schemas["UsageResponse"];
 
@@ -44,39 +45,43 @@ export function UsageSettings() {
     format.dateTime(new Date(`${m}-01T00:00:00Z`), { month: style, year: style === "long" ? "numeric" : undefined, timeZone: "UTC" });
   const options = months.includes(u.month) ? months : [u.month, ...months];
   return (
-    <div className="flex max-w-3xl flex-col gap-8" data-testid="usage-settings" data-month={u.month}>
-      <div className="flex flex-wrap items-end gap-4">
-        <Field id="usage-month" label={t("month")}>
-          <NativeSelect id="usage-month" value={u.month} onChange={(e) => setMonth(e.target.value)} data-testid="usage-month">
-            {options.map((m) => (
-              <option key={m} value={m}>
-                {monthName(m)}
-              </option>
-            ))}
-          </NativeSelect>
-        </Field>
+    <div className="flex max-w-3xl flex-col gap-4" data-testid="usage-settings" data-month={u.month}>
+      {/* P64: the month is a filter of the page (a toolbar row); the CSV an action in the top bar. */}
+      <PageActions>
         <Button variant="outline" onClick={() => csv.mutate(u.month)} disabled={csv.isPending} data-testid="usage-csv">
           {t("csv")}
         </Button>
+      </PageActions>
+      <div className="flex flex-wrap items-center gap-3">
+        <label htmlFor="usage-month" className="text-muted-foreground">
+          {t("month")}
+        </label>
+        <NativeSelect id="usage-month" value={u.month} onChange={(e) => setMonth(e.target.value)} data-testid="usage-month">
+          {options.map((m) => (
+            <option key={m} value={m}>
+              {monthName(m)}
+            </option>
+          ))}
+        </NativeSelect>
         {csv.isError && <p role="alert" className="text-error">{t("csvFailed")}</p>}
       </div>
-      <dl className="flex flex-wrap gap-10">
-        <Figure label={t("processing", { month: monthName(u.month) })} value={mins(u.processingMinutes)} testId="usage-minutes" />
-        {ent?.seats !== undefined && <Figure label={t("seats")} value={format.number(ent.seats)} testId="usage-seats" />}
-        {ent?.activeProjects !== undefined && <Figure label={t("activeProjects")} value={format.number(ent.activeProjects)} testId="usage-projects" />}
-      </dl>
-      <p className="-mt-4 max-w-2xl text-muted-foreground">{t("minutesMeaning")}</p>
+      <Panel bodyClassName="flex flex-col gap-2">
+        <dl className="flex flex-wrap gap-x-10 gap-y-2">
+          <Figure label={t("processing", { month: monthName(u.month) })} value={mins(u.processingMinutes)} testId="usage-minutes" />
+          {ent?.seats !== undefined && <Figure label={t("seats")} value={format.number(ent.seats)} testId="usage-seats" />}
+          {ent?.activeProjects !== undefined && <Figure label={t("activeProjects")} value={format.number(ent.activeProjects)} testId="usage-projects" />}
+        </dl>
+        <p className="max-w-2xl text-muted-foreground">{t("minutesMeaning")}</p>
+      </Panel>
       {u.history && u.history.length > 0 && (
         <History history={u.history} selected={u.month} label={(m) => monthName(m, "short")} longLabel={monthName} minutes={mins} onSelect={setMonth} />
       )}
-      <section className="flex flex-col gap-3">
-        <h3 className="label-caps">{t("byMember")}</h3>
+      <Panel title={t("byMember")} flush>
         <Members rows={u.byMember ?? []} minutes={mins} />
-      </section>
-      <section className="flex flex-col gap-3">
-        <h3 className="label-caps">{t("byProject")}</h3>
+      </Panel>
+      <Panel title={t("byProject")} flush>
         {u.byProject.length === 0 ? (
-          <p className="text-muted-foreground">{t("none")}</p>
+          <EmptyState>{t("none")}</EmptyState>
         ) : (
           <Table data-testid="usage-by-project">
             <TableHeader>
@@ -89,21 +94,20 @@ export function UsageSettings() {
               {u.byProject.map((p) => (
                 <TableRow key={p.projectId}>
                   <TableCell>{p.projectName}</TableCell>
-                  <TableCell className="text-right tabular-nums">{mins(p.minutes ?? 0)}</TableCell>
+                  <TableCell className="text-right font-mono text-data">{mins(p.minutes ?? 0)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         )}
-      </section>
-      <section className="flex flex-col gap-3">
-        <h3 className="label-caps">{t("byKind")}</h3>
-        <dl className="flex flex-wrap gap-10" data-testid="usage-by-kind">
+      </Panel>
+      <Panel title={t("byKind")}>
+        <dl className="flex flex-wrap gap-x-10 gap-y-2" data-testid="usage-by-kind">
           {Object.entries(u.byKind).map(([kind, v]) => (
             <Figure key={kind} label={t.has(`kinds.${kind}`) ? t(`kinds.${kind}`) : kind} value={mins(v)} />
           ))}
         </dl>
-      </section>
+      </Panel>
     </div>
   );
 }
@@ -142,8 +146,7 @@ function History({ history, selected, label, longLabel, minutes, onSelect }: {
   const t = useTranslations("settings.usage");
   const max = Math.max(...history.map((h) => h.minutes), 0);
   return (
-    <section className="flex flex-col gap-3" data-testid="usage-history">
-      <h3 className="label-caps">{t("history")}</h3>
+    <Panel title={t("history")} bodyClassName="flex flex-col gap-1 px-3 py-3" data-testid="usage-history">
       <ol className="grid h-40 grid-cols-12 items-end gap-0.5 border-b border-border">
         {history.map((h) => {
           const current = h.month === selected;
@@ -162,7 +165,7 @@ function History({ history, selected, label, longLabel, minutes, onSelect }: {
                 data-minutes={h.minutes}
               >
                 <span
-                  className={cn("block w-full rounded-t-[4px] bg-[var(--link)] group-hover:opacity-80", !current && "opacity-60")}
+                  className={cn("block w-full rounded-t-[2px] bg-[var(--link)] group-hover:opacity-80", !current && "opacity-60")}
                   style={{ height: max > 0 ? `${Math.max((h.minutes / max) * 100, h.minutes > 0 ? 2 : 0)}%` : 0 }}
                 />
               </button>
@@ -178,7 +181,7 @@ function History({ history, selected, label, longLabel, minutes, onSelect }: {
           </li>
         ))}
       </ol>
-    </section>
+    </Panel>
   );
 }
 
@@ -203,10 +206,10 @@ function Members({ rows, minutes }: { rows: NonNullable<Usage["byMember"]>; minu
               {r.name}
               {r.member === false && <span className="text-muted-foreground"> · {t("formerMember")}</span>}
             </TableCell>
-            <TableCell className="text-right tabular-nums">{minutes(r.minutes)}</TableCell>
-            <TableCell className="text-right tabular-nums">{format.number(r.runs)}</TableCell>
-            <TableCell className="text-right tabular-nums">{format.number(r.edits)}</TableCell>
-            <TableCell className="text-right tabular-nums">{format.number(r.savedVersions)}</TableCell>
+            <TableCell className="text-right font-mono text-data">{minutes(r.minutes)}</TableCell>
+            <TableCell className="text-right font-mono text-data">{format.number(r.runs)}</TableCell>
+            <TableCell className="text-right font-mono text-data">{format.number(r.edits)}</TableCell>
+            <TableCell className="text-right font-mono text-data">{format.number(r.savedVersions)}</TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -217,8 +220,8 @@ function Members({ rows, minutes }: { rows: NonNullable<Usage["byMember"]>; minu
 function Figure({ label, value, testId }: { label: string; value: string; testId?: string }) {
   return (
     <div className="flex flex-col" data-testid={testId}>
-      <dt className="label-caps text-muted-foreground">{label}</dt>
-      <dd className="text-title tabular-nums">{value}</dd>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="font-mono text-[15px] font-medium text-foreground-strong">{value}</dd>
     </div>
   );
 }

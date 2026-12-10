@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { Schemas } from "@ifc-boq/api";
 import { Button } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PLAIN_CLASSES } from "./check-impact";
 import { compareSummaries, type CompareRow } from "./version-compare";
@@ -29,15 +30,15 @@ export function VersionComparePanel({ from, to, onClose }: { from: Version; to: 
     items.map((row) => (
       <TableRow key={`${kind}:${row.key}`} data-testid={`compare-${kind}-${row.key}`}>
         <TableCell>{label(row, kind)}</TableCell>
-        <TableCell className="text-right tabular-nums">{format.number(row.from)}</TableCell>
-        <TableCell className="text-right tabular-nums">{format.number(row.to)}</TableCell>
-        <TableCell className="text-right tabular-nums">{delta(row)}</TableCell>
+        <TableCell className="data text-right tabular-nums">{format.number(row.from)}</TableCell>
+        <TableCell className="data text-right tabular-nums">{format.number(row.to)}</TableCell>
+        <TableCell className="data text-right tabular-nums">{delta(row)}</TableCell>
       </TableRow>
     ));
   const section = (title: string, items: CompareRow[], kind: "class" | "check", same: number) => (
     <>
       <TableRow>
-        <TableCell colSpan={4} className="label-caps pt-4 text-muted-foreground">
+        <TableCell colSpan={4} className="pt-3 font-medium text-foreground-strong">
           {title}
         </TableCell>
       </TableRow>
@@ -50,21 +51,24 @@ export function VersionComparePanel({ from, to, onClose }: { from: Version; to: 
     </>
   );
   return (
-    <section className="flex flex-col gap-3 border-t border-border pt-6" data-testid="version-compare">
-      <div className="flex items-center gap-3">
-        <h3 className="text-title flex-1">{t("title", { from: older.number, to: newer.number })}</h3>
-        <Button variant="ghost" onClick={onClose}>
+    <Panel
+      title={t("title", { from: older.number, to: newer.number })}
+      flush
+      data-testid="version-compare"
+      end={
+        <Button variant="ghost" size="sm" onClick={onClose}>
           {t("close")}
         </Button>
-      </div>
-      <p className="text-muted-foreground">{t("hint")}</p>
-      <Table className="max-w-3xl">
+      }
+    >
+      <p className="px-3 py-2 text-muted-foreground">{t("hint")}</p>
+      <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="label-caps">{t("what")}</TableHead>
-            <TableHead className="label-caps text-right">{t("v", { number: older.number })}</TableHead>
-            <TableHead className="label-caps text-right">{t("v", { number: newer.number })}</TableHead>
-            <TableHead className="label-caps text-right">{t("change")}</TableHead>
+            <TableHead>{t("what")}</TableHead>
+            <TableHead className="text-right">{t("v", { number: older.number })}</TableHead>
+            <TableHead className="text-right">{t("v", { number: newer.number })}</TableHead>
+            <TableHead className="text-right">{t("change")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -73,6 +77,6 @@ export function VersionComparePanel({ from, to, onClose }: { from: Version; to: 
           {section(t("checks"), result.checks, "check", result.checksUnchanged)}
         </TableBody>
       </Table>
-    </section>
+    </Panel>
   );
 }

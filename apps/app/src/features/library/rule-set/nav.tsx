@@ -9,7 +9,8 @@
 import { Tooltip } from "@/components/ui/tooltip";
 import type { KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { segmentClass, tabClass } from "@/components/nav-styles";
+import { CHIP } from "@/components/ui/status-tag";
+import { segmentClass, tabClass, tabRowClass } from "@/components/nav-styles";
 
 const onKey = (run: () => void) => (e: KeyboardEvent) => {
   if (e.key === "Enter" || e.key === " ") {
@@ -40,7 +41,7 @@ export function TabBar<T extends string>({ tabs, value, onChange, label, quiet }
   quiet?: boolean;
 }) {
   return (
-    <div role="tablist" aria-label={label} className={cn("flex flex-wrap gap-1", !quiet && "border-b border-border")}>
+    <div role="tablist" aria-label={label} className={quiet ? "flex flex-wrap gap-1" : tabRowClass}>
       {tabs.map((tab) => {
         const on = tab.id === value;
         return (
@@ -50,7 +51,7 @@ export function TabBar<T extends string>({ tabs, value, onChange, label, quiet }
             tabIndex={on ? 0 : -1}
             aria-selected={on}
             data-testid={tab.testId}
-            className={quiet ? segmentClass(on, "cursor-pointer px-3 py-1.5 select-none") : tabClass(on, "cursor-pointer px-3 pt-1.5 select-none")}
+            className={quiet ? segmentClass(on, "inline-flex h-control cursor-pointer items-center px-2 text-ui select-none") : tabClass(on, "cursor-pointer select-none")}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => {
               const i = tabs.findIndex((x) => x.id === value);
@@ -74,7 +75,8 @@ export function Tag({ children, tone = "quiet" }: { children: ReactNode; tone?: 
   return (
     <span
       className={cn(
-        "label-caps inline-flex items-center rounded-[var(--radius)] border px-1",
+        CHIP,
+        "border",
         tone === "changed" ? "border-change text-change" : tone === "removed" ? "border-error text-error" : "border-border text-muted-foreground",
       )}
     >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Upload } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -12,6 +12,8 @@ import { useLinesByKeys } from "@/api/hooks/sheet";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/ui/notice";
+import { Panel, PanelHeading } from "@/components/ui/panel";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { localJobs } from "@/realtime/local-jobs";
 import { useUnit } from "@/i18n/units";
@@ -52,6 +54,7 @@ export function EditsImport({ boq }: { boq: Boq }) {
   const message = useErrorMessage();
   const client = useQueryClient();
   const revision = boq.currentRevision;
+  const file = useRef<HTMLInputElement>(null);
   const [report, setReport] = useState<(Report & { jobId: string }) | null>(null);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [reasons, setReasons] = useState<Record<string, string>>({});
@@ -119,41 +122,47 @@ export function EditsImport({ boq }: { boq: Boq }) {
   const count = (report?.overrides.length ?? 0) + (report?.manualItems.length ?? 0);
 
   return (
-    <section className="flex flex-col gap-3" data-testid="edits-import">
-      <h3 className="label-caps">{t("title")}</h3>
-      <p className="max-w-3xl text-muted-foreground">{t("intro")}</p>
-      <label className="flex w-fit cursor-pointer items-center gap-2">
-        <span className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3">
-          <Upload aria-hidden className="size-4" />
+    <Panel
+      title={t("title")}
+      end={
+        // P64: the shared secondary button opens the (hidden) file input; it was a hand-rolled bordered label.
+        <Button variant="outline" size="sm" onClick={() => file.current?.click()} disabled={read.isPending} loading={read.isPending}>
+          <Upload aria-hidden />
           {read.isPending ? t("reading") : t("upload")}
-        </span>
-        <input
-          type="file"
-          accept=".xlsx"
-          className="sr-only"
-          disabled={read.isPending}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) read.mutate(file);
-            e.target.value = "";
-          }}
-          data-testid="edits-import-file"
-        />
-      </label>
+        </Button>
+      }
+      bodyClassName="flex flex-col gap-3"
+      data-testid="edits-import"
+    >
+      <p className="max-w-3xl text-muted-foreground">{t("intro")}</p>
+      <input
+        ref={file}
+        type="file"
+        accept=".xlsx"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        disabled={read.isPending}
+        onChange={(e) => {
+          const chosen = e.target.files?.[0];
+          if (chosen) read.mutate(chosen);
+          e.target.value = "";
+        }}
+        data-testid="edits-import-file"
+      />
       {(read.error ?? apply.error) ? (
         <p role="alert" className="text-error">
           {message(read.error ?? apply.error)}
         </p>
       ) : null}
       {applied !== null && (
-        <p role="status" className="border-l-2 border-foreground pl-3" data-testid="edits-import-applied">
-          {t("applied", { count: applied })}
-        </p>
+        <Notice data-testid="edits-import-applied">{t("applied", { count: applied })}</Notice>
       )}
       {report && (
         <div className="flex flex-col gap-4" data-testid="edits-import-review">
           <p>{count === 0 && report.problems.length === 0 ? t("nothing") : t("found", { count })}</p>
           {report.overrides.length > 0 && (
+            <div className="-mx-3 border-y border-border">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -176,7 +185,7 @@ export function EditsImport({ boq }: { boq: Boq }) {
                         {o.row ? <span className="block text-muted-foreground">{t("row", { row: o.row })}</span> : null}
                       </TableCell>
                       <TableCell>
-                        <span className="label-caps mr-2">{t(`changes.${o.change}`)}</span>
+                        <span className="mr-2 font-medium text-foreground-strong">{t(`changes.${o.change}`)}</span>
                         {describe(o)}
                       </TableCell>
                       <TableCell>
@@ -195,15 +204,16 @@ export function EditsImport({ boq }: { boq: Boq }) {
                 })}
               </TableBody>
             </Table>
+            </div>
           )}
           {report.overrides.length > shownCount && (
-            <Button variant="outline" className="self-start" onClick={() => setShownCount((n) => n + PROPOSALS_PAGE)} data-testid="edits-import-more">
+            <Button variant="outline" size="sm" className="self-start" onClick={() => setShownCount((n) => n + PROPOSALS_PAGE)} data-testid="edits-import-more">
               {t("more", { count: report.overrides.length - shownCount })}
             </Button>
           )}
           {report.manualItems.length > 0 && (
             <div className="flex flex-col gap-1">
-              <h4 className="label-caps text-muted-foreground">{t("newLines")}</h4>
+              <PanelHeading as="h3" className="-mx-3">{t("newLines")}</PanelHeading>
               {report.manualItems.map((m, i) => (
                 <label key={i} className="flex items-center gap-2" data-testid="edits-import-manual">
                   <input type="checkbox" checked={ticked.has(`m:${i}`)} onChange={(e) => toggle(`m:${i}`, e.target.checked)} />
@@ -218,10 +228,10 @@ export function EditsImport({ boq }: { boq: Boq }) {
           )}
           {report.problems.length > 0 && (
             <div className="flex flex-col gap-1" data-testid="edits-import-problems">
-              <h4 className="label-caps text-muted-foreground">{t("problems")}</h4>
+              <PanelHeading as="h3" className="-mx-3">{t("problems")}</PanelHeading>
               <ul className="flex flex-col gap-1">
                 {report.problems.map((p, i) => (
-                  <li key={i} className="border-l-2 border-[var(--status-attention)] pl-3">
+                  <li key={i} className="pl-3 shadow-[inset_2px_0_0_var(--warning)]">
                     {p.row ? `${t("cell", { sheet: p.sheet ?? "BoQ", row: p.row, column: p.column ?? "" })}: ` : ""}
                     {p.message}
                   </li>
@@ -240,6 +250,6 @@ export function EditsImport({ boq }: { boq: Boq }) {
           {missingReason && <p className="text-muted-foreground">{t("reasonNeeded")}</p>}
         </div>
       )}
-    </section>
+    </Panel>
   );
 }

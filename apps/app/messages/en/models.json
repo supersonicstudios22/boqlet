@@ -19,16 +19,22 @@
     "attemptFailed": "v{number} failed — {reason}",
     "upload": "Upload IFC",
     "uploadNew": "Upload new version",
-    "nameNeeded": "Give the model a name to add it."
+    "nameNeeded": "Give the model a name to add it.",
+    "heading": "Models",
+    "model": "Model",
+    "state": "State",
+    "actions": "Actions",
+    "more": "More actions",
+    "addEmptyTitle": "Add an empty model"
   },
   "drop": {
-    "title": "Drop IFC files here",
     "hint": "Each file becomes a model named after it, with the file as its first version; drop several for a federated set (.ifc or .ifczip). To add a new version of a model, drop its file on the model's row.",
-    "choose": "Choose files…",
     "uploading": "Uploading {pct} %",
     "uploaded": "Uploaded; processing starts.",
     "stopped": "The upload stopped at {pct} %.",
-    "resume": "Resume upload"
+    "resume": "Resume upload",
+    "line": "Drop IFC files anywhere on this page, or",
+    "chooseInline": "choose files…"
   },
   "upload": {
     "notIfc": "Choose an IFC file (.ifc or .ifczip).",
@@ -105,10 +111,11 @@
     "save": "Save",
     "none": "No version yet. Upload the model's IFC file to start.",
     "usedBy": "Used by",
-    "archived": "archived"
+    "archived": "archived",
+    "heading": "Versions",
+    "settings": "Model settings"
   },
   "report": {
-    "title": "{model} · v{number}",
     "file": "File",
     "size": "Size",
     "schema": "Schema",
@@ -211,7 +218,8 @@
     "checkCount": "{code, select, overlap {{count, plural, one {# pair} other {# pairs}}} other {{count, plural, one {# element} other {# elements}}}}",
     "discipline": "Discipline",
     "detected": "{discipline} (detected)",
-    "detectPending": "Detected from the first file"
+    "detectPending": "Detected from the first file",
+    "details": "Details"
   },
   "names": {
     "title": "Names in the model",

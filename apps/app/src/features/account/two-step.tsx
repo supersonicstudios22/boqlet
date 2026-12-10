@@ -14,6 +14,7 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { LoadingLines } from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Panel } from "@/components/ui/panel";
 
 const KEY = ["me", "mfa"] as const;
 
@@ -62,74 +63,76 @@ export function TwoStepSignIn() {
   const failure = start.error ?? confirm.error ?? act.error;
   const on = status.data?.enabled === true;
   return (
-    <section id="two-step" className="flex scroll-mt-16 flex-col gap-3" data-testid="two-step">
-      <h2 className="label-caps">{t("title")}</h2>
-      {/* On or off is said once the answer is here: "Off" while loading is wrong for a person who has it on (QA BUG-101). */}
-      {status.isPending && <LoadingLines lines={2} />}
-      {status.isError && <InlineError error={status.error} onRetry={() => status.refetch()} />}
-      {status.data && <p className="text-muted-foreground">{on ? t("on", { left: status.data.recoveryCodesLeft ?? 0 }) : t("off")}</p>}
-      {codes && (
-        <div className="flex flex-col gap-2 border-l-2 border-[var(--status-attention)] pl-3" data-testid="two-step-codes">
-          <p>{t("codesIntro")}</p>
-          <ul className="grid grid-cols-2 gap-1 font-mono sm:grid-cols-5">
-            {codes.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {status.data && !on && !setup && (
-        <Button className="self-start" variant="outline" onClick={() => start.mutate()} disabled={start.isPending} data-testid="two-step-start">
-          {t("start")}
-        </Button>
-      )}
-      {!on && setup && (
-        <form
-          className="flex flex-col gap-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            confirm.mutate();
-          }}
-        >
-          <p>{t("addKey")}</p>
-          <p className="font-mono break-all" data-testid="two-step-secret">{setup.secret}</p>
-          <a className="text-link hover:underline" href={setup.uri} data-testid="two-step-uri">
-            {t("openInApp")}
-          </a>
-          <label className="flex flex-col gap-1">
-            <span className="label-caps text-muted-foreground">{t("code")}</span>
-            <Input className="w-40 font-mono" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} data-testid="two-step-code" />
-          </label>
-          <Button type="submit" className="self-start" disabled={confirm.isPending || code.trim().length < 6} data-testid="two-step-confirm">
-            {t("confirm")}
+    // P64: a panel of the account page; the anchor (`#two-step`, the hold's link) on a wrapper, as a panel takes no id.
+    <div id="two-step" className="scroll-mt-4">
+      <Panel title={t("title")} bodyClassName="flex flex-col gap-3" data-testid="two-step">
+        {/* On or off is said once the answer is here: "Off" while loading is wrong for a person who has it on (QA BUG-101). */}
+        {status.isPending && <LoadingLines lines={2} />}
+        {status.isError && <InlineError error={status.error} onRetry={() => status.refetch()} />}
+        {status.data && <p className="text-muted-foreground">{on ? t("on", { left: status.data.recoveryCodesLeft ?? 0 }) : t("off")}</p>}
+        {codes && (
+          <div className="flex flex-col gap-2 border-l-2 border-[var(--status-attention)] pl-3" data-testid="two-step-codes">
+            <p>{t("codesIntro")}</p>
+            <ul className="grid grid-cols-2 gap-1 font-mono sm:grid-cols-5">
+              {codes.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {status.data && !on && !setup && (
+          <Button className="self-start" variant="outline" onClick={() => start.mutate()} disabled={start.isPending} data-testid="two-step-start">
+            {t("start")}
           </Button>
-        </form>
-      )}
-      {on && (
-        <form
-          className="flex flex-wrap items-end gap-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (action) act.mutate();
-          }}
-        >
-          <label className="flex flex-col gap-1">
-            <span className="label-caps text-muted-foreground">{t("codeOrRecovery")}</span>
-            <Input className="w-48 font-mono" autoComplete="one-time-code" maxLength={64} value={code} onChange={(e) => setCode(e.target.value)} data-testid="two-step-current" />
-          </label>
-          <Button type="submit" variant="outline" onClick={() => setAction("regenerate")} disabled={act.isPending || !code.trim()} data-testid="two-step-regenerate">
-            {t("regenerate")}
-          </Button>
-          <Button type="submit" variant="outline" onClick={() => setAction("disable")} disabled={act.isPending || !code.trim()} data-testid="two-step-disable">
-            {t("disable")}
-          </Button>
-        </form>
-      )}
-      {failure ? (
-        <p role="alert" className="text-error">
-          {message(failure)}
-        </p>
-      ) : null}
-    </section>
+        )}
+        {!on && setup && (
+          <form
+            className="flex flex-col gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              confirm.mutate();
+            }}
+          >
+            <p>{t("addKey")}</p>
+            <p className="font-mono break-all" data-testid="two-step-secret">{setup.secret}</p>
+            <a className="text-link hover:underline" href={setup.uri} data-testid="two-step-uri">
+              {t("openInApp")}
+            </a>
+            <label className="flex flex-col gap-1">
+              <span className="label-caps text-muted-foreground">{t("code")}</span>
+              <Input className="w-40 font-mono" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} data-testid="two-step-code" />
+            </label>
+            <Button type="submit" className="self-start" disabled={confirm.isPending || code.trim().length < 6} data-testid="two-step-confirm">
+              {t("confirm")}
+            </Button>
+          </form>
+        )}
+        {on && (
+          <form
+            className="flex flex-wrap items-end gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (action) act.mutate();
+            }}
+          >
+            <label className="flex flex-col gap-1">
+              <span className="label-caps text-muted-foreground">{t("codeOrRecovery")}</span>
+              <Input className="w-48 font-mono" autoComplete="one-time-code" maxLength={64} value={code} onChange={(e) => setCode(e.target.value)} data-testid="two-step-current" />
+            </label>
+            <Button type="submit" variant="outline" onClick={() => setAction("regenerate")} disabled={act.isPending || !code.trim()} data-testid="two-step-regenerate">
+              {t("regenerate")}
+            </Button>
+            <Button type="submit" variant="outline" onClick={() => setAction("disable")} disabled={act.isPending || !code.trim()} data-testid="two-step-disable">
+              {t("disable")}
+            </Button>
+          </form>
+        )}
+        {failure ? (
+          <p role="alert" className="text-error">
+            {message(failure)}
+          </p>
+        ) : null}
+      </Panel>
+    </div>
   );
 }

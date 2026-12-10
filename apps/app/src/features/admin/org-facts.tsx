@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
+import { StatusTag } from "@/components/ui/status-tag";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { FIELD_LABELS, VALUE_LABELS } from "@/features/audit/audit-changes";
 import { FEATURE_LIMITS, useLimitName } from "@/i18n/limits";
@@ -44,9 +45,13 @@ export function EntitlementsTable({ catalogue, entitlements, overrides }: { cata
         {entitlementRows(catalogue, entitlements, overrides).map(({ key, value, overridden }) => (
           <TableRow key={key} data-testid={`admin-ent-${key}`}>
             <TableCell>{limitName(key)}</TableCell>
-            <TableCell className="text-right tabular-nums">
+            <TableCell className="data text-right">
               {typeof value === "boolean" ? t(value ? "on" : "off") : value === null ? t("noLimit") : format.number(value)}
-              {overridden && <span className="label-caps ml-2 rounded-[var(--radius)] bg-[var(--status-attention)] px-1 text-on-fill">{t("overridden")}</span>}
+              {overridden && (
+                <StatusTag kind="attention" className="ml-2">
+                  {t("overridden")}
+                </StatusTag>
+              )}
             </TableCell>
           </TableRow>
         ))}
@@ -87,7 +92,7 @@ export function LimitEventsTable({ events, date }: { events: LimitEvent[]; date:
           <TableRow key={i} data-testid={`admin-limit-event-${i}`}>
             <TableCell>{date(e.at)}</TableCell>
             <TableCell>{e.limit ? limitName(e.limit) : ""}</TableCell>
-            <TableCell className="text-right tabular-nums">{to("usedOf", { used: format.number(e.current ?? 0), max: format.number(e.max ?? 0) })}</TableCell>
+            <TableCell className="data text-right">{to("usedOf", { used: format.number(e.current ?? 0), max: format.number(e.max ?? 0) })}</TableCell>
             <TableCell>{e.action && t.has(`actionNames.${e.action}`) ? t(`actionNames.${e.action}`) : e.action}</TableCell>
           </TableRow>
         ))}
@@ -113,9 +118,9 @@ export function UsageTable({ usage }: { usage: { month?: string; kind?: string; 
       <TableBody>
         {usage.map((u) => (
           <TableRow key={`${u.month}-${u.kind}`} data-testid={`admin-usage-${u.month}-${u.kind}`}>
-            <TableCell className="tabular-nums">{u.month}</TableCell>
+            <TableCell className="data">{u.month}</TableCell>
             <TableCell>{u.kind && tu.has(`kinds.${u.kind}`) ? tu(`kinds.${u.kind}`) : u.kind}</TableCell>
-            <TableCell className="text-right tabular-nums">{format.number(u.minutes ?? 0, { maximumFractionDigits: 2 })}</TableCell>
+            <TableCell className="data text-right">{format.number(u.minutes ?? 0, { maximumFractionDigits: 2 })}</TableCell>
           </TableRow>
         ))}
       </TableBody>
@@ -153,12 +158,13 @@ export function SettingsList({ settings }: { settings: Values | undefined }) {
   };
   // A setting that is a record of plain values (the number format) is listed part by part, as the settings page does.
   const rows = Object.entries(settings ?? {}).flatMap(([k, v]): [string, unknown][] => (k === "numberFormat" && isRecord(v) ? Object.entries(v).map(([part, pv]) => [`${k}.${part}`, pv]) : [[k, v]]));
+  // P64: the rows of `KeyValue`, which takes no test id; each row keeps its own (`admin-setting-<key>`).
   return (
-    <dl className="grid grid-cols-[fit-content(60%)_minmax(0,1fr)] gap-x-6 gap-y-1 break-words" data-testid="admin-org-settings">
+    <dl className="flex flex-col break-words" data-testid="admin-org-settings">
       {rows.map(([k, v]) => (
-        <div key={k} className="contents" data-testid={`admin-setting-${k}`}>
-          <dt className="text-muted-foreground">{FIELD_LABELS[k] ? ts(FIELD_LABELS[k]) : t.has(`settingNames.${k}`) ? t(`settingNames.${k}`) : k}</dt>
-          <dd>{text(k, v)}</dd>
+        <div key={k} className="flex min-h-7 items-baseline justify-between gap-4 border-b border-divider px-3 py-1.5 last:border-b-0" data-testid={`admin-setting-${k}`}>
+          <dt className="shrink-0 text-muted-foreground">{FIELD_LABELS[k] ? ts(FIELD_LABELS[k]) : t.has(`settingNames.${k}`) ? t(`settingNames.${k}`) : k}</dt>
+          <dd className="min-w-0 text-right text-foreground-strong">{text(k, v)}</dd>
         </div>
       ))}
     </dl>

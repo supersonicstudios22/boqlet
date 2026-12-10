@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useAdminUpdateSettings, type OpsLink } from "@/api/hooks/admin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Panel } from "@/components/ui/panel";
 import { ReasonDialog } from "./reason-dialog";
 
 export const MAX_OPS_LINKS = 10;
@@ -37,11 +38,10 @@ export function OpsLinksForm({ saved }: { saved: OpsLink[] }) {
   const valid = trimmed.every(validOpsLink) && trimmed.length <= MAX_OPS_LINKS;
   const changed = JSON.stringify(trimmed) !== JSON.stringify(saved);
   return (
-    <section id="ops-links" className="flex flex-col gap-4" data-testid="ops-links">
-      <header className="flex flex-col gap-1">
-        <h2 className="font-semibold">{t("title")}</h2>
-        <p className="text-muted-foreground">{t("intro")}</p>
-      </header>
+    // The health page links here (`#ops-links`); the panel takes no id, so its wrapper holds it.
+    <div id="ops-links" className="scroll-mt-4">
+    <Panel title={t("title")} bodyClassName="flex max-w-2xl flex-col gap-3" data-testid="ops-links">
+      <p className="max-w-prose text-muted-foreground">{t("intro")}</p>
       {links.map((link, i) => (
         <div key={i} className="flex flex-wrap items-end gap-2" data-testid="ops-link-row">
           <label className="flex flex-col gap-1">
@@ -69,10 +69,11 @@ export function OpsLinksForm({ saved }: { saved: OpsLink[] }) {
         </Button>
         {links.length >= MAX_OPS_LINKS && <span className="text-muted-foreground">{t("max", { max: MAX_OPS_LINKS })}</span>}
       </div>
+      {/* P64: one primary per page (the settings' Save); this panel's save is secondary. */}
       <ReasonDialog
         testId="ops-links-save"
         trigger={
-          <Button disabled={!changed || !valid} reason={valid && tc("noChanges")} aria-describedby={valid ? undefined : "ops-links-invalid"} reasonClassName="self-start" data-testid="ops-links-save">
+          <Button variant="outline" disabled={!changed || !valid} reason={valid && tc("noChanges")} aria-describedby={valid ? undefined : "ops-links-invalid"} reasonClassName="self-start" data-testid="ops-links-save">
             {t("save")}
           </Button>
         }
@@ -84,6 +85,7 @@ export function OpsLinksForm({ saved }: { saved: OpsLink[] }) {
           toast.success(t("saved"));
         }}
       />
-    </section>
+    </Panel>
+    </div>
   );
 }

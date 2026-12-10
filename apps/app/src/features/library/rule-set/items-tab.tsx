@@ -16,6 +16,7 @@ import { NewItemStarter } from "./item-forms";
 import type { Row, Status } from "./model";
 import { NavLink } from "./nav";
 import { ReadOnlyRegion } from "@/components/read-only";
+import { EmptyState } from "@/components/ui/panel";
 
 export type Entry = { id: string };
 export type GroupKey = "model" | "calculated" | "manual";
@@ -97,7 +98,7 @@ export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts, 
   const tools = (
     <span className="flex flex-wrap gap-1">
       {groups.map((x) => (
-        <Tooltip key={x.key} content={t(`groups.${x.key}.hint`)}><Button type="button" variant="outline" size="sm" onClick={() => add(x)} data-testid={`add-${x.key}`}>
+        <Tooltip key={x.key} content={t(`groups.${x.key}.hint`)}><Button type="button" variant="outline" onClick={() => add(x)} data-testid={`add-${x.key}`}>
           {t(`groups.${x.key}.add`)}
         </Button></Tooltip>
       ))}
@@ -105,9 +106,9 @@ export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts, 
   );
 
   return (
-    <div className="flex flex-col gap-4" data-testid="items-tab">
-      <p className="max-w-[72ch] text-muted-foreground">{t.rich("intro", { b: (c) => <b className="text-foreground">{c}</b> })}</p>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]">
+    <div className="flex flex-col gap-3" data-testid="items-tab">
+      <p className="max-w-prose text-muted-foreground">{t.rich("intro", { b: (c) => <b className="text-foreground">{c}</b> })}</p>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(16rem,var(--spacing-panel-outline))_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)]">
         <RowList rows={rowInfos} selected={starting ? null : sel} onSelect={select} filter={q} onFilter={setQ} tools={tools} />
         <div className="flex min-w-0 flex-col gap-3">
           {starting && (
@@ -119,18 +120,18 @@ export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts, 
               onCancel={() => setStarting(false)}
             />
           )}
-          {!starting && (!g || !row) && <p className="text-muted-foreground">{t("selectOne")}</p>}
+          {!starting && (!g || !row) && <EmptyState className="border border-border bg-panel">{t("selectOne")}</EmptyState>}
           {!starting && g && row && (
             <>
-              <p className="text-muted-foreground">{t("groupHead", { title: t(`groups.${g.key}.title`), hint: t(`groups.${g.key}.hint`) })}</p>
-              <div className="flex flex-wrap items-center gap-2" data-testid="item-actions" data-status={row.status}>
+              <div className="flex min-h-9 flex-wrap items-center gap-2 border border-border bg-panel px-3 py-1.5" data-testid="item-actions" data-status={row.status}>
+                <span className="mr-auto min-w-0 text-muted-foreground">{t("groupHead", { title: t(`groups.${g.key}.title`), hint: t(`groups.${g.key}.hint`) })}</span>
                 {row.status === "inherited" && (
                   <>
                     <span className="text-muted-foreground">{t("inheritedNote")}</span>
-                    <Button type="button" variant="outline" size="sm" onClick={() => g.setOwn([...g.own, structuredClone(row.entry)])} data-testid="change-here">
+                    <Button type="button" variant="outline" onClick={() => g.setOwn([...g.own, structuredClone(row.entry)])} data-testid="change-here">
                       {t("changeHere")}
                     </Button>
-                    <Button type="button" variant="outline" size="sm" onClick={() => setRemoved([...removed, row.id])} data-testid="leave-out">
+                    <Button type="button" variant="outline" onClick={() => setRemoved([...removed, row.id])} data-testid="leave-out">
                       {t("leaveOut")}
                     </Button>
                   </>
@@ -138,7 +139,7 @@ export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts, 
                 {row.status === "removed" && (
                   <>
                     <span className="text-muted-foreground">{t("removedNote")}</span>
-                    <Button type="button" variant="outline" size="sm" onClick={() => setRemoved(removed.filter((x) => x !== row.id))} data-testid="bring-back">
+                    <Button type="button" variant="outline" onClick={() => setRemoved(removed.filter((x) => x !== row.id))} data-testid="bring-back">
                       {t("bringBack")}
                     </Button>
                   </>
@@ -146,7 +147,7 @@ export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts, 
                 {row.status === "changed" && (
                   <>
                     <span className="text-muted-foreground">{t("changedNote")}</span>
-                    <Button type="button" variant="outline" size="sm" onClick={() => g.setOwn(removeAt(g.own, ownIndex))} data-testid="back-to-inherited">
+                    <Button type="button" variant="outline" onClick={() => g.setOwn(removeAt(g.own, ownIndex))} data-testid="back-to-inherited">
                       {t("backToInherited")}
                     </Button>
                   </>
@@ -166,16 +167,16 @@ export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts, 
                       {t("duplicate")}
                     </Button>
                     {onRename && (
-                      <Button type="button" variant="outline" size="sm" onClick={() => onRename(row.id)} data-testid="rename-everywhere">
+                      <Button type="button" variant="outline" onClick={() => onRename(row.id)} data-testid="rename-everywhere">
                         {t("renameEverywhere")}
                       </Button>
                     )}
                     {row.status === "own" && (
                       <>
-                        <Button type="button" variant="outline" size="sm" disabled={ownIndex === 0} reason={tc("alreadyFirst")} onClick={() => g.setOwn(move(g.own, ownIndex, -1))}>
+                        <Button type="button" variant="outline" disabled={ownIndex === 0} reason={tc("alreadyFirst")} onClick={() => g.setOwn(move(g.own, ownIndex, -1))}>
                           {t("moveUp")}
                         </Button>
-                        <Button type="button" variant="outline" size="sm" disabled={ownIndex === g.own.length - 1} reason={tc("alreadyLast")} onClick={() => g.setOwn(move(g.own, ownIndex, 1))}>
+                        <Button type="button" variant="outline" disabled={ownIndex === g.own.length - 1} reason={tc("alreadyLast")} onClick={() => g.setOwn(move(g.own, ownIndex, 1))}>
                           {t("moveDown")}
                         </Button>
                       </>

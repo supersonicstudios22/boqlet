@@ -155,11 +155,22 @@ export function UploadButton({
   variant = "default",
   state,
   className,
+  progress = true,
+  size,
+  testId,
 }: {
   modelId: string;
   label: string;
   onUploaded?: (version: Schemas["ModelVersion"]) => void;
   variant?: "default" | "outline";
+  /**
+   * Whether the progress shows under the button. A button in the top bar (P64) leaves it out: the page shows
+   * `UploadProgress` for the same `state` in its content, where a progress line has room.
+   */
+  progress?: boolean;
+  size?: "default" | "sm";
+  /** The button's test id, when the page has two buttons for one model (the top bar's and a failure's). */
+  testId?: string;
   /** The upload of a row that also takes dropped files (C-38); otherwise the button keeps its own. */
   state?: VersionUpload;
   className?: string;
@@ -168,7 +179,7 @@ export function UploadButton({
   const upload = state ?? own;
   const input = useRef<HTMLInputElement>(null);
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div className={cn(progress ? "flex flex-col gap-2" : "contents", className)}>
       <input
         ref={input}
         type="file"
@@ -183,10 +194,10 @@ export function UploadButton({
         }}
         data-testid={`upload-input-${modelId}`}
       />
-      <Button variant={variant} onClick={() => input.current?.click()} disabled={upload.share !== null} data-testid={`upload-${modelId}`}>
+      <Button variant={variant} size={size} onClick={() => input.current?.click()} disabled={upload.share !== null} data-testid={testId ?? `upload-${modelId}`}>
         {label}
       </Button>
-      <UploadProgress upload={upload} />
+      {progress && <UploadProgress upload={upload} />}
     </div>
   );
 }

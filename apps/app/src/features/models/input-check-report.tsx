@@ -4,7 +4,9 @@ import { useMemo, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { Schemas } from "@ifc-boq/api";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { KeyValue, KeyValueList, Panel } from "@/components/ui/panel";
+import { StatusTag } from "@/components/ui/status-tag";
 import { affectsQuantities, PLAIN_CLASSES } from "./check-impact";
 
 type Summary = Schemas["ModelSummary"];
@@ -49,13 +51,15 @@ export function InputCheckReport({ summary, onShowIn3d }: { summary: Summary; on
   const plain = (cls: string) => (PLAIN_CLASSES.has(cls) ? t(`classes.${cls}`) : cls);
 
   return (
-    <div className="flex flex-col gap-8" data-testid="input-check-report">
-      <p className="text-title" data-testid="check-summary">
+    // P64: the one-line verdict first, then the counts, the checks and the storeys as panels.
+    <div className="flex flex-col gap-4" data-testid="input-check-report">
+      <p className="flex flex-wrap items-baseline gap-x-3 border border-border bg-panel px-3 py-2 font-medium text-foreground-strong" data-testid="check-summary">
         {t("summary", { n: affecting })}{" "}
         {groups.length > 0 && (
-          <button
-            type="button"
-            className="text-ui text-link hover:underline"
+          <Button
+            variant="link"
+            size="sm"
+            className="h-auto px-0 font-normal"
             onClick={() => {
               if (checks.current) checks.current.open = true;
               checks.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -63,107 +67,99 @@ export function InputCheckReport({ summary, onShowIn3d }: { summary: Summary; on
             data-testid="check-summary-show"
           >
             {t("summaryShow")}
-          </button>
+          </Button>
         )}
       </p>
-    <div className="grid grid-cols-1 gap-10 xl:grid-cols-2">
-      <section className="flex flex-col gap-3">
-        <h3 className="label-caps">{t("counts")}</h3>
-        <dl className="flex flex-wrap gap-8">
-          <Count label={t("elements")} value={format.number(summary.elementCount)} />
-          <Count label={t("openings")} value={format.number(summary.openingCount ?? 0)} />
-          <Count label={t("spaces")} value={format.number(summary.spaceCount ?? 0)} />
-          <Count label={t("storeys")} value={format.number(summary.storeys?.length ?? 0)} />
-        </dl>
-        <Table data-testid="by-class">
-          <TableHeader>
-            <TableRow>
-              <TableHead>
-                <button type="button" className="label-caps hover:text-foreground" onClick={() => setSort("class")} aria-pressed={sort === "class"}>
-                  {t("what")}
-                </button>
-              </TableHead>
-              <TableHead className="text-right">
-                <button type="button" className="label-caps hover:text-foreground" onClick={() => setSort("count")} aria-pressed={sort === "count"}>
-                  {t("count")}
-                </button>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {classes.map(([cls, n]) => (
-              <TableRow key={cls} data-testid={`class-${cls}`}>
-                <TableCell>
-                  {plain(cls)}
-                  {plain(cls) !== cls && <span className="ml-2 font-mono text-muted-foreground">{cls}</span>}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">{format.number(n)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </section>
-      <div className="flex flex-col gap-10">
-        <details ref={checks} className="flex flex-col gap-3" data-testid="checks">
-          <summary className="label-caps cursor-pointer">{t("technicalChecks")}</summary>
-          {groups.length === 0 && <p>{t("noProblems")}</p>}
-          <ul className="flex flex-col divide-y divide-border border-y border-border">
-            {groups.map((g) => (
-              <li key={g.code} className="flex flex-col gap-1 py-2" data-testid={`check-${g.code}`}>
-                <div className="flex items-center gap-3">
-                  <span
-                    className={cn(
-                      "label-caps rounded-[var(--radius)] px-1",
-                      g.severity === "error" ? "border border-[var(--status-error)] text-error" : g.severity === "warning" ? "bg-attention text-on-fill" : "border border-border",
-                    )}
-                  >
-                    {t(`severity.${g.severity === "error" ? "error" : g.severity === "info" ? "info" : "warning"}`)}
-                  </span>
-                  <span className="flex-1">{t.has(`checkCodes.${g.code}`) ? t(`checkCodes.${g.code}`) : g.code}</span>
-                  {/* C-41: a count says what it counts ("38 pairs · 76 elements"). */}
-                  <span className="tabular-nums" data-testid="check-count">
-                    {t("checkCount", { code: g.code, count: g.count })}
-                    {g.elements.length > 0 && g.elements.length !== g.count && ` · ${t("affected", { n: format.number(g.elements.length) })}`}
-                  </span>
-                </div>
-                <span className="text-muted-foreground">{t(g.affects ? "mayAffect" : "infoOnly")}</span>
-                {g.elements.length > 0 && (
-                  <details>
-                    <summary className="cursor-pointer text-muted-foreground">{t("affected", { n: g.elements.length })}</summary>
-                    <p className="mt-1 break-all text-muted-foreground">{g.elements.slice(0, 50).join(" · ")}</p>
-                  </details>
-                )}
-                {g.elements.length > 0 && onShowIn3d && (
-                  <button type="button" className="self-start text-link hover:underline" onClick={() => onShowIn3d(g.elements)} data-testid="check-show-in-3d">
-                    {t("showIn3d")}
+      <div className="grid grid-cols-1 items-start gap-4 2xl:grid-cols-2">
+        <Panel title={t("counts")} flush>
+          <KeyValueList>
+            <KeyValue label={t("elements")} mono>
+              {format.number(summary.elementCount)}
+            </KeyValue>
+            <KeyValue label={t("openings")} mono>
+              {format.number(summary.openingCount ?? 0)}
+            </KeyValue>
+            <KeyValue label={t("spaces")} mono>
+              {format.number(summary.spaceCount ?? 0)}
+            </KeyValue>
+            <KeyValue label={t("storeys")} mono>
+              {format.number(summary.storeys?.length ?? 0)}
+            </KeyValue>
+          </KeyValueList>
+          <Table data-testid="by-class">
+            <TableHeader>
+              <TableRow>
+                <TableHead>
+                  <button type="button" className="hover:text-foreground aria-pressed:text-foreground-strong" onClick={() => setSort("class")} aria-pressed={sort === "class"}>
+                    {t("what")}
                   </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        </details>
-        <section className="flex flex-col gap-3">
-          <h3 className="label-caps">{t("storeys")}</h3>
-          <ul className="flex flex-col divide-y divide-border">
-            {(summary.storeys ?? []).map((s, i) => (
-              <li key={`${s.name}-${i}`} className="flex justify-between py-1">
-                <span>{s.name}</span>
-                <span className="tabular-nums text-muted-foreground">{s.elevation !== undefined ? t("elevation", { m: format.number(s.elevation, { maximumFractionDigits: 2 }) }) : null}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+                </TableHead>
+                <TableHead className="text-right">
+                  <button type="button" className="hover:text-foreground aria-pressed:text-foreground-strong" onClick={() => setSort("count")} aria-pressed={sort === "count"}>
+                    {t("count")}
+                  </button>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {classes.map(([cls, n]) => (
+                <TableRow key={cls} data-testid={`class-${cls}`}>
+                  <TableCell>
+                    {plain(cls)}
+                    {plain(cls) !== cls && <span className="ml-2 font-mono text-data text-muted-foreground">{cls}</span>}
+                  </TableCell>
+                  <TableCell className="data text-right tabular-nums">{format.number(n)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Panel>
+        <div className="flex min-w-0 flex-col gap-4">
+          <details ref={checks} className="scroll-mt-4 border border-border bg-panel" data-testid="checks">
+            <summary className="panel-heading cursor-pointer">{t("technicalChecks")}</summary>
+            {groups.length === 0 && <p className="px-3 py-2">{t("noProblems")}</p>}
+            <ul className="flex flex-col">
+              {groups.map((g) => (
+                <li key={g.code} className="flex flex-col gap-1 border-b border-divider px-3 py-2 last:border-b-0" data-testid={`check-${g.code}`}>
+                  <div className="flex items-center gap-3">
+                    <StatusTag kind={g.severity === "error" ? "error" : g.severity === "info" ? "quiet" : "attention"}>
+                      {t(`severity.${g.severity === "error" ? "error" : g.severity === "info" ? "info" : "warning"}`)}
+                    </StatusTag>
+                    <span className="flex-1 text-foreground-strong">{t.has(`checkCodes.${g.code}`) ? t(`checkCodes.${g.code}`) : g.code}</span>
+                    {/* C-41: a count says what it counts ("38 pairs · 76 elements"). */}
+                    <span className="data tabular-nums" data-testid="check-count">
+                      {t("checkCount", { code: g.code, count: g.count })}
+                      {g.elements.length > 0 && g.elements.length !== g.count && ` · ${t("affected", { n: format.number(g.elements.length) })}`}
+                    </span>
+                  </div>
+                  <span className="text-muted-foreground">{t(g.affects ? "mayAffect" : "infoOnly")}</span>
+                  {g.elements.length > 0 && (
+                    <details>
+                      <summary className="cursor-pointer text-muted-foreground">{t("affected", { n: g.elements.length })}</summary>
+                      <p className="mt-1 font-mono text-data break-all text-muted-foreground">{g.elements.slice(0, 50).join(" · ")}</p>
+                    </details>
+                  )}
+                  {g.elements.length > 0 && onShowIn3d && (
+                    <Button variant="link" size="sm" className="h-auto self-start px-0" onClick={() => onShowIn3d(g.elements)} data-testid="check-show-in-3d">
+                      {t("showIn3d")}
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
+          <Panel title={t("storeys")} flush>
+            <ul className="flex flex-col">
+              {(summary.storeys ?? []).map((s, i) => (
+                <li key={`${s.name}-${i}`} className="flex min-h-7 items-center justify-between gap-4 border-b border-divider px-3 py-1 last:border-b-0">
+                  <span>{s.name}</span>
+                  <span className="data tabular-nums text-muted-foreground">{s.elevation !== undefined ? t("elevation", { m: format.number(s.elevation, { maximumFractionDigits: 2 }) }) : null}</span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </div>
       </div>
-    </div>
-    </div>
-  );
-}
-
-function Count({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col">
-      <dt className="label-caps text-muted-foreground">{label}</dt>
-      <dd className="text-title tabular-nums">{value}</dd>
     </div>
   );
 }

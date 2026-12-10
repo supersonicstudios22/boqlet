@@ -5,7 +5,8 @@
  * quantity specs (recursive: choose / when nest other specs), deductions, rounding and
  * missing-value handling. Strings: `ruleSetEditor.parts` (F15).
  */
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { X } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -38,18 +39,8 @@ import type { Slots } from "./model";
 /** The small × button of a row. */
 /** `reason`: why it is off, when it can be (the shared Button's hint; QA BUG-126, D318). */
 export function RemoveButton({ label, onClick, disabled, reason, className }: { label: string; onClick: () => void; disabled?: boolean; reason?: string; className?: string }) {
-  if (reason !== undefined) {
-    return (
-      <Tooltip content={label} off={!!disabled}><Button type="button" variant="ghost" className={cn("w-auto shrink-0 px-1 text-muted-foreground", className)} aria-label={label} disabled={disabled} reason={reason} onClick={onClick}>
-        ×
-      </Button></Tooltip>
-    );
-  }
-  return (
-    <Tooltip content={label}><button type="button" className={cn("h-8 shrink-0 px-1 text-muted-foreground hover:text-foreground disabled:opacity-40", className)} aria-label={label} disabled={disabled} onClick={onClick}>
-      ×
-    </button></Tooltip>
-  );
+  // P64: the shared icon button (its name as tooltip and label; an off button's reason replaces the name).
+  return <IconButton label={label} icon={<X aria-hidden />} className={cn("shrink-0", className)} disabled={disabled} reason={reason} onClick={onClick} />;
 }
 
 /* ================================================================ selectors */

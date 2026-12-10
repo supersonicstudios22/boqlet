@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
 import { Button } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
 import { useLegalDocument, type LegalKind } from "@/features/legal/legal-documents";
 import { ReasonDialog } from "./reason-dialog";
 
@@ -19,14 +20,11 @@ import { ReasonDialog } from "./reason-dialog";
 export function LegalTexts() {
   const t = useTranslations("admin.settings.legal");
   return (
-    <section className="flex flex-col gap-6 border-t pt-6" data-testid="admin-legal">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-title">{t("title")}</h2>
-        <p className="text-muted-foreground">{t("intro")}</p>
-      </div>
+    <Panel title={t("title")} bodyClassName="flex flex-col gap-6" data-testid="admin-legal">
+      <p className="max-w-prose text-muted-foreground">{t("intro")}</p>
       <LegalText kind="terms" />
       <LegalText kind="privacy" />
-    </section>
+    </Panel>
   );
 }
 
@@ -59,7 +57,7 @@ function LegalText({ kind }: { kind: LegalKind }) {
       </p>
       <Textarea
         id={`legal-${kind}`}
-        className="min-h-48 rounded-md border bg-transparent p-3 font-mono text-ui"
+        className="min-h-48 rounded-[var(--radius)] border border-input bg-control px-2 py-1 font-mono text-ui outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
         value={text}
         maxLength={200_000}
         onChange={(e) => setDraft(e.target.value)}

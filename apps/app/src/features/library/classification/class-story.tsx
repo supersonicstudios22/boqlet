@@ -13,6 +13,7 @@
 import { useMemo, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { ClassificationMap, CodeList, CodeTarget, LineMatch } from "@ifc-boq/types";
+import { Panel } from "@/components/ui/panel";
 import { useStoryWords } from "../shared/story";
 import { useVocab } from "../shared/use-vocab";
 import { asList, coverage as coverageOf, sourceCode, type Cond, type LineKind, type Outcome, type Step } from "./model";
@@ -159,7 +160,8 @@ export function ClassStory({ codeList, map, table, kinds, ruleSetName, onJump }:
   };
   const unmappedCode = typeof unm === "object" ? unm.code : "";
   return (
-    <div className="prose-text flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-card p-3" data-testid="class-story">
+    // P64: a compact panel without a heading, dense text
+    <Panel data-testid="class-story" bodyClassName="flex flex-col gap-1.5 text-ui">
       <p>
         {t.rich("intro", {
           b: (c) => <b>{c}</b>,
@@ -171,7 +173,7 @@ export function ClassStory({ codeList, map, table, kinds, ruleSetName, onJump }:
         })}
       </p>
       <p className="text-muted-foreground">{t("order")}</p>
-      <ol className="list-decimal pl-6">
+      <ol className="list-decimal pl-5">
         {sources.map((s) => (
           <li key={s}>{step[s]}</li>
         ))}
@@ -189,6 +191,6 @@ export function ClassStory({ codeList, map, table, kinds, ruleSetName, onJump }:
           {t("coverage", { ruleSet: ruleSetName ?? t("chosenRuleSet"), total: kinds.length, sure: coverage.sure, some: coverage.some, none: coverage.none })}
         </p>
       )}
-    </div>
+    </Panel>
   );
 }

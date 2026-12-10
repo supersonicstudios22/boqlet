@@ -21,6 +21,7 @@ import { LoadingLines } from "@/components/loading";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Panel } from "@/components/ui/panel";
 import { useOrg } from "@/features/orgs/org-context";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { useHydrated } from "@/components/hydration";
@@ -47,8 +48,8 @@ export function SsoSettings() {
 function SsoSections({ manage }: { manage: boolean }) {
   const t = useTranslations("settings.sso");
   return (
-    <div className="flex max-w-3xl flex-col gap-10" data-testid="sso-settings">
-      <p className="text-muted-foreground">{t(manage ? "intro" : "readOnly")}</p>
+    <div className="flex max-w-3xl flex-col gap-4" data-testid="sso-settings">
+      <p className="max-w-prose text-muted-foreground">{t(manage ? "intro" : "readOnly")}</p>
       <DomainsSection manage={manage} />
       <ConnectionSection manage={manage} />
       <ScimSection manage={manage} />
@@ -60,7 +61,7 @@ function Copyable({ value, testId }: { value: string; testId?: string }) {
   const t = useTranslations("settings.sso");
   return (
     <span className="flex items-center gap-2">
-      <code className="break-all rounded bg-muted px-1.5 py-0.5" data-testid={testId}>{value}</code>
+      <code className="break-all rounded-[var(--radius)] bg-control px-1.5 py-0.5 font-mono text-data" data-testid={testId}>{value}</code>
       <Button
         type="button"
         variant="ghost"
@@ -92,9 +93,8 @@ function DomainsSection({ manage }: { manage: boolean }) {
     if (domain.trim()) addDomain.mutate(domain.trim(), { onSuccess: () => setDomain("") });
   };
   return (
-    <section className="flex flex-col gap-3" data-testid="sso-domains">
-      <h2 className="label-caps">{t("title")}</h2>
-      <p className="text-muted-foreground">{t("hint")}</p>
+    <Panel title={t("title")} bodyClassName="flex flex-col gap-3" data-testid="sso-domains">
+      <p className="max-w-prose text-muted-foreground">{t("hint")}</p>
       {domains.isError && <InlineError error={domains.error} onRetry={() => domains.refetch()} />}
       {domains.isPending && <LoadingLines />}
       {domains.data?.length === 0 && <p className="text-muted-foreground">{t("none")}</p>}
@@ -146,7 +146,7 @@ function DomainsSection({ manage }: { manage: boolean }) {
           </Button>
         </form>
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -161,9 +161,8 @@ function ConnectionSection({ manage }: { manage: boolean }) {
   if (connection.isError) return <InlineError error={connection.error} onRetry={() => connection.refetch()} />;
   if (connection.isPending) return <LoadingLines />;
   return (
-    <section className="flex flex-col gap-3" data-testid="sso-connection">
-      <h2 className="label-caps">{t("title")}</h2>
-      <p className="text-muted-foreground">{t("hint")}</p>
+    <Panel title={t("title")} bodyClassName="flex flex-col gap-3" data-testid="sso-connection">
+      <p className="max-w-prose text-muted-foreground">{t("hint")}</p>
       <p className="flex flex-wrap items-center gap-2">
         {t("redirectUri")}{" "}
         <Copyable value={connection.data?.redirectUri ?? `${origin}/sso/callback`}
@@ -183,7 +182,7 @@ function ConnectionSection({ manage }: { manage: boolean }) {
           onConfirm={() => deleteConnection.mutateAsync()}
         />
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -279,9 +278,8 @@ function ScimSection({ manage }: { manage: boolean }) {
   const baseUrl = created?.baseUrl ?? token.data?.baseUrl ?? `${origin}/api/v1/scim/v2`;
   const create = async () => setCreated(await createScimToken.mutateAsync());
   return (
-    <section className="flex flex-col gap-3" data-testid="sso-scim">
-      <h2 className="label-caps">{t("title")}</h2>
-      <p className="text-muted-foreground">{t("hint")}</p>
+    <Panel title={t("title")} bodyClassName="flex flex-col gap-3" data-testid="sso-scim">
+      <p className="max-w-prose text-muted-foreground">{t("hint")}</p>
       <p className="flex flex-wrap items-center gap-2">{t("baseUrl")} <Copyable value={baseUrl} testId="scim-base-url" /></p>
       {token.isError && <InlineError error={token.error} onRetry={() => token.refetch()} />}
       {token.isPending && <LoadingLines />}
@@ -330,6 +328,6 @@ function ScimSection({ manage }: { manage: boolean }) {
           )}
         </div>
       )}
-    </section>
+    </Panel>
   );
 }

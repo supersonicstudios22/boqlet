@@ -357,6 +357,7 @@
     }
   },
   "setup": {
+    "outline": "Odeljci podešavanja",
     "readOnly": "Ovi ulazni podaci ne mogu da se menjaju: radnu verziju aktivnog predmera menja samo rukovodilac projekta ili procenitelj.",
     "models": "Modeli",
     "use": "Koristi",

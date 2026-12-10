@@ -303,7 +303,8 @@
     "customFormula": "Custom formula (edit below)",
     "resultIn": "Result in {unit}",
     "resultInUses": "Result in {unit}. Uses: {uses}",
-    "itemUnit": "the item's unit"
+    "itemUnit": "the item's unit",
+    "outline": "Sections"
   },
   "setup": {
     "lastAnswer": "A choice keeps at least one answer.",

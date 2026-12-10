@@ -9,11 +9,16 @@
 import { Fragment, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { CodeList } from "@ifc-boq/types";
+import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { Panel } from "@/components/ui/panel";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { put, removeAt, replaceAt } from "../shared/doc";
-import { Check, Field, LazyText, Section, Select, StringList, Text, inputClass, linkButton, matches } from "../shared/fields";
+import { Check, Field, LazyText, Section, Select, StringList, Text, inputClass, matches } from "../shared/fields";
 import { CodeImport } from "./code-import";
+import { Fold } from "./fold";
 import { ItemTextBox } from "./item-text-box";
 import type { PreviewLine } from "./item-text";
 import { newCode, pageOf, PAGE_SIZE, renameCode, treeOrder } from "./model";
@@ -70,7 +75,7 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-muted-foreground">{t("hint", { hasSep: sep ? "yes" : "no", sep: sep ?? "" })}</p>
+      <p className="max-w-prose text-muted-foreground">{t("hint", { hasSep: sep ? "yes" : "no", sep: sep ?? "" })}</p>
       <AboutList list={list} onChange={onChange} onRenameId={onRenameId} />
       <div className="flex flex-wrap items-center gap-2">
         <input
@@ -92,50 +97,54 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
           {t("import")}
         </Button>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-ui" data-testid="code-table">
-          <thead>
-            <tr className="label-caps border-b border-border text-left text-muted-foreground">
-              <th className="w-[35%] py-1 pr-2 font-medium">{t("headCode")}</th>
-              <th className="py-1 pr-2 font-medium">{t("headTitle")}</th>
-              <th className="w-24 py-1 pr-2 font-medium">{t("headUnit")}</th>
-              <th className="w-[20%] py-1 pr-2 font-medium">{t("headUsage")}</th>
-              <th className="w-28 py-1 font-medium">
+      {/* P64: the codes are a table in a flush panel; each code's item text is the row under it */}
+      <Panel flush>
+        <Table data-testid="code-table">
+          <TableHeader>
+            <TableRow className="technical:hover:bg-transparent">
+              <TableHead className="w-[35%] px-3">{t("headCode")}</TableHead>
+              <TableHead>{t("headTitle")}</TableHead>
+              <TableHead className="w-24">{t("headUnit")}</TableHead>
+              <TableHead className="w-[20%]">{t("headUsage")}</TableHead>
+              <TableHead className="w-28 pr-3">
                 <span className="sr-only">{t("headActions")}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {rows.map(({ c, i, depth }) => {
               const line = samples?.get(c.code);
               return (
                 <Fragment key={i}>
-                  <tr className={cn("align-top", depth === 0 && "font-semibold")} data-testid="code-row" data-code={c.code}>
-                    <td className="py-1 pr-2">
+                  <TableRow className={cn("border-b-0 align-top technical:hover:bg-transparent", depth === 0 && "font-semibold text-foreground-strong")} data-testid="code-row" data-code={c.code}>
+                    <TableCell className="px-3 pb-0.5 align-top">
                       <div style={{ paddingLeft: depth * 18 }}>
                         <LazyText mono value={c.code} aria-label={t("codeLabel")} onCommit={(v) => v.trim() && setCodes(renameCode(codes, i, v.trim()))} />
                       </div>
-                    </td>
-                    <td className="py-1 pr-2">
+                    </TableCell>
+                    <TableCell className="pb-0.5 align-top whitespace-normal">
                       <LazyText value={c.title} aria-label={t("titleLabel", { code: c.code })} onCommit={(v) => setCodes(replaceAt(codes, i, { ...c, title: v }))} />
-                    </td>
-                    <td className="py-1 pr-2 font-normal">
+                    </TableCell>
+                    <TableCell className="pb-0.5 align-top font-normal">
                       {/* the unit a client's item states (review E-21); the engine's line keeps its rule's unit */}
                       <Select value={c.unit} options={UNIT_CHOICES} labels={unitLabel} empty={t("noUnit")} aria-label={t("unitLabel", { code: c.code })}
                         onChange={(v) => setCodes(replaceAt(codes, i, put(c, "unit", v)))} data-testid="code-unit" />
-                    </td>
-                    <td className="py-1.5 pr-2 font-normal break-words">{usage[c.code]?.join(t("comma")) ?? <span className="text-muted-foreground">—</span>}</td>
-                    <td className="py-1.5 font-normal whitespace-nowrap">
-                      <button type="button" className={linkButton} onClick={() => add(c.code)}>
-                        {t("addChild")}
-                      </button>
-                      <button type="button" className="ml-3 text-muted-foreground hover:text-foreground" aria-label={t("delete", { code: c.code })} onClick={() => setCodes(removeAt(codes, i))}>
-                        ×
-                      </button>
-                    </td>
-                  </tr>
-                  <tr className="border-b border-border">
-                    <td colSpan={5} className="pt-0.5 pb-2">
+                    </TableCell>
+                    <TableCell className="pb-0.5 align-top font-normal break-words whitespace-normal">
+                      <span className="flex min-h-control items-center">{usage[c.code]?.join(t("comma")) ?? <span className="text-muted-foreground">—</span>}</span>
+                    </TableCell>
+                    <TableCell className="pr-3 pb-0.5 align-top font-normal">
+                      <span className="flex items-center gap-1">
+                        <Button type="button" variant="ghost" onClick={() => add(c.code)}>
+                          <Plus data-icon="inline-start" />
+                          {t("addChild")}
+                        </Button>
+                        <IconButton label={t("delete", { code: c.code })} icon={<X />} onClick={() => setCodes(removeAt(codes, i))} />
+                      </span>
+                    </TableCell>
+                  </TableRow>
+                  <TableRow className="technical:hover:bg-transparent">
+                    <TableCell colSpan={5} className="px-3 pt-0.5 pb-2 whitespace-normal">
                       <div style={{ paddingLeft: depth * 18 }}>
                         <ItemTextBox
                           code={c.code}
@@ -146,15 +155,15 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
                           sample={line && { line, item: itemLabel(line.ruleId) }}
                         />
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 </Fragment>
               );
             })}
-          </tbody>
-        </table>
-        {shown.length === 0 && <p className="py-2 text-muted-foreground">{codes.length ? t("noMatch") : t("empty")}</p>}
-      </div>
+          </TableBody>
+        </Table>
+        {shown.length === 0 && <p className="px-3 py-2 text-muted-foreground">{codes.length ? t("noMatch") : t("empty")}</p>}
+      </Panel>
       {shown.length > PAGE_SIZE && (
         <div className="flex items-center gap-3" data-testid="code-pages">
           <NavLink onClick={() => setPage(current - 1)} aria-disabled={current === 0} data-testid="code-page-prev">
@@ -187,12 +196,7 @@ function AboutList({ list: cl, onChange: setCl, onRenameId }: { list: CodeList; 
     .filter(Boolean)
     .join(" · ");
   return (
-    <details className="rounded-[var(--radius)] border border-border p-3" data-testid="about-list">
-      <summary className="cursor-pointer">
-        <span className="font-semibold">{t("title")}</span>
-        <span className="ml-2 text-muted-foreground">{summary}</span>
-      </summary>
-      <div className="mt-3 flex flex-col gap-4">
+    <Fold summary={t("title")} extra={summary} data-testid="about-list">
         <Section title={t("theList")}>
           <Field label={t("name")}>
             <Text value={cl.name} onChange={(v) => setCl({ ...cl, name: v ?? "" })} optional={false} />
@@ -240,13 +244,13 @@ function AboutList({ list: cl, onChange: setCl, onRenameId }: { list: CodeList; 
             </>
           ) : (
             <Field label={t("licenceName")} group>
-              <button type="button" className={cn(linkButton, "self-start")} onClick={() => setCl({ ...cl, licence: { name: t("internal"), redistributable: false } })}>
+              <Button type="button" variant="outline" className="self-start" onClick={() => setCl({ ...cl, licence: { name: t("internal"), redistributable: false } })}>
+                <Plus data-icon="inline-start" />
                 {t("addLicence")}
-              </button>
+              </Button>
             </Field>
           )}
         </Section>
-      </div>
-    </details>
+    </Fold>
   );
 }

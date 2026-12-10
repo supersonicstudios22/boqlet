@@ -15,6 +15,7 @@ import { EXPORT_FORMATS, saveFile, useExportRun, type ExportChoice, type ExportF
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
+import { EmptyState, Panel } from "@/components/ui/panel";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { GROUP_RULE, GROUP_STOREY } from "@/features/boq-sheet/model";
 import { EditsImport } from "./edits-import";
@@ -71,15 +72,15 @@ export function ExportsTab({ boq }: { boq: Boq }) {
   };
 
   return (
-    <div className="flex flex-col gap-8" data-testid="exports-tab">
+    // P64: each version's exports as a panel; the working version's export options as one row in its panel.
+    <div className="flex flex-col gap-3" data-testid="exports-tab">
       {working && (
-        <section className="flex flex-col gap-3">
-          <h3 className="label-caps">{t("working", { label: working.label })}</h3>
-          <p className="text-muted-foreground">{t("workingHint")}</p>
-          <div className="flex flex-wrap items-end gap-3">
+        <Panel title={t("working", { label: working.label })} bodyClassName="flex flex-col gap-2">
+          <p className="max-w-prose text-muted-foreground">{t("workingHint")}</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {/* As the sheet: a BoQ without a classification reads by storey, and the built-in groupings are always a choice (QA BUG-050). */}
-            <label className="flex flex-col gap-1">
-              <span className="label-caps text-muted-foreground">{t("groupBy")}</span>
+            <label className="flex items-center gap-2">
+              <span className="text-muted-foreground">{t("groupBy")}</span>
               <NativeSelect value={groupBy ?? ""} onChange={(e) => setGroupBy(e.target.value || null)} data-testid="exports-group-by">
                 {systems.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -91,8 +92,8 @@ export function ExportsTab({ boq }: { boq: Boq }) {
                 <option value="">{ts("noGrouping")}</option>
               </NativeSelect>
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="label-caps text-muted-foreground">{t("format")}</span>
+            <label className="flex items-center gap-2">
+              <span className="text-muted-foreground">{t("format")}</span>
               <NativeSelect value={format} onChange={(e) => setFormat(e.target.value as ExportFormat)} data-testid="exports-format">
                 {EXPORT_FORMATS.map((f) => (
                   <option key={f} value={f}>
@@ -102,8 +103,8 @@ export function ExportsTab({ boq }: { boq: Boq }) {
               </NativeSelect>
             </label>
             {(format === "xlsx" || format === "pdf") && (
-            <label className="flex flex-col gap-1">
-              <span className="label-caps text-muted-foreground">{t("profile")}</span>
+            <label className="flex items-center gap-2">
+              <span className="text-muted-foreground">{t("profile")}</span>
               <NativeSelect value={choice} onChange={(e) => setChoice(e.target.value as ExportChoice)} data-testid="exports-profile">
                 {(["working", "issue", "issueCalculation"] as const).map((c) => (
                   <option key={c} value={c}>
@@ -113,13 +114,13 @@ export function ExportsTab({ boq }: { boq: Boq }) {
               </NativeSelect>
             </label>
             )}
-            <Button variant="outline" onClick={exportExcel} disabled={!run || exporting.isPending} data-testid="exports-new">
+            <Button onClick={exportExcel} disabled={!run || exporting.isPending} data-testid="exports-new">
               <Download aria-hidden />
               {format === "xlsx" ? t("excel") : t("exportFormat")}
             </Button>
           </div>
-          {format !== "xlsx" && <p className="text-muted-foreground">{t(`formatHints.${format}`)}</p>}
-        </section>
+          {format !== "xlsx" && <p className="max-w-prose text-muted-foreground">{t(`formatHints.${format}`)}</p>}
+        </Panel>
       )}
       {working && working.permissions.editLines && working.currentRun && <EditsImport boq={boq} />}
       {revisions.isError && <InlineError error={revisions.error} onRetry={() => revisions.refetch()} />}
@@ -131,18 +132,25 @@ export function ExportsTab({ boq }: { boq: Boq }) {
           return <InlineError key={r.id} error={filesQuery.error} onRetry={() => filesQuery.refetch()} />;
         if (r.status !== "issued" && files.length === 0) return null;
         return (
-          <section key={r.id} className="flex flex-col gap-3" data-testid="exports-revision" data-label={r.label} data-status={r.status}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="label-caps">{r.status === "issued" ? t("saved", { label: r.label }) : t("workingFiles", { label: r.label })}</h3>
-              {r.status === "issued" && r.currentRun && (
+          <Panel
+            key={r.id}
+            flush
+            title={r.status === "issued" ? t("saved", { label: r.label }) : t("workingFiles", { label: r.label })}
+            end={
+              r.status === "issued" &&
+              r.currentRun && (
                 <Button variant="ghost" size="sm" onClick={() => exportSaved(r.id, r.currentRun!)} disabled={exporting.isPending} data-testid="exports-saved-working">
                   <Download aria-hidden />
                   {t("savedWorking")}
                 </Button>
-              )}
-            </div>
+              )
+            }
+            data-testid="exports-revision"
+            data-label={r.label}
+            data-status={r.status}
+          >
             {files.length === 0 ? (
-              <p className="text-muted-foreground">{t("none")}</p>
+              <EmptyState>{t("none")}</EmptyState>
             ) : (
               <Table>
                 <TableHeader>
@@ -174,7 +182,7 @@ export function ExportsTab({ boq }: { boq: Boq }) {
                 </TableBody>
               </Table>
             )}
-          </section>
+          </Panel>
         );
       })}
       {download.error ? (

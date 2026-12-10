@@ -5,10 +5,11 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { api } from "@/api/client";
 import { usePresetCatalogue, type RevisionInputs } from "@/api/hooks/boqs";
-import { OrderedPresets, RuleSetSection } from "@/features/boqs/setup-tab";
+import { EmbeddedSections, OrderedPresets, RuleSetSection } from "@/features/boqs/setup-tab";
 import { NewerPresets } from "@/features/library/newer-presets";
 import { hasExamples, ShowExamples } from "@/features/library/shared/examples";
 import { useErrorMessage } from "@/components/errors/use-error-message";
+import { PanelHeading } from "@/components/ui/panel";
 import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
 import { useRefreshProject } from "@/features/projects/use-refresh-project";
@@ -50,38 +51,41 @@ export function ProjectDefaults() {
     });
   const asInputs = { ...ids, models: [], ruleSetVersionId: ids.ruleSetVersionId ?? "" } as RevisionInputs;
   return (
-    <section className="flex flex-col gap-6" data-testid="project-defaults" aria-busy={save.isPending}>
-      <div className="flex flex-col gap-1">
-        <h2 className="label-caps">{t("defaults")}</h2>
-        <p className="prose-text text-muted-foreground">{t("defaultsHint")}</p>
+    // P64: a panel of the settings page; the hint is one muted paragraph at the top of its body.
+    <section className="border border-border bg-panel" data-testid="project-defaults" aria-busy={save.isPending}>
+      <PanelHeading>{t("defaults")}</PanelHeading>
+      <div className="flex flex-col gap-4 px-3 py-3">
+        <p className="max-w-prose text-muted-foreground">{t("defaultsHint")}</p>
+        <NewerPresets list={project.defaultPresets} ids={ids} editable={editable} pending={save.isPending} onUse={(patch) => save.mutate(patch as Partial<typeof ids>)} testId="project-default-newer" />
+        {save.error ? (
+          <p role="alert" className="text-error">
+            {message(save.error)}
+          </p>
+        ) : null}
+        {editable && hasExamples(catalogue.list) && <ShowExamples checked={catalogue.showExamples} onChange={catalogue.setShowExamples} />}
+        <EmbeddedSections>
+        <RuleSetSection inputs={asInputs} catalogue={catalogue} editable={editable} onChange={change} />
+        <OrderedPresets
+          kind="classification"
+          title={ts("classifications")}
+          hint={ts("classificationsHint")}
+          chosen={ids.classificationVersionIds}
+          catalogue={catalogue}
+          editable={editable}
+          onChange={(next) => change({ classificationVersionIds: next })}
+        />
+        <OrderedPresets
+          kind="dictionary"
+          title={ts("dictionaries")}
+          hint={ts("dictionariesHint")}
+          chosen={ids.dictionaryVersionIds}
+          catalogue={catalogue}
+          editable={editable}
+          onChange={(next) => change({ dictionaryVersionIds: next })}
+          fixedLast={catalogue.list.find((p) => p.kind === "dictionary" && p.layer === "project")}
+        />
+        </EmbeddedSections>
       </div>
-      <NewerPresets list={project.defaultPresets} ids={ids} editable={editable} pending={save.isPending} onUse={(patch) => save.mutate(patch as Partial<typeof ids>)} testId="project-default-newer" />
-      {save.error ? (
-        <p role="alert" className="text-error">
-          {message(save.error)}
-        </p>
-      ) : null}
-      {editable && hasExamples(catalogue.list) && <ShowExamples checked={catalogue.showExamples} onChange={catalogue.setShowExamples} />}
-      <RuleSetSection inputs={asInputs} catalogue={catalogue} editable={editable} onChange={change} />
-      <OrderedPresets
-        kind="classification"
-        title={ts("classifications")}
-        hint={ts("classificationsHint")}
-        chosen={ids.classificationVersionIds}
-        catalogue={catalogue}
-        editable={editable}
-        onChange={(next) => change({ classificationVersionIds: next })}
-      />
-      <OrderedPresets
-        kind="dictionary"
-        title={ts("dictionaries")}
-        hint={ts("dictionariesHint")}
-        chosen={ids.dictionaryVersionIds}
-        catalogue={catalogue}
-        editable={editable}
-        onChange={(next) => change({ dictionaryVersionIds: next })}
-        fixedLast={catalogue.list.find((p) => p.kind === "dictionary" && p.layer === "project")}
-      />
     </section>
   );
 }

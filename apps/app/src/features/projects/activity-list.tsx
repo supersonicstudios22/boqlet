@@ -9,6 +9,7 @@ import { VirtualRows } from "@/components/virtual-rows";
 import { useOrgScope } from "@/features/orgs/org-context";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { Tooltip } from "@/components/ui/tooltip";
+import { EmptyState } from "@/components/ui/panel";
 
 /**
  * A question's subject from its id (review C-51): "name:material:Beton" → "Beton";
@@ -48,7 +49,9 @@ export function ActivityList({ projectId, limit }: { projectId: string; limit?: 
   const audit = useProjectAudit(projectId);
   if (audit.isError) {
     return (
-      <InlineError error={audit.error} onRetry={() => audit.refetch()} />
+      <div className="px-3 py-3">
+        <InlineError error={audit.error} onRetry={() => audit.refetch()} />
+      </div>
     );
   }
   // Audit codes contain dots (`project.created`); catalogue keys can't, so they use underscores.
@@ -57,11 +60,11 @@ export function ActivityList({ projectId, limit }: { projectId: string; limit?: 
     return t.has(key) ? t(key) : t("unknownAction");
   };
   const items = (audit.data?.items ?? []).slice(0, limit);
-  if (audit.data && items.length === 0) return <p className="text-muted-foreground">{t("empty")}</p>;
+  if (audit.data && items.length === 0) return <EmptyState>{t("empty")}</EmptyState>;
   const row = (e: (typeof items)[number]) => (
         // BUG-096: below `sm` the time and the actor share a line and the action takes the next one whole; from
         // `sm` up it is one line of three columns.
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 border-b border-border py-2 sm:flex-nowrap" data-testid="activity-row">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 border-b border-divider px-3 py-1.5 sm:flex-nowrap" data-testid="activity-row">
           {/* Review C-51: relative, with the exact time on hover and focus; never wrapped. */}
           <Tooltip content={format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })}>
             <time dateTime={e.at} className="w-32 shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">
@@ -85,7 +88,7 @@ export function ActivityList({ projectId, limit }: { projectId: string; limit?: 
   // Review C-57: the Activity page's full list is virtual; the overview's ten stay a plain list.
   if (!limit) return <VirtualRows testId="activity-list" items={items} rowKey={(e) => e.id} renderRow={row} estimate={40} />;
   return (
-    <ul className="flex flex-col" data-testid="activity-list">
+    <ul className="flex flex-col [&>li:last-child>div]:border-b-0" data-testid="activity-list">
       {items.map((e) => (
         <li key={e.id}>{row(e)}</li>
       ))}

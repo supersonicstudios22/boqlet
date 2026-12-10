@@ -14,6 +14,8 @@ import type { Draft, SaveStatus } from "./shared/use-draft";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { ReadOnlyRegion } from "@/components/read-only";
+import { StatusEnd } from "@/components/shell/page-chrome";
+import { cn } from "@/lib/utils";
 
 /** What every kind's editor gets (F10 §3). */
 export interface EditorProps<D = unknown> {
@@ -58,16 +60,19 @@ export function PresetEditor({ preset, draft, editable, question }: { preset: Pr
   if (draft.loadError) return <InlineError error={draft.loadError} onRetry={draft.retryLoad} />;
   if (draft.doc === undefined) return loading();
   return (
-    <div className="flex flex-col gap-4" data-testid="preset-editor" data-status={draft.status}>
+    <div className="flex min-w-0 flex-col gap-3" data-testid="preset-editor" data-status={draft.status}>
+      {/* P64: the save state is the page's status, at the right of the status bar. */}
       {editable && (
-        <p className="text-muted-foreground" role="status" data-testid="save-status">
-          {statusText(t, draft.status)}
-          {draft.status === "error" && draft.error ? ` ${message(draft.error)}` : null}
-        </p>
+        <StatusEnd>
+          <p className={cn("truncate", draft.status === "error" || draft.status === "conflict" ? "text-error" : "text-muted-foreground")} role="status" data-testid="save-status">
+            {statusText(t, draft.status)}
+            {draft.status === "error" && draft.error ? ` ${message(draft.error)}` : null}
+          </p>
+        </StatusEnd>
       )}
       {draft.problems.length > 0 && (
-        <div className="flex flex-col gap-1 rounded-[var(--radius)] border border-error p-3" role="status" data-testid="draft-problems">
-          <p className="label-caps text-error">{t("problems", { n: draft.problems.length })}</p>
+        <div className="flex flex-col gap-1 border border-border bg-panel px-3 py-2 shadow-[inset_2px_0_0_var(--status-error)]" role="status" data-testid="draft-problems">
+          <p className="font-medium text-error">{t("problems", { n: draft.problems.length })}</p>
           <ul className="list-disc pl-5">
             {draft.problems.map((problem, i) => (
               <li key={i}>{problem}</li>

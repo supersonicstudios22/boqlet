@@ -14,6 +14,7 @@ import { Poster } from "@/components/poster";
 import { Wordmark } from "@/components/shell/wordmark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/native-select";
 import { useHydrated } from "@/components/hydration";
 import { CountryPicker, CurrencyPicker } from "@/features/orgs/code-pickers";
 import { InviteStep } from "@/features/orgs/invite-step";
@@ -167,15 +168,10 @@ export default function OnboardingPage() {
             <CountryPicker id="org-country" value={country} onChange={setCountry} optional data-testid="org-country" />
           </Field>
           <Field id="org-units" label={t("units")} hint={metricOnly}>
-            <select
-              id="org-units"
-              className="h-8 rounded-[var(--radius)] border border-input bg-transparent px-2"
-              value={unitSystem}
-              onChange={(e) => setUnitSystem(e.target.value as "metric" | "imperial")}
-            >
+            <NativeSelect id="org-units" value={unitSystem} onChange={(e) => setUnitSystem(e.target.value as "metric" | "imperial")}>
               <option value="metric">{t("metric")}</option>
               <option value="imperial">{t("imperial")}</option>
-            </select>
+            </NativeSelect>
           </Field>
         </div>
         {otherError && (

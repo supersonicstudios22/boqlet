@@ -7,9 +7,18 @@ import { api } from "@/api/client";
 import { useJobProgress } from "@/api/hooks/models";
 import { DimensionRule } from "@/components/dimension-rule";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { StatusTag, type StatusKind } from "@/components/ui/status-tag";
 import { useOptionalProjectScope } from "@/features/projects/project-context";
 import { idempotencyHeaders, scopeAfter } from "@/api/idempotency";
+
+/** A version's state as a status tag (P64: one look per meaning): in progress is working, a failure an error, ready quiet. */
+const TAG_KIND: Partial<Record<Schemas["ModelVersion"]["status"], StatusKind>> = {
+  awaiting_upload: "attention",
+  queued: "working",
+  processing: "working",
+  failed: "error",
+  ready: "quiet",
+};
 
 /** Failures a new attempt can't fix: the file itself is wrong. */
 const FINAL = new Set(["not_ifc", "archive_entries", "unsupported_schema"]);
@@ -63,16 +72,11 @@ export function VersionStatus({ version, detailed = false, tag = true }: { versi
   const stage = progress.data?.stage;
   const code = version.error?.code;
   return (
-    <div className="flex flex-col gap-2" data-testid={`version-status-${version.id}`} data-status={version.status}>
+    <div className="flex flex-col gap-1.5" data-testid={`version-status-${version.id}`} data-status={version.status}>
       {tag && (
-        <span
-          className={cn(
-            "label-caps self-start rounded-[var(--radius)] border px-1",
-            version.status === "failed" ? "border-[var(--status-error)] text-error" : "border-border",
-          )}
-        >
+        <StatusTag kind={TAG_KIND[version.status] ?? "quiet"} className="self-start">
           {t(version.status)}
-        </span>
+        </StatusTag>
       )}
       {busy && detailed && (
         <DimensionRule

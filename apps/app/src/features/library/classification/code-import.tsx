@@ -14,8 +14,9 @@ import { api } from "@/api/client";
 import { isApiError } from "@/api/errors";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
 import { cn } from "@/lib/utils";
-import { Field, Select, inputClass, linkButton } from "../shared/fields";
+import { Field, Select, inputClass } from "../shared/fields";
 import { mergeCodes } from "./model";
 
 type Sheet = Schemas["TableReadResponse"]["sheets"][number];
@@ -174,14 +175,14 @@ export function CodeImport({ list, onImport, onCancel }: { list: CodeList; onImp
 
   if (!sheet)
     return (
-      <div className="flex flex-col gap-3" data-testid="code-import-panel">
-        <h3 className="text-base font-semibold">{t("title")}</h3>
-        <p className="text-muted-foreground">{t("hint")}</p>
+      // P64: the import is a panel with its title; the drop zone and Cancel in its body
+      <Panel title={t("title")} data-testid="code-import-panel" bodyClassName="flex flex-col gap-3">
+        <p className="max-w-prose text-muted-foreground">{t("hint")}</p>
         <div
           role="button"
           tabIndex={0}
           aria-busy={busy}
-          className="flex cursor-pointer flex-col items-center gap-1 rounded-[var(--radius)] border border-dashed border-input p-8 text-center hover:bg-muted"
+          className="flex cursor-pointer flex-col items-center gap-1 rounded-[var(--radius)] border border-dashed border-border-strong bg-control p-8 text-center hover:bg-hover"
           onClick={() => file.current?.click()}
           onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && file.current?.click()}
           onDragOver={(e) => e.preventDefault()}
@@ -190,21 +191,20 @@ export function CodeImport({ list, onImport, onCancel }: { list: CodeList; onImp
             void read(e.dataTransfer.files[0]);
           }}
         >
-          <strong>{busy ? t("reading") : t("drop")}</strong>
+          <strong className="font-medium text-foreground-strong">{busy ? t("reading") : t("drop")}</strong>
           <span className="text-muted-foreground">{t("orClick")}</span>
         </div>
         {fileInput}
         {errorLine}
-        <button type="button" className={cn(linkButton, "self-start")} onClick={onCancel}>
+        <Button type="button" variant="ghost" className="self-start" onClick={onCancel}>
           {t("cancel")}
-        </button>
-      </div>
+        </Button>
+      </Panel>
     );
 
   const preview = sheet.rows.slice(headerRow, headerRow + PREVIEW_ROWS);
   return (
-    <div className="flex flex-col gap-4" data-testid="code-import-panel">
-      <h3 className="text-base font-semibold">{t.rich("titleFile", { name: fileName ?? "", mono: (c) => <span className="font-mono">{c}</span> })}</h3>
+    <Panel title={t.rich("titleFile", { name: fileName ?? "", mono: (c) => <span className="font-mono normal-case">{c}</span> })} data-testid="code-import-panel" bodyClassName="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {sheets.length > 1 && (
           <Field label={t("sheet")}>
@@ -260,16 +260,16 @@ export function CodeImport({ list, onImport, onCancel }: { list: CodeList; onImp
       </div>
 
       <div className="flex flex-col gap-1">
-        <div className="overflow-x-auto rounded-[var(--radius)] border border-border">
+        <div className="overflow-x-auto border border-border bg-control">
           <table className="w-full text-ui">
             <thead>
               <tr className="border-b border-border">
                 {cols.map((i) => {
                   const role = roleOf(i);
                   return (
-                    <th key={i} className={cn("label-caps px-2 py-1 text-left font-medium whitespace-nowrap text-muted-foreground", role && "bg-selection text-foreground")}>
+                    <th key={i} className={cn("label-caps h-row px-2 text-left font-medium whitespace-nowrap text-muted-foreground", role && "bg-accent-tint text-accent-text")}>
                       {letter(i)}
-                      {role && <span className="ml-2 rounded-[var(--radius)] border border-link px-1 text-link">{t(`roles.${role}`)}</span>}
+                      {role && <span className="ml-2 rounded-[var(--radius)] border border-accent-text px-1 text-accent-text">{t(`roles.${role}`)}</span>}
                     </th>
                   );
                 })}
@@ -277,9 +277,9 @@ export function CodeImport({ list, onImport, onCancel }: { list: CodeList; onImp
             </thead>
             <tbody>
               {preview.map((r, n) => (
-                <tr key={n} className={cn("border-b border-border last:border-0", n === 0 && "font-semibold")}>
+                <tr key={n} className={cn("border-b border-divider last:border-0", n === 0 && "font-semibold text-foreground-strong")}>
                   {cols.map((i) => (
-                    <td key={i} className={cn("max-w-64 truncate px-2 py-1", roleOf(i) && "bg-selection")}>
+                    <td key={i} className={cn("max-w-64 truncate px-2 py-1", roleOf(i) && "bg-accent-tint")}>
                       {r[i]}
                     </td>
                   ))}
@@ -293,19 +293,19 @@ export function CodeImport({ list, onImport, onCancel }: { list: CodeList; onImp
 
       {errorLine}
       {result && (
-        <div className="flex flex-col gap-2 border-t border-border pt-3" data-testid="code-import-result">
+        <div className="flex flex-col gap-2 border-t border-divider pt-3" data-testid="code-import-result">
           <p>{t.rich("stats", { codes: result.stats.codes, top: result.stats.top, levels: result.stats.levels, b: (c) => <b>{c}</b> })}</p>
           {result.problems.length > 0 && (
-            <ul className="list-disc rounded-[var(--radius)] border-l-2 border-attention py-1 pl-6" data-testid="code-import-problems">
+            <ul className="list-disc border-l-2 border-warning py-1 pl-6" data-testid="code-import-problems">
               {result.problems.map((p, i) => (
                 <li key={i}>{p}</li>
               ))}
             </ul>
           )}
-          <div className="flex max-h-80 flex-col overflow-auto rounded-[var(--radius)] border border-border p-2">
+          <div className="flex max-h-80 flex-col overflow-auto border border-border bg-control px-3 py-2">
             {result.codes.slice(0, PREVIEW_CODES).map((c) => (
-              <div key={c.code} style={{ paddingLeft: (c.level ?? 0) * 18 }} className={cn(!c.level && "font-semibold")}>
-                <span className="mr-2 font-mono">{c.code}</span>
+              <div key={c.code} style={{ paddingLeft: (c.level ?? 0) * 18 }} className={cn(!c.level && "font-semibold text-foreground-strong")}>
+                <span className="mr-2 font-mono text-data">{c.code}</span>
                 {c.title || <span className="text-muted-foreground">{t("noTitle")}</span>}
                 {c.unit && <span className="ml-2 text-muted-foreground">{c.unit}</span>}
               </div>
@@ -337,11 +337,11 @@ export function CodeImport({ list, onImport, onCancel }: { list: CodeList; onImp
         >
           {t("another")}
         </Button>
-        <button type="button" className={linkButton} onClick={onCancel}>
+        <Button type="button" variant="ghost" onClick={onCancel}>
           {t("cancel")}
-        </button>
+        </Button>
         {busy && <span className="text-muted-foreground">{t("working")}</span>}
       </div>
-    </div>
+    </Panel>
   );
 }

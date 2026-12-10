@@ -2,6 +2,8 @@
   "noRun": "Obračunajte predmer da biste videli njegova pitanja.",
   "none": "U trenutnom obračunu nema pitanja.",
   "summary": "Pitanja ({unanswered, plural, =0 {sva su odgovorena} one {# bez odgovora} few {# bez odgovora} other {# bez odgovora}} · blokirajuća: {blocking})",
+  "toolbar": "Filteri pitanja",
+  "listHeading": "{count, plural, one {# pitanje} few {# pitanja} other {# pitanja}}",
   "nothingShown": "Nijedno pitanje ne odgovara ovim filterima.",
   "regenerate": "Obračunaj ponovo ({count, plural, one {# novi odgovor} few {# nova odgovora} other {# novih odgovora}})",
   "toProjectDictionary": "Odgovore o nazivima dodaj i u rečnik projekta",

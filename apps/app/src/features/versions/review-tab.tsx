@@ -11,6 +11,7 @@ import { useReviewComment } from "@/api/hooks/versions";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
+import { Panel, PanelHeading } from "@/components/ui/panel";
 import { ChangesTab } from "@/features/changes/changes-tab";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { LIMITS } from "@/lib/limits";
@@ -41,17 +42,17 @@ export function ReviewTab({ boq, runs, base }: { boq: Boq; runs: Run[] | undefin
   const edited = overrides.data ?? [];
 
   return (
-    <div className="flex flex-col gap-8" data-testid="review-tab">
-      <p className="text-muted-foreground" data-testid="review-summary">
+    // P64: the summary as one muted line, then comments, edits and the changes as panels.
+    <div className="flex flex-col gap-3" data-testid="review-tab">
+      <p className="max-w-prose text-muted-foreground" data-testid="review-summary">
         {t("summary", { questions: run?.stats?.blockingQuestions ?? 0, edits: edited.length, manual: manual.data?.length ?? 0, warnings: run?.stats?.warnings ?? 0 })}
       </p>
 
-      <section className="flex flex-col gap-3" data-testid="review-comments">
-        <h3 className="label-caps">{t("comments")}</h3>
+      <Panel title={t("comments")} bodyClassName="flex flex-col gap-3" data-testid="review-comments">
         {comments.length === 0 && <p className="text-muted-foreground">{t("noComments")}</p>}
         <ul className="flex flex-col gap-2">
           {comments.map((c) => (
-            <li key={c.id} className="flex flex-col border-l-2 border-border pl-3" data-testid="review-comment" data-line={c.lineKey ?? ""} data-outcome={c.outcome ?? ""}>
+            <li key={c.id} className="flex flex-col pl-3 shadow-[inset_2px_0_0_var(--border-strong)]" data-testid="review-comment" data-line={c.lineKey ?? ""} data-outcome={c.outcome ?? ""}>
               <span className="text-muted-foreground">
                 {c.by.name} · {relative(c.at)}
                 {c.outcome ? ` · ${t(`outcome.${c.outcome}`)}` : ""}
@@ -71,7 +72,7 @@ export function ReviewTab({ boq, runs, base }: { boq: Boq; runs: Run[] | undefin
             }}
           >
             <label className="flex flex-col gap-1">
-              <span className="label-caps text-muted-foreground">{t("line")}</span>
+              <span className="text-muted-foreground">{t("line")}</span>
               <NativeSelect value={lineKey} onChange={(e) => setLineKey(e.target.value)} data-testid="review-comment-line">
                 <option value="">{t("overall")}</option>
                 {(lines.data ?? []).map((l) => (
@@ -88,7 +89,7 @@ export function ReviewTab({ boq, runs, base }: { boq: Boq; runs: Run[] | undefin
               rows={2}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-[var(--radius)] border border-input bg-control px-2 py-1 text-ui outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
               data-testid="review-comment-text"
             />
             {/* Secondary: the screen's one primary is the review's next step (P55, C-53; QA BUG-104). */}
@@ -102,10 +103,9 @@ export function ReviewTab({ boq, runs, base }: { boq: Boq; runs: Run[] | undefin
             ) : null}
           </form>
         )}
-      </section>
+      </Panel>
 
-      <section className="flex flex-col gap-2" data-testid="review-edits">
-        <h3 className="label-caps">{t("edits")}</h3>
+      <Panel title={t("edits")} data-testid="review-edits">
         {edited.length === 0 ? (
           <p className="text-muted-foreground">{t("noEdits")}</p>
         ) : (
@@ -121,10 +121,12 @@ export function ReviewTab({ boq, runs, base }: { boq: Boq; runs: Run[] | undefin
             ))}
           </ul>
         )}
-      </section>
+      </Panel>
 
-      <section className="flex flex-col gap-3">
-        <h3 className="label-caps">{t("changes")}</h3>
+      <section className="flex flex-col gap-2" aria-labelledby="review-changes-heading">
+        <PanelHeading id="review-changes-heading" className="border border-border bg-panel">
+          {t("changes")}
+        </PanelHeading>
         <ChangesTab boq={boq} runs={runs} base={base} />
       </section>
     </div>

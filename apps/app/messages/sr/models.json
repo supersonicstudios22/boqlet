@@ -19,16 +19,22 @@
     "attemptFailed": "v{number} nije uspela — {reason}",
     "upload": "Otpremi IFC",
     "uploadNew": "Otpremi novu verziju",
-    "nameNeeded": "Unesite naziv modela da biste ga dodali."
+    "nameNeeded": "Unesite naziv modela da biste ga dodali.",
+    "heading": "Modeli",
+    "model": "Model",
+    "state": "Stanje",
+    "actions": "Radnje",
+    "more": "Više radnji",
+    "addEmptyTitle": "Dodaj prazan model"
   },
   "drop": {
-    "title": "Prevucite IFC datoteke ovde",
     "hint": "Svaka datoteka postaje model nazvan po njoj, a sama datoteka njegova prva verzija; prevucite više datoteka za spojeni skup modela (.ifc ili .ifczip). Da biste dodali novu verziju modela, prevucite njegovu datoteku na red tog modela.",
-    "choose": "Izaberite datoteke…",
     "uploading": "Otpremanje {pct} %",
     "uploaded": "Otpremljeno; obrada počinje.",
     "stopped": "Otpremanje je zaustavljeno na {pct} %.",
-    "resume": "Nastavi otpremanje"
+    "resume": "Nastavi otpremanje",
+    "line": "Prevucite IFC datoteke bilo gde na ovu stranicu ili",
+    "chooseInline": "izaberite datoteke…"
   },
   "upload": {
     "notIfc": "Izaberite IFC datoteku (.ifc ili .ifczip).",
@@ -105,10 +111,11 @@
     "save": "Sačuvaj",
     "none": "Još nema verzije. Otpremite IFC datoteku modela da biste počeli.",
     "usedBy": "Koristi",
-    "archived": "arhivirano"
+    "archived": "arhivirano",
+    "heading": "Verzije",
+    "settings": "Podešavanja modela"
   },
   "report": {
-    "title": "{model} · v{number}",
     "file": "Datoteka",
     "size": "Veličina",
     "schema": "Šema",
@@ -211,7 +218,8 @@
     "checkCount": "{code, select, overlap {{count, plural, one {# par} few {# para} other {# parova}}} other {{count, plural, one {# element} few {# elementa} other {# elemenata}}}}",
     "discipline": "Disciplina",
     "detected": "{discipline} (prepoznato)",
-    "detectPending": "Prepoznaje se iz prve datoteke"
+    "detectPending": "Prepoznaje se iz prve datoteke",
+    "details": "Detalji"
   },
   "names": {
     "title": "Nazivi u modelu",

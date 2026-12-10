@@ -10,6 +10,8 @@ import { freeSeatRoles, useBilling, useCheckout, useEntitlements, usePortal, typ
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { StatusTag } from "@/components/ui/status-tag";
+import { Panel } from "@/components/ui/panel";
+import { PageActions } from "@/components/shell/page-chrome";
 import { useOrg } from "@/features/orgs/org-context";
 import { cn } from "@/lib/utils";
 import { InlineError } from "@/components/errors/inline-error";
@@ -75,10 +77,20 @@ export function BillingSettings() {
   };
 
   return (
-    <div className="flex max-w-4xl flex-col gap-8" data-testid="billing-settings" data-plan={billing.data.planId}>
-      <section className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
-        <h2 className="text-title">{t("plan", { name: current?.name ?? billing.data.planId })}</h2>
-        <span className="label-caps text-muted-foreground">{t(`status.${billing.data.status}`)}</span>
+    <div className="flex max-w-4xl flex-col gap-4" data-testid="billing-settings" data-plan={billing.data.planId}>
+      {/* Review C-44, D-15: only a payment provider with a customer portal has one to open; in the top bar (P64). */}
+      {billing.data.portal && (
+        <PageActions>
+          <Button variant="outline" onClick={() => portal.mutate(here())} disabled={portal.isPending} data-testid="billing-portal">
+            {t("manage")}
+          </Button>
+        </PageActions>
+      )}
+      <Panel
+        title={t("plan", { name: current?.name ?? billing.data.planId })}
+        end={<StatusTag kind="quiet">{t(`status.${billing.data.status}`)}</StatusTag>}
+        bodyClassName="flex flex-wrap items-baseline gap-x-6 gap-y-1 px-3 py-2"
+      >
         <HelpLink section="billing" />
         {/* Review D-16: a trial or pass ends, and the org drops to the fallback plan. */}
         {billing.data.endsAt && billing.data.fallbackPlanId && (
@@ -96,17 +108,10 @@ export function BillingSettings() {
             {t("nextTerms")}
           </span>
         )}
-        {/* Review C-44, D-15: only a payment provider with a customer portal has one to open. */}
-        {billing.data.portal && (
-          <Button variant="outline" className="ml-auto" onClick={() => portal.mutate(here())} disabled={portal.isPending} data-testid="billing-portal">
-            {t("manage")}
-          </Button>
-        )}
-      </section>
+      </Panel>
 
-      <section className="flex flex-col gap-3">
-        <h3 className="label-caps">{t("limits")}</h3>
-        <dl className="grid max-w-2xl gap-3">
+      <Panel title={t("limits")} bodyClassName="flex flex-col gap-3">
+        <dl className="grid max-w-2xl gap-2">
           {METERED.map((key) => {
             const max = limits[key];
             const used = usage[USAGE_OF[key]] ?? 0;
@@ -114,10 +119,10 @@ export function BillingSettings() {
             return (
               <div key={key} className="grid grid-cols-[12rem_1fr_auto] items-center gap-3" data-testid={`limit-${key}`} data-used={used} data-max={typeof max === "number" ? max : ""}>
                 <dt>{t(`limitNames.${key}`)}</dt>
-                <dd className="h-2 bg-muted" aria-hidden>
-                  <div className={cn("h-2", share >= 1 ? "bg-attention" : "bg-[var(--link)]")} style={{ width: `${share * 100}%` }} />
+                <dd className="h-1.5 bg-control" aria-hidden>
+                  <div className={cn("h-1.5", share >= 1 ? "bg-attention" : "bg-[var(--link)]")} style={{ width: `${share * 100}%` }} />
                 </dd>
-                <dd className="whitespace-nowrap tabular-nums">
+                <dd className="font-mono text-data whitespace-nowrap">
                   {typeof max === "number" ? t(`usedOf.${key}`, { used: format.number(used), max: format.number(max) }) : t(`usedUnlimited.${key}`, { used: format.number(used) })}
                 </dd>
               </div>
@@ -130,19 +135,18 @@ export function BillingSettings() {
             {t("freeSeats", { roles: free })}
           </p>
         )}
-      </section>
+      </Panel>
 
-      <section className="flex flex-col gap-3">
-        <h3 className="label-caps">{t("change")}</h3>
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
+      <Panel title={t("change")} bodyClassName="flex flex-col gap-3">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3">
           {(billing.data.plans ?? []).map((p: Plan) => {
             const isCurrent = p.id === billing.data.planId;
             const e = p.entitlements as Record<string, unknown>;
             return (
-              <li key={p.id} className={cn("flex flex-col gap-3 border border-border p-4", isCurrent && "border-[var(--link)]")} data-testid="plan-card" data-plan={p.id}>
-                <h4 className="font-semibold">{p.name}</h4>
+              <li key={p.id} className={cn("flex flex-col gap-3 border border-border bg-background p-3", isCurrent && "border-[var(--link)]")} data-testid="plan-card" data-plan={p.id}>
+                <h3 className="font-semibold text-foreground-strong">{p.name}</h3>
                 {/* The price as the platform admin set it, in the platform currency (P57); shown only, not charged (D7). */}
-                <p className="tabular-nums" data-testid="plan-price">
+                <p className="font-mono text-data" data-testid="plan-price">
                   {priceKind(p) === "price"
                     ? t("price", { amount: format.number(p.price!.amount, { style: "currency", currency: p.price!.currency }), period: p.price!.period })
                     : priceKind(p) === "free"
@@ -154,7 +158,7 @@ export function BillingSettings() {
                   {LISTED.map((key) => (
                     <div key={key} className="flex justify-between gap-2" data-testid={`plan-limit-${key}`}>
                       <dt className="text-muted-foreground">{t(`limitNames.${key}`)}</dt>
-                      <dd className="whitespace-nowrap text-right tabular-nums">{value(key, e[key])}</dd>
+                      <dd className="font-mono text-data whitespace-nowrap text-right">{value(key, e[key])}</dd>
                     </div>
                   ))}
                 </dl>
@@ -216,7 +220,7 @@ export function BillingSettings() {
             <SupportLine className="text-muted-foreground" />
           </div>
         )}
-      </section>
+      </Panel>
     </div>
   );
 }

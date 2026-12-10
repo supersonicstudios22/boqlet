@@ -16,6 +16,7 @@ import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { EmptyState, Panel } from "@/components/ui/panel";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useOrg } from "@/features/orgs/org-context";
 import { LIMITS } from "@/lib/limits";
@@ -50,22 +51,26 @@ export function TeamsSettings() {
     onError: (e) => toast.error(message(e)),
   });
   return (
-    <section className="flex flex-col gap-3" data-testid="teams-section">
-      <div className="flex items-center gap-3">
-        <h2 className="label-caps flex-1">{t("title")}</h2>
-        {manage && <TeamDialog />}
-      </div>
-      <p className="max-w-2xl text-muted-foreground">{t("hint")}</p>
-      {teams.isPending && <LoadingLines lines={2} />}
-      {teams.isError && <InlineError error={teams.error} onRetry={() => teams.refetch()} />}
-      {teams.data?.length === 0 && <p className="text-muted-foreground">{t("none")}</p>}
+    <Panel title={t("title")} end={manage && <TeamDialog />} flush data-testid="teams-section">
+      <p className="max-w-prose border-b border-divider px-3 py-2 text-muted-foreground">{t("hint")}</p>
+      {teams.isPending && (
+        <div className="p-3">
+          <LoadingLines lines={2} />
+        </div>
+      )}
+      {teams.isError && (
+        <div className="p-3">
+          <InlineError error={teams.error} onRetry={() => teams.refetch()} />
+        </div>
+      )}
+      {teams.data?.length === 0 && <EmptyState>{t("none")}</EmptyState>}
       {!!teams.data?.length && (
         <Table data-testid="teams-table">
           <TableHeader>
             <TableRow>
-              <TableHead className="label-caps">{t("name")}</TableHead>
-              <TableHead className="label-caps">{t("defaultRole")}</TableHead>
-              <TableHead className="label-caps">{t("members")}</TableHead>
+              <TableHead>{t("name")}</TableHead>
+              <TableHead>{t("defaultRole")}</TableHead>
+              <TableHead>{t("members")}</TableHead>
               <TableHead />
             </TableRow>
           </TableHeader>
@@ -82,7 +87,7 @@ export function TeamsSettings() {
                     <>
                       <TeamDialog team={team} />
                       <ConfirmDialog
-                        trigger={<Button variant="ghost">{t("delete")}</Button>}
+                        trigger={<Button variant="ghost" size="sm">{t("delete")}</Button>}
                         title={t("deleteTitle", { name: team.name })}
                         body={t("deleteBody")}
                         confirm={t("delete")}
@@ -97,7 +102,7 @@ export function TeamsSettings() {
           </TableBody>
         </Table>
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -136,7 +141,7 @@ function TeamDialog({ team }: { team?: Team }) {
   });
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Button variant={team ? "ghost" : "outline"} onClick={() => setOpen(true)} data-testid={team ? `edit-team-${team.name}` : "new-team"}>
+      <Button variant={team ? "ghost" : "outline"} size="sm" onClick={() => setOpen(true)} data-testid={team ? `edit-team-${team.name}` : "new-team"}>
         {team ? t("edit") : t("new")}
       </Button>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg" data-testid="team-dialog">

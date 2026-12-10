@@ -16,6 +16,8 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Panel } from "@/components/ui/panel";
+import { PageTitle } from "@/components/shell/page-chrome";
 import { ModelVersionPicker, type PickedModelVersion } from "@/features/library/preview/model-version-picker";
 import { PreviewResultContext } from "@/features/library/preview/preview-context";
 import { PreviewPanel } from "@/features/library/preview/preview-panel";
@@ -48,6 +50,17 @@ const loading = () => <LoadingLines />;
  */
 export function SetupWizard() {
   const t = useTranslations("setup");
+  // P64: the wizard sits in the shell with its title in the top bar; its poster headings stay, one level down.
+  return (
+    <>
+      <PageTitle>{t("title")}</PageTitle>
+      <SetupWizardBody />
+    </>
+  );
+}
+
+function SetupWizardBody() {
+  const t = useTranslations("setup");
   const { org, can } = useOrg();
   usePageTitle(2, t("title"), org.name);
   const setup = useOrgSetup(org.id);
@@ -58,7 +71,7 @@ export function SetupWizard() {
   // Review C-36: someone else's setup in progress is said before anyone works in it ("Open" joins it).
   const [joined, setJoined] = useState(false);
   // "Start" (or running it again) swaps the whole step: focus goes to the wizard's heading (TF-160).
-  useRefocusWhenLost(() => document.querySelector<HTMLElement>("[data-testid=setup-wizard] h1, [data-testid=setup-done] h1"), [setup.data?.ruleSetPresetId, restart]);
+  useRefocusWhenLost(() => document.querySelector<HTMLElement>("[data-testid=setup-wizard] h2, [data-testid=setup-start] h2, [data-testid=setup-done] p"), [setup.data?.ruleSetPresetId, restart]);
   if (!can("finishSetup")) return <p className="text-muted-foreground">{t("notAllowed")}</p>;
   if (setup.isError && !setup.data) return <InlineError error={setup.error} onRetry={() => setup.refetch()} />;
   if (setup.isPending) return loading();
@@ -66,9 +79,8 @@ export function SetupWizard() {
   const started = current && current.ruleSetPresetId && !restart;
   if (current?.status === "done" && !restart) {
     return (
-      <div className="flex max-w-2xl flex-col gap-4" data-testid="setup-done">
-        <h1 className="text-title">{t("title")}</h1>
-        <p>{t("doneAlready")}</p>
+      <Panel className="max-w-2xl" bodyClassName="flex flex-col gap-3" data-testid="setup-done">
+        <p tabIndex={-1} className="outline-none">{t("doneAlready")}</p>
         <div className="flex gap-2">
           <Button onClick={() => setRestart(true)} data-testid="setup-again">
             {t("runAgain")}
@@ -77,7 +89,7 @@ export function SetupWizard() {
             {t("toLibrary")}
           </Button>
         </div>
-      </div>
+      </Panel>
     );
   }
   if (!started) {
@@ -155,9 +167,8 @@ function InProgressBy({ setup, onOpen, onSeparate }: {
     }
   };
   return (
-    <div className="flex max-w-2xl flex-col gap-4" data-testid="setup-in-progress">
-      <h1 className="text-title">{t("title", { name: setup.startedBy?.name ?? "" })}</h1>
-      <p className="prose-text text-muted-foreground">{t("body", { when: relativeTime(setup.updatedAt) })}</p>
+    <Panel title={t("title", { name: setup.startedBy?.name ?? "" })} className="max-w-2xl" bodyClassName="flex flex-col gap-3" data-testid="setup-in-progress">
+      <p className="max-w-prose text-muted-foreground">{t("body", { when: relativeTime(setup.updatedAt) })}</p>
       {!!error && (
         <p role="alert" className="text-error">
           {message(error)}
@@ -172,7 +183,7 @@ function InProgressBy({ setup, onOpen, onSeparate }: {
         </Button>
       </div>
       <p className="text-muted-foreground">{t("separateHint")}</p>
-    </div>
+    </Panel>
   );
 }
 
@@ -192,7 +203,7 @@ function Wizard({ setup, onStep }: { setup: OrgSetup; onStep: (step: Step) => vo
   const model = stored ?? (setup.modelVersionId ? null : sample);
   // A new step or screen: focus its heading when the button that led there went away (TF-160).
   const stepBox = useRef<HTMLDivElement>(null);
-  useRefocusWhenLost(() => stepBox.current?.querySelector<HTMLElement>("h1, h2, h3"), [step, screen]);
+  useRefocusWhenLost(() => stepBox.current?.querySelector<HTMLElement>("h2, h3, h4"), [step, screen]);
   // A preset that can't be loaded is said, with a retry, not loaded forever (TF-019).
   const failed = [rules, items, names].find((q) => q.isError && !q.data);
   if (failed) return <InlineError error={failed.error} onRetry={() => failed.refetch()} />;
@@ -393,14 +404,14 @@ function StartStep({ onStarted, onSuggested }: {
         <div className="grid grid-cols-1 items-end gap-6 md:grid-cols-[minmax(0,1fr)_120px]">
           <div className="flex flex-col gap-3">
             <p className="label-caps text-muted-foreground">{tw("poster.startLabel")}</p>
-            <h1 className="display text-display-sm">{t("title")}</h1>
+            <h2 className="display text-display-sm">{t("title")}</h2>
             <p className="prose-text max-w-[72ch] text-muted-foreground">{t("chooseIntro")}</p>
           </div>
           <Poster variant={2} className="hidden w-full md:grid" />
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <section className="flex flex-col gap-3 rounded-[var(--radius)] border border-border p-5" data-testid="setup-choice-suggested">
-            <h2 className="text-title">{t("suggestedTitle")}</h2>
+          <section className="flex flex-col gap-3 border border-border bg-panel p-4" data-testid="setup-choice-suggested">
+            <h3 className="font-semibold text-foreground-strong">{t("suggestedTitle")}</h3>
             <ul className="prose-text flex list-disc flex-col gap-1 pl-5 text-muted-foreground">
               <li>{t("suggestedRules")}</li>
               <li>{t("suggestedItems")}</li>
@@ -413,8 +424,8 @@ function StartStep({ onStarted, onSuggested }: {
               </Button>
             </div>
           </section>
-          <section className="flex flex-col gap-3 rounded-[var(--radius)] border border-border p-5" data-testid="setup-choice-ours">
-            <h2 className="text-title">{t("oursTitle")}</h2>
+          <section className="flex flex-col gap-3 border border-border bg-panel p-4" data-testid="setup-choice-ours">
+            <h3 className="font-semibold text-foreground-strong">{t("oursTitle")}</h3>
             <p className="prose-text text-muted-foreground">{t("oursBody")}</p>
             <div className="mt-auto">
               <Button variant="outline" onClick={() => setOurs(true)} disabled={busy} data-testid="setup-make-ours">
@@ -434,7 +445,7 @@ function StartStep({ onStarted, onSuggested }: {
     <div className="flex max-w-2xl flex-col gap-5" data-testid="setup-start" data-choice="ours">
       <div className="flex flex-col gap-3">
         <p className="label-caps text-muted-foreground">{tw("poster.startLabel")}</p>
-        <h1 className="display text-display-sm">{t("oursTitle")}</h1>
+        <h2 className="display text-display-sm">{t("oursTitle")}</h2>
         <p className="prose-text text-muted-foreground">{t("intro")}</p>
       </div>
       <div className="flex flex-col gap-1.5">

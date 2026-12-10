@@ -5,6 +5,7 @@ import type { Schemas } from "@ifc-boq/api";
 import { useLibraryPresets } from "@/api/hooks/library";
 import { Field } from "@/components/field";
 import { NativeSelect } from "@/components/native-select";
+import { Panel } from "@/components/ui/panel";
 
 type Policy = Schemas["PresetPolicy"];
 type Rule = Schemas["PresetKindPolicy"];
@@ -37,11 +38,8 @@ export function PresetPolicyFields({ orgId, value, onChange }: { orgId: string; 
   };
 
   return (
-    <section className="flex flex-col gap-4" data-testid="preset-policy">
-      <div className="flex flex-col gap-1">
-        <h2 className="label-caps">{t("title")}</h2>
-        <p className="text-muted-foreground">{t("hint")}</p>
-      </div>
+    <Panel title={t("title")} bodyClassName="flex flex-col gap-4" data-testid="preset-policy">
+      <p className="max-w-prose text-muted-foreground">{t("hint")}</p>
       {POLICY_KINDS.map(({ kind, key }) => {
         const rule = policy[key];
         const allow = rule?.allow ?? "any";
@@ -92,6 +90,6 @@ export function PresetPolicyFields({ orgId, value, onChange }: { orgId: string; 
           </div>
         );
       })}
-    </section>
+    </Panel>
   );
 }

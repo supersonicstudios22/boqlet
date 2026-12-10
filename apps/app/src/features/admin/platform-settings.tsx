@@ -9,6 +9,9 @@ import { Field } from "@/components/field";
 import { LoadingLines } from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { noticeRowClass } from "@/components/ui/notice";
+import { Panel } from "@/components/ui/panel";
+import { PageTitle } from "@/components/shell/page-chrome";
 import { ReasonDialog } from "./reason-dialog";
 import { LegalTexts } from "./legal-texts";
 import { OpsLinksForm } from "./ops-links-form";
@@ -18,11 +21,27 @@ import { OpsLinksForm } from "./ops-links-form";
  * and whether orgs may switch on the name lookups that send their element names out (review E-29, D210).
  */
 export function AdminSettingsView() {
+  const t = useTranslations("admin.settings");
   const settings = useAdminSettings();
-  if (settings.isError) return <InlineError error={settings.error} onRetry={() => settings.refetch()} />;
-  if (!settings.data) return <LoadingLines />;
+  // P64: the title in the top bar; each part of the settings a panel with its own save (each is saved with a reason).
+  const title = <PageTitle>{t("title")}</PageTitle>;
+  if (settings.isError)
+    return (
+      <>
+        {title}
+        <InlineError error={settings.error} onRetry={() => settings.refetch()} />
+      </>
+    );
+  if (!settings.data)
+    return (
+      <>
+        {title}
+        <LoadingLines />
+      </>
+    );
   return (
-    <div className="flex max-w-2xl flex-col gap-10">
+    <div className="flex max-w-3xl flex-col gap-4">
+      {title}
       <SettingsForm key={`${settings.data.currency}:${settings.data.publicSignUp}:${settings.data.sessionIdleMinutes}:${settings.data.supportEmail ?? ""}:${settings.data.bsddLookupAllowed}:${settings.data.nameSuggestionsAllowed}`} saved={settings.data} />
       <OpsLinksForm key={JSON.stringify(settings.data.opsLinks ?? [])} saved={settings.data.opsLinks ?? []} />
       <LegalTexts />
@@ -51,8 +70,8 @@ function SettingsForm({ saved }: { saved: PlatformSettings }) {
     || support.trim() !== (saved.supportEmail ?? "") || bsdd !== saved.bsddLookupAllowed || names !== saved.nameSuggestionsAllowed;
   const valid = validCurrency && validIdle && validSupport;
   return (
-    <div className="flex max-w-2xl flex-col gap-6" data-testid="admin-settings">
-      <h1 className="text-title">{t("title")}</h1>
+    <div className="flex flex-col gap-4" data-testid="admin-settings">
+      <Panel title={t("general")} bodyClassName="flex max-w-2xl flex-col gap-4">
       <Field id="platform-currency" label={t("currency")} hint={t("currencyHint")} error={validCurrency ? undefined : t("currencyInvalid")}>
         <Input
           id="platform-currency"
@@ -71,7 +90,9 @@ function SettingsForm({ saved }: { saved: PlatformSettings }) {
         <p className="text-muted-foreground">{t(open ? "publicSignUpOn" : "publicSignUpOff")}</p>
         {/* Review D-10: sign-up asks people to accept the terms; until the owner's texts are published they are placeholders. */}
         {saved.legalPlaceholders && (
-          <p className="border-l-2 border-[var(--status-attention)] pl-3" data-testid="legal-placeholders-warning">{t("legalPlaceholders")}</p>
+          <p className={noticeRowClass("warning", "border-b-0 px-3 lg:px-3")} data-testid="legal-placeholders-warning">
+            {t("legalPlaceholders")}
+          </p>
         )}
       </div>
       <Field id="platform-support" label={t("supportEmail")} hint={t("supportEmailHint")} error={validSupport ? undefined : t("supportEmailInvalid")}>
@@ -95,12 +116,14 @@ function SettingsForm({ saved }: { saved: PlatformSettings }) {
           data-testid="platform-session-idle"
         />
       </Field>
-      <fieldset className="flex flex-col gap-3">
-        <legend className="label-caps mb-1">{t("nameLookups")}</legend>
-        <p className="text-muted-foreground">{t("nameLookupsIntro")}</p>
-        <PlatformToggle id="platform-bsdd-allowed" checked={bsdd} onChange={setBsdd} label={t("bsddLookupAllowed")} hint={t("bsddLookupAllowedHint")} />
-        <PlatformToggle id="platform-names-allowed" checked={names} onChange={setNames} label={t("nameSuggestionsAllowed")} hint={t("nameSuggestionsAllowedHint")} />
-      </fieldset>
+      </Panel>
+      <Panel title={t("nameLookups")}>
+        <fieldset className="flex max-w-2xl flex-col gap-3" aria-label={t("nameLookups")}>
+          <p className="text-muted-foreground">{t("nameLookupsIntro")}</p>
+          <PlatformToggle id="platform-bsdd-allowed" checked={bsdd} onChange={setBsdd} label={t("bsddLookupAllowed")} hint={t("bsddLookupAllowedHint")} />
+          <PlatformToggle id="platform-names-allowed" checked={names} onChange={setNames} label={t("nameSuggestionsAllowed")} hint={t("nameSuggestionsAllowedHint")} />
+        </fieldset>
+      </Panel>
       <ReasonDialog
         testId="platform-settings-save"
         trigger={

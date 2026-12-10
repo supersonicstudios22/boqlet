@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 /** The level shows as the left edge: information plain, a warning in the attention colour, critical in the error colour. */
 const EDGE: Record<Announcement["level"], string> = {
   info: "border-l-foreground",
-  warning: "border-l-[var(--status-attention)]",
+  warning: "border-l-[var(--warning)]",
   critical: "border-l-[var(--status-error)]",
 };
 

@@ -10,8 +10,8 @@ export default function AuditSettingsPage() {
   const { org, can } = useOrg();
   if (!can("seeLibraryAudit")) return <p className="text-muted-foreground">{t("notAllowed")}</p>;
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-muted-foreground">{can("seeAudit") ? t("orgIntro") : t("libraryIntro")}</p>
+    <div className="flex flex-col gap-3">
+      <p className="max-w-prose text-muted-foreground">{can("seeAudit") ? t("orgIntro") : t("libraryIntro")}</p>
       <AuditView scope={{ kind: "org", orgId: org.id }} fileName={`${org.slug}_audit.csv`} projectHref={(id) => `/${org.slug}/projects/${id}`} />
     </div>
   );

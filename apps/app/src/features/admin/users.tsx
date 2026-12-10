@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { PageTitle } from "@/components/shell/page-chrome";
+import { EmptyState, Panel } from "@/components/ui/panel";
 import { sessionDevice } from "@/auth/session-device";
 import { useDebounced } from "@/lib/use-debounced";
 
@@ -27,17 +29,21 @@ export function AdminUsersView() {
   const date = (d: string | null | undefined) => (d ? format.dateTime(new Date(d), { dateStyle: "medium", timeStyle: "short" }) : "—");
   return (
     <div className="flex flex-col gap-4" data-testid="admin-users">
-      <h1 className="text-title">{t("title")}</h1>
-      <label className="flex max-w-sm flex-col gap-1">
-        <span className="label-caps text-muted-foreground">{t("search")}</span>
-        <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} data-testid="users-search" />
+      <PageTitle>{t("title")}</PageTitle>
+      {/* P64: the search is the page's toolbar row, its label inline. */}
+      <label className="flex items-center gap-1.5 self-start">
+        <span className="text-muted-foreground">{t("search")}</span>
+        <Input type="search" className="w-64" value={q} onChange={(e) => setQ(e.target.value)} data-testid="users-search" />
       </label>
-      {users.isError && (
-        <InlineError error={users.error} onRetry={() => users.refetch()} />
-      )}
+      {users.isError && <InlineError error={users.error} onRetry={() => users.refetch()} />}
       {users.isPending && <LoadingLines />}
-      {users.data && rows.length === 0 && <p className="text-muted-foreground">{t("none")}</p>}
+      {users.data && rows.length === 0 && (
+        <Panel flush>
+          <EmptyState>{t("none")}</EmptyState>
+        </Panel>
+      )}
       {rows.length > 0 && (
+        <Panel flush>
         <Table data-testid="users-table">
           <TableHeader>
             <TableRow>
@@ -86,6 +92,7 @@ export function AdminUsersView() {
             ))}
           </TableBody>
         </Table>
+        </Panel>
       )}
       {users.hasNextPage && (
         <Button variant="outline" className="self-start" onClick={() => users.fetchNextPage()} disabled={users.isFetchingNextPage}>

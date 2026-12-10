@@ -17,18 +17,21 @@ import { useQuery } from "@tanstack/react-query";
 import type { DictField, Dictionary, DictionaryEntry, ExtractTarget, Extractor, Term, TextMatch } from "@ifc-boq/types";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
+import { Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { Panel } from "@/components/ui/panel";
 import { useOrg } from "@/features/orgs/org-context";
-import { cn } from "@/lib/utils";
 import type { EditorProps } from "../preset-editor";
 import { put, removeAt, replaceAt, uniqueId } from "../shared/doc";
-import { Check, ExprInput, Field, KeyValue, LazyText, Num, Options, RowList, Section, Select, StringList, Text, TextArea, ToggleChips, inputClass, linkButton, matches, type RowInfo } from "../shared/fields";
+import { Check, ExprInput, Field, KeyValue, LazyText, Num, Options, RowList, Section, Select, StringList, Text, TextArea, ToggleChips, inputClass, matches, type RowInfo } from "../shared/fields";
 import { JsonTab } from "../shared/json-tab";
 import { DICT_FIELDS, EXTRACT_TARGETS, TERM_CATEGORIES, UNITS } from "../shared/vocab";
 import { DictStory, useDictWords, type DictPart } from "./dict-story";
 import type { KnownTerm } from "./names";
 import { NamesTab, type NamesPick } from "./names-tab";
-import { tabClass } from "@/components/nav-styles";
+import { segmentClass, tabClass, tabRowClass } from "@/components/nav-styles";
+import { Fold } from "../classification/fold";
 
 // Review D-35b: the rename dialog loads when it opens (the setup page's bundle budget).
 const RenameIdDialog = dynamic(() => import("../rename-id-dialog").then((m) => m.RenameIdDialog), { ssr: false });
@@ -44,7 +47,10 @@ const GROUP_SYNTAX = "(?<name>…)";
 const PATTERN_EXAMPLE = "(?<t>\\d+)\\s?cm";
 const INDENT = "  ";
 
-/** Tabs that stay usable when the editor is read-only (its read-only region disables buttons). */
+/**
+ * Tabs that stay usable when the editor is read-only (its read-only region disables buttons). P64: the main row is
+ * a tab row; the sub row (Advanced) a compact segmented toggle.
+ */
 function Tabs<T extends string>({ tabs, value, onChange, label, testId, variant = "main" }: {
   tabs: [T, ReactNode][];
   value: T;
@@ -60,7 +66,7 @@ function Tabs<T extends string>({ tabs, value, onChange, label, testId, variant 
     }
   };
   return (
-    <div role="tablist" aria-label={label} className={cn("flex", variant === "main" ? "gap-6 border-b border-border" : "gap-0")}>
+    <div role="tablist" aria-label={label} className={variant === "main" ? tabRowClass : "flex flex-wrap gap-1"}>
       {tabs.map(([id, text]) => (
         <div
           key={id}
@@ -70,15 +76,11 @@ function Tabs<T extends string>({ tabs, value, onChange, label, testId, variant 
           data-testid={testId(id)}
           onClick={() => onChange(id)}
           onKeyDown={key(id)}
-          className={cn(
-            "cursor-pointer select-none",
+          className={
             variant === "main"
-              ? tabClass(value === id)
-              : cn(
-                  "flex h-8 items-center border px-2 transition-colors first:rounded-l-[var(--radius)] last:rounded-r-[var(--radius)]",
-                  value === id ? "border-link bg-selection font-semibold text-link" : "border-border text-muted-foreground hover:bg-hover hover:text-foreground",
-                ),
-          )}
+              ? tabClass(value === id, "cursor-pointer select-none")
+              : segmentClass(value === id, "inline-flex h-control cursor-pointer items-center px-2 text-ui select-none")
+          }
         >
           {text}
         </div>
@@ -245,7 +247,7 @@ function TermsTab({ doc, onChange, known, onRename }: { doc: Dictionary; onChang
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="prose-text text-muted-foreground">{t("hint", { example: TERM_EXAMPLE })}</p>
+      <p className="max-w-prose text-muted-foreground">{t("hint", { example: TERM_EXAMPLE })}</p>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(14rem,1fr)_2fr]">
         <RowList rows={rows} selected={sel} onSelect={setSel} onAdd={() => add()} addLabel={t("add")} filter={q} onFilter={setQ} empty={t("empty")} />
         <div className="flex min-w-0 flex-col gap-4">
@@ -254,6 +256,7 @@ function TermsTab({ doc, onChange, known, onRename }: { doc: Dictionary; onChang
             <>
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => add(term.id)}>
+                  <Plus data-icon="inline-start" />
                   {t("addKind")}
                 </Button>
                 {onRename && (
@@ -269,12 +272,13 @@ function TermsTab({ doc, onChange, known, onRename }: { doc: Dictionary; onChang
                     setSel(null);
                   }}
                 >
+                  <Trash2 data-icon="inline-start" />
                   {t("delete")}
                 </Button>
               </div>
-              <p className="prose-text rounded-[var(--radius)] border border-border bg-card p-3" data-testid="term-sentence">
-                {words.termSentence(term, termLabel, usedBy(term.id))}
-              </p>
+              <Panel data-testid="term-sentence">
+                <p>{words.termSentence(term, termLabel, usedBy(term.id))}</p>
+              </Panel>
               <Section title={t("section")}>
                 <Field label={t("name")}>
                   <Text value={term.label} onChange={(v) => update({ ...term, label: v ?? "" })} optional={false} />
@@ -290,11 +294,7 @@ function TermsTab({ doc, onChange, known, onRename }: { doc: Dictionary; onChang
                   <LazyText mono value={term.id} onCommit={(v) => v.trim() && update({ ...term, id: v.trim() })} />
                 </Field>
               </Section>
-              <details className="flex flex-col gap-4">
-                <summary className="cursor-pointer">
-                  {t("more")} <span className="text-muted-foreground">{moreParts.length ? t("moreSummary", { parts: moreParts.join(", ") }) : t("moreDefault")}</span>
-                </summary>
-                <div className="flex flex-col gap-4 pt-2">
+              <Fold summary={t("more")} extra={moreParts.length ? t("moreSummary", { parts: moreParts.join(", ") }) : t("moreDefault")}>
                   <Section title={t("retired")}>
                     <Field label={t("retired")} group>
                       <Check checked={!!term.deprecated} onChange={(v) => update(put(term, "deprecated", v || undefined))} label={t("retiredLabel")} />
@@ -313,22 +313,20 @@ function TermsTab({ doc, onChange, known, onRename }: { doc: Dictionary; onChang
                   <Section title={t("links")} hint={t("linksHint")}>
                     <div className="col-span-full flex flex-col gap-1">
                       {(term.refs ?? []).map((r, i) => (
-                        <div key={i} className="grid grid-cols-[1fr_1fr_2fr_2rem] gap-2">
+                        <div key={i} className="grid grid-cols-[1fr_1fr_2fr_auto] gap-2">
                           <LazyText value={r.system} placeholder={t("linkSystem")} aria-label={t("linkSystem")} onCommit={(v) => update({ ...term, refs: replaceAt(term.refs!, i, { ...r, system: v }) })} />
                           <LazyText mono value={r.code} placeholder={t("linkCode")} aria-label={t("linkCode")} onCommit={(v) => update({ ...term, refs: replaceAt(term.refs!, i, { ...r, code: v }) })} />
                           <LazyText value={r.uri ?? ""} placeholder={t("linkUri")} aria-label={t("linkUri")} onCommit={(v) => update({ ...term, refs: replaceAt(term.refs!, i, put(r, "uri", v || undefined)) })} />
-                          <button type="button" className="text-muted-foreground hover:text-foreground" aria-label={t("removeLink")} onClick={() => update(put(term, "refs", term.refs!.length > 1 ? removeAt(term.refs!, i) : undefined))}>
-                            ×
-                          </button>
+                          <IconButton label={t("removeLink")} icon={<X />} onClick={() => update(put(term, "refs", term.refs!.length > 1 ? removeAt(term.refs!, i) : undefined))} />
                         </div>
                       ))}
-                      <button type="button" className={cn(linkButton, "self-start")} onClick={() => update({ ...term, refs: [...(term.refs ?? []), { system: "bSDD", code: "" }] })}>
+                      <Button type="button" variant="outline" className="self-start" onClick={() => update({ ...term, refs: [...(term.refs ?? []), { system: "bSDD", code: "" }] })}>
+                        <Plus data-icon="inline-start" />
                         {t("addLink")}
-                      </button>
+                      </Button>
                     </div>
                   </Section>
-                </div>
-              </details>
+              </Fold>
             </>
           )}
         </div>
@@ -393,7 +391,7 @@ function EntriesTab({ doc, onChange, known }: { doc: Dictionary; onChange: (d: D
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="prose-text text-muted-foreground">{t("hint")}</p>
+      <p className="max-w-prose text-muted-foreground">{t("hint")}</p>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(14rem,1fr)_2fr]">
         <RowList rows={rows} selected={sel === null ? null : String(sel)} onSelect={(k) => setSel(Number(k))} onAdd={add} addLabel={t("add")} filter={q} onFilter={setQ} />
         <div className="flex min-w-0 flex-col gap-4">
@@ -419,12 +417,13 @@ function EntriesTab({ doc, onChange, known }: { doc: Dictionary; onChange: (d: D
                     setSel(null);
                   }}
                 >
+                  <Trash2 data-icon="inline-start" />
                   {t("delete")}
                 </Button>
               </div>
-              <p className="prose-text rounded-[var(--radius)] border border-border bg-card p-3" data-testid="entry-sentence">
-                {words.entry(entry, label)}
-              </p>
+              <Panel data-testid="entry-sentence">
+                <p>{words.entry(entry, label)}</p>
+              </Panel>
               <Section title={t("section1")}>
                 <Field label={t("inIts")} group wide>
                   <ToggleChips
@@ -464,11 +463,7 @@ function EntriesTab({ doc, onChange, known }: { doc: Dictionary; onChange: (d: D
                   <Options id={termListId} values={known.map((k) => k.id)} labels={Object.fromEntries(known.map((k) => [k.id, t("termOption", { label: k.label, category: words.categoryShort(k.category) })]))} />
                 </Field>
               </Section>
-              <details className="flex flex-col gap-4">
-                <summary className="cursor-pointer">
-                  {t("more")} <span className="text-muted-foreground">{t("moreSummary")}</span>
-                </summary>
-                <div className="pt-2">
+              <Fold summary={t("more")} extra={t("moreSummary")}>
                   <Section title={t("record")}>
                     <Field label={t("id")}>
                       <Text mono value={entry.id} onChange={(v) => set({ ...entry, id: v ?? "" })} optional={false} />
@@ -486,8 +481,7 @@ function EntriesTab({ doc, onChange, known }: { doc: Dictionary; onChange: (d: D
                       <TextArea value={entry.note} onChange={(v) => set(put(entry, "note", v))} rows={2} />
                     </Field>
                   </Section>
-                </div>
-              </details>
+              </Fold>
             </>
           )}
         </div>
@@ -520,7 +514,7 @@ function ExtractorsTab({ doc, onChange }: { doc: Dictionary; onChange: (d: Dicti
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="prose-text text-muted-foreground">{t("hint", { syntax: GROUP_SYNTAX })}</p>
+      <p className="max-w-prose text-muted-foreground">{t("hint", { syntax: GROUP_SYNTAX })}</p>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(14rem,1fr)_2fr]">
         <RowList
           rows={rows}
@@ -545,12 +539,13 @@ function ExtractorsTab({ doc, onChange }: { doc: Dictionary; onChange: (d: Dicti
                     setSel(null);
                   }}
                 >
+                  <Trash2 data-icon="inline-start" />
                   {t("delete")}
                 </Button>
               </div>
-              <p className="prose-text rounded-[var(--radius)] border border-border bg-card p-3" data-testid="extractor-sentence">
-                {words.extractor(x)}
-              </p>
+              <Panel data-testid="extractor-sentence">
+                <p>{words.extractor(x)}</p>
+              </Panel>
               <Section title={t("section1")}>
                 <Field label={t("reads")} group wide>
                   <ToggleChips options={DICT_FIELDS} labels={(f) => words.field(f)} selected={fieldList(x.field) as PlainField[]} onChange={(l) => set({ ...x, field: l.length === 1 ? l[0]! : l })} />
@@ -568,7 +563,7 @@ function ExtractorsTab({ doc, onChange }: { doc: Dictionary; onChange: (d: Dicti
               <Section title={t("section2")} hint={groups.length ? t("parts", { names: groups.join(", ") }) : t("noParts")}>
                 <div className="col-span-full flex flex-col gap-1">
                   {outputs.map(([name, o], i) => (
-                    <div key={i} className="grid grid-cols-[1fr_1.5fr_1fr_2rem] items-start gap-2">
+                    <div key={i} className="grid grid-cols-[1fr_1.5fr_1fr_auto] items-start gap-2">
                       <LazyText mono value={name} aria-label={t("partName")} onCommit={(n) => set({ ...x, outputs: Object.fromEntries(outputs.map((r, j) => (j === i ? [n, r[1]] : r))) })} />
                       <select
                         className={inputClass}
@@ -584,30 +579,26 @@ function ExtractorsTab({ doc, onChange }: { doc: Dictionary; onChange: (d: Dicti
                         {!isKnownTarget(o.target) && <option value="__other">{o.target}</option>}
                       </select>
                       <Text list={unitsId} value={o.unit} onChange={(v) => set({ ...x, outputs: { ...x.outputs, [name]: put(o, "unit", v) } })} placeholder={t("unitPlaceholder")} aria-label={t("unit", { name })} />
-                      <button type="button" className="h-8 text-muted-foreground hover:text-foreground" aria-label={t("removeOutput", { name })} onClick={() => set({ ...x, outputs: Object.fromEntries(outputs.filter((_, j) => j !== i)) })}>
-                        ×
-                      </button>
+                      <IconButton label={t("removeOutput", { name })} icon={<X />} onClick={() => set({ ...x, outputs: Object.fromEntries(outputs.filter((_, j) => j !== i)) })} />
                       {!groups.includes(name) && <span className="col-span-full text-error">{t("noPart", { name })}</span>}
                     </div>
                   ))}
                   <Options id={unitsId} values={UNITS} />
-                  <button
+                  <Button
                     type="button"
-                    className={cn(linkButton, "self-start")}
+                    variant="outline"
+                    className="self-start"
                     onClick={() => {
                       const name = groups.find((g) => !(g in x.outputs)) ?? `out${outputs.length + 1}`;
                       set({ ...x, outputs: { ...x.outputs, [name]: { target: "term" } } });
                     }}
                   >
+                    <Plus data-icon="inline-start" />
                     {t("addValue")}
-                  </button>
+                  </Button>
                 </div>
               </Section>
-              <details className="flex flex-col gap-4">
-                <summary className="cursor-pointer">
-                  {t("more")} <span className="text-muted-foreground">{t("moreSummary")}</span>
-                </summary>
-                <div className="pt-2">
+              <Fold summary={t("more")} extra={t("moreSummary")}>
                   <Section title={t("labels")}>
                     <Field label={t("note")} wide>
                       <TextArea value={x.note} onChange={(v) => set(put(x, "note", v))} rows={2} />
@@ -616,8 +607,7 @@ function ExtractorsTab({ doc, onChange }: { doc: Dictionary; onChange: (d: Dicti
                       <Text mono value={x.id} onChange={(v) => set({ ...x, id: v ?? "" })} optional={false} />
                     </Field>
                   </Section>
-                </div>
-              </details>
+              </Fold>
             </>
           )}
         </div>

@@ -7,6 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { PeriodSelect, usePeriod } from "./period-select";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { PageTitle } from "@/components/shell/page-chrome";
+import { Panel } from "@/components/ui/panel";
 
 /** Steps where a list of organisations makes sense (an org exists from "Organisation created" on). */
 const LISTABLE: AdminFunnelStep[] = ["setup_done", "first_model_ready", "first_boq", "first_saved_version", "first_export_or_share"];
@@ -34,20 +36,16 @@ export function AdminFunnelView() {
   };
   const steps = funnel.data?.steps ?? [];
   return (
-    <div className="flex flex-col gap-6" data-testid="admin-funnel">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-title">{t("title")}</h1>
-          <p className="prose-text text-muted-foreground">{t("intro")}</p>
-        </div>
-        <PeriodSelect state={period} />
-      </div>
-      {funnel.isError && (
-        <InlineError error={funnel.error} onRetry={() => funnel.refetch()} />
-      )}
+    // P64: the title in the top bar; the period is a filter, so it stays in the page as its toolbar row.
+    <div className="flex flex-col gap-4" data-testid="admin-funnel">
+      <PageTitle>{t("title")}</PageTitle>
+      <p className="max-w-prose text-muted-foreground">{t("intro")}</p>
+      <PeriodSelect state={period} />
+      {funnel.isError && <InlineError error={funnel.error} onRetry={() => funnel.refetch()} />}
       {!funnel.data && !funnel.isError && <LoadingLines />}
       {funnel.data && (
         <>
+          <Panel flush>
           <Table>
             <TableHeader>
               <TableRow>
@@ -62,11 +60,11 @@ export function AdminFunnelView() {
               {steps.map((s) => (
                 <TableRow key={s.step} data-testid={`funnel-${s.step}`}>
                   <TableCell>{t(`steps.${s.step}`)}</TableCell>
-                  <TableCell className="text-right tabular-nums" data-testid={`funnel-${s.step}-count`}>
+                  <TableCell className="data text-right" data-testid={`funnel-${s.step}-count`}>
                     {format.number(s.orgs)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{s.conversionPct === undefined ? "—" : format.number(s.conversionPct / 100, { style: "percent", maximumFractionDigits: 1 })}</TableCell>
-                  <TableCell className="text-right tabular-nums">{duration(s.medianMinutesFromPrevious ?? (s.medianHoursFromPrevious == null ? null : s.medianHoursFromPrevious * 60))}</TableCell>
+                  <TableCell className="data text-right">{s.conversionPct === undefined ? "—" : format.number(s.conversionPct / 100, { style: "percent", maximumFractionDigits: 1 })}</TableCell>
+                  <TableCell className="data text-right">{duration(s.medianMinutesFromPrevious ?? (s.medianHoursFromPrevious == null ? null : s.medianHoursFromPrevious * 60))}</TableCell>
                   <TableCell className="text-right">
                     {LISTABLE.includes(s.step) && (
                       <Link href={`/admin/orgs?stuckAt=${s.step}`} className="text-link underline-offset-4 hover:underline" data-testid={`funnel-${s.step}-stuck`}>
@@ -78,9 +76,9 @@ export function AdminFunnelView() {
               ))}
             </TableBody>
           </Table>
+          </Panel>
           {(funnel.data.cohorts ?? []).length > 0 && (
-            <section className="flex flex-col gap-3">
-              <h2 className="label-caps">{t("cohorts")}</h2>
+            <Panel title={t("cohorts")} flush>
               <Table data-testid="funnel-cohorts">
                 <TableHeader>
                   <TableRow>
@@ -95,9 +93,9 @@ export function AdminFunnelView() {
                 <TableBody>
                   {(funnel.data.cohorts ?? []).map((c) => (
                     <TableRow key={c.week}>
-                      <TableCell className="tabular-nums">{c.week}</TableCell>
+                      <TableCell className="data">{c.week}</TableCell>
                       {(c.counts ?? []).map((n, i) => (
-                        <TableCell key={i} className="text-right tabular-nums">
+                        <TableCell key={i} className="data text-right">
                           {format.number(n)}
                         </TableCell>
                       ))}
@@ -105,7 +103,7 @@ export function AdminFunnelView() {
                   ))}
                 </TableBody>
               </Table>
-            </section>
+            </Panel>
           )}
         </>
       )}
@@ -140,11 +138,8 @@ function Measures({ period, duration }: { period: Parameters<typeof useAdminMeas
       ]
     : [];
   return (
-    <section className="flex flex-col gap-3" data-testid="admin-measures">
-      <div className="flex flex-col gap-1">
-        <h2 className="label-caps">{t("title")}</h2>
-        <p className="prose-text text-muted-foreground">{t("intro")}</p>
-      </div>
+    <Panel title={t("title")} flush data-testid="admin-measures">
+      <p className="max-w-prose px-3 py-2 text-muted-foreground">{t("intro")}</p>
       {measures.isError && <InlineError error={measures.error} onRetry={() => measures.refetch()} />}
       {!m && !measures.isError && <LoadingLines />}
       {m && (
@@ -160,13 +155,13 @@ function Measures({ period, duration }: { period: Parameters<typeof useAdminMeas
             {rows.map((r) => (
               <TableRow key={r.key} data-testid={`measure-${r.key}`}>
                 <TableCell>{t(`names.${r.key}`)}</TableCell>
-                <TableCell className="text-right tabular-nums" data-testid={`measure-${r.key}-value`}>{r.value}</TableCell>
+                <TableCell className="data text-right" data-testid={`measure-${r.key}-value`}>{r.value}</TableCell>
                 <TableCell className="text-muted-foreground">{r.basis}</TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       )}
-    </section>
+    </Panel>
   );
 }

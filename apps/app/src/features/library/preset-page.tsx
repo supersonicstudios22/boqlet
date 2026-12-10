@@ -1,21 +1,26 @@
 "use client";
 
-import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { usePageTitle } from "@/lib/page-title";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { Ellipsis } from "lucide-react";
 import { useArchivePreset, useUnarchivePreset, useDiscardDraft, usePreset, useRebaseDraft, useReviewPreset, useUpdatePreset, type Preset, type PreviewResult } from "@/api/hooks/library";
 import { useMe } from "@/api/hooks/me";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { noticeRowClass } from "@/components/ui/notice";
+import { Crumb, PageActions, PageNotices, PageTitle, ShellTabs, StatusStart } from "@/components/shell/page-chrome";
 import { useOrg } from "@/features/orgs/org-context";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { Tag } from "./kinds";
@@ -43,9 +48,28 @@ const DEFAULT_KINDS: string[] = ["rule_set", "classification", "dictionary"];
 type Tab = (typeof TABS)[number];
 
 /**
- * S20 (FE-021 frame): the preset's header (name, layer, based on, latest version, draft, actions) and
- * its tabs: Edit (the draft; the editors of FE-022…FE-024 go here), Versions (history, view, compare,
- * restore as draft) and Where used.
+ * Where the Edit tab puts its parts of the page's chrome (P64): the top bar holds one set of actions and the notices
+ * row one set of notices, so the page owns both and leaves an element in each for the draft's own (the template
+ * tools, Publish, the draft's notices), which only the Edit tab has.
+ */
+interface Hosts {
+  /** Secondary actions, before the page's own. */
+  actions?: HTMLElement | null;
+  /** The primary (Publish), last in the top bar. */
+  primary?: HTMLElement | null;
+  notices?: HTMLElement | null;
+}
+
+/** Renders `children` into a host element the page left for it, once it exists. */
+function Into({ host, children }: { host: HTMLElement | null | undefined; children: ReactNode }) {
+  return host ? createPortal(children, host) : null;
+}
+
+/**
+ * S20 (FE-021 frame, P64 in the shell): the preset's name and tags in the top bar, its actions there (Publish the
+ * primary; Download and Upload, Make a copy secondary; details, star, discard and archive in ⋯), its tabs in the tab
+ * row: Edit (the draft; the editors of FE-022…FE-024), Versions (history, view, compare, restore as draft) and Where
+ * used. The latest version, the draft's state and the last edit are in the status bar.
  */
 export function PresetPage({ presetId }: { presetId: string }) {
   const t = useTranslations("library");
@@ -53,16 +77,13 @@ export function PresetPage({ presetId }: { presetId: string }) {
   const preset = usePreset(presetId);
   // Review C-47: "ACME cost codes · Library · Firm · boqlet", and where it sits.
   usePageTitle(3, preset.data?.name, t("home.title"), org.name);
-  const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const tabParam = params.get("tab");
   const tab: Tab = (TABS as readonly string[]).includes(tabParam ?? "") ? (tabParam as Tab) : "edit";
-  const setTab = (next: Tab) => {
-    const q = new URLSearchParams();
-    if (next !== "edit") q.set("tab", next);
-    router.replace(`${pathname}${q.size ? `?${q}` : ""}`, { scroll: false });
-  };
+  const [actionsHost, setActionsHost] = useState<HTMLElement | null>(null);
+  const [primaryHost, setPrimaryHost] = useState<HTMLElement | null>(null);
+  const [noticesHost, setNoticesHost] = useState<HTMLElement | null>(null);
 
   if (preset.isError) {
     return (
@@ -72,182 +93,290 @@ export function PresetPage({ presetId }: { presetId: string }) {
   if (!preset.data) return <LoadingLines />;
   const p = preset.data;
   const editable = p.permissions?.edit === true;
+  const library = p.projectId ? `/${org.slug}/projects/${p.projectId}/library` : `/${org.slug}/library`;
+  const hosts: Hosts = { actions: actionsHost, primary: primaryHost, notices: noticesHost };
   return (
-    <div className="flex flex-col gap-6" data-testid="preset-page" data-preset={p.id}>
-      <Breadcrumb items={[{ label: t("home.title"), href: `/${org.slug}/library` }, { label: t(`kinds.${p.kind}`), href: `/${org.slug}/library?kind=${p.kind}` }, { label: p.name }]} />
-      <PresetHeader preset={p} canCopy={can("editLibrary")} orgId={org.id} orgSlug={org.slug} />
-      <nav aria-label={t("preset.tabs")} className="flex gap-6 border-b border-border">
+    <div className="flex flex-col gap-3" data-testid="preset-page" data-preset={p.id}>
+      <Crumb level={1} href={library}>
+        {t("home.title")}
+      </Crumb>
+      <Crumb level={2} href={`${library}?kind=${p.kind}`}>
+        {t(`kinds.${p.kind}`)}
+      </Crumb>
+      <PageTitle chip={<PresetTags preset={p} />} data-testid="preset-name">
+        {p.name}
+      </PageTitle>
+      <ShellTabs label={t("preset.tabs")}>
         {TABS.map((k) => (
-          <button
+          <Link
             key={k}
-            type="button"
-            onClick={() => setTab(k)}
+            href={k === "edit" ? pathname : `${pathname}?tab=${k}`}
+            replace
+            scroll={false}
             aria-current={k === tab ? "page" : undefined}
             data-testid={`preset-tab-${k}`}
             className={tabClass(k === tab)}
           >
             {t(`preset.tab.${k}`)}
-            {k === "usage" && <span className="ml-1 tabular-nums">{p.usedByCount ?? 0}</span>}
-          </button>
+            {k === "usage" && <span className="font-mono text-data tabular-nums">{p.usedByCount ?? 0}</span>}
+          </Link>
         ))}
-      </nav>
-      {tab === "edit" && <EditTab preset={p} editable={editable} />}
+      </ShellTabs>
+      <PageActions>
+        <span ref={setActionsHost} className="contents" />
+        <PresetActions preset={p} canCopy={can("editLibrary")} orgId={org.id} orgSlug={org.slug} back={`${library}?kind=${p.kind}`} />
+        <span ref={setPrimaryHost} className="contents" />
+      </PageActions>
+      <PageNotices>
+        {p.archived && <ArchivedNotice preset={p} />}
+        <div ref={setNoticesHost} className="contents" />
+      </PageNotices>
+      <StatusStart>
+        <PresetFacts preset={p} />
+      </StatusStart>
+      <PresetAbout preset={p} />
+      {tab === "edit" && <EditTab preset={p} editable={editable} hosts={hosts} />}
       {tab === "versions" && <PresetVersions preset={p} editable={editable} />}
       {tab === "usage" && <PresetUsage preset={p} />}
     </div>
   );
 }
 
-function PresetHeader({ preset: p, canCopy, orgId, orgSlug }: { preset: Preset; canCopy: boolean; orgId: string; orgSlug: string }) {
+/** The preset's kind, layer and marks, after its name in the top bar. */
+function PresetTags({ preset: p }: { preset: Preset }) {
+  const t = useTranslations("library");
+  return (
+    <span className="flex items-center gap-1.5">
+      <Tag>{t(`kindsOne.${p.kind}`)}</Tag>
+      <Tag data-testid="preset-layer">{t(`layers.${p.layer}`)}</Tag>
+      {p.starred && <HintMark hint={t("preset.starredHint")}><Tag>{t("preset.starred")}</Tag></HintMark>}
+      {p.defaultForNewProjects && <HintMark hint={t("preset.defaultHint")}><Tag data-testid="preset-default">{t("preset.default")}</Tag></HintMark>}
+      {p.archived && <Tag data-testid="preset-archived">{t("preset.archived")}</Tag>}
+    </span>
+  );
+}
+
+/** Based on, the latest version, the draft and the last edit: one line in the status bar. */
+function PresetFacts({ preset: p }: { preset: Preset }) {
   const t = useTranslations("library");
   const relativeTime = useRelativeTime();
-  const router = useRouter();
+  const fact = (label: string, value: ReactNode, testId?: string) => (
+    <span className="flex min-w-0 gap-1 whitespace-nowrap">
+      <span>{label}</span>
+      <span className="text-foreground tabular-nums" data-testid={testId}>
+        {value}
+      </span>
+    </span>
+  );
+  return (
+    <span className="flex min-w-0 items-center gap-4 overflow-hidden text-muted-foreground">
+      {fact(t("preset.latest"), p.latestPublishedVersion ? t("preset.versionN", { n: p.latestPublishedVersion.number ?? 0 }) : t("preset.unpublished"), "preset-latest")}
+      {p.draft && fact(t("preset.draft"), p.draft.problemCount ? t("preset.problems", { n: p.draft.problemCount }) : t("preset.noProblems"), "preset-draft")}
+      {p.basedOn && fact(t("preset.basedOn"), p.basedOn)}
+      {p.layer !== "system" && p.updatedAt && fact(t("preset.lastEdit"), p.updatedBy ? t("preset.editedBy", { name: p.updatedBy.name, when: relativeTime(p.updatedAt) }) : relativeTime(p.updatedAt))}
+    </span>
+  );
+}
+
+/** The description and "default for new projects" (a setting of the preset, not an action): one row over the tabs. */
+function PresetAbout({ preset: p }: { preset: Preset }) {
+  const t = useTranslations("library");
   const editable = p.permissions?.edit === true;
   const update = useUpdatePreset(p.id);
-  const archive = useArchivePreset(p.id);
-  const unarchive = useUnarchivePreset(p.id);
-  const back = p.projectId ? `/${orgSlug}/projects/${p.projectId}/library?kind=${p.kind}` : `/${orgSlug}/library?kind=${p.kind}`;
-  const copyFrom = p.latestPublishedVersion?.id ?? p.draft?.id;
+  const toggle = editable && p.layer === "org" && DEFAULT_KINDS.includes(p.kind);
+  if (!p.description && !toggle) return null;
   return (
-    <div className="flex flex-col gap-3">
-      <Link href={back} className="text-muted-foreground hover:underline">
-        {t(p.projectId ? "preset.backToProject" : "preset.backToLibrary")}
-      </Link>
-      <div className="flex flex-wrap items-baseline gap-3">
-        <h1 className="text-title" data-testid="preset-name">
-          {p.name}
-        </h1>
-        <Tag>{t(`kindsOne.${p.kind}`)}</Tag>
-        <Tag data-testid="preset-layer">{t(`layers.${p.layer}`)}</Tag>
-        {p.starred && <HintMark hint={t("preset.starredHint")}><Tag>{t("preset.starred")}</Tag></HintMark>}
-        {p.defaultForNewProjects && <HintMark hint={t("preset.defaultHint")}><Tag data-testid="preset-default">{t("preset.default")}</Tag></HintMark>}
-        {p.archived && <Tag data-testid="preset-archived">{t("preset.archived")}</Tag>}
-      </div>
-      {p.description && <p>{p.description}</p>}
-      <dl className="flex flex-wrap gap-x-6 gap-y-1 text-muted-foreground">
-        {p.basedOn && (
-          <div className="flex gap-1">
-            <dt>{t("preset.basedOn")}</dt>
-            <dd className="text-foreground">{p.basedOn}</dd>
-          </div>
-        )}
-        <div className="flex gap-1">
-          <dt>{t("preset.latest")}</dt>
-          <dd className="text-foreground tabular-nums" data-testid="preset-latest">
-            {p.latestPublishedVersion ? t("preset.versionN", { n: p.latestPublishedVersion.number ?? 0 }) : t("preset.unpublished")}
-          </dd>
-        </div>
-        {p.draft && (
-          <div className="flex gap-1">
-            <dt>{t("preset.draft")}</dt>
-            <dd className="text-foreground" data-testid="preset-draft">
-              {p.draft.problemCount ? t("preset.problems", { n: p.draft.problemCount }) : t("preset.noProblems")}
-            </dd>
-          </div>
-        )}
-        {p.layer !== "system" && p.updatedAt && (
-          <div className="flex gap-1">
-            <dt>{t("preset.lastEdit")}</dt>
-            <dd className="tabular-nums">{p.updatedBy ? t("preset.editedBy", { name: p.updatedBy.name, when: relativeTime(p.updatedAt) }) : relativeTime(p.updatedAt)}</dd>
-          </div>
-        )}
-      </dl>
-      {p.archived && (
-        <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-border bg-muted px-3 py-2" role="status">
-          <span className="flex-1">{t("preset.archivedNote")}</span>
-          {/* Review D-35: archiving is not the end of a preset. */}
-          {p.permissions?.unarchive && (
-            <Button
-              variant="outline"
-              disabled={unarchive.isPending}
-              // `mutate`, not an awaited `mutateAsync`: a refusal (402 at the plan's company-preset limit, QA BUG-044,
-              // which opens the limit dialog) must not leave a rejected promise nothing catches.
-              onClick={() => unarchive.mutate(undefined, { onSuccess: () => toast(t("preset.unarchivedToast", { name: p.name })) })}
-              data-testid="preset-unarchive"
-            >
-              {t("preset.unarchive")}
-            </Button>
-          )}
-        </div>
-      )}
-      <div className="flex flex-wrap gap-2">
-        {editable && <DetailsDialog preset={p} />}
-        {editable && p.layer === "org" && (
-          <Button variant="outline" onClick={() => update.mutate({ starred: !p.starred })} disabled={update.isPending} data-testid="preset-star">
-            {t(p.starred ? "preset.unstar" : "preset.star")}
-          </Button>
-        )}
-        {editable && p.layer === "org" && DEFAULT_KINDS.includes(p.kind) && (
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={p.defaultForNewProjects === true}
-              disabled={update.isPending || (!p.latestPublishedVersion && !p.defaultForNewProjects)}
-              onChange={(e) => update.mutate({ defaultForNewProjects: e.target.checked })}
-              data-testid="preset-default-toggle"
-            />
-            {t(p.kind === "rule_set" ? "preset.defaultRuleSet" : "preset.defaultMany")}
-            {/* Review C-52 (G-018): a disabled toggle says why, beside it. */}
-            {!p.latestPublishedVersion && !p.defaultForNewProjects && (
-              <span className="text-muted-foreground" data-testid="preset-default-reason">
-                {t("preset.defaultNeedsVersion")}
-              </span>
-            )}
-          </label>
-        )}
-        {canCopy && copyFrom && <CloneDialog preset={p} orgId={orgId} orgSlug={orgSlug} />}
-        {editable && (
-          <ConfirmDialog
-            trigger={<Button variant="outline" data-testid="preset-archive">{t("preset.archive")}</Button>}
-            title={t("preset.archiveTitle", { name: p.name })}
-            body={t("preset.archiveBody")}
-            confirm={t("preset.archive")}
-            testId="preset-archive-confirm"
-            onConfirm={async () => {
-              await archive.mutateAsync();
-              toast(t("preset.archivedToast", { name: p.name }));
-              router.push(back);
-            }}
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+      {p.description && <p className="max-w-prose min-w-0 truncate text-muted-foreground">{p.description}</p>}
+      {toggle && (
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={p.defaultForNewProjects === true}
+            disabled={update.isPending || (!p.latestPublishedVersion && !p.defaultForNewProjects)}
+            onChange={(e) => update.mutate({ defaultForNewProjects: e.target.checked })}
+            data-testid="preset-default-toggle"
           />
-        )}
-      </div>
+          {t(p.kind === "rule_set" ? "preset.defaultRuleSet" : "preset.defaultMany")}
+          {/* Review C-52 (G-018): a disabled toggle says why, beside it. */}
+          {!p.latestPublishedVersion && !p.defaultForNewProjects && (
+            <span className="text-muted-foreground" data-testid="preset-default-reason">
+              {t("preset.defaultNeedsVersion")}
+            </span>
+          )}
+        </label>
+      )}
     </div>
   );
 }
 
+/** Review D-35: archiving is not the end of a preset; the notice says so and brings it back. */
+function ArchivedNotice({ preset: p }: { preset: Preset }) {
+  const t = useTranslations("library");
+  const unarchive = useUnarchivePreset(p.id);
+  return (
+    <div className={noticeRowClass("info", "flex-row flex-wrap items-center gap-3")} role="status">
+      <span className="min-w-0 flex-1">{t("preset.archivedNote")}</span>
+      {p.permissions?.unarchive && (
+        <Button
+          variant="outline"
+          disabled={unarchive.isPending}
+          // `mutate`, not an awaited `mutateAsync`: a refusal (402 at the plan's company-preset limit, QA BUG-044,
+          // which opens the limit dialog) must not leave a rejected promise nothing catches.
+          onClick={() => unarchive.mutate(undefined, { onSuccess: () => toast(t("preset.unarchivedToast", { name: p.name })) })}
+          data-testid="preset-unarchive"
+        >
+          {t("preset.unarchive")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The preset's own actions in the top bar: Make a copy as a secondary button; edit details, star, discard the draft
+ * and archive in ⋯ (P64: one primary, the rest secondary or in the menu). The menu's items open their dialogs, which
+ * live outside the menu so they stay open when it closes.
+ */
+function PresetActions({ preset: p, canCopy, orgId, orgSlug, back }: { preset: Preset; canCopy: boolean; orgId: string; orgSlug: string; back: string }) {
+  const t = useTranslations("library");
+  const tb = useTranslations("boqs.actions");
+  const router = useRouter();
+  const editable = p.permissions?.edit === true;
+  const update = useUpdatePreset(p.id);
+  const archive = useArchivePreset(p.id);
+  const discard = useDiscardDraft(p.id);
+  const [dialog, setDialog] = useState<"details" | "archive" | "discard" | null>(null);
+  const copyFrom = p.latestPublishedVersion?.id ?? p.draft?.id;
+  const close = (open: boolean) => {
+    if (!open) setDialog(null);
+  };
+  return (
+    <>
+      {canCopy && copyFrom && <CloneDialog preset={p} orgId={orgId} orgSlug={orgSlug} />}
+      {editable && (
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={tb("more")} data-testid="preset-menu" />}>
+            <Ellipsis aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => setDialog("details")} data-testid="preset-details">
+              {t("preset.editDetails")}
+            </DropdownMenuItem>
+            {p.layer === "org" && (
+              <DropdownMenuItem onClick={() => update.mutate({ starred: !p.starred })} disabled={update.isPending} data-testid="preset-star">
+                {t(p.starred ? "preset.unstar" : "preset.star")}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            {p.draft && (
+              <DropdownMenuItem onClick={() => setDialog("discard")} data-testid="discard-draft">
+                {t("edit.discard")}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem variant="destructive" onClick={() => setDialog("archive")} data-testid="preset-archive">
+              {t("preset.archive")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      {editable && dialog === "details" && <DetailsDialog preset={p} onClose={() => setDialog(null)} />}
+      <Confirm
+        open={dialog === "archive"}
+        onOpenChange={close}
+        title={t("preset.archiveTitle", { name: p.name })}
+        body={t("preset.archiveBody")}
+        confirm={t("preset.archive")}
+        testId="preset-archive-confirm"
+        onConfirm={async () => {
+          await archive.mutateAsync();
+          toast(t("preset.archivedToast", { name: p.name }));
+          router.push(back);
+        }}
+      />
+      <Confirm
+        open={dialog === "discard"}
+        onOpenChange={close}
+        title={t("edit.discardTitle")}
+        body={t(p.latestPublishedVersion ? "edit.discardBody" : "edit.discardBodyNoVersion")}
+        confirm={t("edit.discard")}
+        testId="discard-draft-confirm"
+        destructive
+        onConfirm={() => discard.mutateAsync()}
+      />
+    </>
+  );
+}
+
+/**
+ * `ConfirmDialog` opened from a menu item: the same question, open while the action runs and closed when it succeeds,
+ * but opened by the page (a menu item can't be its trigger: the menu closes and takes the trigger with it).
+ */
+function Confirm({ open, onOpenChange, title, body, confirm, onConfirm, testId, destructive }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: ReactNode;
+  body: ReactNode;
+  confirm: ReactNode;
+  onConfirm: () => Promise<unknown>;
+  testId: string;
+  destructive?: boolean;
+}) {
+  const tc = useTranslations("common");
+  const [busy, setBusy] = useState(false);
+  return (
+    <AlertDialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{body}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={busy}>{tc("cancel")}</AlertDialogCancel>
+          <Button
+            variant={destructive ? "destructive" : "default"}
+            disabled={busy}
+            data-testid={testId}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await onConfirm();
+                onOpenChange(false);
+              } catch {
+                // The mutation's own error handling has told the person; the dialog stays open.
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {confirm}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 /** Name, description and "based on" (free text, BR-53). */
-function DetailsDialog({ preset: p }: { preset: Preset }) {
+function DetailsDialog({ preset: p, onClose }: { preset: Preset; onClose: () => void }) {
   const t = useTranslations("library");
   const tc = useTranslations("common");
   const message = useErrorMessage();
-  const [open, setOpen] = useState(false);
+  // Mounted while open (from the ⋯ menu): each opening starts from the preset's current details.
   const [name, setName] = useState(p.name);
   const [description, setDescription] = useState(p.description ?? "");
   const [basedOn, setBasedOn] = useState(p.basedOn ?? "");
   const update = useUpdatePreset(p.id);
   return (
     <>
-      <Button
-        variant="outline"
-        onClick={() => {
-          setName(p.name);
-          setDescription(p.description ?? "");
-          setBasedOn(p.basedOn ?? "");
-          update.reset();
-          setOpen(true);
-        }}
-        data-testid="preset-details"
-      >
-        {t("preset.editDetails")}
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open onOpenChange={(open) => !open && onClose()}>
         <DialogContent data-testid="preset-details-dialog">
           <form
             className="flex flex-col gap-4"
             onSubmit={(e) => {
               e.preventDefault();
               if (!name.trim()) return;
-              update.mutate({ name: name.trim(), description: description.trim(), basedOn: basedOn.trim() }, { onSuccess: () => setOpen(false) });
+              update.mutate({ name: name.trim(), description: description.trim(), basedOn: basedOn.trim() }, { onSuccess: onClose });
             }}
           >
             <DialogHeader>
@@ -281,11 +410,10 @@ function DetailsDialog({ preset: p }: { preset: Preset }) {
  * advanced kinds as JSON). The first change starts a draft; "Discard draft" goes back to the latest
  * version.
  */
-function EditTab({ preset: p, editable }: { preset: Preset; editable: boolean }) {
+function EditTab({ preset: p, editable, hosts }: { preset: Preset; editable: boolean; hosts: Hosts }) {
   const t = useTranslations("library");
   const relativeTime = useRelativeTime();
   const params = useSearchParams();
-  const discard = useDiscardDraft(p.id);
   const draft = useDraft<unknown>(p);
   // review D-27: a draft submitted for approval is read-only until it is approved or sent back
   const submitted = !!p.draft?.submittedAt;
@@ -299,55 +427,48 @@ function EditTab({ preset: p, editable }: { preset: Preset; editable: boolean })
   const canGuide = editable && (p.kind === "rule_set" || p.kind === "classification");
   const guided = canGuide && params.get("mode") === "guided";
   const setGuided = (on: boolean) => router.replace(on ? `${pathname}?mode=guided` : pathname, { scroll: false });
+  const preview = p.kind === "rule_set" || p.kind === "classification" || p.kind === "dictionary";
   return (
     <PreviewResultContext.Provider value={previewResult}>
-      <div className="flex flex-col gap-4" data-testid="preset-edit">
-      <div className="flex flex-wrap items-center gap-2">
-        {canGuide && (
-          <Button variant="outline" onClick={() => setGuided(!guided)} data-testid={guided ? "full-editor" : "guided-mode"}>
-            {t(guided ? "guided.full" : "guided.open")}
-          </Button>
-        )}
-        {!guided && <TemplateTools preset={p} draft={draft} editable={canEdit} />}
-      </div>
-      {submitted && <SubmittedDraft preset={p} editable={editable} />}
-      {p.draft && <DraftBehind preset={p} editable={canEdit} draft={draft} />}
-      {p.kind === "rule_set" && <ParentBehind preset={p} editable={canEdit} draft={draft} />}
-      {p.draft ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="flex-1">
-            {t("edit.draftSaved", { when: p.draft.updatedAt ? relativeTime(p.draft.updatedAt) : "" })}
-            {p.latestPublishedVersion && ` ${t("edit.draftOver", { n: p.latestPublishedVersion.number ?? 0 })}`}
+      {/* P64: Download and Upload as secondary actions in the top bar, Publish the primary; the draft's notices in the notices row. */}
+      <Into host={hosts.actions}>{!guided && <TemplateTools preset={p} draft={draft} editable={canEdit} />}</Into>
+      <Into host={hosts.primary}>{p.draft && canEdit && (p.permissions?.publish || p.permissions?.submit) && <PublishDialog preset={p} draft={draft} />}</Into>
+      <Into host={hosts.notices}>
+        {submitted && <SubmittedDraft preset={p} editable={editable} />}
+        {p.draft && <DraftBehind preset={p} editable={canEdit} draft={draft} />}
+        {p.kind === "rule_set" && <ParentBehind preset={p} editable={canEdit} draft={draft} />}
+      </Into>
+      <div className="flex flex-col gap-3" data-testid="preset-edit">
+        {/* The view's toolbar: the draft's state in one muted line, and the guided view (a way of looking, not an action). */}
+        <div className="flex min-h-control flex-wrap items-center gap-3">
+          <p className="min-w-0 flex-1 text-muted-foreground">
+            {p.draft
+              ? `${t("edit.draftSaved", { when: p.draft.updatedAt ? relativeTime(p.draft.updatedAt) : "" })}${p.latestPublishedVersion ? ` ${t("edit.draftOver", { n: p.latestPublishedVersion.number ?? 0 })}` : ""}`
+              : p.layer === "system"
+                ? t("edit.system")
+                : editable
+                  ? t("edit.noDraft", { n: p.latestPublishedVersion?.number ?? 0 })
+                  : t("edit.readOnly")}
           </p>
-          {editable && (
-            <ConfirmDialog
-              trigger={<Button variant="outline" data-testid="discard-draft">{t("edit.discard")}</Button>}
-              title={t("edit.discardTitle")}
-              body={t(p.latestPublishedVersion ? "edit.discardBody" : "edit.discardBodyNoVersion")}
-              confirm={t("edit.discard")}
-              testId="discard-draft-confirm"
-              destructive
-              onConfirm={() => discard.mutateAsync()}
-            />
+          {canGuide && (
+            <Button variant="outline" onClick={() => setGuided(!guided)} data-testid={guided ? "full-editor" : "guided-mode"}>
+              {t(guided ? "guided.full" : "guided.open")}
+            </Button>
           )}
-          {canEdit && (p.permissions?.publish || p.permissions?.submit) && <PublishDialog preset={p} draft={draft} />}
         </div>
-      ) : (
-        <p className="text-muted-foreground">{p.layer === "system" ? t("edit.system") : editable ? t("edit.noDraft", { n: p.latestPublishedVersion?.number ?? 0 }) : t("edit.readOnly")}</p>
-      )}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(320px,2fr)]">
-        {guided && p.kind === "rule_set" ? (
-          <MeasureStep preset={p} draft={draft} orgSlug={org.slug} screenIndex={screen} onScreen={setScreen} onDone={() => setGuided(false)} />
-        ) : guided ? (
-          <div className="flex flex-col gap-3" data-testid="guided-items">
-            <p className="text-muted-foreground">{t("guided.itemsIntro")}</p>
-            <PresetEditor preset={p} draft={draft} editable={canEdit} />
-          </div>
-        ) : (
-          <PresetEditor preset={p} draft={draft} editable={canEdit} question={params.get("question")} />
-        )}
-        {(p.kind === "rule_set" || p.kind === "classification" || p.kind === "dictionary") && <PreviewPanel preset={p} saves={draft.saves} onResult={setPreviewResult} />}
-      </div>
+        <div className={preview ? "grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(320px,30%)]" : "flex flex-col"}>
+          {guided && p.kind === "rule_set" ? (
+            <MeasureStep preset={p} draft={draft} orgSlug={org.slug} screenIndex={screen} onScreen={setScreen} onDone={() => setGuided(false)} />
+          ) : guided ? (
+            <div className="flex flex-col gap-3" data-testid="guided-items">
+              <p className="max-w-prose text-muted-foreground">{t("guided.itemsIntro")}</p>
+              <PresetEditor preset={p} draft={draft} editable={canEdit} />
+            </div>
+          ) : (
+            <PresetEditor preset={p} draft={draft} editable={canEdit} question={params.get("question")} />
+          )}
+          {preview && <PreviewPanel preset={p} saves={draft.saves} onResult={setPreviewResult} />}
+        </div>
       </div>
     </PreviewResultContext.Provider>
   );
@@ -366,7 +487,7 @@ function SubmittedDraft({ preset: p, editable }: { preset: Preset; editable: boo
   const [comment, setComment] = useState("");
   const own = p.draft?.submittedBy?.id === me;
   return (
-    <div className="flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-muted px-3 py-2" role="status" data-testid="draft-submitted">
+    <div className={noticeRowClass("info")} role="status" data-testid="draft-submitted">
       <p>
         {t("submitted", { name: p.draft?.submittedBy?.name ?? "", when: p.draft?.submittedAt ? format.dateTime(new Date(p.draft.submittedAt), { dateStyle: "medium", timeStyle: "short" }) : "" })}
         {p.draft?.changeNote && <span className="text-muted-foreground"> {t("note", { note: p.draft.changeNote })}</span>}
@@ -408,7 +529,7 @@ function DraftBehind({ preset: p, editable, draft }: { preset: Preset; editable:
     toast(t("edit.rebased", { n }));
   };
   return (
-    <div className="flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-muted px-3 py-2" role="status" data-testid="draft-behind">
+    <div className={noticeRowClass("warning")} role="status" data-testid="draft-behind">
       <p>
         {t("edit.behind", { n, base: p.draft?.baseNumber ?? 0 })} {t(dictionary ? "edit.behindDictionary" : "edit.behindOther", { n })}
       </p>

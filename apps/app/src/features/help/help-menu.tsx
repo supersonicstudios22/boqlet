@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { CircleHelp } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { RailButton, RailLabel, useRail } from "@/components/shell/rail";
 import {
@@ -21,26 +20,21 @@ export function useContactHref() {
   return pathname && pathname !== "/help/contact" ? `/help/contact?from=${encodeURIComponent(pathname)}` : "/help/contact";
 }
 
-/** Help in the top bar of every app page (review D-11): the guide, how boqlet measures, and support (the form, D-57). */
-export function HelpMenu({ rail = false }: { rail?: boolean }) {
+/** Help in the side rail of every app page (review D-11, P64): the guide, how boqlet measures, and support (the form, D-57). */
+export function HelpMenu() {
   const t = useTranslations("help");
   const contact = useContactHref();
   const { open } = useRail();
   return (
     <DropdownMenu>
-      {rail ? (
-        // P64: in the side rail, pinned to the bottom.
-        <Tooltip content={open ? null : t("menu")} side="right" off={open}>
-          <DropdownMenuTrigger render={<RailButton data-testid="help-menu" />}>
-            <CircleHelp aria-hidden />
-            <RailLabel>{t("menu")}</RailLabel>
-          </DropdownMenuTrigger>
-        </Tooltip>
-      ) : (
-        // Review C-56: below 640 px the top bar has no room; the user menu carries these items there (HelpMenuItems).
-        <DropdownMenuTrigger render={<Button variant="ghost" className="hidden sm:inline-flex" data-testid="help-menu" />}>{t("menu")}</DropdownMenuTrigger>
-      )}
-      <DropdownMenuContent align={rail ? "end" : "end"} side={rail ? "right" : "bottom"} className="min-w-48">
+      {/* P64: in the side rail, pinned to the bottom. */}
+      <Tooltip content={open ? null : t("menu")} side="right" off={open}>
+        <DropdownMenuTrigger render={<RailButton data-testid="help-menu" />}>
+          <CircleHelp aria-hidden />
+          <RailLabel>{t("menu")}</RailLabel>
+        </DropdownMenuTrigger>
+      </Tooltip>
+      <DropdownMenuContent align="end" side="right" className="min-w-48">
         <DropdownMenuItem render={<Link href="/help" />} data-testid="help-guide">{t("guide")}</DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/help/measuring" />} data-testid="help-measuring">{t("measuring")}</DropdownMenuItem>
         <DropdownMenuSeparator />

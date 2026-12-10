@@ -45,6 +45,7 @@ test("F01-AC4: the last owner can't leave or be demoted", async ({ page }) => {
   const org = await createOrg(owner, "Sole Firm");
   await useSession(page.context(), owner);
   await page.goto("/account");
+  await page.getByTestId(`account-org-menu-${org.slug}`).click();
   await page.getByTestId(`leave-${org.slug}`).click();
   await expect(page.getByTestId(`account-org-${org.slug}`)).toContainText("at least one owner");
   // Their own row has no role picker; Java refuses the demotion as well.

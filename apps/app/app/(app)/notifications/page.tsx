@@ -6,6 +6,8 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useMarkAllRead, useMarkRead, useNotificationPages } from "@/api/hooks/notifications";
 import { LastOrgShell } from "@/components/shell/last-org-shell";
 import { Button } from "@/components/ui/button";
+import { EmptyState, Panel } from "@/components/ui/panel";
+import { PageActions, PageTitle } from "@/components/shell/page-chrome";
 import { projectPrefix } from "@/features/notifications/notification-project";
 import { useNotificationText } from "@/features/notifications/use-notification-text";
 import { cn } from "@/lib/utils";
@@ -35,50 +37,55 @@ function NotificationsPage() {
   const items = pages.data?.pages.flatMap((p) => p.items) ?? [];
   const unread = pages.data?.pages[0]?.unreadCount ?? 0;
 
+  // P64: the title in the top bar and "Mark all read" its one (secondary) action; "Unread only" filters the list, so it
+  // stays above it as the toolbar row; the list is a table-like panel.
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6" data-testid="notifications-page">
-      <div className="flex flex-wrap items-center gap-4">
-        {/* BUG-097: below `sm` the heading has a line of its own, so it isn't squeezed into breaking mid-word. */}
-        <h1 className="text-title basis-full sm:flex-1 sm:basis-0">{t("title")}</h1>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} data-testid="notifications-unread-only" />
-          {t("unreadOnly")}
-        </label>
+    <div className="flex max-w-4xl flex-col gap-3" data-testid="notifications-page">
+      <PageTitle>{t("title")}</PageTitle>
+      <PageActions>
         <Button variant="outline" disabled={unread === 0 || markAll.isPending} reason={unread === 0 && t("nothingUnread")} onClick={() => markAll.mutate()} data-testid="notifications-page-read-all">
           {t("markAllRead")}
         </Button>
-      </div>
-      {pages.isError && (
-        <InlineError error={pages.error} onRetry={() => pages.refetch()} />
-      )}
+      </PageActions>
+      <label className="flex items-center gap-2 self-start">
+        <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} data-testid="notifications-unread-only" />
+        {t("unreadOnly")}
+      </label>
+      {pages.isError && <InlineError error={pages.error} onRetry={() => pages.refetch()} />}
       {pages.isPending && <LoadingLines />}
-      {pages.data && items.length === 0 && <p className="text-muted-foreground">{t("empty")}</p>}
-      <ul className="flex flex-col divide-y divide-border border-y border-border">
-        {items.map((n) => (
-          <li key={n.id} className="flex items-start gap-3 py-3" data-testid="notification-row" data-read={n.readAt ? "true" : "false"}>
-            <span className={cn("mt-2 size-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-foreground")} aria-hidden />
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <Link href={n.url} className={cn("[overflow-wrap:anywhere] hover:underline", !n.readAt && "font-semibold")} onClick={() => !n.readAt && markRead.mutate(n.id)}>
-                {text(n)}
-              </Link>
-              <span className="text-muted-foreground" data-testid="notification-meta">
-                {/* Review C-49 (G-009): which project, as the bell shows it. */}
-                {projectPrefix(n)}
-                {format.dateTime(new Date(n.createdAt), { dateStyle: "medium", timeStyle: "short" })}
-              </span>
+      {pages.data && (
+        <Panel flush>
+          {items.length === 0 && <EmptyState>{t("empty")}</EmptyState>}
+          <ul className="flex flex-col divide-y divide-divider">
+            {items.map((n) => (
+              <li key={n.id} className="flex min-h-[30px] items-start gap-3 px-3 py-1.5 hover:bg-hover" data-testid="notification-row" data-read={n.readAt ? "true" : "false"}>
+                <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-foreground-strong")} aria-hidden />
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <Link href={n.url} className={cn("[overflow-wrap:anywhere] hover:underline", n.readAt ? "text-foreground" : "font-semibold text-foreground-strong")} onClick={() => !n.readAt && markRead.mutate(n.id)}>
+                    {text(n)}
+                  </Link>
+                  <span className="text-muted-foreground" data-testid="notification-meta">
+                    {/* Review C-49 (G-009): which project, as the bell shows it. */}
+                    {projectPrefix(n)}
+                    <span className="font-mono text-data">{format.dateTime(new Date(n.createdAt), { dateStyle: "medium", timeStyle: "short" })}</span>
+                  </span>
+                </div>
+                {!n.readAt && (
+                  <Button variant="ghost" size="sm" className="shrink-0" onClick={() => markRead.mutate(n.id)} data-testid="notification-mark-read">
+                    {t("markRead")}
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+          {pages.hasNextPage && (
+            <div className="border-t border-divider px-3 py-1.5">
+              <Button variant="outline" size="sm" onClick={() => void pages.fetchNextPage()} disabled={pages.isFetchingNextPage}>
+                {t("more")}
+              </Button>
             </div>
-            {!n.readAt && (
-              <button className="shrink-0 text-link hover:underline" onClick={() => markRead.mutate(n.id)} data-testid="notification-mark-read">
-                {t("markRead")}
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-      {pages.hasNextPage && (
-        <Button variant="outline" className="self-start" onClick={() => void pages.fetchNextPage()} disabled={pages.isFetchingNextPage}>
-          {t("more")}
-        </Button>
+          )}
+        </Panel>
       )}
     </div>
   );

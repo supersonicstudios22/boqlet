@@ -17,6 +17,9 @@ import { useDebounced } from "@/lib/use-debounced";
 import { trialDay } from "./values";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+import { PageActions, PageTitle } from "@/components/shell/page-chrome";
+import { Notice } from "@/components/ui/notice";
+import { EmptyState, Panel } from "@/components/ui/panel";
 
 const SIGNALS = ["hit_limit", "inactive_30d", "trial_ending_7d", "stuck_in_setup"] as const;
 const STATUSES = ["active", "suspended", "trialing"] as const;
@@ -91,16 +94,24 @@ export function AdminOrgsTable() {
     );
   };
 
+  // P64: the title and the CSV in the top bar; the filters are the page's toolbar row, each label inline.
+  const filter = "flex items-center gap-1.5";
   return (
     <div className="flex flex-col gap-4" data-testid="admin-orgs">
-      <h1 className="text-title">{t("title")}</h1>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex min-w-64 flex-col gap-1">
-          <span className="label-caps text-muted-foreground">{t("search")}</span>
-          <Input value={q} onChange={(e) => setQ(e.target.value)} type="search" data-testid="orgs-search" />
+      <PageTitle>{t("title")}</PageTitle>
+      <PageActions>
+        <Button variant="outline" onClick={() => csv.mutate()} disabled={csv.isPending} data-testid="orgs-csv">
+          <Download aria-hidden />
+          {t("csv")}
+        </Button>
+      </PageActions>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <label className={filter}>
+          <span className="text-muted-foreground">{t("search")}</span>
+          <Input className="w-56" value={q} onChange={(e) => setQ(e.target.value)} type="search" data-testid="orgs-search" />
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="label-caps text-muted-foreground">{t("plan")}</span>
+        <label className={filter}>
+          <span className="text-muted-foreground">{t("plan")}</span>
           <NativeSelect value={filters.plan ?? ""} onChange={(e) => setParam("plan", e.target.value || null)} data-testid="orgs-plan">
             <option value="">{t("anyPlan")}</option>
             {(plans.data ?? []).map((p) => (
@@ -110,8 +121,8 @@ export function AdminOrgsTable() {
             ))}
           </NativeSelect>
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="label-caps text-muted-foreground">{t("status")}</span>
+        <label className={filter}>
+          <span className="text-muted-foreground">{t("status")}</span>
           <NativeSelect value={filters.status ?? ""} onChange={(e) => setParam("status", e.target.value || null)} data-testid="orgs-status">
             <option value="">{t("anyStatus")}</option>
             {STATUSES.map((s) => (
@@ -121,16 +132,16 @@ export function AdminOrgsTable() {
             ))}
           </NativeSelect>
         </label>
-        <label className="flex w-28 flex-col gap-1">
-          <span className="label-caps text-muted-foreground">{t("country")}</span>
-          <Input value={country} onChange={(e) => setCountry(e.target.value)} data-testid="orgs-country" />
+        <label className={filter}>
+          <span className="text-muted-foreground">{t("country")}</span>
+          <Input className="w-20" value={country} onChange={(e) => setCountry(e.target.value)} data-testid="orgs-country" />
         </label>
-        <label className="flex w-32 flex-col gap-1">
-          <span className="label-caps text-muted-foreground">{t("tag")}</span>
-          <Input value={tag} onChange={(e) => setTag(e.target.value)} data-testid="orgs-tag" />
+        <label className={filter}>
+          <span className="text-muted-foreground">{t("tag")}</span>
+          <Input className="w-28" value={tag} onChange={(e) => setTag(e.target.value)} data-testid="orgs-tag" />
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="label-caps text-muted-foreground">{t("signal")}</span>
+        <label className={filter}>
+          <span className="text-muted-foreground">{t("signal")}</span>
           <NativeSelect value={filters.signal ?? ""} onChange={(e) => setParam("signal", e.target.value || null)} data-testid="orgs-signal">
             <option value="">{t("anySignal")}</option>
             {SIGNALS.map((s) => (
@@ -140,28 +151,29 @@ export function AdminOrgsTable() {
             ))}
           </NativeSelect>
         </label>
-        <div className="flex-1" />
-        <Button variant="outline" onClick={() => csv.mutate()} disabled={csv.isPending} data-testid="orgs-csv">
-          <Download aria-hidden />
-          {t("csv")}
-        </Button>
       </div>
       {filters.stuckAt && (
-        <p className="flex items-center gap-3" data-testid="orgs-stuck-at">
-          <span>{t("stuckAt", { step: tf(`steps.${filters.stuckAt}`) })}</span>
-          <button type="button" className="text-link underline-offset-4 hover:underline" onClick={() => setParam("stuckAt", null)}>
-            {t("clearStuck")}
-          </button>
-        </p>
+        <Notice
+          data-testid="orgs-stuck-at"
+          action={
+            <Button variant="link" size="sm" onClick={() => setParam("stuckAt", null)}>
+              {t("clearStuck")}
+            </Button>
+          }
+        >
+          {t("stuckAt", { step: tf(`steps.${filters.stuckAt}`) })}
+        </Notice>
       )}
-      {orgs.isError && (
-        <InlineError error={orgs.error} onRetry={() => orgs.refetch()} />
-      )}
+      {orgs.isError && <InlineError error={orgs.error} onRetry={() => orgs.refetch()} />}
       {csv.isError && <InlineError error={csv.error} onRetry={() => csv.mutate()} />}
       {orgs.isPending && <LoadingLines />}
-      {orgs.data && rows.length === 0 && <p className="text-muted-foreground">{t("none")}</p>}
+      {orgs.data && rows.length === 0 && (
+        <Panel flush>
+          <EmptyState>{t("none")}</EmptyState>
+        </Panel>
+      )}
       {rows.length > 0 && (
-        <div className="overflow-x-auto">
+        <Panel flush>
           <Table data-testid="orgs-table">
             <TableHeader>
               <TableRow>
@@ -193,16 +205,16 @@ export function AdminOrgsTable() {
                     {statusText(r)}
                     {r.subscriptionStatus === "trialing" && r.trialEndsAt && <span className="text-muted-foreground"> · {trialDay(r.trialEndsAt, (d, options) => format.dateTime(d, options))}</span>}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums" data-testid="orgs-seats">
+                  <TableCell className="data text-right" data-testid="orgs-seats">
                     {usedOf(r.seats)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums" data-testid="orgs-projects">
+                  <TableCell className="data text-right" data-testid="orgs-projects">
                     {usedOf(r.activeProjects)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums" data-testid="orgs-minutes">
+                  <TableCell className="data text-right" data-testid="orgs-minutes">
                     {usedOf(r.processingMinutes)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums" data-testid="orgs-limit-hits">
+                  <TableCell className="data text-right" data-testid="orgs-limit-hits">
                     {format.number(r.limitHits30d ?? 0)}
                   </TableCell>
                   <TableCell>{date(r.lastActivityAt)}</TableCell>
@@ -213,7 +225,7 @@ export function AdminOrgsTable() {
               ))}
             </TableBody>
           </Table>
-        </div>
+        </Panel>
       )}
       {orgs.hasNextPage && (
         <Button variant="outline" className="self-start" onClick={() => orgs.fetchNextPage()} disabled={orgs.isFetchingNextPage}>

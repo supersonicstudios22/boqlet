@@ -19,13 +19,17 @@ import { InlineError } from "@/components/errors/inline-error";
 import { Field } from "@/components/field";
 import { LoadingLines } from "@/components/loading";
 import { NativeSelect } from "@/components/native-select";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { switchLabel, useLimitName } from "@/i18n/limits";
 import { LIMITS } from "@/lib/limits";
 import { useDebounced } from "@/lib/use-debounced";
+import { Crumb, PageActions, PageTitle } from "@/components/shell/page-chrome";
+import { Panel } from "@/components/ui/panel";
+import { StatusTag } from "@/components/ui/status-tag";
+import { Ellipsis } from "lucide-react";
 import { ReasonDialog } from "./reason-dialog";
 import { draftEntitlements, MAX_ENTITLEMENT, overMaxEntitlement, parsePrice, savedEntitlements, validEntitlement, type EntitlementDraft } from "./values";
 
@@ -60,18 +64,36 @@ export function AdminPlansView() {
   const format = useFormatter();
   const price = usePrice();
   const plans = useAdminPlans();
-  if (plans.isError) return <InlineError error={plans.error} onRetry={() => plans.refetch()} />;
-  if (!plans.data) return <LoadingLines />;
-  return (
-    <div className="flex max-w-6xl flex-col gap-6" data-testid="admin-plans">
-      <div className="flex flex-wrap items-baseline gap-4">
-        <h1 className="text-title">{t("title")}</h1>
-        <span className="text-muted-foreground">{t("currency", { currency: plans.data.currency })}</span>
-        <Button render={<Link href="/admin/plans/new" />} nativeButton={false} className="ml-auto" data-testid="admin-plan-new">
+  // P64: the title and "New plan" (the page's one primary) in the top bar; the plans as a table in a panel.
+  const chrome = (
+    <>
+      <PageTitle>{t("title")}</PageTitle>
+      <PageActions>
+        <Button render={<Link href="/admin/plans/new" />} nativeButton={false} data-testid="admin-plan-new">
           {t("new")}
         </Button>
-      </div>
-      <p className="max-w-3xl text-muted-foreground">{t("intro")}</p>
+      </PageActions>
+    </>
+  );
+  if (plans.isError)
+    return (
+      <>
+        {chrome}
+        <InlineError error={plans.error} onRetry={() => plans.refetch()} />
+      </>
+    );
+  if (!plans.data)
+    return (
+      <>
+        {chrome}
+        <LoadingLines />
+      </>
+    );
+  return (
+    <div className="flex max-w-6xl flex-col gap-4" data-testid="admin-plans">
+      {chrome}
+      <p className="max-w-prose text-muted-foreground">{t("intro")}</p>
+      <Panel title={t("currency", { currency: plans.data.currency })} flush>
       <Table>
         <TableHeader>
           <TableRow>
@@ -99,16 +121,16 @@ export function AdminPlansView() {
                   <span className="ml-2 text-muted-foreground">{p.id}</span>
                   {(p.version ?? 1) > 1 && <span className="ml-2 text-muted-foreground" data-testid="admin-plan-version">{t("versionShort", { v: p.version! })}</span>}
                   {p.defaultPlan && (
-                    <Badge variant="outline" className="ml-2" data-testid="admin-plan-default">
+                    <StatusTag kind="quiet" className="ml-2" data-testid="admin-plan-default">
                       {t("default")}
-                    </Badge>
+                    </StatusTag>
                   )}
                 </TableCell>
                 <TableCell>{p.public ? t("public") : t("hidden")}</TableCell>
                 <TableCell>{price(p)}</TableCell>
-                <TableCell className="text-right tabular-nums">{format.number(p.orgCount)}</TableCell>
+                <TableCell className="data text-right">{format.number(p.orgCount)}</TableCell>
                 {COLUMNS.map((key) => (
-                  <TableCell key={key} className="text-right tabular-nums">
+                  <TableCell key={key} className="data text-right">
                     {typeof e[key] === "number" ? format.number(e[key] as number) : t("unlimited")}
                   </TableCell>
                 ))}
@@ -117,6 +139,7 @@ export function AdminPlansView() {
           })}
         </TableBody>
       </Table>
+      </Panel>
     </div>
   );
 }
@@ -189,6 +212,7 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
   const impact = useAdminPlanImpact(plan && asked ? plan.id : null, asked ?? {});
   // Review D-18: new terms are a new version; the orgs already on the plan get it now, at their renewal or never.
   const [apply, setApply] = useState<Apply>("now");
+  const [deleting, setDeleting] = useState(false);
   const newTerms = plan !== undefined && termsChanged(plan, entitlements, amount, draft.period);
 
   const body = () => ({
@@ -204,17 +228,64 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
     ...(newTerms ? { apply } : {}),
   });
 
+  const canDelete = plan !== undefined && !plan.defaultPlan && plan.orgCount === 0;
   return (
-    <div className="flex max-w-4xl flex-col gap-8" data-testid="admin-plan-editor">
-      <div className="flex flex-col gap-2">
-        <Link href="/admin/plans" className="text-link hover:underline">
-          {t("back")}
-        </Link>
-        <h1 className="text-title">{plan ? plan.name : t("new")}</h1>
-        {plan && <p className="text-muted-foreground">{t("orgsOn", { n: plan.orgCount })} {t("versionOf", { v: plan.version ?? 1 })}</p>}
-      </div>
+    // P64: "Plans / name" in the top bar, Save (the one primary) at its right and Delete in ⋯; the form's parts as panels.
+    <div className="flex max-w-4xl flex-col gap-4" data-testid="admin-plan-editor">
+      <Crumb level={2} href="/admin/plans">
+        {ta("nav.plans")}
+      </Crumb>
+      <PageTitle>{plan ? plan.name : t("new")}</PageTitle>
+      <PageActions>
+        <ReasonDialog
+          testId="plan-save"
+          trigger={<Button disabled={!valid} reason={t("saveNeeded")} reasonAs="hint" data-testid="plan-save">{plan ? t("save") : t("create")}</Button>}
+          title={plan ? t("saveTitle", { name: plan.name }) : t("create")}
+          body={plan ? (newTerms ? t("saveBodyApply", { n: plan.orgCount, apply }) : t("saveBodyOther")) : undefined}
+          submit={plan ? t("save") : t("create")}
+          canSubmit={valid}
+          onSubmit={async (reason) => {
+            if (plan) await update.mutateAsync({ ...body(), reason });
+            else {
+              const created = await create.mutateAsync({ id: draft.id, ...body(), reason });
+              router.replace(`/admin/plans/${encodeURIComponent(created.id)}`);
+            }
+            toast.success(t("saved"));
+          }}
+        />
+        {canDelete && (
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={t("more")} data-testid="plan-menu" />}>
+              <Ellipsis aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem variant="destructive" onClick={() => setDeleting(true)} data-testid="plan-delete">
+                {t("delete")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </PageActions>
+      {canDelete && (
+        <ReasonDialog
+          testId="plan-delete"
+          destructive
+          open={deleting}
+          onOpenChange={setDeleting}
+          title={t("deleteTitle", { name: plan.name })}
+          body={t("deleteBody")}
+          submit={t("delete")}
+          onSubmit={async (reason) => {
+            await remove.mutateAsync(reason);
+            toast.success(t("deleted"));
+            router.replace("/admin/plans");
+          }}
+        />
+      )}
+      {plan && <p className="max-w-prose text-muted-foreground">{t("orgsOn", { n: plan.orgCount })} {t("versionOf", { v: plan.version ?? 1 })}</p>}
 
-      <section className="grid max-w-2xl gap-4">
+      <Panel title={t("details")}>
+      <div className="grid max-w-2xl gap-4">
         {!plan && (
           <Field id="plan-id" label={t("id")} hint={t("idHint")}>
             <Input id="plan-id" value={draft.id} maxLength={63} onChange={(e) => set({ id: e.target.value.toLowerCase() })} data-testid="plan-id" />
@@ -266,16 +337,15 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
             // The default plan can only be replaced, never unset (default_plan_required).
             disabled={plan?.defaultPlan}
             onChange={(e) => set({ defaultPlan: e.target.checked })}
-           
             data-testid="plan-default"
           />
           {t("defaultField")}
         </label>
-      </section>
+      </div>
+      </Panel>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="label-caps">{t("limits")}</h2>
-        <p className="max-w-2xl text-muted-foreground">{t("limitsIntro")}</p>
+      <Panel title={t("limits")}>
+        <p className="mb-3 max-w-prose text-muted-foreground">{t("limitsIntro")}</p>
         <div className="grid max-w-2xl gap-2">
           {keys.map(({ key }) => {
             const entry = draft.entitlements[key]!;
@@ -322,11 +392,10 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
             );
           })}
         </div>
-      </section>
+      </Panel>
 
       {plan && (
-        <section className="flex flex-col gap-2" data-testid="plan-impact">
-          <h2 className="label-caps">{t("impact")}</h2>
+        <Panel title={t("impact")} bodyClassName="flex flex-col gap-2" data-testid="plan-impact">
           {impact.data && Object.keys(impact.data.affected).length === 0 && <p className="text-muted-foreground">{t("impactNone", { n: impact.data.orgs })}</p>}
           {impact.data && Object.keys(impact.data.affected).length > 0 && (
             // The status role on a wrapper: on the list it would replace the list's own role (QA BUG-125).
@@ -350,44 +419,11 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
               </NativeSelect>
             </Field>
           )}
-        </section>
+        </Panel>
       )}
 
       {plan && (plan.versions ?? []).length > 1 && <Versions plan={plan} />}
 
-      <div className="flex flex-wrap gap-2">
-        <ReasonDialog
-          testId="plan-save"
-          trigger={<Button disabled={!valid} reason={t("saveNeeded")} data-testid="plan-save">{plan ? t("save") : t("create")}</Button>}
-          title={plan ? t("saveTitle", { name: plan.name }) : t("create")}
-          body={plan ? (newTerms ? t("saveBodyApply", { n: plan.orgCount, apply }) : t("saveBodyOther")) : undefined}
-          submit={plan ? t("save") : t("create")}
-          canSubmit={valid}
-          onSubmit={async (reason) => {
-            if (plan) await update.mutateAsync({ ...body(), reason });
-            else {
-              const created = await create.mutateAsync({ id: draft.id, ...body(), reason });
-              router.replace(`/admin/plans/${encodeURIComponent(created.id)}`);
-            }
-            toast.success(t("saved"));
-          }}
-        />
-        {plan && !plan.defaultPlan && plan.orgCount === 0 && (
-          <ReasonDialog
-            testId="plan-delete"
-            destructive
-            trigger={<Button variant="destructive" data-testid="plan-delete">{t("delete")}</Button>}
-            title={t("deleteTitle", { name: plan.name })}
-            body={t("deleteBody")}
-            submit={t("delete")}
-            onSubmit={async (reason) => {
-              await remove.mutateAsync(reason);
-              toast.success(t("deleted"));
-              router.replace("/admin/plans");
-            }}
-          />
-        )}
-      </div>
     </div>
   );
 }
@@ -398,9 +434,8 @@ function Versions({ plan }: { plan: AdminPlan }) {
   const format = useFormatter();
   const limitName = useLimitName();
   return (
-    <section className="flex flex-col gap-2" data-testid="plan-versions">
-      <h2 className="label-caps">{t("versions")}</h2>
-      <p className="max-w-2xl text-muted-foreground">{t("versionsIntro")}</p>
+    <Panel title={t("versions")} flush data-testid="plan-versions">
+      <p className="max-w-prose px-3 py-2 text-muted-foreground">{t("versionsIntro")}</p>
       <Table>
         <TableHeader>
           <TableRow>
@@ -420,15 +455,15 @@ function Versions({ plan }: { plan: AdminPlan }) {
             const e = v.entitlements as Record<string, unknown>;
             return (
               <TableRow key={v.version} data-testid="plan-version-row" data-version={v.version}>
-                <TableCell className="tabular-nums">{t("versionShort", { v: v.version })}</TableCell>
+                <TableCell className="data">{t("versionShort", { v: v.version })}</TableCell>
                 <TableCell>{format.dateTime(new Date(v.createdAt), { dateStyle: "medium" })}</TableCell>
                 <TableCell>{t("versionApply", { apply: v.apply ?? "first" })}</TableCell>
-                <TableCell className="text-right tabular-nums">
+                <TableCell className="data text-right">
                   {format.number(v.orgCount)}
                   {(v.pendingOrgCount ?? 0) > 0 && <span className="ml-1 text-muted-foreground">{t("versionPending", { n: v.pendingOrgCount! })}</span>}
                 </TableCell>
                 {COLUMNS.map((key) => (
-                  <TableCell key={key} className="text-right tabular-nums">
+                  <TableCell key={key} className="data text-right">
                     {typeof e[key] === "number" ? format.number(e[key] as number) : t("unlimited")}
                   </TableCell>
                 ))}
@@ -437,6 +472,6 @@ function Versions({ plan }: { plan: AdminPlan }) {
           })}
         </TableBody>
       </Table>
-    </section>
+    </Panel>
   );
 }

@@ -106,7 +106,7 @@ export function MeasureStep({ preset, draft, orgSlug, onDone, screenIndex, onScr
   return (
     <div className="flex flex-col gap-5" data-testid="measure-step" data-screen={screen.id}>
       <div className="flex flex-col gap-1">
-        <h2 className="text-title">{screenTitle(t, screen, slots)}</h2>
+        <h3 className="text-title">{screenTitle(t, screen, slots)}</h3>
         <p className="text-muted-foreground">{screenIntro(t, screen, slots)}</p>
       </div>
 
@@ -168,7 +168,7 @@ function Checklist({ rs, screen, onToggle }: { rs: RuleSet; screen: Screen; onTo
     <div className="flex flex-col gap-4" data-testid="setup-checklist">
       {[...groups].map(([title, list]) => (
         <section key={title} className="flex flex-col gap-2">
-          {title && <h3 className="label-caps text-muted-foreground">{title}</h3>}
+          {title && <h4 className="label-caps text-muted-foreground">{title}</h4>}
           {list.map((slot) => {
             const p = rs.params[slot]!;
             return (

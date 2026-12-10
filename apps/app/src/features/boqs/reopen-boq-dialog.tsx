@@ -59,7 +59,7 @@ export function ReopenBoqDialog({ boq, open, onOpenChange, forUpdate }: { boq: B
               onChange={(e) => setReason(e.target.value)}
               rows={3}
               autoFocus
-              className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-[var(--radius)] border border-input bg-control px-2 py-1 text-ui outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
               data-testid="reopen-reason"
             />
           </Field>

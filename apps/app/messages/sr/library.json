@@ -328,6 +328,7 @@
     "title": "Biblioteka",
     "intro": "Znanje vaše firme o merenju, kao podaci koji pripadaju vama: skupovi pravila, klasifikacije i rečnici, sa verzijama i zajednički za sve projekte.",
     "answersLink": "Odgovori u svim projektima",
+    "moreActions": "Još radnji",
     "projectIntro": "Šabloni koji pripadaju samo ovom projektu, na primer njegov sopstveni rečnik ili izmene skupa pravila firme.",
     "kinds": "Vrste",
     "layer": "Nivo",

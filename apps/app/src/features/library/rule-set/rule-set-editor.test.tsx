@@ -41,7 +41,8 @@ vi.mock("@/components/ui/button", async () => {
 });
 vi.mock("lucide-react", async () => {
   const React = await import("react");
-  return { ArrowUp: () => React.createElement("span") };
+  const Icon = () => React.createElement("span");
+  return { ArrowUp: Icon, X: Icon, Plus: Icon };
 });
 
 const messages = { library, ruleSetEditor, common };

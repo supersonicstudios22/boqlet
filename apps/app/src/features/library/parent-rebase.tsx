@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useParentRebase, useRebaseOnParent, type ParentRebaseConflict, type Preset } from "@/api/hooks/library";
 import { useErrorMessage } from "@/components/errors/use-error-message";
+import { noticeRowClass } from "@/components/ui/notice";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Draft } from "./shared/use-draft";
@@ -39,7 +40,7 @@ export function ParentBehind({ preset: p, editable, draft }: { preset: Preset; e
   const conflicts = data.conflicts;
   const setAll = (side: Side) => setChoices(Object.fromEntries(conflicts.map((c) => [c.key, side])));
   return (
-    <div className="flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-muted px-3 py-2" role="status" data-testid="parent-behind">
+    <div className={noticeRowClass("warning")} role="status" data-testid="parent-behind">
       <p>{t("behind", { name: data.originalName ?? "", pinned: data.pinnedNumber ?? 0, n })}</p>
       {editable && (
         <div className="flex flex-wrap gap-2">

@@ -14,6 +14,7 @@ import { useQuestions, type Answer, type Question } from "@/api/hooks/decisions"
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
+import { EmptyState, Panel, PanelHeading } from "@/components/ui/panel";
 import { StatusTag } from "@/components/ui/status-tag";
 import { useOrg } from "@/features/orgs/org-context";
 import { showIn3dHref } from "@/features/viewer/viewer-tab";
@@ -89,7 +90,12 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
     row.scrollIntoView({ block: "center" });
   }, [focus, questions.data]);
 
-  if (!run) return <p className="text-muted-foreground">{t("noRun")}</p>;
+  if (!run)
+    return (
+      <Panel flush>
+        <EmptyState>{t("noRun")}</EmptyState>
+      </Panel>
+    );
   if (questions.isError) return <InlineError error={questions.error} onRetry={() => questions.refetch()} />;
   if (!questions.data) return <LoadingLines />;
 
@@ -139,61 +145,85 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
   const nameQuestions = list.some((q) => q.kind === "unknown_name");
   const promotable = selection.filter((q) => q.kind === "unknown_name" && typeof q.decision?.answer === "string");
 
+  // P64: one toolbar row (the summary, the filters, "add to the project dictionary", Generate again on the right), then
+  // the questions as a list panel; a selection's bulk bar takes the toolbar's place, not a row of its own.
+  const filterLabel = "text-muted-foreground";
+  // In the toolbar, and in the bulk bar while it takes the toolbar's place: a bulk answer to names honours it too.
+  const dictionaryToggle = (
+    <label className="flex items-center gap-2">
+      <input type="checkbox" checked={toDictionary} onChange={(e) => setToDictionary(e.target.checked)} data-testid="to-project-dictionary" />
+      <span>{t("toProjectDictionary")}</span>
+    </label>
+  );
   return (
-    <section className="flex flex-col gap-4" data-testid="questions-tab">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <h3 className="text-heading" data-testid="questions-summary">
-          {list.length ? t("summary", { unanswered: n.unanswered, blocking: n.blocking }) : t("none")}
-        </h3>
-        <HelpLink section="questions" />
-        {list.length > 0 && (
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2">
-              <span className="label-caps text-muted-foreground">{t("filters.kind")}</span>
-              <NativeSelect value={kind} onChange={(e) => setKind(e.target.value)} data-testid="questions-kind">
-                <option value="">{t("filters.allKinds")}</option>
-                {kindsOf(list).map((k) => (
-                  <option key={k} value={k}>
-                    {t.has(`kinds.${k}`) ? t(`kinds.${k}`) : k}
-                  </option>
-                ))}
-              </NativeSelect>
-            </label>
-            {federated && (
-              <>
-                <label className="flex items-center gap-2">
-                  <span className="label-caps text-muted-foreground">{t("filters.model")}</span>
-                  <NativeSelect value={model} onChange={(e) => setModel(e.target.value)} data-testid="questions-model">
-                    <option value="">{t("filters.allModels")}</option>
-                    {models.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {modelName(m.id)}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" checked={byModel} onChange={(e) => setByModel(e.target.checked)} data-testid="questions-by-model" />
-                  <span>{t("filters.groupByModel")}</span>
-                </label>
-              </>
-            )}
-            <label className="flex items-center gap-2">
-              <span className="label-caps text-muted-foreground">{t("filters.show")}</span>
-              <NativeSelect value={state} onChange={(e) => setState(e.target.value as AnswerState)} data-testid="questions-state">
-                <option value="unanswered">{t("filters.unanswered")}</option>
-                <option value="answered">{t("filters.answered")}</option>
-                <option value="all">{t("filters.all")}</option>
-              </NativeSelect>
-            </label>
-          </div>
-        )}
-        {n.notApplied > 0 && revision.permissions.editBoqs && (
-          <Button className="ml-auto" onClick={() => generate.mutate()} disabled={generate.isPending} data-testid="questions-regenerate">
-            {t("regenerate", { count: n.notApplied })}
-          </Button>
-        )}
-      </div>
+    <section className="flex flex-col gap-3" data-testid="questions-tab">
+      {canAnswer && selection.length > 0 ? (
+        <BulkBar
+          selection={selection}
+          context={context}
+          busy={flow.busy}
+          onApply={(answer) => save(selection, answer, () => setSelected(new Set()))}
+          onClear={() => setSelected(new Set())}
+          onPromote={canPromote && promotable.length === selection.length ? () => setPromoting(promotable.map((q) => q.decision!.id)) : undefined}
+        >
+          {nameQuestions && dictionaryToggle}
+        </BulkBar>
+      ) : (
+        <div className="flex min-h-control flex-wrap items-center gap-x-4 gap-y-2" role="toolbar" aria-label={t("toolbar")} data-testid="questions-toolbar">
+          <p className="font-medium text-foreground-strong" data-testid="questions-summary">
+            {list.length ? t("summary", { unanswered: n.unanswered, blocking: n.blocking }) : t("none")}
+          </p>
+          <HelpLink section="questions" />
+          {list.length > 0 && (
+            <>
+              <label className="flex items-center gap-2">
+                <span className={filterLabel}>{t("filters.kind")}</span>
+                <NativeSelect value={kind} onChange={(e) => setKind(e.target.value)} data-testid="questions-kind">
+                  <option value="">{t("filters.allKinds")}</option>
+                  {kindsOf(list).map((k) => (
+                    <option key={k} value={k}>
+                      {t.has(`kinds.${k}`) ? t(`kinds.${k}`) : k}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </label>
+              {federated && (
+                <>
+                  <label className="flex items-center gap-2">
+                    <span className={filterLabel}>{t("filters.model")}</span>
+                    <NativeSelect value={model} onChange={(e) => setModel(e.target.value)} data-testid="questions-model">
+                      <option value="">{t("filters.allModels")}</option>
+                      {models.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {modelName(m.id)}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" checked={byModel} onChange={(e) => setByModel(e.target.checked)} data-testid="questions-by-model" />
+                    <span>{t("filters.groupByModel")}</span>
+                  </label>
+                </>
+              )}
+              <label className="flex items-center gap-2">
+                <span className={filterLabel}>{t("filters.show")}</span>
+                <NativeSelect value={state} onChange={(e) => setState(e.target.value as AnswerState)} data-testid="questions-state">
+                  <option value="unanswered">{t("filters.unanswered")}</option>
+                  <option value="answered">{t("filters.answered")}</option>
+                  <option value="all">{t("filters.all")}</option>
+                </NativeSelect>
+              </label>
+            </>
+          )}
+          {canAnswer && nameQuestions && dictionaryToggle}
+          {n.notApplied > 0 && revision.permissions.editBoqs && (
+            <Button className="ml-auto" onClick={() => generate.mutate()} disabled={generate.isPending} data-testid="questions-regenerate">
+              {t("regenerate", { count: n.notApplied })}
+            </Button>
+          )}
+        </div>
+      )}
 
       {nameQuestions && (
         <SeedHint
@@ -203,23 +233,6 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
         />
       )}
 
-      {canAnswer && nameQuestions && (
-        <label className="flex items-center gap-2 self-start">
-          <input type="checkbox" checked={toDictionary} onChange={(e) => setToDictionary(e.target.checked)} data-testid="to-project-dictionary" />
-          <span>{t("toProjectDictionary")}</span>
-        </label>
-      )}
-
-      {canAnswer && selection.length > 0 && (
-        <BulkBar
-          selection={selection}
-          context={context}
-          busy={flow.busy}
-          onApply={(answer) => save(selection, answer, () => setSelected(new Set()))}
-          onClear={() => setSelected(new Set())}
-          onPromote={canPromote && promotable.length === selection.length ? () => setPromoting(promotable.map((q) => q.decision!.id)) : undefined}
-        />
-      )}
       {flow.error && (
         <p role="alert" className="text-error">
           {flow.error}
@@ -232,22 +245,29 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
       ) : null}
 
       {shown.length === 0 ? (
-        list.length > 0 && <p className="text-muted-foreground">{t("nothingShown")}</p>
+        list.length > 0 && (
+          <Panel flush>
+            <EmptyState>{t("nothingShown")}</EmptyState>
+          </Panel>
+        )
       ) : (
-        <div className="flex flex-col">
-          {canAnswer && (
-            <div className="flex items-center gap-3 border-b border-border py-2">
-              <Button variant="ghost" onClick={selectAllLike} data-testid="select-all-like">
+        <Panel
+          flush
+          title={t("listHeading", { count: shown.length })}
+          end={
+            canAnswer && (
+              <Button variant="ghost" size="sm" onClick={selectAllLike} data-testid="select-all-like">
                 {t("selectAllLike")}
               </Button>
-            </div>
-          )}
+            )
+          }
+        >
           {federated && byModel ? (
             groupByModel(groups.main, models.map((m) => m.id)).map((g) => (
               <section key={g.model} aria-label={modelName(g.model)} data-testid="questions-model-group" data-model={g.model}>
-                <h4 className="label-caps pt-3 text-muted-foreground">
+                <PanelHeading as="h3" className="bg-background">
                   {modelName(g.model)} · {g.questions.length}
-                </h4>
+                </PanelHeading>
                 <ul className="flex flex-col" data-testid="questions-list">
                   {rows(g.questions)}
                 </ul>
@@ -260,19 +280,19 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
           )}
           {groups.settings.length > 0 && (
             // review E-46: answered by the firm's resolution settings; answering one here replaces it for this project
-            <details className="mt-3" open={groups.main.length === 0 || groups.settings.some((q) => q.id === focus)} data-testid="questions-settings">
-              <summary className="cursor-pointer py-2 text-muted-foreground">{t("settingsGroup", { count: groups.settings.length })}</summary>
+            <details className="border-t border-border" open={groups.main.length === 0 || groups.settings.some((q) => q.id === focus)} data-testid="questions-settings">
+              <summary className="cursor-pointer px-3 py-1.5 text-muted-foreground hover:text-foreground">{t("settingsGroup", { count: groups.settings.length })}</summary>
               <ul className="flex flex-col">{rows(groups.settings)}</ul>
             </details>
           )}
           {groups.info.length > 0 && (
             // collapsed below the questions that matter; open when there are none, so the tab never looks empty
-            <details className="mt-3" open={groups.main.length === 0 || groups.info.some((q) => q.id === focus)} data-testid="questions-info">
-              <summary className="cursor-pointer py-2 text-muted-foreground">{t("infoGroup", { count: groups.info.length })}</summary>
+            <details className="border-t border-border" open={groups.main.length === 0 || groups.info.some((q) => q.id === focus)} data-testid="questions-info">
+              <summary className="cursor-pointer px-3 py-1.5 text-muted-foreground hover:text-foreground">{t("infoGroup", { count: groups.info.length })}</summary>
               <ul className="flex flex-col">{rows(groups.info)}</ul>
             </details>
           )}
-        </div>
+        </Panel>
       )}
       {flow.dialog}
       {promoting && <PromoteDialog orgId={org.id} projectId={boq.projectId} decisionIds={promoting} open onOpenChange={(open) => !open && setPromoting(null)} />}
@@ -290,7 +310,7 @@ function AlikeGroup({ questions, open, context, canAnswer, busy, onAnswerAll, ch
   const message = useEngineMessage()(first);
   const [value, setValue] = useState<Answer | undefined>(initialValue(first).value);
   return (
-    <li className="flex flex-col gap-2 border-b border-border py-3" data-testid="question-group" data-count={questions.length}>
+    <li className="flex flex-col gap-2 border-b border-divider px-3 py-2" data-testid="question-group" data-count={questions.length}>
       <p className="text-foreground">
         <StatusTag kind={first.blocking ? "blocking" : "quiet"} className="mr-2">
           {t("count", { count: questions.length })}
@@ -307,7 +327,7 @@ function AlikeGroup({ questions, open, context, canAnswer, busy, onAnswerAll, ch
       )}
       <details open={open || undefined} data-testid="question-group-items">
         <summary className="cursor-pointer text-muted-foreground">{t("show", { count: questions.length })}</summary>
-        <ul className="flex flex-col pl-6">{children}</ul>
+        <ul className="-mx-3 flex flex-col border-t border-divider pl-6">{children}</ul>
       </details>
     </li>
   );
@@ -365,7 +385,7 @@ function QuestionRow({
   // review C-16: terms that fit the name, one click each; "Not relevant" for any name question
   const offered = !answered && q.kind === "unknown_name" ? (q.candidates ?? []).filter((id) => byId.has(id)) : [];
   return (
-    <li className={cn("grid grid-cols-[auto_auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 border-b border-border py-3 lg:grid-cols-[auto_auto_minmax(0,1fr)_minmax(14rem,28rem)]", answered && "text-muted-foreground", focused && "border-l-2 border-l-link bg-selection pl-2")} data-testid="question-row" data-question-id={q.id} data-answered={answered ? "true" : "false"} data-focused={focused ? "true" : undefined}>
+    <li className={cn("grid grid-cols-[auto_auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 border-b border-divider px-3 py-2 lg:grid-cols-[auto_auto_minmax(0,1fr)_minmax(14rem,28rem)]", answered && "text-muted-foreground", focused && "bg-accent-tint shadow-[inset_2px_0_0_var(--selection-bar)]")} data-testid="question-row" data-question-id={q.id} data-answered={answered ? "true" : "false"} data-focused={focused ? "true" : undefined}>
       <input
         type="checkbox"
         aria-label={t("select", { question: message.text })}
@@ -482,13 +502,13 @@ function QuestionRow({
   );
 }
 
-function BulkBar({ selection, context, busy, onApply, onClear, onPromote }: { selection: Question[]; context: AnswerContext; busy: boolean; onApply: (answer: Answer) => void; onClear: () => void; onPromote?: () => void }) {
+function BulkBar({ selection, context, busy, onApply, onClear, onPromote, children }: { selection: Question[]; context: AnswerContext; busy: boolean; onApply: (answer: Answer) => void; onClear: () => void; onPromote?: () => void; children?: ReactNode }) {
   const t = useTranslations("questions.bulk");
   const [value, setValue] = useState<Answer | undefined>(undefined);
   const first = selection[0]!;
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-border bg-muted px-3 py-2" role="region" aria-label={t("label")} data-testid="bulk-bar">
-      <span className="tabular-nums">{t("selected", { count: selection.length })}</span>
+    <div className="flex min-h-control flex-wrap items-center gap-3 border border-border bg-accent-tint px-3 py-1" role="region" aria-label={t("label")} data-testid="bulk-bar">
+      <span className="font-medium text-accent-text tabular-nums">{t("selected", { count: selection.length })}</span>
       <AnswerControl key={first.answer.kind} type={first.answer} value={value} context={context} disabled={busy} label={t("answer")} testId="bulk-answer" onChange={(v) => setValue(v)} />
       <Button disabled={busy || value === undefined} onClick={() => value !== undefined && onApply(value)} data-testid="bulk-apply">
         {t("apply")}
@@ -498,7 +518,8 @@ function BulkBar({ selection, context, busy, onApply, onClear, onPromote }: { se
           {t("promote")}
         </Button>
       )}
-      <Button variant="ghost" onClick={onClear}>
+      {children}
+      <Button variant="ghost" className="ml-auto" onClick={onClear}>
         {t("clearSelection")}
       </Button>
     </div>

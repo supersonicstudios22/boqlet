@@ -72,7 +72,7 @@ export function VersionNote({ version, modelId }: { version: Version; modelId: s
           value={note}
           onChange={(e) => setNote(e.target.value)}
           rows={2}
-          className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-[var(--radius)] border border-border-strong bg-control px-2 py-1 text-ui outline-none focus-visible:ring-2 focus-visible:ring-ring"
           data-testid="version-note"
         />
       </Field>

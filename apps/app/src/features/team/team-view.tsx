@@ -9,6 +9,7 @@ import { api } from "@/api/client";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { NativeSelect } from "@/components/native-select";
+import { EmptyState, PanelHeading } from "@/components/ui/panel";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useOrg } from "@/features/orgs/org-context";
 import { useRelativeTime } from "@/i18n/use-relative-time";
@@ -57,12 +58,13 @@ export function TeamView() {
   const when = (at?: string) => (at ? relative(at) : "—");
 
   return (
-    <div className="flex flex-col gap-10" data-testid="team-view">
-      <p className="text-muted-foreground">{data.scope === "org" ? t("scopeOrg") : t("scopeLed", { count: data.projects.length })}</p>
-      <div className="flex flex-wrap gap-4">
-        <label className="flex flex-col gap-1.5">
-          <span className="label-caps text-muted-foreground">{t("project")}</span>
-          <NativeSelect className="w-64" value={project} onChange={(e) => setProject(e.target.value)} data-testid="team-project">
+    <div className="flex flex-col gap-4" data-testid="team-view">
+      <p className="max-w-prose text-muted-foreground">{data.scope === "org" ? t("scopeOrg") : t("scopeLed", { count: data.projects.length })}</p>
+      {/* P64: the filters as one toolbar row at the top of the content. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <label className="flex max-w-full min-w-0 items-center gap-1.5">
+          <span className="shrink-0 text-muted-foreground">{t("project")}</span>
+          <NativeSelect className="w-56 max-w-full" value={project} onChange={(e) => setProject(e.target.value)} data-testid="team-project">
             <option value="">{t("allProjects")}</option>
             {data.projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -71,9 +73,9 @@ export function TeamView() {
             ))}
           </NativeSelect>
         </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="label-caps text-muted-foreground">{t("person")}</span>
-          <NativeSelect className="w-64" value={person} onChange={(e) => setPerson(e.target.value)} data-testid="team-person">
+        <label className="flex max-w-full min-w-0 items-center gap-1.5">
+          <span className="shrink-0 text-muted-foreground">{t("person")}</span>
+          <NativeSelect className="w-56 max-w-full" value={person} onChange={(e) => setPerson(e.target.value)} data-testid="team-person">
             <option value="">{t("everyone")}</option>
             {[...everyone.values()]
               .sort((a, b) => a.name.localeCompare(b.name))
@@ -109,7 +111,7 @@ export function TeamView() {
                 <TableCell>{t(`statuses.${r.status}`)}</TableCell>
                 <TableCell>{name(r.submittedBy)}</TableCell>
                 <TableCell>{r.reviewers.map((p) => p.name).join(", ") || "—"}</TableCell>
-                <TableCell className="tabular-nums">{when(r.status === "approved" ? r.approvedAt : r.submittedAt)}</TableCell>
+                <TableCell className="font-mono text-data">{when(r.status === "approved" ? r.approvedAt : r.submittedAt)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -135,9 +137,9 @@ export function TeamView() {
                   </Link>
                   <span className="block text-muted-foreground">{q.projectName}</span>
                 </TableCell>
-                <TableCell className="tabular-nums">{q.blocking}</TableCell>
+                <TableCell className="font-mono text-data">{q.blocking}</TableCell>
                 <TableCell>{name(q.runBy)}</TableCell>
-                <TableCell className="tabular-nums">{when(q.since)}</TableCell>
+                <TableCell className="font-mono text-data">{when(q.since)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -165,7 +167,7 @@ export function TeamView() {
                 </TableCell>
                 <TableCell>{t("modelVersions", { model: o.model, used: o.usedVersion, latest: o.latestVersion })}</TableCell>
                 <TableCell>{name(o.owner)}</TableCell>
-                <TableCell className="tabular-nums">{when(o.latestAt)}</TableCell>
+                <TableCell className="font-mono text-data">{when(o.latestAt)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -191,7 +193,7 @@ export function TeamView() {
                   <span className="block text-muted-foreground">{c.projectName}</span>
                 </TableCell>
                 <TableCell>{name(c.confirmedBy)}</TableCell>
-                <TableCell className="tabular-nums">{when(c.confirmedAt)}</TableCell>
+                <TableCell className="font-mono text-data">{when(c.confirmedAt)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -203,11 +205,12 @@ export function TeamView() {
 
 function Section({ title, count, empty, testId, children }: { title: string; count: number; empty: string; testId: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3" data-testid={testId} data-count={count}>
-      <h2 className="label-caps">
-        {title} <span className="tabular-nums text-muted-foreground">{count}</span>
-      </h2>
-      {count === 0 ? <p className="text-muted-foreground">{empty}</p> : children}
+    // A panel with the count in its heading (P64, plan.md "Org pages"); `Panel` takes no `data-count`, so its markup here.
+    <section className="border border-border bg-panel" data-testid={testId} data-count={count}>
+      <PanelHeading>
+        {title} <span className="font-mono tracking-normal text-foreground">{count}</span>
+      </PanelHeading>
+      {count === 0 ? <EmptyState>{empty}</EmptyState> : children}
     </section>
   );
 }

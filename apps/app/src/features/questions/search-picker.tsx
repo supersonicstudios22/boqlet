@@ -156,7 +156,7 @@ export function SearchPicker({
             onDismiss?.();
           }
         }}
-        className="h-8 w-full rounded-[var(--radius)] border border-input bg-transparent px-2 text-ui outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+        className="h-control w-full rounded-[var(--radius)] border border-input bg-control px-2 text-ui outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
         data-testid={testId}
       />
       {open && (portal ? place && typeof document !== "undefined" && createPortal(list(place), document.body) : list(null))}
@@ -188,7 +188,7 @@ export function SearchPicker({
                 e.preventDefault();
                 pick(item);
               }}
-              className={cn("flex cursor-pointer items-baseline gap-2 px-2 py-1", i === active && "bg-muted", item.value === value && "font-medium")}
+              className={cn("flex cursor-pointer items-baseline gap-2 px-2 py-1", i === active && "bg-hover", item.value === value && "font-medium")}
             >
               <span className="whitespace-nowrap">{item.label}</span>
               {item.hint && <span className="min-w-0 truncate text-muted-foreground">{item.hint}</span>}

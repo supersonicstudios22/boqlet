@@ -13,9 +13,12 @@ import { useMe, useUpdatePreferences } from "@/api/hooks/me";
 import { useLeadsProjects } from "@/features/team/leads";
 import { Poster } from "@/components/poster";
 import { Button } from "@/components/ui/button";
+import { EmptyState, Panel, PanelHeading } from "@/components/ui/panel";
+import { Notice } from "@/components/ui/notice";
+import { PageNotices, PageTitle } from "@/components/shell/page-chrome";
 import { useOrg } from "@/features/orgs/org-context";
 import { ProjectCard } from "@/features/projects/project-card";
-import { ExploreSample } from "@/features/projects/sample";
+import { ExploreSample, ProjectsActions } from "@/features/projects/sample";
 import { useCanCreateProjects } from "@/features/projects/project-creation";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
@@ -39,7 +42,8 @@ export default function DashboardPage() {
 }
 
 function Dashboard({ unfinished }: { unfinished: boolean }) {
-  usePageTitle(2, useTranslations("shell.nav")("dashboard"), useOrg().org.name);
+  const tn = useTranslations("shell.nav");
+  usePageTitle(2, tn("dashboard"), useOrg().org.name);
   const ts = useTranslations("setup");
   const t = useTranslations("projects.dashboard");
   const relativeTime = useRelativeTime();
@@ -55,78 +59,80 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
   const own = (projects.data ?? []).filter((p) => !p.sample);
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-4">
+      <PageTitle>{tn("dashboard")}</PageTitle>
+      {/* P64: "New project" is the top bar's primary once the firm has a project; while the empty card shows, its
+          "Create your first project" is the one primary (review C-53). The sample sits beside it, in ⋯ when narrow. */}
+      <ProjectsActions org={org} canCreate={canCreate && own.length > 0} sample={own.length > 0} />
       {unfinished && (
-        <p className="rounded-[var(--radius)] border border-border bg-muted px-3 py-2" role="status" data-testid="setup-not-finished">
-          {ts("notFinished")}
-        </p>
+        <PageNotices>
+          <Notice row data-testid="setup-not-finished">
+            <span title={ts("notFinished")}>{ts("notFinished")}</span>
+          </Notice>
+        </PageNotices>
       )}
-      <section className="flex flex-col gap-3" data-testid="needs-you">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <h2 className="label-caps flex-1">{t("needsYou")}</h2>
-          <ProjectWide orgSlug={org.slug} />
-        </div>
-        {attention.isError && <InlineError error={attention.error} onRetry={() => attention.refetch()} />}
-        {attention.isPending && <LoadingLines lines={2} />}
-        {attention.data?.length === 0 && <p className="text-muted-foreground">{t("nothingNeedsYou")}</p>}
-        <ul className="flex flex-col divide-y divide-border">
-          {attention.data?.map((item) => (
-            <li key={`${item.kind}-${item.url}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
-              {/* Review C-50 (WCAG 2.4.9): the row's title is its link, so every link says where it goes. */}
-              <Link href={item.url} className="flex-1 hover:underline" data-testid="needs-you-item" data-kind={item.kind}>
-                {t.has(`attention.${item.kind}`) ? t(`attention.${item.kind}`, (item.params ?? {}) as Record<string, string | number>) : item.title}
-              </Link>
-              <span className="text-muted-foreground">{item.projectName}</span>
-              {item.at && <span className="text-muted-foreground tabular-nums">{relativeTime(item.at)}</span>}
-              {/* C-39 (DEC-51): a failed job can be taken off the list; the job and its error stay. */}
-              {item.jobId && <DismissJob jobId={item.jobId} orgId={org.id} />}
-            </li>
-          ))}
-        </ul>
+      <section className="border border-border bg-panel" data-testid="needs-you" aria-labelledby="needs-you-heading">
+        {/* The 390 px fix (P64): the heading keeps its width and the lead's controls wrap under it, never into it. */}
+        <PanelHeading id="needs-you-heading" className="flex-wrap gap-y-1 [&>:first-child]:flex-none [&>:last-child]:min-w-0 [&>:last-child]:shrink [&>:last-child]:flex-wrap" end={<ProjectWide orgSlug={org.slug} />}>
+          {t("needsYou")}
+        </PanelHeading>
+        {attention.isError && (
+          <div className="px-3 py-3">
+            <InlineError error={attention.error} onRetry={() => attention.refetch()} />
+          </div>
+        )}
+        {attention.isPending && <LoadingLines lines={2} className="px-3 py-3" />}
+        {attention.data?.length === 0 && <EmptyState>{t("nothingNeedsYou")}</EmptyState>}
+        {!!attention.data?.length && (
+          <ul className="flex flex-col">
+            {attention.data.map((item) => (
+              <li key={`${item.kind}-${item.url}`} className="flex min-h-row flex-wrap items-center gap-x-4 gap-y-1 border-b border-divider px-3 py-1 last:border-b-0">
+                {/* Review C-50 (WCAG 2.4.9): the row's title is its link, so every link says where it goes. */}
+                <Link href={item.url} className="min-w-0 flex-1 text-foreground-strong hover:underline" data-testid="needs-you-item" data-kind={item.kind}>
+                  {t.has(`attention.${item.kind}`) ? t(`attention.${item.kind}`, (item.params ?? {}) as Record<string, string | number>) : item.title}
+                </Link>
+                <span className="text-muted-foreground">{item.projectName}</span>
+                {item.at && <span className="tabular-nums text-muted-foreground">{relativeTime(item.at)}</span>}
+                {/* C-39 (DEC-51): a failed job can be taken off the list; the job and its error stay. */}
+                {item.jobId && <DismissJob jobId={item.jobId} orgId={org.id} />}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
-      <section className="flex flex-col gap-4">
-        {/* G-103: the two buttons wrap under the heading on a narrow screen (334 px wide at 320 before). */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h2 className="label-caps flex-1">{t("projects")}</h2>
-          {!!own.length && <ExploreSample org={org} variant="ghost" />}
-          {/* Review C-53: while the empty card shows, its "Create your first project" is the one primary. */}
-          {canCreate && own.length > 0 && (
-            <Button render={<Link href={`/${org.slug}/projects/new`} />} nativeButton={false} data-testid="new-project">
-              {t("newProject")}
-            </Button>
+      <Panel title={t("projects")}>
+        <div className="flex flex-col gap-3">
+          {projects.isError && <InlineError error={projects.error} onRetry={() => projects.refetch()} />}
+          {projects.isPending && <LoadingLines />}
+          {projects.data && own.length === 0 && waiting && <NotAddedYet canCreate={canCreate} />}
+          {projects.data && own.length === 0 && !waiting && (
+            // The empty dashboard is a moment of arrival (plan §6): the poster stays, on the new tokens.
+            <div className="grid grid-cols-1 items-center gap-8 p-3 md:grid-cols-[1fr_200px]" data-testid="empty-dashboard">
+              <div className="flex flex-col gap-4">
+                <h3 className="display text-display-sm">{t("emptyTitle")}</h3>
+                <p className="prose-text max-w-prose text-muted-foreground">{t("emptyBody")}</p>
+                <div className="flex flex-wrap gap-3">
+                  {canCreate && (
+                    <Button render={<Link href={`/${org.slug}/projects/new`} />} nativeButton={false}>
+                      {t("createFirst")}
+                    </Button>
+                  )}
+                  <ExploreSample org={org} />
+                </div>
+              </div>
+              <Poster variant={2} className="hidden w-full md:grid" />
+            </div>
+          )}
+          {!!projects.data?.length && (
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3" data-testid="project-cards">
+              {projects.data.map((p) => (
+                <ProjectCard key={p.id} org={org.slug} project={p} />
+              ))}
+            </div>
           )}
         </div>
-        {projects.isError && (
-          <InlineError error={projects.error} onRetry={() => projects.refetch()} />
-        )}
-        {projects.isPending && <LoadingLines />}
-        {projects.data && own.length === 0 && waiting && <NotAddedYet canCreate={canCreate} />}
-        {projects.data && own.length === 0 && !waiting && (
-          <div className="grid grid-cols-1 items-center gap-8 rounded-[var(--radius)] border border-border p-8 md:grid-cols-[1fr_200px]" data-testid="empty-dashboard">
-            <div className="flex flex-col gap-4">
-              <h3 className="display text-display-sm">{t("emptyTitle")}</h3>
-              <p className="prose-text text-muted-foreground">{t("emptyBody")}</p>
-              <div className="flex flex-wrap gap-3">
-                {canCreate && (
-                  <Button render={<Link href={`/${org.slug}/projects/new`} />} nativeButton={false}>
-                    {t("createFirst")}
-                  </Button>
-                )}
-                <ExploreSample org={org} />
-              </div>
-            </div>
-            <Poster variant={2} className="hidden w-full md:grid" />
-          </div>
-        )}
-        {!!projects.data?.length && (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4" data-testid="project-cards">
-            {projects.data.map((p) => (
-              <ProjectCard key={p.id} org={org.slug} project={p} />
-            ))}
-          </div>
-        )}
-      </section>
+      </Panel>
     </div>
   );
 }
@@ -145,13 +151,13 @@ function NotAddedYet({ canCreate }: { canCreate: boolean }) {
   // Those who can add someone to any project (owners and admins act as lead everywhere).
   const admins = (members.data ?? []).filter((m) => orgCan(m.role, "seeAllProjects")).map((m) => m.user.name).slice(0, 3);
   return (
-    <div className="grid grid-cols-1 items-center gap-8 rounded-[var(--radius)] border border-border p-8 md:grid-cols-[1fr_200px]" data-testid="not-added-yet">
+    <div className="grid grid-cols-1 items-center gap-8 p-3 md:grid-cols-[1fr_200px]" data-testid="not-added-yet">
       <div className="flex flex-col gap-4">
         <h3 className="display text-display-sm">{t("notAddedTitle")}</h3>
-        <p className="prose-text text-muted-foreground">
+        <p className="prose-text max-w-prose text-muted-foreground">
           {admins.length ? t("notAddedAsk", { names: admins.join(", "), count: admins.length }) : t("notAddedAskAnyone", { org: org.name })}
         </p>
-        <p className="prose-text text-muted-foreground">{t("notAddedSample")}</p>
+        <p className="prose-text max-w-prose text-muted-foreground">{t("notAddedSample")}</p>
         <div className="flex flex-wrap gap-3">
           <ExploreSample org={org} />
           {canCreate && (
@@ -180,10 +186,10 @@ function ProjectWide({ orgSlug }: { orgSlug: string }) {
   const on = me.data?.preferences?.needsYouProjectWide === true;
   return (
     <>
-      <label className="flex items-center gap-2 text-muted-foreground">
+      <label className="flex min-w-0 items-center gap-2 text-muted-foreground">
         <input
           type="checkbox"
-          className="size-4 accent-[var(--foreground)]"
+          className="size-3.5 shrink-0 accent-[var(--foreground)]"
           checked={on}
           disabled={save.isPending || !me.data}
           onChange={(e) => save.mutate({ needsYouProjectWide: e.target.checked }, { onSettled: () => client.invalidateQueries({ queryKey: ["attention"] }) })}
@@ -191,7 +197,7 @@ function ProjectWide({ orgSlug }: { orgSlug: string }) {
         />
         {t("projectWide")}
       </label>
-      <Link href={`/${orgSlug}/team`} className="text-link hover:underline" data-testid="open-team">
+      <Link href={`/${orgSlug}/team`} className="shrink-0 text-link hover:underline" data-testid="open-team">
         {t("teamView")}
       </Link>
     </>
@@ -207,7 +213,7 @@ function DismissJob({ jobId, orgId }: { jobId: string; orgId: string }) {
     onSuccess: () => client.invalidateQueries({ queryKey: ["attention", orgId] }),
   });
   return (
-    <Button variant="ghost" onClick={() => dismiss.mutate()} disabled={dismiss.isPending} data-testid="needs-you-dismiss">
+    <Button variant="ghost" size="sm" onClick={() => dismiss.mutate()} loading={dismiss.isPending} data-testid="needs-you-dismiss">
       {t("dismiss")}
     </Button>
   );

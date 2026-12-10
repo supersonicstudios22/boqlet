@@ -13,6 +13,8 @@ import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { StatusTag } from "@/components/ui/status-tag";
+import { EmptyState, Panel } from "@/components/ui/panel";
+import { PageTitle } from "@/components/shell/page-chrome";
 import { useOrg } from "@/features/orgs/org-context";
 import { PromoteDialog } from "@/features/questions/promote-dialog";
 import { decisionMessage, describeAnswer } from "@/features/questions/model";
@@ -44,22 +46,31 @@ export function AnswersAcrossProjects() {
   const [promoting, setPromoting] = useState<string | null>(null);
   const [deciding, setDeciding] = useState<{ proposal: DecisionProposal; accept: boolean } | null>(null);
 
-  if (!allowed) return <p className="text-muted-foreground">{t("notAllowed")}</p>;
+  // P64: the title in the top bar ("Library / Answers across projects"), the two lists as panels.
+  const title = <PageTitle>{t("title")}</PageTitle>;
+  if (!allowed)
+    return (
+      <>
+        {title}
+        <p className="text-muted-foreground">{t("notAllowed")}</p>
+      </>
+    );
   return (
-    <div className="flex flex-col gap-6" data-testid="answers-across-projects">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-title">{t("title")}</h1>
-        <p className="max-w-3xl text-muted-foreground">{t("intro")}</p>
-      </div>
+    <div className="flex flex-col gap-3" data-testid="answers-across-projects">
+      {title}
+      <p className="max-w-prose text-muted-foreground">{t("intro")}</p>
 
-      <section className="flex flex-col gap-2" aria-labelledby="proposals-heading">
-        <h2 id="proposals-heading" className="text-heading">{t("proposals")}</h2>
+      <Panel title={t("proposals")} flush>
         {proposals.isError ? (
-          <InlineError error={proposals.error} onRetry={() => proposals.refetch()} />
+          <div className="p-3">
+            <InlineError error={proposals.error} onRetry={() => proposals.refetch()} />
+          </div>
         ) : !proposals.data ? (
-          <LoadingLines />
+          <div className="p-3">
+            <LoadingLines />
+          </div>
         ) : proposals.data.length === 0 ? (
-          <p className="text-muted-foreground" data-testid="proposals-empty">{t("noProposals")}</p>
+          <EmptyState data-testid="proposals-empty">{t("noProposals")}</EmptyState>
         ) : (
           <ul className="flex flex-col" data-testid="proposals">
             {proposals.data.map((p) => (
@@ -67,22 +78,29 @@ export function AnswersAcrossProjects() {
             ))}
           </ul>
         )}
-      </section>
+      </Panel>
 
-      <section className="flex flex-col gap-2" aria-labelledby="answers-heading">
-        <div className="flex flex-wrap items-center gap-4">
-          <h2 id="answers-heading" className="text-heading">{t("answers")}</h2>
-          <label className="flex items-center gap-2">
+      <Panel
+        title={t("answers")}
+        flush
+        end={
+          // The list's filter, at its heading's end.
+          <label className="flex items-center gap-2 font-normal text-foreground">
             <input type="checkbox" checked={conflicts} onChange={(e) => setConflicts(e.target.checked)} data-testid="answers-conflicts-only" />
             {t("conflictsOnly")}
           </label>
-        </div>
+        }
+      >
         {answers.isError ? (
-          <InlineError error={answers.error} onRetry={() => answers.refetch()} />
+          <div className="p-3">
+            <InlineError error={answers.error} onRetry={() => answers.refetch()} />
+          </div>
         ) : !answers.data ? (
-          <LoadingLines />
+          <div className="p-3">
+            <LoadingLines />
+          </div>
         ) : answers.data.items.length === 0 ? (
-          <p className="text-muted-foreground" data-testid="answers-empty">{conflicts ? t("emptyConflicts") : t("empty")}</p>
+          <EmptyState data-testid="answers-empty">{conflicts ? t("emptyConflicts") : t("empty")}</EmptyState>
         ) : (
           <>
             <ul className="flex flex-col" data-testid="answer-groups">
@@ -90,10 +108,10 @@ export function AnswersAcrossProjects() {
                 <GroupRow key={g.questionId} group={g} orgSlug={org.slug} text={(a) => text(a, g.answerType)} onPromote={promotesDirectly(allowed, org) ? setPromoting : undefined} />
               ))}
             </ul>
-            {answers.data.truncated && <p className="text-muted-foreground">{t("truncated")}</p>}
+            {answers.data.truncated && <p className="px-3 py-2 text-muted-foreground">{t("truncated")}</p>}
           </>
         )}
-      </section>
+      </Panel>
       {promoting && <PromoteDialog orgId={org.id} decisionIds={[promoting]} open onOpenChange={(open) => !open && setPromoting(null)} />}
       {deciding && <DecideDialog proposal={deciding.proposal} accept={deciding.accept} onClose={() => setDeciding(null)} />}
     </div>
@@ -106,7 +124,7 @@ function ProposalRow({ proposal: p, answer, onDecide }: { proposal: DecisionProp
   const format = useFormatter();
   const sentence = useEngineMessage();
   return (
-    <li className="flex flex-wrap items-start gap-3 border-b border-border py-2" data-testid="proposal-row" data-question-id={p.questionId}>
+    <li className="flex flex-wrap items-start gap-3 border-b border-divider px-3 py-2 last:border-b-0" data-testid="proposal-row" data-question-id={p.questionId}>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span>{sentence(decisionMessage(p)).text}</span>
         <span>
@@ -119,10 +137,10 @@ function ProposalRow({ proposal: p, answer, onDecide }: { proposal: DecisionProp
         {p.note && <span className="text-muted-foreground">{t("proposedNote", { note: p.note })}</span>}
       </div>
       <span className="flex gap-1">
-        <Button variant="outline" onClick={() => onDecide(true)} data-testid="proposal-accept">
+        <Button variant="outline" size="sm" onClick={() => onDecide(true)} data-testid="proposal-accept">
           {t("accept")}
         </Button>
-        <Button variant="ghost" onClick={() => onDecide(false)} data-testid="proposal-decline">
+        <Button variant="ghost" size="sm" onClick={() => onDecide(false)} data-testid="proposal-decline">
           {t("decline")}
         </Button>
       </span>
@@ -136,7 +154,7 @@ function GroupRow({ group: g, orgSlug, text, onPromote }: { group: OrgAnswerGrou
   const sentence = useEngineMessage();
   const name = g.kind === "unknown_name";
   return (
-    <li className="flex flex-col gap-1 border-b border-border py-2" data-testid="answer-group" data-question-id={g.questionId} data-conflict={g.conflict ? "true" : "false"}>
+    <li className="flex flex-col gap-1 border-b border-divider px-3 py-2 last:border-b-0" data-testid="answer-group" data-question-id={g.questionId} data-conflict={g.conflict ? "true" : "false"}>
       <div className="flex flex-wrap items-center gap-2">
         <StatusTag kind="quiet">{tq.has(`kinds.${g.kind}`) ? tq(`kinds.${g.kind}`) : g.kind}</StatusTag>
         <span>{sentence(decisionMessage(g)).text}</span>

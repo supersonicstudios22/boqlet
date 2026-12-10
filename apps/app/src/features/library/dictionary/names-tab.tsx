@@ -21,6 +21,8 @@ import { keys } from "@/api/keys";
 import { useLibraryPresets, type Preset } from "@/api/hooks/library";
 import { useProjects } from "@/api/hooks/projects";
 import { Button } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
+import { StatusTag } from "@/components/ui/status-tag";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useOrg } from "@/features/orgs/org-context";
 import { useDebounced } from "@/lib/use-debounced";
@@ -131,7 +133,7 @@ function TermPicker({ value, terms, listId, onPick, placeholder, label, inputTes
           }
         }}
       />
-      <Button type="button" size="sm" variant="outline" disabled={!target || target === value} reason={t("assignNeeded")} onClick={() => commit(draft)} data-testid={buttonTestId}>
+      <Button type="button" variant="outline" disabled={!target || target === value} reason={t("assignNeeded")} onClick={() => commit(draft)} data-testid={buttonTestId}>
         {t("assign")}
       </Button>
     </div>
@@ -227,10 +229,10 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
 
       {versionId && choice.version && (
         <>
-          <p className="prose-text text-muted-foreground">{t.rich("intro", { b: (c) => <b className="text-foreground">{c}</b>, file: choice.version.fileName, layer: words.layer(doc.layer) })}</p>
+          <p className="max-w-prose text-muted-foreground">{t.rich("intro", { b: (c) => <b className="text-foreground">{c}</b>, file: choice.version.fileName, layer: words.layer(doc.layer) })}</p>
           <div className="flex flex-wrap items-center gap-1">
             <span className="label-caps mr-2 text-muted-foreground">{t("resolvedWith")}</span>
-            <span className="rounded-[var(--radius)] border border-foreground bg-foreground px-1.5 py-0.5 text-background">{t("thisChip", { name: doc.name || doc.id, layer: words.layer(doc.layer) })}</span>
+            <span className={segmentClass(true, "inline-flex h-control items-center px-2")}>{t("thisChip", { name: doc.name || doc.id, layer: words.layer(doc.layer) })}</span>
             {others.map((p) => {
               const on = withIds.includes(p.id);
               return (
@@ -240,7 +242,7 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
                   aria-pressed={on}
                   data-testid="names-layer"
                   data-slug={p.slug}
-                  className={segmentClass(on, "px-1.5 py-0.5")}
+                  className={segmentClass(on, "inline-flex h-control items-center px-2")}
                   onClick={() => onPick({ ...pick, withIds: on ? withIds.filter((x) => x !== p.id) : [...withIds, p.id] })}
                 >
                   {t("otherChip", { name: p.name, layer: t(`presetLayers.${p.layer}`) })}
@@ -250,7 +252,7 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex" role="group" aria-label={t("groupsLabel")}>
+            <div className="flex gap-1" role="group" aria-label={t("groupsLabel")}>
               {(["materials", "types"] as const).map((g) => {
                 const c = counts(g);
                 return (
@@ -259,15 +261,15 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
                     type="button"
                     aria-pressed={group === g}
                     data-testid={`names-group-${g}`}
-                    className={cn("flex h-8 items-center gap-2 border border-border px-2 first:rounded-l-[var(--radius)] last:rounded-r-[var(--radius)] hover:bg-muted", group === g && "border-foreground bg-foreground text-background hover:bg-foreground/90")}
+                    className={segmentClass(group === g, "flex h-control items-center gap-2 px-2")}
                     onClick={() => {
                       setGroup(g);
                       setSelected([]);
                     }}
                   >
                     {t(`groups.${g}`)}
-                    <span className="tabular-nums opacity-70">{format.number(c.all)}</span>
-                    {c.open > 0 && <span className="label-caps rounded-[var(--radius)] bg-attention px-1 text-on-fill">{t("open", { n: c.open })}</span>}
+                    <span className="font-mono text-data tabular-nums">{format.number(c.all)}</span>
+                    {c.open > 0 && <StatusTag kind="blocking">{t("open", { n: c.open })}</StatusTag>}
                   </button>
                 );
               })}
@@ -290,11 +292,11 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
           {names.isError && (
             <InlineError error={names.error} onRetry={() => names.refetch()} />
           )}
-          {names.data && inGroup.some((r) => !r.term) && <p className="prose-text text-muted-foreground">{inGroup.some((r) => !r.term && r.worthAsking) ? t("worthHint") : t("notWorthHint")}</p>}
+          {names.data && inGroup.some((r) => !r.term) && <p className="max-w-prose text-muted-foreground">{inGroup.some((r) => !r.term && r.worthAsking) ? t("worthHint") : t("notWorthHint")}</p>}
 
           {sel.length > 0 && (
-            <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-link bg-selection p-2" data-testid="names-bulk">
-              <b>{t("selected", { n: sel.length })}</b>
+            <div className="flex flex-wrap items-center gap-3 border border-border bg-accent-tint px-3 py-1.5" data-testid="names-bulk">
+              <b className="font-semibold text-accent-text">{t("selected", { n: sel.length })}</b>
               <span>{t("mean")}</span>
               <div className="w-72">
                 <TermPicker
@@ -316,112 +318,115 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
                 <input type="checkbox" checked={bulkOnly} onChange={(e) => setBulkOnly(e.target.checked)} />
                 <span>{t("onlyOn", { classes: classes(selClasses) })}</span>
               </label>
-              <button type="button" className={linkButton} onClick={() => setSelected([])}>
+              <Button type="button" variant="ghost" onClick={() => setSelected([])}>
                 {t("clear")}
-              </button>
+              </Button>
             </div>
           )}
 
           {names.data && (
-            <Table data-testid="names-table">
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-8">
-                    <span className="sr-only">{t("columns.select")}</span>
-                  </TableHead>
-                  <TableHead className="label-caps">{t("columns.name")}</TableHead>
-                  <TableHead className="label-caps text-right">{t("columns.elements")}</TableHead>
-                  <TableHead className="label-caps">{t("columns.usedOn")}</TableHead>
-                  <TableHead className="label-caps">{t("columns.means")}</TableHead>
-                  <TableHead className="label-caps">{t("columns.knownFrom")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {shown.length === 0 && (
+            // P64: the names are a table in a flush panel
+            <Panel flush>
+              <Table data-testid="names-table">
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={6} className="text-muted-foreground">
-                      {t("noMatch")}
-                    </TableCell>
+                    <TableHead className="w-8 pl-3">
+                      <span className="sr-only">{t("columns.select")}</span>
+                    </TableHead>
+                    <TableHead>{t("columns.name")}</TableHead>
+                    <TableHead className="text-right">{t("columns.elements")}</TableHead>
+                    <TableHead>{t("columns.usedOn")}</TableHead>
+                    <TableHead>{t("columns.means")}</TableHead>
+                    <TableHead>{t("columns.knownFrom")}</TableHead>
                   </TableRow>
-                )}
-                {shown.map((r) => {
-                  const use = r.uses.find((u) => u.term) ?? r.uses[0]!;
-                  const mine = here(r);
-                  const higher = !!r.term && !mine && !!use.layer && LAYER_RANK[use.layer] > rank;
-                  const suggestion = !r.term ? suggestTerm(r.raw, known) : null;
-                  const extracted = Object.entries(use.extracted ?? {});
-                  return (
-                    <TableRow key={r.key} data-testid="name-row" data-name={r.raw} data-term={r.term ?? ""} className="align-top">
-                      <TableCell>
-                        <input
-                          type="checkbox"
-                          aria-label={t("selectRow", { name: r.raw })}
-                          checked={selected.includes(r.key)}
-                          onChange={(e) => setSelected(e.target.checked ? [...selected, r.key] : selected.filter((k) => k !== r.key))}
-                        />
-                      </TableCell>
-                      <TableCell className="whitespace-normal">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <b>{r.raw}</b>
-                          {r.worthAsking && <span className="label-caps rounded-[var(--radius)] bg-attention px-1 text-on-fill">{t("worthAnswering")}</span>}
-                        </div>
-                        {extracted.length > 0 && (
-                          <div className="text-muted-foreground">
-                            {t("readFromName", { values: story.joinAnd(extracted.map(([k, v]) => t("extractedValue", { name: words.target(k), value: typeof v === "number" ? format.number(v) : String(v) }))) })}
-                          </div>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">{format.number(r.count)}</TableCell>
-                      <TableCell className="whitespace-normal text-muted-foreground">{classes(r.classes)}</TableCell>
-                      <TableCell className="min-w-64 whitespace-normal">
-                        <TermPicker
-                          value={r.term}
-                          terms={known}
-                          listId={termListId}
-                          label={t("termOf", { name: r.raw })}
-                          placeholder={r.term ? undefined : t("notUnderstood")}
-                          inputTestId="name-term"
-                          buttonTestId="name-assign"
-                          onPick={(term) => assign([r], term)}
-                        />
-                        {r.term && <div className="text-muted-foreground">{label(r.term)}</div>}
-                        {suggestion && (
-                          <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
-                            <span>{t.rich("suggestion", { b: (c) => <b className="text-foreground">{c}</b>, label: suggestion.label })}</span>
-                            <button type="button" className={linkButton} data-testid="name-suggestion" onClick={() => assign([r], suggestion.id)}>
-                              {t("use")}
-                            </button>
-                          </div>
-                        )}
-                      </TableCell>
-                      <TableCell className="whitespace-normal">
-                        {r.term ? (
-                          <div className="flex flex-col items-start">
-                            <span>{dictName(use.dictionary)}</span>
-                            <span className="text-muted-foreground">
-                              {t("how", {
-                                layer: words.layer(use.layer ?? "global"),
-                                method: t.has(`methods.${use.method}`) ? t(`methods.${use.method}`) : use.method,
-                                hasEntry: use.entryId ? "yes" : "no",
-                                entry: use.entryId ?? "",
-                              })}
-                            </span>
-                            {mine && use.method === "exact" && (
-                              <Tooltip content={t("removeHereTitle")}><button type="button" className={linkButton} data-testid="name-forget" onClick={() => onChange(forgetName(doc, r))}>
-                                {t("removeHere")}
-                              </button></Tooltip>
-                            )}
-                            {higher && <span className="text-muted-foreground">{t("higher", { layer: words.layer(use.layer!) })}</span>}
-                          </div>
-                        ) : (
-                          <span className="text-muted-foreground">{t("noDictionary")}</span>
-                        )}
+                </TableHeader>
+                <TableBody>
+                  {shown.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={6} className="px-3 text-muted-foreground">
+                        {t("noMatch")}
                       </TableCell>
                     </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+                  )}
+                  {shown.map((r) => {
+                    const use = r.uses.find((u) => u.term) ?? r.uses[0]!;
+                    const mine = here(r);
+                    const higher = !!r.term && !mine && !!use.layer && LAYER_RANK[use.layer] > rank;
+                    const suggestion = !r.term ? suggestTerm(r.raw, known) : null;
+                    const extracted = Object.entries(use.extracted ?? {});
+                    return (
+                      <TableRow key={r.key} data-testid="name-row" data-name={r.raw} data-term={r.term ?? ""} className="align-top">
+                        <TableCell className="pl-3">
+                          <input
+                            type="checkbox"
+                            aria-label={t("selectRow", { name: r.raw })}
+                            checked={selected.includes(r.key)}
+                            onChange={(e) => setSelected(e.target.checked ? [...selected, r.key] : selected.filter((k) => k !== r.key))}
+                          />
+                        </TableCell>
+                        <TableCell className="whitespace-normal">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <b className="font-medium text-foreground-strong">{r.raw}</b>
+                            {r.worthAsking && <StatusTag kind="attention">{t("worthAnswering")}</StatusTag>}
+                          </div>
+                          {extracted.length > 0 && (
+                            <div className="text-muted-foreground">
+                              {t("readFromName", { values: story.joinAnd(extracted.map(([k, v]) => t("extractedValue", { name: words.target(k), value: typeof v === "number" ? format.number(v) : String(v) }))) })}
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right font-mono text-data tabular-nums">{format.number(r.count)}</TableCell>
+                        <TableCell className="whitespace-normal text-muted-foreground">{classes(r.classes)}</TableCell>
+                        <TableCell className="min-w-64 whitespace-normal">
+                          <TermPicker
+                            value={r.term}
+                            terms={known}
+                            listId={termListId}
+                            label={t("termOf", { name: r.raw })}
+                            placeholder={r.term ? undefined : t("notUnderstood")}
+                            inputTestId="name-term"
+                            buttonTestId="name-assign"
+                            onPick={(term) => assign([r], term)}
+                          />
+                          {r.term && <div className="text-muted-foreground">{label(r.term)}</div>}
+                          {suggestion && (
+                            <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
+                              <span>{t.rich("suggestion", { b: (c) => <b className="text-foreground">{c}</b>, label: suggestion.label })}</span>
+                              <button type="button" className={linkButton} data-testid="name-suggestion" onClick={() => assign([r], suggestion.id)}>
+                                {t("use")}
+                              </button>
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell className="pr-3 whitespace-normal">
+                          {r.term ? (
+                            <div className="flex flex-col items-start">
+                              <span>{dictName(use.dictionary)}</span>
+                              <span className="text-muted-foreground">
+                                {t("how", {
+                                  layer: words.layer(use.layer ?? "global"),
+                                  method: t.has(`methods.${use.method}`) ? t(`methods.${use.method}`) : use.method,
+                                  hasEntry: use.entryId ? "yes" : "no",
+                                  entry: use.entryId ?? "",
+                                })}
+                              </span>
+                              {mine && use.method === "exact" && (
+                                <Tooltip content={t("removeHereTitle")}><button type="button" className={linkButton} data-testid="name-forget" onClick={() => onChange(forgetName(doc, r))}>
+                                  {t("removeHere")}
+                                </button></Tooltip>
+                              )}
+                              {higher && <span className="text-muted-foreground">{t("higher", { layer: words.layer(use.layer!) })}</span>}
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground">{t("noDictionary")}</span>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </Panel>
           )}
         </>
       )}

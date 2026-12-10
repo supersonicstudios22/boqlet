@@ -7,6 +7,7 @@
  */
 import { useMemo, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { Panel } from "@/components/ui/panel";
 import type { Dictionary } from "@ifc-boq/types";
 import { useStoryWords } from "../shared/story";
 import { useVocab } from "../shared/use-vocab";
@@ -55,7 +56,8 @@ export function DictStory({ doc, label, onJump }: { doc: Dictionary; label: (id:
   const exampleRaw = m ? first("exact" in m ? m.exact : "startsWith" in m ? m.startsWith : "contains" in m ? m.contains : m.regex) : undefined;
   const exact = doc.entries.filter((e) => "exact" in e.match).length;
   return (
-    <div className="prose-text flex flex-col gap-2 rounded-[var(--radius)] border border-border bg-card p-3" data-testid="dict-story">
+    // P64: a compact panel without a heading, dense text
+    <Panel data-testid="dict-story" bodyClassName="flex flex-col gap-1.5 text-ui">
       <p>
         {t.rich("intro", {
           b: (c) => <b>{c}</b>,
@@ -82,6 +84,6 @@ export function DictStory({ doc, label, onJump }: { doc: Dictionary; label: (id:
         })}
       </p>
       <p className="text-muted-foreground">{t("layers")}</p>
-    </div>
+    </Panel>
   );
 }

@@ -147,7 +147,7 @@ function ScopeEditor({ doc, onChange, slots }: { doc: OurRuleType; onChange: (d:
           <>
             {list.length === 0 && <p className="text-muted-foreground">{t("nothingLeftOut")}</p>}
             {list.map((sel, i) => (
-              <div key={i} className="flex items-start gap-2 rounded-[var(--radius)] border border-border p-2">
+              <div key={i} className="flex items-start gap-2 border border-border bg-background p-2">
                 <div className="min-w-0 flex-1">
                   <SelectorEditor value={sel} onChange={(v) => set(replaceAt(list, i, v))} slots={slots} />
                 </div>

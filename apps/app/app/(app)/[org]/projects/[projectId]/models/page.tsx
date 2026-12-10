@@ -17,6 +17,12 @@ import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { filesOf, ModelDropZone } from "@/features/models/drop-zone";
+import { VersionFileName } from "@/features/models/version-file-name";
+import { EmptyState, Panel } from "@/components/ui/panel";
+import { IconButton } from "@/components/ui/icon-button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Ellipsis } from "lucide-react";
 import { UploadButton, useVersionUpload } from "@/features/models/upload-button";
 import { useFailureShort, VersionStatus } from "@/features/models/version-status";
 import { useOrg } from "@/features/orgs/org-context";
@@ -29,7 +35,8 @@ import { LoadingLines } from "@/components/loading";
 /**
  * S08: the project's models with their latest version (F03). Review C-38: one drop zone (each IFC file becomes a
  * model and its first version), a file dropped on a model's row becomes its next version, an empty model is the
- * secondary path.
+ * secondary path. P64: the drop zone is a one-line row and the whole page takes the drop; "Upload IFC" is the top
+ * bar's primary and "Add an empty model" sits in its ⋯ menu; the models are a table panel.
  */
 export default function ModelsPage() {
   const t = useTranslations("models");
@@ -40,27 +47,58 @@ export default function ModelsPage() {
   const base = `/${org.slug}/projects/${project.id}/models`;
   const [adding, setAdding] = useState(false);
 
-  return (
-    <div className="flex flex-col gap-8">
-      {can("editModels") && (
-        <div className="flex flex-col gap-3">
-          <ModelDropZone projectId={project.id} onOne={(modelId, version) => router.push(`${base}/${modelId}/versions/${version.id}`)} />
-          {adding ? (
-            <AddEmptyModel onDone={() => setAdding(false)} />
-          ) : (
-            <Button variant="ghost" className="self-start" onClick={() => setAdding(true)} data-testid="add-empty-model">
-              {t("list.addEmpty")}
-            </Button>
-          )}
-        </div>
+  const content = (
+    <>
+      {adding && (
+        <Panel title={t("list.addEmptyTitle")}>
+          <AddEmptyModel onDone={() => setAdding(false)} />
+        </Panel>
       )}
       {models.isError && <InlineError error={models.error} onRetry={() => models.refetch()} />}
-      {models.isPending && <LoadingLines />}
-      {models.data?.length === 0 && <p className="text-muted-foreground">{t(can("editModels") ? "list.empty" : "list.emptyViewer")}</p>}
-      <ul className="flex flex-col divide-y divide-border border-y border-border" data-testid="models-list">
-        {models.data?.map((m) => <ModelRow key={m.id} model={m} base={base} canUpload={can("editModels")} />)}
-      </ul>
-    </div>
+      <Panel title={t("list.heading")} end={models.data ? <span className="data tabular-nums">{models.data.length}</span> : undefined} flush data-testid="models-list">
+        {models.isPending && <LoadingLines />}
+        {models.data?.length === 0 && <EmptyState>{t(can("editModels") ? "list.empty" : "list.emptyViewer")}</EmptyState>}
+        <Table>
+          {!!models.data?.length && (
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("list.model")}</TableHead>
+                <TableHead>{t("list.discipline")}</TableHead>
+                <TableHead>{t("versions.number")}</TableHead>
+                <TableHead>{t("versions.file")}</TableHead>
+                <TableHead>{t("list.state")}</TableHead>
+                {can("editModels") && (
+                  <TableHead>
+                    <span className="sr-only">{t("list.actions")}</span>
+                  </TableHead>
+                )}
+              </TableRow>
+            </TableHeader>
+          )}
+          <TableBody>{models.data?.map((m) => <ModelRow key={m.id} model={m} base={base} canUpload={can("editModels")} />)}</TableBody>
+        </Table>
+      </Panel>
+    </>
+  );
+
+  if (!can("editModels")) return <div className="flex flex-col gap-4">{content}</div>;
+  return (
+    <ModelDropZone
+      projectId={project.id}
+      onOne={(modelId, version) => router.push(`${base}/${modelId}/versions/${version.id}`)}
+      more={
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<IconButton label={t("list.more")} icon={<Ellipsis aria-hidden />} data-testid="models-menu" />} />
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => setAdding(true)} data-testid="add-empty-model">
+              {t("list.addEmpty")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      }
+    >
+      {content}
+    </ModelDropZone>
   );
 }
 
@@ -72,6 +110,7 @@ function ModelRow({ model: m, base, canUpload }: { model: Schemas["Model"]; base
   const router = useRouter();
   const upload = useVersionUpload(m.id, (v) => router.push(`${base}/${m.id}/versions/${v.id}`));
   const [over, setOver] = useState(false);
+  // The row's drop stops at the row: the page around it takes a dropped file as a new model (C-38).
   const drop = canUpload
     ? {
         onDragOver: (e: React.DragEvent) => {
@@ -82,56 +121,59 @@ function ModelRow({ model: m, base, canUpload }: { model: Schemas["Model"]; base
         onDragLeave: () => setOver(false),
         onDrop: (e: React.DragEvent) => {
           e.preventDefault();
+          e.stopPropagation();
           setOver(false);
           const [file] = filesOf(e.dataTransfer.files);
           if (file) void upload.upload(file);
         },
       }
     : {};
+  const shown = m.latestVersion ?? m.latestAttempt;
   return (
-    // Review C-56 (G-042): below 480 px the upload button goes under the model, and a long file name wraps, so the row
-    // never widens the page at 390 px.
-    <li
-      className={cn("grid grid-cols-1 items-start gap-3 py-4 min-[480px]:grid-cols-[minmax(0,1fr)_auto] min-[480px]:gap-6", over && "bg-muted")}
-      data-testid={`model-${m.name}`}
-      {...drop}
-    >
-      <div className="flex min-w-0 flex-col gap-2 [overflow-wrap:anywhere]">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <Link href={`${base}/${m.id}`} className="text-title hover:underline">
-            {m.name}
+    <TableRow className={cn("align-top", over && "bg-accent-tint")} data-testid={`model-${m.name}`} {...drop}>
+      <TableCell className="max-w-72 [overflow-wrap:anywhere]">
+        <Link href={`${base}/${m.id}`} className="font-medium text-foreground-strong hover:underline">
+          {m.name}
+        </Link>
+      </TableCell>
+      <TableCell className="text-muted-foreground">{discipline(m.discipline, m.latestVersion?.summary?.disciplineGuess)}</TableCell>
+      <TableCell className="data">
+        {shown ? (
+          <Link href={`${base}/${m.id}/versions/${shown.id}`} className="hover:underline">
+            {t("versions.v", { number: shown.number })}
           </Link>
-          <span className="label-caps text-muted-foreground">{discipline(m.discipline, m.latestVersion?.summary?.disciplineGuess)}</span>
-        </div>
-        {m.latestVersion && (
-          <div className="flex flex-col gap-1">
-            <Link href={`${base}/${m.id}/versions/${m.latestVersion.id}`} className="text-muted-foreground hover:underline">
-              {t("list.latest", { number: m.latestVersion.number, file: m.latestVersion.fileName })}
-            </Link>
-            <VersionStatus version={m.latestVersion} detailed />
-          </div>
-        )}
-        {/* C-39: a newer attempt that isn't ready: "v2 failed — file damaged", or its processing. */}
-        {m.latestAttempt &&
-          (m.latestAttempt.status === "failed" ? (
-            <Link href={`${base}/${m.id}/versions/${m.latestAttempt.id}`} className="self-start text-error hover:underline" data-testid={`model-attempt-${m.name}`}>
-              {t("list.attemptFailed", { number: m.latestAttempt.number, reason: failure(m.latestAttempt) })}
-            </Link>
-          ) : (
-            <div className="flex flex-col gap-1">
-              <Link href={`${base}/${m.id}/versions/${m.latestAttempt.id}`} className="text-muted-foreground hover:underline">
-                {t("list.latest", { number: m.latestAttempt.number, file: m.latestAttempt.fileName })}
+        ) : null}
+      </TableCell>
+      <TableCell>{shown ? <VersionFileName name={shown.fileName} /> : null}</TableCell>
+      <TableCell>
+        <div className="flex flex-col gap-1.5">
+          {m.latestVersion && <VersionStatus version={m.latestVersion} detailed />}
+          {/* C-39: a newer attempt that isn't ready: "v2 failed — file damaged", or its processing. */}
+          {m.latestAttempt &&
+            (m.latestAttempt.status === "failed" ? (
+              <Link href={`${base}/${m.id}/versions/${m.latestAttempt.id}`} className="self-start text-error hover:underline" data-testid={`model-attempt-${m.name}`}>
+                {t("list.attemptFailed", { number: m.latestAttempt.number, reason: failure(m.latestAttempt) })}
               </Link>
-              <VersionStatus version={m.latestAttempt} detailed />
-            </div>
-          ))}
-        {!m.latestVersion && !m.latestAttempt && <p className="text-muted-foreground">{t("list.noVersion")}</p>}
-      </div>
+            ) : (
+              <>
+                {m.latestVersion && (
+                  <Link href={`${base}/${m.id}/versions/${m.latestAttempt.id}`} className="text-muted-foreground hover:underline">
+                    {t("list.latest", { number: m.latestAttempt.number, file: m.latestAttempt.fileName })}
+                  </Link>
+                )}
+                <VersionStatus version={m.latestAttempt} detailed />
+              </>
+            ))}
+          {!m.latestVersion && !m.latestAttempt && <span className="text-muted-foreground">{t("list.noVersion")}</span>}
+        </div>
+      </TableCell>
       {canUpload && (
-        // Review C-53 (G-020): the drop zone's "Choose files…" is the page's one primary; a row's upload is secondary.
-        <UploadButton modelId={m.id} variant="outline" label={m.latestVersion ? t("list.uploadNew") : t("list.upload")} state={upload} className="justify-self-start" />
+        <TableCell className="text-right">
+          {/* Review C-53 (G-020): the top bar's "Upload IFC" is the page's one primary; a row's upload is secondary. */}
+          <UploadButton modelId={m.id} variant="outline" size="sm" label={m.latestVersion ? t("list.uploadNew") : t("list.upload")} state={upload} className="items-end" />
+        </TableCell>
       )}
-    </li>
+    </TableRow>
   );
 }
 
@@ -156,7 +198,7 @@ function AddEmptyModel({ onDone }: { onDone: () => void }) {
   });
   return (
     <form
-      className="flex max-w-2xl flex-wrap items-end gap-3"
+      className="flex max-w-3xl flex-wrap items-end gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         if (name.trim()) create.mutate();

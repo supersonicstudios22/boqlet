@@ -9,8 +9,8 @@ export default function ProjectLibraryPage() {
   const t = useTranslations("library.home");
   const { project, can } = useProjectScope();
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-muted-foreground">{t("projectIntro")}</p>
+    <div className="flex flex-col gap-3">
+      <p className="max-w-prose text-muted-foreground">{t("projectIntro")}</p>
       <LibraryList projectId={project.id} canCreate={can("editPresets") && project.status !== "archived"} />
     </div>
   );

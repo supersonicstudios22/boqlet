@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { usePresetVersion, usePresetVersions, useSaveDraft, type Preset, type PresetVersionInfo } from "@/api/hooks/library";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { EmptyState, Panel, PanelHeading } from "@/components/ui/panel";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
@@ -46,31 +47,32 @@ export function PresetVersions({ preset, editable }: { preset: Preset; editable:
   };
   const ordered = [...picked].sort((a, b) => rank(a) - rank(b));
   return (
-    <div className="flex flex-col gap-4" data-testid="preset-versions">
-      <div className="flex items-center gap-3">
-        <p className="flex-1 text-muted-foreground">{t("versions.hint")}</p>
+    <div className="flex flex-col gap-3" data-testid="preset-versions">
+      <div className="flex min-h-control items-center gap-3">
+        <p className="max-w-prose flex-1 text-muted-foreground">{t("versions.hint")}</p>
         <Button variant="outline" disabled={picked.length !== 2} onClick={() => go({ compare: ordered.join(",") })} data-testid="compare-versions">
           {t("versions.compare")}
         </Button>
       </div>
-      {versions.data && list.length === 0 && <p className="text-muted-foreground">{t("versions.none")}</p>}
+      {versions.data && list.length === 0 && <EmptyState className="border border-border bg-panel">{t("versions.none")}</EmptyState>}
       {list.length > 0 && (
+        <Panel flush>
         <Table data-testid="versions-table">
           <TableHeader>
             <TableRow>
               <TableHead className="w-8">
                 <span className="sr-only">{t("versions.pick")}</span>
               </TableHead>
-              <TableHead className="label-caps">{t("versions.version")}</TableHead>
-              <TableHead className="label-caps">{t("versions.note")}</TableHead>
-              <TableHead className="label-caps">{t("versions.by")}</TableHead>
-              <TableHead className="label-caps">{t("versions.at")}</TableHead>
+              <TableHead>{t("versions.version")}</TableHead>
+              <TableHead>{t("versions.note")}</TableHead>
+              <TableHead>{t("versions.by")}</TableHead>
+              <TableHead>{t("versions.at")}</TableHead>
               <TableHead />
             </TableRow>
           </TableHeader>
           <TableBody>
             {list.map((v) => (
-              <TableRow key={v.id} data-testid="version-row" data-version={v.id} className={cn(viewing === v.id && "bg-muted")}>
+              <TableRow key={v.id} data-testid="version-row" data-version={v.id} className={cn(viewing === v.id && "bg-accent-tint")}>
                 <TableCell>
                   <input
                     type="checkbox"
@@ -96,6 +98,7 @@ export function PresetVersions({ preset, editable }: { preset: Preset; editable:
             ))}
           </TableBody>
         </Table>
+        </Panel>
       )}
       {compare.length === 2 && <VersionDiff preset={preset} older={compare[0]!} newer={compare[1]!} label={(id) => { const v = list.find((x) => x.id === id); return v ? label(v) : ""; }} />}
       {viewing && compare.length !== 2 && <VersionView preset={preset} versionId={viewing} editable={editable} etag={list.find((v) => v.id === viewing)?.etag} />}
@@ -115,9 +118,9 @@ function VersionView({ preset, versionId, editable, etag }: { preset: Preset; ve
     toast(t("versions.restored", { n: v.number ?? 0 }));
   };
   return (
-    <section className="flex flex-col gap-3" data-testid="version-view" data-version={v.id}>
-      <div className="flex items-center gap-3">
-        <h2 className="label-caps flex-1">{v.status === "draft" ? t("preset.draft") : t("preset.versionN", { n: v.number ?? 0 })}</h2>
+    <section className="flex flex-col gap-3 border border-border bg-panel pb-3 [&>*:not(.panel-heading)]:mx-3" data-testid="version-view" data-version={v.id}>
+      <div className="panel-heading">
+        <h2 className="min-w-0 flex-1 truncate font-medium">{v.status === "draft" ? t("preset.draft") : t("preset.versionN", { n: v.number ?? 0 })}</h2>
         {restorable &&
           (preset.draft ? (
             <ConfirmDialog
@@ -148,15 +151,15 @@ function VersionDiff({ preset, older, newer, label }: { preset: Preset; older: s
   if (!a.data || !b.data) return <LoadingLines />;
   const { rows, added, removed } = diffDocs(a.data.doc, b.data.doc);
   return (
-    <section className="flex flex-col gap-3" data-testid="version-diff">
-      <h2 className="label-caps">{t("diffTitle", { older: label(older), newer: label(newer) })}</h2>
+    <section className="flex flex-col gap-3 border border-border bg-panel pb-3 [&>*:not(.panel-heading)]:mx-3" data-testid="version-diff">
+      <PanelHeading>{t("diffTitle", { older: label(older), newer: label(newer) })}</PanelHeading>
       {added + removed > 0 && <StructuredDiffView diff={structuredDiff(a.data.doc, b.data.doc)} />}
       <p className="text-muted-foreground" data-testid="diff-summary">
         {added + removed === 0 ? t("diffSame") : t("diffSummary", { added, removed })}
       </p>
       {added + removed > 0 && (
         <details>
-        <summary className="label-caps cursor-pointer" data-testid="json-diff-toggle">{t("jsonDiff")}</summary>
+        <summary className="cursor-pointer" data-testid="json-diff-toggle">{t("jsonDiff")}</summary>
         <div className="mt-2 max-h-[60vh] overflow-auto rounded-[var(--radius)] border border-border text-ui">
           <table className="w-full border-collapse font-mono">
             <tbody>
@@ -194,11 +197,11 @@ function StructuredDiffView({ diff }: { diff: StructuredDiff }) {
   const changed = diff.sections.filter((s) => s.entries.length > 0);
   return (
     <div className="flex flex-col gap-4" data-testid="structured-diff">
-      <h3 className="text-title">{t("whatChanged")}</h3>
+      <h3 className="font-medium text-foreground-strong">{t("whatChanged")}</h3>
       {changed.length === 0 && diff.settings.length === 0 && <p className="text-muted-foreground">{t("noEntryChanged")}</p>}
       {changed.map((s) => (
         <div key={s.key} className="flex flex-col gap-1" data-testid={`diff-section-${s.key}`}>
-          <h4 className="label-caps">{section(s.key)}</h4>
+          <h4 className="font-medium">{section(s.key)}</h4>
           <ul className="flex flex-col gap-0.5">
             {s.entries.map((e) => (
               <li key={`${e.change}:${e.id}`} className="flex flex-wrap gap-x-2" data-change={e.change} data-testid="diff-entry">

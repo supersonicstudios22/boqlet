@@ -2,13 +2,16 @@
 
 import { Textarea } from "@/components/ui/textarea";
 import { useMemo, useState } from "react";
-import { Download } from "lucide-react";
+import { Download, Ellipsis } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { api } from "@/api/client";
 import { useDecisionHistory, useDecisions, useTerms, type Answer, type Decision } from "@/api/hooks/decisions";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { EmptyState, Panel } from "@/components/ui/panel";
+import { PageActions } from "@/components/shell/page-chrome";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { StatusTag } from "@/components/ui/status-tag";
 import { VirtualRows } from "@/components/virtual-rows";
@@ -45,6 +48,7 @@ const ACTIONS_CELL = "col-span-full flex flex-wrap justify-end xl:col-span-1";
 export function DecisionsTable() {
   const t = useTranslations("questions.decisions");
   const tq = useTranslations("questions");
+  const more = useTranslations("boqs.actions")("more");
   const format = useFormatter();
   const message = useErrorMessage();
   const { org, can: orgCan } = useOrg();
@@ -90,12 +94,27 @@ export function DecisionsTable() {
   if (!decisions.data) return <LoadingLines />;
 
   return (
-    <section className="flex flex-col gap-4" data-testid="decisions-page">
-      <div className="flex flex-wrap items-center gap-4">
-        <h2 className="text-title">{t("title")}</h2>
-        {list.length > 0 && (
+    <section className="flex flex-col gap-3" data-testid="decisions-page">
+      {/* P64: the page's title is the project's section in the top bar; the CSV export is in its ⋯ (plan §6). */}
+      <PageActions>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={more} data-testid="decisions-menu" />}>
+            <Ellipsis aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={exportCsv} disabled={list.length === 0} data-testid="decisions-export">
+              <Download aria-hidden />
+              {t("export")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </PageActions>
+      <p className="max-w-prose text-muted-foreground">{t("intro")}</p>
+      {list.length > 0 && (
+        // The filter is the list's, not an action: one toolbar row over it.
+        <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-2">
-            <span className="label-caps text-muted-foreground">{tq("filters.kind")}</span>
+            <span className="text-muted-foreground">{tq("filters.kind")}</span>
             <NativeSelect value={kind} onChange={(e) => setKind(e.target.value)} data-testid="decisions-kind">
               <option value="">{tq("filters.allKinds")}</option>
               {kinds.map((k) => (
@@ -105,22 +124,17 @@ export function DecisionsTable() {
               ))}
             </NativeSelect>
           </label>
-        )}
-        <Button variant="outline" className="ml-auto" onClick={exportCsv} disabled={list.length === 0} reason={t("exportNothing")} data-testid="decisions-export">
-          <Download aria-hidden />
-          {t("export")}
-        </Button>
-      </div>
-      <p className="max-w-3xl text-muted-foreground">{t("intro")}</p>
+        </div>
+      )}
       {(flow.error || exportError !== null) && (
         <p role="alert" className="text-error">
           {flow.error ?? message(exportError)}
         </p>
       )}
       {list.length === 0 ? (
-        <p className="text-muted-foreground" data-testid="decisions-empty">
-          {t("empty")}
-        </p>
+        <Panel flush>
+          <EmptyState data-testid="decisions-empty">{t("empty")}</EmptyState>
+        </Panel>
       ) : (
         // Review C-57: a virtual list as tall as the window, with a sticky header.
         <VirtualRows
@@ -290,7 +304,7 @@ function EditDialog({ decision, terms, busy, onSave, onClose }: { decision: Deci
         <AnswerControl type={type} value={value} context={{ terms }} label={t("answer")} testId="decision-edit-answer" onChange={(v) => setValue(v)} />
         <label className="flex flex-col gap-1">
           <span className="label-caps text-muted-foreground">{t("note")}</span>
-          <Textarea value={note} maxLength={LIMITS.text} onChange={(e) => setNote(e.target.value)} rows={2} className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+          <Textarea value={note} maxLength={LIMITS.text} onChange={(e) => setNote(e.target.value)} rows={2} className="rounded-[var(--radius)] border border-input bg-control px-2 py-1 text-ui outline-none focus-visible:ring-2 focus-visible:ring-ring" />
         </label>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>

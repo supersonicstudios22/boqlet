@@ -13,6 +13,9 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/ui/notice";
+import { EmptyState, Panel } from "@/components/ui/panel";
+import { CHIP } from "@/components/ui/status-tag";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LazyModelViewer } from "@/features/viewer/lazy-viewer";
 import { viewerModels } from "@/features/viewer/viewer-tab";
@@ -75,14 +78,20 @@ export function ChangesTab({ boq, runs, base }: { boq: Boq; runs: Run[] | undefi
     window.history.replaceState(null, "", `${base}?${q.toString()}`);
   };
 
-  if (!toRunId) return <p className="text-muted-foreground">{t("noRun")}</p>;
+  if (!toRunId)
+    return (
+      <Panel flush>
+        <EmptyState>{t("noRun")}</EmptyState>
+      </Panel>
+    );
   const label = (c: (typeof list)[number]) => (c.kind === "saved" ? t("pick.saved", { label: c.label }) : c.kind === "boq" ? t("pick.boq", { name: c.label, when: relative(c.at) }) : t("pick.earlier", { when: relative(c.at) }));
 
   return (
-    <div className="flex flex-col gap-6" data-testid="changes-tab">
-      <div className="flex flex-wrap items-end gap-4">
-        <label className="flex flex-col gap-1">
-          <span className="label-caps text-muted-foreground">{t("compareWith")}</span>
+    // P64: what to compare with as the tab's one toolbar row; the report's parts as panels below it.
+    <div className="flex flex-col gap-3" data-testid="changes-tab">
+      <div className="flex min-h-control flex-wrap items-center gap-x-4 gap-y-2">
+        <label className="flex items-center gap-2">
+          <span className="text-muted-foreground">{t("compareWith")}</span>
           <NativeSelect value={fromRunId ?? ""} onChange={(e) => e.target.value && choose(e.target.value)} data-testid="changes-from">
             {!fromRunId && <option value="">{t("pick.choose")}</option>}
             {fromRunId && !list.some((c) => c.runId === fromRunId) && <option value={fromRunId}>{t("pick.other")}</option>}
@@ -96,9 +105,9 @@ export function ChangesTab({ boq, runs, base }: { boq: Boq; runs: Run[] | undefi
         {search.get("to") && search.get("to") !== current?.id && <p className="text-muted-foreground">{t("olderRun")}</p>}
       </div>
       {!fromRunId ? (
-        <p className="text-muted-foreground" data-testid="changes-none">
-          {list.length ? t("chooseFirst") : t("nothingToCompare")}
-        </p>
+        <Panel flush>
+          <EmptyState data-testid="changes-none">{list.length ? t("chooseFirst") : t("nothingToCompare")}</EmptyState>
+        </Panel>
       ) : (
         <Report key={`${toRunId}|${fromRunId}`} boq={boq} toRunId={toRunId} fromRunId={fromRunId} runs={runs} message={message} base={base} />
       )}
@@ -152,7 +161,12 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
   }, [elements.data]);
 
   if (diff.isError) return <InlineError error={diff.error} onRetry={() => diff.refetch()} />;
-  if (!diff.data) return <p className="text-muted-foreground" aria-busy="true" data-testid="changes-loading">{t("comparing")}</p>;
+  if (!diff.data)
+    return (
+      <p className="px-3 text-muted-foreground" aria-busy="true" data-testid="changes-loading">
+        {t("comparing")}
+      </p>
+    );
   const s = diff.data.summary;
   const n = (v: number | undefined) => format.number(v ?? 0);
   const qty = (v: number | null | undefined) => (v === null || v === undefined ? "—" : boqFormat.quantity(v));
@@ -162,19 +176,22 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
   };
 
   return (
-    <div className="flex flex-col gap-8" data-testid="changes-report" data-diff={diff.data.id}>
-      <section className="flex flex-col gap-3" data-testid="changes-summary">
-        <div className="flex items-center gap-3">
-          <h3 className="label-caps flex-1">{t("summary.title")}</h3>
-          <Button variant="outline" onClick={exportExcel} disabled={exporting.isPending} data-testid="changes-export">
+    <div className="flex flex-col gap-3" data-testid="changes-report" data-diff={diff.data.id}>
+      <Panel
+        title={t("summary.title")}
+        end={
+          <Button variant="outline" size="sm" onClick={exportExcel} disabled={exporting.isPending} data-testid="changes-export">
             <Download aria-hidden />
             {t("export")}
           </Button>
-        </div>
+        }
+        bodyClassName="flex flex-col gap-3"
+        data-testid="changes-summary"
+      >
         {s.guidChurnWarning && (
-          <p role="alert" className="border-l-2 border-[var(--status-attention)] pl-3" data-testid="changes-churn">
+          <Notice tone="warning" role="alert" data-testid="changes-churn">
             {t("summary.churn")}
-          </p>
+          </Notice>
         )}
         <dl className="grid max-w-4xl grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-6 gap-y-3">
           {(
@@ -191,8 +208,8 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
             ] as const
           ).map(([key, value]) => (
             <div key={key} className="flex flex-col" data-testid={`summary-${key}`} data-value={value ?? 0}>
-              <dt className="label-caps text-muted-foreground">{t(`summary.${key}`)}</dt>
-              <dd className="text-title tabular-nums">{n(value)}</dd>
+              <dt className="text-muted-foreground">{t(`summary.${key}`)}</dt>
+              <dd className="font-mono text-data font-medium text-foreground-strong tabular-nums">{n(value)}</dd>
               {key === "linesChanged" && hidden > 0 && (
                 <dd className="text-muted-foreground" data-testid="summary-hidden" data-value={hidden}>
                   {t("summary.hidden", { count: hidden, threshold: format.number(filters.minDeltaPct, { maximumFractionDigits: 2 }) })}{" "}
@@ -214,13 +231,12 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
             {t("summary.byModel", { model: m.model, added: m.added, removed: m.removed, changed: m.changed })}
           </p>
         ))}
-      </section>
+      </Panel>
 
-      <section className="flex flex-col gap-3" data-testid="changes-lines">
-        <h3 className="label-caps">{t("lines.title")}</h3>
-        <div className="flex flex-wrap items-end gap-4">
-          <label className="flex flex-col gap-1">
-            <span className="label-caps text-muted-foreground">{t("lines.change")}</span>
+      <Panel flush title={t("lines.title")} data-testid="changes-lines">
+        <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-3 py-1.5">
+          <label className="flex items-center gap-2">
+            <span className="text-muted-foreground">{t("lines.change")}</span>
             <NativeSelect value={filters.change ?? ""} onChange={(e) => setFilters((f) => ({ ...f, change: (e.target.value || undefined) as ChangeFilters["change"] }))} data-testid="changes-filter-change">
               <option value="">{t("lines.all")}</option>
               {(["added", "removed", "changed"] as const).map((c) => (
@@ -230,8 +246,8 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
               ))}
             </NativeSelect>
           </label>
-          <label className="flex flex-col gap-1">
-            <span className="label-caps text-muted-foreground">{t("lines.threshold")}</span>
+          <label className="flex items-center gap-2">
+            <span className="text-muted-foreground">{t("lines.threshold")}</span>
             <Input
               type="number"
               min={0}
@@ -243,8 +259,8 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
             />
           </label>
           {systems.length > 1 && (
-            <label className="flex flex-col gap-1">
-              <span className="label-caps text-muted-foreground">{t("lines.groupBy")}</span>
+            <label className="flex items-center gap-2">
+              <span className="text-muted-foreground">{t("lines.groupBy")}</span>
               <NativeSelect value={system ?? ""} onChange={(e) => setSystem(e.target.value || null)}>
                 {systems.map((x) => (
                   <option key={x.id} value={x.id}>
@@ -255,8 +271,8 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
             </label>
           )}
           {groups.length > 1 && (
-            <label className="flex flex-col gap-1">
-              <span className="label-caps text-muted-foreground">{t("lines.group")}</span>
+            <label className="flex items-center gap-2">
+              <span className="text-muted-foreground">{t("lines.group")}</span>
               <NativeSelect value={filters.group ?? "*"} onChange={(e) => setFilters((f) => ({ ...f, group: e.target.value === "*" ? undefined : e.target.value }))} data-testid="changes-filter-group">
                 <option value="*">{t("lines.allGroups")}</option>
                 {groups.map((g) => (
@@ -267,12 +283,14 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
               </NativeSelect>
             </label>
           )}
+          <Tooltip content={t("lines.legend")}>
+            <p className="min-w-0 truncate text-muted-foreground" data-testid="changes-legend">
+              {t("lines.legend")}
+            </p>
+          </Tooltip>
         </div>
-        <p className="text-muted-foreground" data-testid="changes-legend">
-          {t("lines.legend")}
-        </p>
         {lineState.isError && <InlineError error={lineState.error} onRetry={() => lineState.refetch()} />}
-        {lineState.data && shown.length === 0 && <p className="text-muted-foreground" data-testid="changes-no-lines">{anyLines ? t("lines.noneFiltered") : t("lines.none")}</p>}
+        {lineState.data && shown.length === 0 && <EmptyState data-testid="changes-no-lines">{anyLines ? t("lines.noneFiltered") : t("lines.none")}</EmptyState>}
         {shown.length > 0 && (
           <Table data-testid="changes-lines-table">
             <TableHeader>
@@ -290,8 +308,8 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
             <TableBody>
               {grouped.map((g) => [
                 system && (
-                  <TableRow key={`group:${g.code}`} className="bg-muted/50 hover:bg-muted/50">
-                    <TableCell colSpan={8} className="label-caps">
+                  <TableRow key={`group:${g.code}`} className="bg-background hover:bg-background">
+                    <TableCell colSpan={8} className="font-medium text-foreground-strong">
                       {g.code ? `${g.code} ${g.title}` : t("lines.noGroup")}
                     </TableCell>
                   </TableRow>
@@ -304,21 +322,21 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
           </Table>
         )}
         {paged && pages.hasNextPage && (
-          <Button variant="outline" className="self-start" disabled={pages.isFetchingNextPage} onClick={() => pages.fetchNextPage()} data-testid="changes-more-lines">
-            {t("lines.more", { count: (pages.data?.pages[0]?.total ?? 0) - all.length })}
-          </Button>
+          <div className="border-t border-border px-3 py-2">
+            <Button variant="outline" size="sm" disabled={pages.isFetchingNextPage} onClick={() => pages.fetchNextPage()} data-testid="changes-more-lines">
+              {t("lines.more", { count: (pages.data?.pages[0]?.total ?? 0) - all.length })}
+            </Button>
+          </div>
         )}
-      </section>
+      </Panel>
 
-      <section className="flex flex-col gap-3" data-testid="changes-elements">
-        <h3 className="label-caps">{t("elements.title")}</h3>
-        {elements.data && elements.data.length === 0 && <p className="text-muted-foreground" data-testid="changes-no-elements">{t("elements.none")}</p>}
+      <Panel flush title={t("elements.title")} data-testid="changes-elements">
+        {elements.data && elements.data.length === 0 && <EmptyState data-testid="changes-no-elements">{t("elements.none")}</EmptyState>}
         {elements.data && elements.data.length > 0 && <ElementsTable elements={elements.data} onShow={(g) => setFocus([g])} />}
-      </section>
+      </Panel>
 
       {toRun && viewerShown && (
-        <section className="flex flex-col gap-3">
-          <h3 className="label-caps">{t("viewer")}</h3>
+        <Panel flush title={t("viewer")}>
           <ChangesViewer
             toRun={toRun}
             fromRunId={fromRunId}
@@ -330,7 +348,7 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
             lineChanges={lines.data}
             onOpenLine={(key) => router.push(`${base}?${new URLSearchParams({ tab: "sheet", line: key }).toString()}`)}
           />
-        </section>
+        </Panel>
       )}
     </div>
   );
@@ -377,7 +395,7 @@ function LineRow({ line: l, qty, format, openInSheet }: { line: LineChange; qty:
         {renamed && <p className="text-muted-foreground">{t("lines.was", { text: l.before!.description! })}</p>}
       </TableCell>
       <TableCell>
-        <span className={cn("label-caps rounded-[var(--radius)] border px-1", CHANGE_CLASS[l.change])}>{t(`change.${l.change}`)}</span>
+        <span className={cn(CHIP, "border", CHANGE_CLASS[l.change])}>{t(`change.${l.change}`)}</span>
       </TableCell>
       <TableCell className="text-right tabular-nums">
         {qty(shown.before)}
@@ -429,7 +447,7 @@ function ElementsTable({ elements, onShow }: { elements: ElementChange[]; onShow
               </TableCell>
               <TableCell>{e.model}</TableCell>
               <TableCell>
-                <span className={cn("label-caps rounded-[var(--radius)] border px-1", CHANGE_CLASS[e.change])}>{t(`change.${e.change}`)}</span>
+                <span className={cn(CHIP, "border", CHANGE_CLASS[e.change])}>{t(`change.${e.change}`)}</span>
               </TableCell>
               <TableCell>{(e.fields ?? []).map((f) => (t.has(`fields.${f}`) ? t(`fields.${f}`) : f)).join(", ")}</TableCell>
               <TableCell className="text-muted-foreground" title={(e.lineKeys ?? []).join("\n")}>
@@ -440,9 +458,11 @@ function ElementsTable({ elements, onShow }: { elements: ElementChange[]; onShow
         </TableBody>
       </Table>
       {elements.length > limit && (
-        <Button variant="outline" className="self-start" onClick={() => setLimit((n) => n + 500)}>
-          {t("elements.more", { count: elements.length - limit })}
-        </Button>
+        <div className="border-t border-border px-3 py-2">
+          <Button variant="outline" size="sm" onClick={() => setLimit((n) => n + 500)}>
+            {t("elements.more", { count: elements.length - limit })}
+          </Button>
+        </div>
       )}
     </>
   );

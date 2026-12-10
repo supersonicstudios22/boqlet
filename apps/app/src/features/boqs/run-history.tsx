@@ -8,6 +8,8 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useBoqFormat } from "@/i18n/boq-format";
 import type { Run } from "@/api/hooks/boqs";
 import { Button } from "@/components/ui/button";
+import { EmptyState, Panel } from "@/components/ui/panel";
+import { StatusTag } from "@/components/ui/status-tag";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { LoadingLines } from "@/components/loading";
@@ -30,17 +32,23 @@ export function RunHistory({ runs, currentRunId, base, canCompare }: { runs: Run
   };
   if (!runs) return <LoadingLines />;
   return (
-    <section className="flex flex-col gap-3" data-testid="run-history">
-      <div className="flex items-center gap-3">
-        <h3 className="label-caps flex-1">{t("versions.runs")}</h3>
-        {canCompare && (runs?.filter(finished).length ?? 0) > 1 && (
-          <Tooltip content={t("versions.compareHint")}><Button variant="outline" disabled={ticked.length !== 2} onClick={compare} data-testid="compare-runs">
-            {t("versions.compare")}
-          </Button></Tooltip>
-        )}
-      </div>
+    <Panel
+      flush
+      title={t("versions.runs")}
+      end={
+        canCompare &&
+        (runs?.filter(finished).length ?? 0) > 1 && (
+          <Tooltip content={t("versions.compareHint")}>
+            <Button variant="outline" size="sm" disabled={ticked.length !== 2} onClick={compare} data-testid="compare-runs">
+              {t("versions.compare")}
+            </Button>
+          </Tooltip>
+        )
+      }
+      data-testid="run-history"
+    >
       {runs.length === 0 ? (
-        <p className="text-muted-foreground">{t("versions.noRuns")}</p>
+        <EmptyState>{t("versions.noRuns")}</EmptyState>
       ) : (
         <Table>
           <TableHeader>
@@ -74,7 +82,7 @@ export function RunHistory({ runs, currentRunId, base, canCompare }: { runs: Run
                 )}
                 <TableCell className="tabular-nums">
                   {boqFormat.dateTime(new Date(r.createdAt), { dateStyle: "medium", timeStyle: "medium" })}
-                  {r.id === currentRunId && <span className="label-caps ml-2 rounded-[var(--radius)] border border-foreground px-1">{t("versions.current")}</span>}
+                  {r.id === currentRunId && <StatusTag kind="working" className="ml-2">{t("versions.current")}</StatusTag>}
                 </TableCell>
                 <TableCell>{r.createdBy?.name}</TableCell>
                 <TableCell className={cn(r.status === "failed" && "text-error")}>{t(`run.status.${r.status}`)}</TableCell>
@@ -95,6 +103,6 @@ export function RunHistory({ runs, currentRunId, base, canCompare }: { runs: Run
           </TableBody>
         </Table>
       )}
-    </section>
+    </Panel>
   );
 }

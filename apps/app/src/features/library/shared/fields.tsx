@@ -10,7 +10,12 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Param, ParamRef, Value } from "@ifc-boq/types";
+import { Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { PanelHeading } from "@/components/ui/panel";
+import { CHIP } from "@/components/ui/status-tag";
 import { segmentClass } from "@/components/nav-styles";
 import { fromReadable, sameFormula, toReadable, type Lexicon } from "../lib/readable";
 import { NAME_GROUPS, type NameGroup } from "../lib/names";
@@ -18,13 +23,14 @@ import { BUILDING_FIELDS, NAME_UNITS } from "./vocab";
 import { useVocab } from "./use-vocab";
 
 /** The look of every input in the editors (the app's `Input`, for elements it doesn't cover). */
+// P64: the dense 26 px control on the control colour with the soft strong border, like the app's `Input`.
 export const inputClass =
-  "h-8 w-full min-w-0 rounded-[var(--radius)] border border-input bg-transparent px-2 text-ui outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
+  "h-control w-full min-w-0 rounded-[var(--radius)] border border-border-strong bg-control px-2 text-ui outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
 export const textareaClass =
-  "w-full min-w-0 rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 text-ui outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "w-full min-w-0 rounded-[var(--radius)] border border-border-strong bg-control px-2 py-1 text-ui outline-none focus-visible:ring-2 focus-visible:ring-ring";
 /** A text button that reads as a link (the PoC's `.link`). */
 export const linkButton = "text-link hover:underline disabled:opacity-60";
-const chipClass = "inline-flex items-center gap-1 rounded-[var(--radius)] border border-border px-1.5 py-0.5 text-ui";
+const chipClass = "inline-flex min-h-6 items-center gap-1 rounded-[var(--radius)] border border-border-strong bg-control px-1.5 text-ui";
 
 /* ---------------------------------------------------------------- layout */
 
@@ -34,20 +40,22 @@ export function Field({ label, hint, children, wide, group }: { label: ReactNode
     <Tag className={cn("flex min-w-0 flex-col gap-1", wide && "col-span-full")}>
       <span className="label-caps text-muted-foreground">{label}</span>
       {children}
-      {hint && <span className="text-muted-foreground">{hint}</span>}
+      {hint && <span className="max-w-prose text-muted-foreground">{hint}</span>}
     </Tag>
   );
 }
 
+/** A section of an editor's detail as a panel (P64): its heading with the actions on the right, a muted hint, the fields in a grid. */
 export function Section({ title, hint, children, actions, id }: { title: ReactNode; hint?: ReactNode; children: ReactNode; actions?: ReactNode; id?: string }) {
   return (
-    <section className="flex flex-col gap-3 border-t border-border pt-4" id={id}>
-      <div className="flex items-center gap-3">
-        <h3 className="label-caps flex-1">{title}</h3>
-        {actions}
+    <section className="border border-border bg-panel" id={id}>
+      <PanelHeading as="h3" end={actions}>
+        {title}
+      </PanelHeading>
+      <div className="flex flex-col gap-3 px-3 py-3">
+        {hint && <p className="max-w-prose text-muted-foreground">{hint}</p>}
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{children}</div>
       </div>
-      {hint && <p className="text-muted-foreground">{hint}</p>}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{children}</div>
     </section>
   );
 }
@@ -217,9 +225,7 @@ export function StringList({ values, onChange, suggestions, placeholder, mono, .
       {list.map((v, i) => (
         <span key={`${v}-${i}`} className={cn(chipClass, mono && "font-mono")}>
           {v}
-          <button type="button" className="text-muted-foreground hover:text-foreground" aria-label={t("remove", { what: v })} onClick={() => onChange(list.length > 1 ? list.filter((_, j) => j !== i) : undefined)}>
-            ×
-          </button>
+          <IconButton label={t("remove", { what: v })} icon={<X aria-hidden />} className="size-5" onClick={() => onChange(list.length > 1 ? list.filter((_, j) => j !== i) : undefined)} />
         </span>
       ))}
       <input
@@ -259,7 +265,7 @@ export function ToggleChips<T extends string>({ options, selected, onChange, lab
           <button
             key={o}
             type="button"
-            className={cn(chipClass, "hover:bg-muted", on && "border-foreground bg-foreground text-background hover:bg-foreground/90")}
+            className={segmentClass(on, "inline-flex h-6 items-center px-1.5 text-ui")}
             aria-pressed={on}
             onClick={() => onChange(on ? selected.filter((x) => x !== o) : [...selected, o])}
           >
@@ -286,24 +292,23 @@ export function KeyValue({ value, onChange, keyLabel, valueLabel, parse = false,
   return (
     <div className="flex flex-col gap-1">
       {rows.length > 0 && (
-        <div className="label-caps grid grid-cols-[1fr_1fr_2rem] gap-2 text-muted-foreground">
+        <div className="grid grid-cols-[1fr_1fr_var(--control-height)] gap-2 text-muted-foreground">
           <span>{keyLabel ?? t("key")}</span>
           <span>{valueLabel ?? t("value")}</span>
           <span />
         </div>
       )}
       {rows.map(([k, v], i) => (
-        <div key={i} className="grid grid-cols-[1fr_1fr_2rem] gap-2">
+        <div key={i} className="grid grid-cols-[1fr_1fr_var(--control-height)] gap-2">
           <LazyText value={k} list={keyList} aria-label={keyLabel ?? t("key")} onCommit={(nk) => commit(rows.map((r, j) => (j === i ? [nk, r[1]] : r)))} />
           <LazyText value={String(v)} aria-label={valueLabel ?? t("value")} onCommit={(nv) => commit(rows.map((r, j) => (j === i ? [r[0], parse ? (parseLiteral(nv) as string | number | boolean) : nv] : r)))} />
-          <button type="button" className="text-muted-foreground hover:text-foreground" aria-label={t("removeRow")} onClick={() => commit(rows.filter((_, j) => j !== i))}>
-            ×
-          </button>
+          <IconButton label={t("removeRow")} icon={<X aria-hidden />} onClick={() => commit(rows.filter((_, j) => j !== i))} />
         </div>
       ))}
-      <button type="button" className={cn(linkButton, "self-start")} onClick={() => commit([...rows, [`key${rows.length + 1}`, ""]])}>
+      <Button type="button" variant="outline" className="self-start" onClick={() => commit([...rows, [`key${rows.length + 1}`, ""]])}>
+        <Plus aria-hidden data-icon="inline-start" />
         {t("addRow")}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -389,7 +394,6 @@ export function ExprInput({ value, onChange, placeholder, rows = 1, slots, ...re
   };
   const toggle = (p: "names" | "help") => setPanel(panel === p ? null : p);
   const ph = placeholder ? t("fields.example", { text: code ? placeholder : toReadable(placeholder, lex) }) : t("fields.formula");
-  const btn = (on: boolean) => cn("h-8 rounded-[var(--radius)] border border-border px-2 text-ui hover:bg-muted", on && "border-foreground");
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
@@ -399,15 +403,15 @@ export function ExprInput({ value, onChange, placeholder, rows = 1, slots, ...re
         ) : (
           <textarea ref={area} className={cn(textareaClass, error && "border-error")} rows={rows} value={draft} placeholder={ph} spellCheck={false} onChange={(e) => edit(e.target.value)} aria-invalid={!!error} {...rest} />
         )}
-        <Tooltip content={t("fields.namesTitle")}><button type="button" className={btn(panel === "names")} aria-expanded={panel === "names"} onClick={() => toggle("names")}>
+        <Tooltip content={t("fields.namesTitle")}><Button type="button" variant="outline" aria-expanded={panel === "names"} onClick={() => toggle("names")}>
           {t("fields.names")}
-        </button></Tooltip>
-        <Tooltip content={t("fields.syntaxTitle")}><button type="button" className={btn(panel === "help")} aria-expanded={panel === "help"} onClick={() => toggle("help")}>
+        </Button></Tooltip>
+        <Tooltip content={t("fields.syntaxTitle")}><Button type="button" variant="outline" aria-expanded={panel === "help"} onClick={() => toggle("help")}>
           {t("fields.fx")}
-        </button></Tooltip>
-        <Tooltip content={t("fields.codeTitle")}><button type="button" className={btn(code)} aria-pressed={code} onClick={() => setCode(!code)}>
+        </Button></Tooltip>
+        <Tooltip content={t("fields.codeTitle")}><Button type="button" variant="outline" aria-pressed={code} onClick={() => setCode(!code)}>
           {t("fields.code")}
-        </button></Tooltip>
+        </Button></Tooltip>
       </div>
       {error && !code && (
         <span className="text-error" role="alert">
@@ -415,7 +419,7 @@ export function ExprInput({ value, onChange, placeholder, rows = 1, slots, ...re
         </span>
       )}
       {panel === "help" && (
-        <div className="rounded-[var(--radius)] border border-border bg-muted p-2">
+        <div className="border border-border bg-panel p-2">
           <ExprHelp />
         </div>
       )}
@@ -444,7 +448,7 @@ function NamesList({ lex, slots, onPick }: { lex: Lexicon; slots: Record<string,
     </li>
   );
   return (
-    <div className="flex max-h-80 flex-col gap-2 overflow-auto rounded-[var(--radius)] border border-border bg-muted p-2" data-testid="names-list">
+    <div className="flex max-h-80 flex-col gap-2 overflow-auto border border-border bg-panel p-2" data-testid="names-list">
       <input type="search" className={inputClass} placeholder={t("findName")} value={q} onChange={(e) => setQ(e.target.value)} />
       {settings.length > 0 && (
         <section>
@@ -543,7 +547,7 @@ export function ValueField<T>({ value, onChange, slots, slotType, children }: {
       {(ref || candidates.length > 0) && (
         <Tooltip content={ref ? t("useFixed") : t("useSlot")}><button
           type="button"
-          className={segmentClass(!!ref, "h-8 px-2 text-ui")}
+          className={segmentClass(!!ref, "h-control px-2 text-ui")}
           aria-pressed={!!ref}
           onClick={toggle}
          
@@ -585,9 +589,7 @@ export function LogicTree<N extends object>({ value, onChange, onRemove, renderL
             </button>
           )}
           {onRemove && (
-            <button type="button" className="text-muted-foreground hover:text-foreground" aria-label={t("removeCondition")} onClick={onRemove}>
-              ×
-            </button>
+            <IconButton label={t("removeCondition")} icon={<X aria-hidden />} onClick={onRemove} />
           )}
         </div>
       </div>
@@ -598,7 +600,7 @@ export function LogicTree<N extends object>({ value, onChange, onRemove, renderL
   const setOp = (next: "all" | "any" | "not") => onChange(asNode(next === "not" ? { not: kids[0] ?? newLeaf() } : next === "all" ? { all: kids } : { any: kids }));
   const setKids = (k: N[]) => onChange(asNode(op === "not" ? { not: k[0] ?? newLeaf() } : op === "all" ? { all: k } : { any: k }));
   return (
-    <div className="flex flex-col gap-2 border-l-2 border-border pl-3">
+    <div className="flex flex-col gap-2 border-l-2 border-border-strong pl-3">
       <div className="flex items-center gap-2">
         <select className={cn(inputClass, "w-auto")} value={op} onChange={(e) => setOp(e.target.value as "all" | "any" | "not")} aria-label={t("groupType")}>
           <option value="all">{t("allOf")}</option>
@@ -606,9 +608,7 @@ export function LogicTree<N extends object>({ value, onChange, onRemove, renderL
           <option value="not">{t("noneOf")}</option>
         </select>
         {onRemove ? (
-          <button type="button" className="text-muted-foreground hover:text-foreground" aria-label={t("removeGroup")} onClick={onRemove}>
-            ×
-          </button>
+          <IconButton label={t("removeGroup")} icon={<X aria-hidden />} onClick={onRemove} />
         ) : (
           kids.length === 1 &&
           op !== "not" && (
@@ -676,22 +676,25 @@ export function RowList({ rows, selected, onSelect, onAdd, addLabel, filter, onF
   tools?: ReactNode;
 }) {
   const t = useTranslations("library.fields");
+  // P64: the outline of a list/detail editor, drawn like the BoQ sheet's outline panel: the filter and the add
+  // buttons on top, 28 px rows, the selected one on the accent tint, group names as panel headings.
   return (
-    <div className="flex min-w-0 flex-col gap-2" data-testid="row-list">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="flex min-w-0 flex-col self-start border border-border bg-panel lg:sticky lg:top-0" data-testid="row-list">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
         {onFilter && <input type="search" className={cn(inputClass, "flex-1")} placeholder={t("filter")} aria-label={t("filter")} value={filter ?? ""} onChange={(e) => onFilter(e.target.value)} />}
         {onAdd && (
-          <button type="button" className="h-8 rounded-[var(--radius)] border border-border px-2 text-ui hover:bg-muted" onClick={onAdd}>
+          <Button type="button" variant="outline" onClick={onAdd}>
+            <Plus aria-hidden data-icon="inline-start" />
             {addLabel ?? t("addItem")}
-          </button>
+          </Button>
         )}
         {tools}
       </div>
-      <ul className="flex flex-col">
-        {rows.length === 0 && <li className="py-2 text-muted-foreground">{empty ?? t("nothingYet")}</li>}
+      <ul className="flex min-h-0 flex-col overflow-y-auto py-1 lg:max-h-[calc(100dvh-14rem)]">
+        {rows.length === 0 && <li className="px-3 py-1.5 text-muted-foreground">{empty ?? t("nothingYet")}</li>}
         {rows.map((r, i) => [
           r.section !== undefined && r.section !== rows[i - 1]?.section && (
-            <li key={`section-${r.section}`} className="label-caps pt-3 pb-1 text-muted-foreground">
+            <li key={`section-${r.section}`} className="panel-heading mt-1 border-t first:mt-0 first:border-t-0">
               {r.section}
             </li>
           ),
@@ -711,17 +714,17 @@ export function RowList({ rows, selected, onSelect, onAdd, addLabel, filter, onF
               data-testid="row"
               data-key={r.key}
               className={cn(
-                "flex w-full cursor-pointer flex-col items-start rounded-[var(--radius)] px-2 py-1 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
-                selected === r.key && "bg-selection",
+                "flex min-h-7 w-full cursor-pointer flex-col items-start justify-center px-3 py-1 text-left text-ui outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                selected === r.key ? "bg-accent-tint text-foreground-strong" : "text-foreground",
                 r.badge?.tone === "removed" && "text-muted-foreground line-through",
               )}
               onClick={() => onSelect(r.key)}
             >
-              <span className="flex items-center gap-2">
-                {r.title}
-                {r.badge && <span className={cn("label-caps rounded-[var(--radius)] border border-border px-1", BADGE_TONE[r.badge.tone ?? "inherited"])}>{r.badge.text}</span>}
+              <span className="flex min-w-0 max-w-full items-center gap-2">
+                <span className="min-w-0 truncate">{r.title}</span>
+                {r.badge && <span className={cn(CHIP, "shrink-0 border border-border", BADGE_TONE[r.badge.tone ?? "inherited"])}>{r.badge.text}</span>}
               </span>
-              {r.sub && <span className="text-muted-foreground">{r.sub}</span>}
+              {r.sub && <span className="max-w-full truncate text-muted-foreground">{r.sub}</span>}
             </div>
           </li>,
         ])}

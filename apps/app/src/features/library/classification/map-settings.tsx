@@ -5,14 +5,15 @@
  * code, the IFC classification names, what happens when nothing gives a code or rules disagree,
  * and "About this map".
  */
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ClassificationMap } from "@ifc-boq/types";
-import { cn } from "@/lib/utils";
 import { move, put, type ClassificationDoc } from "../shared/doc";
 import { Button } from "@/components/ui/button";
-import { Field, Section, Select, StringList, Text, linkButton } from "../shared/fields";
+import { IconButton } from "@/components/ui/icon-button";
+import { Field, Section, Select, StringList, Text } from "../shared/fields";
 import { CodePicker } from "./class-table";
+import { Fold } from "./fold";
 
 const SOURCES = ["decision", "map", "ifc"] as const;
 
@@ -27,27 +28,22 @@ export function MapSettings({ doc, onChange, titles }: { doc: ClassificationDoc;
     <div className="flex flex-col gap-4" data-testid="class-settings">
       <Section title={t("order")} hint={t("orderHint")}>
         <div className="col-span-full flex flex-col gap-1">
-          <ol className="flex flex-col gap-1">
+          <ol className="flex flex-col">
             {sources.map((s, i) => (
-              <li key={s} className="flex items-center gap-2 border-b border-border py-1">
+              <li key={s} className="flex min-h-row items-center gap-2 border-b border-divider">
                 <span className="w-6 text-muted-foreground tabular-nums">{i + 1}</span>
                 <span className="flex-1">{t(`sources.${s}`)}</span>
-                <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" aria-label={t("earlier")} disabled={i === 0} reason={tc("alreadyFirst")} onClick={() => setMap({ ...map, sources: move(sources, i, -1) })}>
-                  <ArrowUp className="mx-auto size-4" aria-hidden />
-                </Button>
-                <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" aria-label={t("later")} disabled={i === sources.length - 1} reason={tc("alreadyLast")} onClick={() => setMap({ ...map, sources: move(sources, i, 1) })}>
-                  <ArrowDown className="mx-auto size-4" aria-hidden />
-                </Button>
-                <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" aria-label={t("doNotUse", { source: t(`sources.${s}`) })} disabled={sources.length === 1} reason={t("lastSource")} onClick={() => setMap({ ...map, sources: sources.filter((x) => x !== s) })}>
-                  ×
-                </Button>
+                <IconButton label={t("earlier")} icon={<ArrowUp />} disabled={i === 0} reason={tc("alreadyFirst")} onClick={() => setMap({ ...map, sources: move(sources, i, -1) })} />
+                <IconButton label={t("later")} icon={<ArrowDown />} disabled={i === sources.length - 1} reason={tc("alreadyLast")} onClick={() => setMap({ ...map, sources: move(sources, i, 1) })} />
+                <IconButton label={t("doNotUse", { source: t(`sources.${s}`) })} icon={<X />} disabled={sources.length === 1} reason={t("lastSource")} onClick={() => setMap({ ...map, sources: sources.filter((x) => x !== s) })} />
               </li>
             ))}
           </ol>
           {SOURCES.filter((s) => !sources.includes(s)).map((s) => (
-            <button key={s} type="button" className={cn(linkButton, "self-start")} onClick={() => setMap({ ...map, sources: [...sources, s] })}>
+            <Button key={s} type="button" variant="outline" className="mt-1 self-start" onClick={() => setMap({ ...map, sources: [...sources, s] })}>
+              <Plus data-icon="inline-start" />
               {t("addSource", { source: t(`sources.${s}`) })}
-            </button>
+            </Button>
           ))}
         </div>
         {sources.includes("ifc") && (
@@ -85,9 +81,7 @@ export function MapSettings({ doc, onChange, titles }: { doc: ClassificationDoc;
           <Select value={map.onConflict} options={["first", "ask"] as const} labels={(c) => t(`conflicts.${c}`)} onChange={(v) => setMap({ ...map, onConflict: v ?? "first" })} />
         </Field>
       </Section>
-      <details className="rounded-[var(--radius)] border border-border p-3">
-        <summary className="cursor-pointer">{t("aboutMap")}</summary>
-        <div className="mt-3">
+      <Fold summary={t("aboutMap")}>
           <Section title={t("theMap")} hint={t("theMapHint")}>
             <Field label={t("name")}>
               <Text value={map.name} onChange={(v) => setMap({ ...map, name: v ?? "" })} optional={false} />
@@ -102,8 +96,7 @@ export function MapSettings({ doc, onChange, titles }: { doc: ClassificationDoc;
               <Text mono value={map.extends} onChange={(v) => setMap(put(map, "extends", v))} placeholder={t("none")} />
             </Field>
           </Section>
-        </div>
-      </details>
+      </Fold>
     </div>
   );
 }

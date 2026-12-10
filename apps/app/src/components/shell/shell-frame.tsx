@@ -86,19 +86,20 @@ function TopBar({ tools }: { tools?: ReactNode }) {
       >
         <Menu aria-hidden className="size-4" />
       </button>
-      <nav aria-label={t("breadcrumb")} className="flex min-w-0 flex-1 items-center gap-2">
+      <nav aria-label={t("breadcrumb")} className="flex min-w-0 flex-1 items-center gap-2 max-md:min-w-24" data-testid="breadcrumb">
         <div role="list" className="flex min-w-0 items-center gap-1.5 text-bar">
           <SlotOutlet as="span" name="crumb-1" className="contents" />
           <SlotOutlet as="span" name="crumb-2" className="contents" />
           <SlotOutlet as="span" name="crumb-3" className="contents" />
-          <div role="listitem" className="flex min-w-0 items-center">
+          <div role="listitem" aria-current="page" className="flex min-w-0 items-center">
             <SlotOutlet name="title" className="flex min-w-0" />
           </div>
         </div>
         <SlotOutlet name="chip" className="flex shrink-0 items-center empty:hidden max-sm:hidden" />
       </nav>
       {tools && <div className="flex shrink-0 items-center gap-2">{tools}</div>}
-      <SlotOutlet name="actions" className="flex shrink-0 items-center gap-2 empty:hidden" />
+      {/* P64: on a phone the title keeps 6rem and the page's actions scroll sideways instead of squeezing it to a letter. */}
+      <SlotOutlet name="actions" className="flex shrink-0 items-center gap-2 empty:hidden max-md:min-w-0 max-md:shrink max-md:overflow-x-auto" />
     </header>
   );
 }
@@ -160,11 +161,11 @@ export function OrgRail({ org }: { org: string }) {
       <SectionCrumb org={org} />
       <SideRail
         home={`/${org}`}
-        top={<OrgSwitcher rail />}
+        top={<OrgSwitcher />}
         nav={<OrgNavItems org={org} />}
         bottom={
           <>
-            <HelpMenu rail />
+            <HelpMenu />
             <ThemeSwitch rail />
             <UserMenu rail />
           </>

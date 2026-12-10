@@ -9,6 +9,8 @@ import type { Boq, Run } from "@/api/hooks/boqs";
 import { useRevisions } from "@/api/hooks/diffs";
 import { saveFile } from "@/api/hooks/exports";
 import { useErrorMessage } from "@/components/errors/use-error-message";
+import { EmptyState, Panel } from "@/components/ui/panel";
+import { StatusTag } from "@/components/ui/status-tag";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RunHistory } from "@/features/boqs/run-history";
 import { InlineError } from "@/components/errors/inline-error";
@@ -38,12 +40,12 @@ export function VersionsTab({ boq, runs, base, canCompare }: { boq: Boq; runs: R
   });
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="flex flex-col gap-3" data-testid="saved-versions">
-        <h3 className="label-caps">{t("saved")}</h3>
+    // P64: the saved versions and the runs as two table panels.
+    <div className="flex flex-col gap-3">
+      <Panel flush title={t("saved")} data-testid="saved-versions">
         {revisions.isError && <InlineError error={revisions.error} onRetry={() => revisions.refetch()} />}
         {revisions.isPending && <LoadingLines />}
-        {revisions.data && saved.length === 0 && <p className="text-muted-foreground">{t("noSaved")}</p>}
+        {revisions.data && saved.length === 0 && <EmptyState>{t("noSaved")}</EmptyState>}
         {saved.length > 0 && (
           <Table>
             <TableHeader>
@@ -63,11 +65,11 @@ export function VersionsTab({ boq, runs, base, canCompare }: { boq: Boq; runs: R
                 return (
                   <TableRow key={r.id} data-testid="saved-version" data-label={r.label}>
                     <TableCell>
-                      <span className="font-semibold">{r.label}</span>
+                      <span className="font-semibold text-foreground-strong">{r.label}</span>
                       {open > 0 && (
-                        <span className="label-caps ml-2 rounded-[var(--radius)] border border-[var(--status-attention)] px-1" data-testid="saved-open-questions">
+                        <StatusTag kind="attention" className="ml-2" data-testid="saved-open-questions">
                           {t("openQuestions", { count: open })}
-                        </span>
+                        </StatusTag>
                       )}
                     </TableCell>
                     <TableCell className="max-w-[320px] truncate" title={r.issueNote}>
@@ -76,7 +78,7 @@ export function VersionsTab({ boq, runs, base, canCompare }: { boq: Boq; runs: R
                     <TableCell>{r.issuedBy?.name}</TableCell>
                     <TableCell className="tabular-nums">{r.issuedAt ? boqFormat.dateTime(new Date(r.issuedAt), { dateStyle: "medium", timeStyle: "short" }) : ""}</TableCell>
                     <TableCell className="text-right tabular-nums">{r.currentRun?.stats ? format.number(r.currentRun.stats.lines ?? 0) : "—"}</TableCell>
-                    <TableCell className="flex flex-wrap justify-end gap-2">
+                    <TableCell className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
                       <Link href={`${base}?${new URLSearchParams({ tab: "sheet", version: r.id }).toString()}`} className="text-link hover:underline" data-testid="open-version">
                         {t("open")}
                       </Link>
@@ -99,11 +101,11 @@ export function VersionsTab({ boq, runs, base, canCompare }: { boq: Boq; runs: R
           </Table>
         )}
         {download.error ? (
-          <p role="alert" className="text-error">
+          <p role="alert" className="px-3 py-2 text-error">
             {message(download.error)}
           </p>
         ) : null}
-      </section>
+      </Panel>
       <RunHistory runs={runs} currentRunId={current} base={base} canCompare={canCompare} />
     </div>
   );

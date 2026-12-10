@@ -17,6 +17,7 @@
   "orgs": "My organisations",
   "noOrgs": "You're not in an organisation.",
   "leave": "Leave",
+  "orgMenu": "More for {name}",
   "twoStepHold": {
     "required": "An organisation you belong to requires two-step sign-in. Turn it on here to go on: until then nothing else in the app opens.",
     "link": "Go to two-step sign-in",

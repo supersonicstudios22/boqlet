@@ -55,7 +55,7 @@ export function NamesStep({ draft, hasModel, href, onNext }: { draft: Draft<unkn
   return (
     <div className="flex flex-col gap-4" data-testid="setup-names">
       <div className="flex flex-col gap-1">
-        <h2 className="text-title">{t("title")}</h2>
+        <h3 className="text-title">{t("title")}</h3>
         <p className="prose-text text-muted-foreground">{hasModel ? t("worthIntro") : t("noModel")}</p>
       </div>
       {hasModel && !preview && <p className="text-muted-foreground">{t("loading")}</p>}

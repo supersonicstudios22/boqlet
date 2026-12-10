@@ -19,6 +19,8 @@ import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StatusTag } from "@/components/ui/status-tag";
+import { PageActions, PageTitle } from "@/components/shell/page-chrome";
+import { EmptyState, Panel } from "@/components/ui/panel";
 
 const LEVELS: AnnouncementInput["level"][] = ["info", "warning", "critical"];
 
@@ -90,12 +92,18 @@ export function AdminAnnouncementsView() {
     toast.success(t("saved"));
   };
   return (
-    <div className="flex max-w-4xl flex-col gap-6" data-testid="admin-announcements">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-title">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("intro")}</p>
-      </header>
-      {draft ? (
+    // P64: the title and "New announcement" (the page's one primary) in the top bar; the form and the list as panels.
+    <div className="flex max-w-5xl flex-col gap-4" data-testid="admin-announcements">
+      <PageTitle>{t("title")}</PageTitle>
+      {!draft && (
+        <PageActions>
+          <Button onClick={() => setDraft(fresh())} data-testid="announcement-new">
+            {t("new")}
+          </Button>
+        </PageActions>
+      )}
+      <p className="max-w-prose text-muted-foreground">{t("intro")}</p>
+      {draft && (
         <AnnouncementForm
           key={draft.id ?? "new"}
           draft={draft}
@@ -107,20 +115,21 @@ export function AdminAnnouncementsView() {
             setDraft(null);
           }}
         />
-      ) : (
-        <Button className="self-start" onClick={() => setDraft(fresh())} data-testid="announcement-new">
-          {t("new")}
-        </Button>
       )}
       {list.isError && <InlineError error={list.error} onRetry={() => list.refetch()} />}
       {list.isPending && <LoadingLines />}
-      {list.data && list.data.length === 0 && <p className="text-muted-foreground">{t("empty")}</p>}
+      {list.data && list.data.length === 0 && (
+        <Panel flush>
+          <EmptyState>{t("empty")}</EmptyState>
+        </Panel>
+      )}
       {list.data && list.data.length > 0 && (
-        <ul className="flex flex-col divide-y divide-border border-y border-border" data-testid="announcement-list">
+        <Panel flush>
+        <ul className="flex flex-col divide-y divide-divider" data-testid="announcement-list">
           {list.data.map((a) => {
             const state = announcementState(a);
             return (
-              <li key={a.id} className="flex flex-col gap-2 py-3" data-testid="announcement-row">
+              <li key={a.id} className="flex flex-col gap-1.5 px-3 py-2" data-testid="announcement-row">
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusTag kind={state === "running" ? "working" : "quiet"}>{t(`state.${state}`)}</StatusTag>
                   <StatusTag kind={a.level === "critical" ? "error" : a.level === "warning" ? "attention" : "quiet"}>{t(`levels.${a.level}`)}</StatusTag>
@@ -132,12 +141,13 @@ export function AdminAnnouncementsView() {
                   <span className="text-muted-foreground">{t("dismissals", { count: a.dismissals ?? 0 })}</span>
                   <div className="flex-1" />
                   {state === "running" && (
-                    <Button variant="outline" disabled={save.isPending} onClick={() => void endNow(a)} data-testid="announcement-end">
+                    <Button variant="outline" size="sm" disabled={save.isPending} onClick={() => void endNow(a)} data-testid="announcement-end">
                       {t("endNow")}
                     </Button>
                   )}
                   <Button
                     variant="outline"
+                    size="sm"
                     onClick={() =>
                       setDraft({ id: a.id, text: a.text, link: a.link ?? "", level: a.level, startsAt: toLocalInput(a.startsAt), endsAt: toLocalInput(a.endsAt) })
                     }
@@ -147,7 +157,7 @@ export function AdminAnnouncementsView() {
                   </Button>
                   <ConfirmDialog
                     trigger={
-                      <Button variant="outline" data-testid="announcement-delete">
+                      <Button variant="outline" size="sm" data-testid="announcement-delete">
                         {t("delete")}
                       </Button>
                     }
@@ -166,6 +176,7 @@ export function AdminAnnouncementsView() {
             );
           })}
         </ul>
+        </Panel>
       )}
     </div>
   );
@@ -192,8 +203,9 @@ function AnnouncementForm({
   const windowOk = startsAt !== null && endsAt !== null && Date.parse(endsAt) > Date.parse(startsAt);
   const ok = textOk && linkOk && windowOk && !busy;
   return (
+    <Panel title={draft.id ? t("edit") : t("new")}>
     <form
-      className="flex flex-col gap-4 rounded-[var(--radius)] border border-border p-4"
+      className="flex max-w-2xl flex-col gap-4"
       data-testid="announcement-form"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -209,7 +221,7 @@ function AnnouncementForm({
           maxLength={500}
           value={value.text}
           onChange={(e) => set("text", e.target.value)}
-          className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-[var(--radius)] border border-input bg-control px-2 py-1 text-ui outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
           data-testid="announcement-text"
         />
       </Field>
@@ -242,5 +254,6 @@ function AnnouncementForm({
         </Button>
       </div>
     </form>
+    </Panel>
   );
 }

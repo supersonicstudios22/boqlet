@@ -77,9 +77,10 @@ describe("BUG-098 the admin console on a phone", () => {
 
 describe("BUG-099 phone width", () => {
   it("the model's actions and the new preset's buttons wrap; a long candidate term wraps inside its button", () => {
-    expect(src("app/(app)/[org]/projects/[projectId]/models/[modelId]/page.tsx")).toContain('className="flex flex-wrap items-start gap-x-6 gap-y-3"');
+    // P64: the model's actions sit in the shell's top bar (PageActions), which fits them at phone width.
+    expect(src("app/(app)/[org]/projects/[projectId]/models/[modelId]/page.tsx")).toContain("<PageActions>");
     const create = src("src/features/library/create-preset.tsx");
-    expect(create.slice(create.lastIndexOf("<div", create.indexOf('data-testid="create-preset-submit"')), create.indexOf('data-testid="create-preset-submit"'))).toContain("flex flex-wrap gap-3");
+    expect(create.slice(create.lastIndexOf("<div", create.indexOf('data-testid="create-preset-submit"')), create.indexOf('data-testid="create-preset-submit"'))).toContain("flex flex-wrap gap-2");
     const candidate = src("src/features/questions/questions-tab.tsx").split(/\r?\n/).find((l) => l.includes('data-testid="question-candidate"'))!;
     expect(candidate).toContain("max-w-full");
     expect(candidate).toContain("whitespace-normal");

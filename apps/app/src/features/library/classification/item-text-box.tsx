@@ -15,6 +15,7 @@ import { useItemTextSample } from "@/api/hooks/item-texts";
 import { engineText, ITEM_TEXT_NAMES, insertBlank, type PreviewLine } from "./item-text";
 import { useCodes } from "./nav";
 import { Tooltip } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
 
 /** The words for a name an item text can use. */
 function useNameLabel() {
@@ -134,17 +135,17 @@ export function ItemTextBox({ code, value, onCommit, active, onActivate, sample 
         <div className="flex flex-wrap items-center gap-1">
           <span className="label-caps text-muted-foreground">{t("insert")}</span>
           {ITEM_TEXT_NAMES.map((name) => (
-            <button
+            <Button
               key={name}
               type="button"
-              className="rounded-[var(--radius)] border border-border px-1.5 py-0.5 hover:bg-muted"
+              variant="outline"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => insert(name)}
               data-testid="item-text-insert"
               data-name={name}
             >
               {t("insertValue", { what: label(name) })}
-            </button>
+            </Button>
           ))}
         </div>
       )}

@@ -9,7 +9,10 @@
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { ClassificationMap, CodeList } from "@ifc-boq/types";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { Panel } from "@/components/ui/panel";
 import { cn } from "@/lib/utils";
 import { Select, Text, inputClass, linkButton } from "../shared/fields";
 import { cap } from "../shared/story";
@@ -159,7 +162,7 @@ export function ClassTable({ codeList, map, onChange, ruleSets, rsId, setRsId, k
 
   return (
     <div className="flex flex-col gap-4" data-testid="class-table">
-      <p className="text-muted-foreground">{t("hint")}</p>
+      <p className="max-w-prose text-muted-foreground">{t("hint")}</p>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <label className="flex min-w-64 flex-col gap-1">
           <span className="label-caps text-muted-foreground">{t("itemsOf")}</span>
@@ -185,9 +188,8 @@ export function ClassTable({ codeList, map, onChange, ruleSets, rsId, setRsId, k
         </div>
       </div>
       {anyLine.length > 0 && (
-        <section className="flex flex-col gap-2 border-t border-border pt-3">
-          <h3 className="label-caps">{t("anyTitle")}</h3>
-          <p className="text-muted-foreground">{t("anyHint")}</p>
+        <Panel title={t("anyTitle")} bodyClassName="flex flex-col gap-2">
+          <p className="max-w-prose text-muted-foreground">{t("anyHint")}</p>
           <ul className="flex flex-col gap-1">
             {anyLine.map(({ rule: r, index: i }) => (
               <li key={i}>
@@ -204,7 +206,7 @@ export function ClassTable({ codeList, map, onChange, ruleSets, rsId, setRsId, k
               </li>
             ))}
           </ul>
-        </section>
+        </Panel>
       )}
       {ruleSets.length === 0 && <p className="text-muted-foreground">{t("noRuleSets")}</p>}
       {rsError && (
@@ -219,19 +221,18 @@ export function ClassTable({ codeList, map, onChange, ruleSets, rsId, setRsId, k
           const list = kinds.filter((k) => k.group === g);
           if (!list.length) return null;
           return (
-            <section key={g} className="flex flex-col" data-testid={`class-group-${g}`}>
-              <h3 className="label-caps border-b border-border pb-1">{t(`groups.${g}`)}</h3>
+            // P64: each group of BoQ lines is a flush panel; its rows are the table
+            <Panel key={g} flush title={t(`groups.${g}`)} data-testid={`class-group-${g}`}>
               <RowHead />
               {list.map(row)}
-            </section>
+            </Panel>
           );
         })}
       {rs && orphans.length > 0 && (
-        <section className="flex flex-col">
-          <h3 className="label-caps border-b border-border pb-1">{t("orphansTitle")}</h3>
-          <p className="py-1 text-muted-foreground">{t("orphansHint")}</p>
+        <Panel flush title={t("orphansTitle")}>
+          <p className="max-w-prose border-b border-divider px-3 py-1.5 text-muted-foreground">{t("orphansHint")}</p>
           {orphans.map((id) => row({ id, label: id, group: "item", tags: [], orphan: true }))}
-        </section>
+        </Panel>
       )}
     </div>
   );
@@ -242,7 +243,7 @@ const ROW_GRID = "grid grid-cols-1 gap-2 md:grid-cols-[minmax(0,1.1fr)_minmax(0,
 function RowHead() {
   const t = useTranslations("classificationEditor.table");
   return (
-    <div className={cn(ROW_GRID, "label-caps hidden border-b border-border py-1 text-muted-foreground md:grid")}>
+    <div className={cn(ROW_GRID, "label-caps hidden border-b border-border px-3 py-1 text-muted-foreground md:grid")}>
       <span>{t("headKind")}</span>
       <span>{t("headSplit")}</span>
       <span>{t("headCode")}</span>
@@ -282,13 +283,13 @@ function Row({ kind, sub, cfg, onChange, termOptions, termLabel, via, suggestion
   const uncoded = empty && !covered;
   return (
     <div
-      className={cn(ROW_GRID, "border-b border-border py-2", uncoded && "border-l-2 border-l-muted-foreground pl-2")}
+      className={cn(ROW_GRID, "border-b border-divider px-3 py-2 last:border-b-0", uncoded && "border-l-2 border-l-warning pl-2.5")}
       title={uncoded ? t("uncoded") : undefined}
       data-testid="class-row"
       data-kind={kind.id}
     >
       <span className="flex min-w-0 flex-col">
-        <b className="break-words">{kind.label}</b>
+        <b className="break-words font-medium text-foreground-strong">{kind.label}</b>
         {sub && <span className="text-muted-foreground">{sub}</span>}
       </span>
       <span>
@@ -298,12 +299,10 @@ function Row({ kind, sub, cfg, onChange, termOptions, termLabel, via, suggestion
         {cfg.split !== "none" &&
           cfg.values.map((v, i) => (
             <div key={v.value || i} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-start gap-2">
-              <span className="flex items-center gap-1 pt-1.5">
+              <span className="flex min-h-control items-center gap-1">
                 <span className="truncate">{valueLabel(v.value)}</span>
                 {cfg.split !== "external" && (
-                  <button type="button" className="text-muted-foreground hover:text-foreground" aria-label={t("remove", { what: valueLabel(v.value) })} onClick={() => onChange({ ...cfg, values: cfg.values.filter((_, j) => j !== i) })}>
-                    ×
-                  </button>
+                  <IconButton label={t("remove", { what: valueLabel(v.value) })} icon={<X />} onClick={() => onChange({ ...cfg, values: cfg.values.filter((_, j) => j !== i) })} />
                 )}
               </span>
               <TargetPicker value={v.code} derived={derived} line={line} label={t("codeFor", { what: valueLabel(v.value) })} onChange={(x) => onChange({ ...cfg, values: cfg.values.map((y, j) => (j === i ? { ...y, code: x } : y)) })} />
@@ -320,7 +319,7 @@ function Row({ kind, sub, cfg, onChange, termOptions, termLabel, via, suggestion
           </select>
         )}
         <div className={cn(cfg.split !== "none" && "grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-start gap-2")}>
-          {cfg.split !== "none" && <span className="pt-1.5 text-muted-foreground">{cfg.split === "external" ? t("notKnown") : t("everythingElse")}</span>}
+          {cfg.split !== "none" && <span className="flex min-h-control items-center text-muted-foreground">{cfg.split === "external" ? t("notKnown") : t("everythingElse")}</span>}
           <TargetPicker value={cfg.code} derived={derived} line={line} label={t("codeFor", { what: kind.label })} onChange={(x) => onChange({ ...cfg, code: x })} />
         </div>
         {suggestion && empty && (

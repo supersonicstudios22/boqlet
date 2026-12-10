@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { api } from "@/api/client";
 import { releaseTwoStepHold } from "@/api/two-step-hold";
 import { safeReturnTo } from "@/auth/AuthAdapter";
+import { noticeRowClass } from "@/components/ui/notice";
 
 /**
  * QA BUG-015: the notice over the account page of someone whose organisation requires two-step sign-in while their
@@ -21,7 +22,7 @@ export function TwoStepHold() {
   const status = useQuery({ queryKey: ["me", "mfa"], queryFn: async () => (await api.GET("/me/mfa")).data! });
   const on = status.data?.enabled === true;
   return (
-    <div role="status" className="flex flex-col gap-2 border-l-2 border-[var(--status-attention)] pl-3" data-testid="two-step-hold" data-on={on}>
+    <div role="status" className={noticeRowClass("warning")} data-testid="two-step-hold" data-on={on}>
       <p>{on ? t("done") : t("required")}</p>
       {on ? (
         <Link

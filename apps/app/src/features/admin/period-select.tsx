@@ -24,12 +24,16 @@ export function usePeriod() {
   return { preset, setPreset, from, setFrom, to, setTo, period };
 }
 
+/**
+ * The period as one compact row (P64): each label inline before its control, so it fits the top bar (the overview)
+ * or a page's toolbar row (the funnel).
+ */
 export function PeriodSelect({ state }: { state: ReturnType<typeof usePeriod> }) {
   const t = useTranslations("admin.period");
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <label className="flex flex-col gap-1">
-        <span className="label-caps text-muted-foreground">{t("label")}</span>
+    <div className="flex flex-wrap items-center gap-3">
+      <label className="flex items-center gap-1.5">
+        <span className="text-muted-foreground">{t("label")}</span>
         <NativeSelect value={state.preset} onChange={(e) => state.setPreset(e.target.value as Preset)} data-testid="admin-period">
           {PRESETS.map((p) => (
             <option key={p} value={p}>
@@ -40,13 +44,13 @@ export function PeriodSelect({ state }: { state: ReturnType<typeof usePeriod> })
       </label>
       {state.preset === "custom" && (
         <>
-          <label className="flex flex-col gap-1">
-            <span className="label-caps text-muted-foreground">{t("from")}</span>
-            <Input type="date" value={state.from} onChange={(e) => state.setFrom(e.target.value)} data-testid="admin-period-from" />
+          <label className="flex items-center gap-1.5">
+            <span className="text-muted-foreground">{t("from")}</span>
+            <Input type="date" className="w-36" value={state.from} onChange={(e) => state.setFrom(e.target.value)} data-testid="admin-period-from" />
           </label>
-          <label className="flex flex-col gap-1">
-            <span className="label-caps text-muted-foreground">{t("to")}</span>
-            <Input type="date" value={state.to} onChange={(e) => state.setTo(e.target.value)} data-testid="admin-period-to" />
+          <label className="flex items-center gap-1.5">
+            <span className="text-muted-foreground">{t("to")}</span>
+            <Input type="date" className="w-36" value={state.to} onChange={(e) => state.setTo(e.target.value)} data-testid="admin-period-to" />
           </label>
         </>
       )}

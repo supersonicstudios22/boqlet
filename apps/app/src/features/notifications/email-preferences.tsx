@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useNotificationPreferences, useSetNotificationPreferences } from "@/api/hooks/notifications";
 import { useErrorMessage } from "@/components/errors/use-error-message";
+import { Panel } from "@/components/ui/panel";
 
 /** F13 per-user preferences: email on or off per category (the bell is always on). Saved as toggled. */
 export function EmailPreferences() {
@@ -14,11 +15,11 @@ export function EmailPreferences() {
   // A ticked box shows at once (a controlled checkbox would snap back until the server answers).
   const [local, setLocal] = useState<Record<string, boolean>>({});
   const email = { ...(prefs.data?.email ?? {}), ...local };
+  // P64: a panel of the account page, its intro one muted line inside.
   return (
-    <section className="flex flex-col gap-3" data-testid="email-preferences">
-      <h2 className="label-caps">{t("title")}</h2>
+    <Panel title={t("title")} bodyClassName="flex flex-col gap-3" data-testid="email-preferences">
       <p className="text-muted-foreground">{t("intro")}</p>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-1.5">
         {Object.keys(email).map((category) => (
           <li key={category}>
             <label className="flex items-start gap-3">
@@ -46,6 +47,6 @@ export function EmailPreferences() {
           {message(save.error)}
         </p>
       )}
-    </section>
+    </Panel>
   );
 }

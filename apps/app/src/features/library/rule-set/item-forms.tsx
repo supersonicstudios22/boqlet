@@ -10,9 +10,8 @@ import { useId, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { FAMILY_INFO, IFC_FAMILIES } from "@ifc-boq/types";
 import type { Breakdown, DerivedRule, ItemRule, ManualItem, QuantitySpec, Value } from "@ifc-boq/types";
-import { cn } from "@/lib/utils";
 import { put, removeAt, replaceAt, slug } from "../shared/doc";
-import { ExprInput, Field, LazyText, Section, Select, StringList, Text, TextArea, ToggleChips, ValueField, inputClass, isRef, linkButton } from "../shared/fields";
+import { ExprInput, Field, LazyText, Section, Select, StringList, Text, TextArea, ToggleChips, ValueField, inputClass, isRef } from "../shared/fields";
 import { cap, useStoryWords } from "../shared/story";
 import { useVocab } from "../shared/use-vocab";
 import { BREAKDOWNS, LINE_SPLITS, MANUAL_KINDS, MEASURED_FIELDS, SELECTOR_FIELDS } from "../shared/vocab";
@@ -21,6 +20,9 @@ import { DerivedStory, ItemStory, ManualStory, TemplateWords, useLexicon, useSto
 import { suggestedKinds, type Slots } from "./model";
 import { BoolValue, ClassPicker, FormulaValue, NumberValue, OnMissingEditor, QuantityEditor, RemoveButton, RoundingEditor, UnitInput, WhatEditor } from "./rule-parts";
 import { Tooltip } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
+import { PanelHeading } from "@/components/ui/panel";
+import { Plus } from "lucide-react";
 
 function TextValue({ label, value, onChange, slots, placeholder, hint }: { label: string; value: Value<string> | undefined; onChange: (v: Value<string>) => void; slots: Slots; placeholder?: string; hint?: string }) {
   return (
@@ -49,11 +51,11 @@ function useJump() {
 function MoreOptions({ id, changed, children }: { id: string; changed: string[]; children: ReactNode }) {
   const t = useTranslations("ruleSetEditor.forms");
   return (
-    <details className="flex flex-col gap-4 border-t border-border pt-4" id={id} data-testid="more-options">
-      <summary className="cursor-pointer">
-        <span className="label-caps">{t("moreOptions")}</span> <span className="text-muted-foreground">{changed.length ? t("moreChanged", { list: changed.join(t("comma")) }) : t("moreNothing")}</span>
+    <details className="group border border-border bg-panel" id={id} data-testid="more-options">
+      <summary className="panel-heading cursor-pointer border-b-0 group-open:border-b">
+        <span className="font-medium">{t("moreOptions")}</span> <span className="min-w-0 truncate tracking-normal normal-case">{changed.length ? t("moreChanged", { list: changed.join(t("comma")) }) : t("moreNothing")}</span>
       </summary>
-      <div className="mt-4 flex flex-col gap-6">{children}</div>
+      <div className="flex flex-col gap-3 px-3 py-3">{children}</div>
     </details>
   );
 }
@@ -134,9 +136,9 @@ export function ItemForm({ item, onChange, slots, counts }: { item: ItemRule; on
             </>
           ) : (
             <Field label={t("minimum")} group>
-              <button type="button" className={cn(linkButton, "h-8 self-start")} onClick={() => set("minimum", { value: 0, per: "line" })}>
+              <Button type="button" variant="outline" className="self-start" onClick={() => set("minimum", { value: 0, per: "line" })}>
                 {t("setMinimum")}
-              </button>
+              </Button>
             </Field>
           )}
           <RoundingEditor value={item.rounding} onChange={(v) => set("rounding", v)} slots={slots} />
@@ -184,11 +186,11 @@ function LineSplitEditor({ value, onChange, slots, hint }: { value: string[] | u
       <Field label={t("alsoSplit")} group wide hint={t("alsoSplitHint")}>
         <div className="flex flex-wrap items-center gap-1">
           {others.map((k) => (
-            <span key={k} className="inline-flex items-center gap-1 rounded-[var(--radius)] border border-border px-1.5">
+            <span key={k} className="inline-flex min-h-6 items-center gap-1 rounded-[var(--radius)] border border-border-strong bg-control pl-1.5">
               <Tooltip content={k}>
                 <span>{story.lineKeyWords(k, slots, lex)}</span>
               </Tooltip>
-              <RemoveButton label={t("removeSplit", { what: k })} className="h-6" onClick={() => commit(list.filter((x) => x !== k))} />
+              <RemoveButton label={t("removeSplit", { what: k })} className="size-5" onClick={() => commit(list.filter((x) => x !== k))} />
             </span>
           ))}
           <div className="min-w-56 flex-1">
@@ -214,14 +216,15 @@ function DescriptionEditor({ value, onChange, slots, inserts = true }: { value: 
         <Field label={t("insert")} group wide>
           <div className="flex flex-wrap gap-1">
             {INSERTS.map((raw) => (
-              <button
+              <Button
                 key={raw}
                 type="button"
-                className="rounded-[var(--radius)] border border-border px-1.5 py-0.5 hover:bg-muted"
+                variant="outline"
+                size="sm"
                 onClick={() => onChange(`${lit}${lit && !/[\s,(]$/.test(lit) ? ", " : ""}{${raw}}`)}
               >
                 {t("insertValue", { what: t(`inserts.${insertKey(raw)}`) })}
-              </button>
+              </Button>
             ))}
           </div>
         </Field>
@@ -262,9 +265,10 @@ function BandsEditor({ item, onChange }: { item: ItemRule; onChange: (i: ItemRul
           <RemoveButton label={t("removeBand")} onClick={() => setBands(removeAt(bands, i))} />
         </div>
       ))}
-      <button type="button" className={cn(linkButton, "self-start")} onClick={() => setBands([...bands, { field: "height", edges: [3.5] }])}>
+      <Button type="button" variant="outline" className="self-start" onClick={() => setBands([...bands, { field: "height", edges: [3.5] }])}>
+        <Plus aria-hidden data-icon="inline-start" />
         {t("addBand")}
-      </button>
+      </Button>
     </Field>
   );
 }
@@ -407,9 +411,9 @@ export function NewItemStarter({ counts, existing, onCreate, onEmpty, onCancel }
     };
   };
   return (
-    <div className="flex max-w-[72ch] flex-col gap-3" data-testid="new-item-starter">
-      <h3 className="text-title">{t("starterTitle")}</h3>
-      <p className="text-prose">{t("starterIntro")}</p>
+    <div className="flex flex-col gap-3 border border-border bg-panel pb-3 [&>*:not(.panel-heading)]:mx-3" data-testid="new-item-starter">
+      <PanelHeading as="h3">{t("starterTitle")}</PanelHeading>
+      <p className="max-w-prose">{t("starterIntro")}</p>
       <ClassPicker prompt={t("starterPick")} counts={counts} onPick={(c) => onCreate(fromClass(c))} />
       {existing.length > 0 && (
         <>
@@ -432,14 +436,14 @@ export function NewItemStarter({ counts, existing, onCreate, onEmpty, onCancel }
           </select>
         </>
       )}
-      <p className="flex gap-3">
-        <button type="button" className={linkButton} onClick={onEmpty}>
+      <div className="flex gap-2">
+        <Button type="button" variant="outline" onClick={onEmpty}>
           {t("starterEmpty")}
-        </button>
-        <button type="button" className={linkButton} onClick={onCancel}>
+        </Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>
           {t("cancel")}
-        </button>
-      </p>
+        </Button>
+      </div>
     </div>
   );
 }

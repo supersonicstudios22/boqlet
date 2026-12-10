@@ -357,6 +357,7 @@
     }
   },
   "setup": {
+    "outline": "Setup sections",
     "readOnly": "These inputs can't be changed: only a lead or estimator edits the working version of an active BoQ.",
     "models": "Models",
     "use": "Use",

@@ -25,6 +25,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
+import { Panel } from "@/components/ui/panel";
 import { rememberOrg, useOrg } from "@/features/orgs/org-context";
 import { SLUG_PATTERN } from "@/features/orgs/slug";
 import { LIMITS } from "@/lib/limits";
@@ -90,32 +91,30 @@ export function GeneralSettings() {
   const decimal = settings.numberFormat?.decimal ?? ".";
 
   return (
-    <div className="flex max-w-2xl flex-col gap-10">
+    <div className="flex max-w-3xl flex-col gap-4">
       {!editable && (
         <p className="text-muted-foreground" data-testid="read-only-note">
           {t("readOnly")}
         </p>
       )}
       <form
-        className="flex flex-col gap-6"
+        className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           save.mutate();
         }}
       >
         {/* QA BUG-143: a fieldset is at least as wide as its widest control by default (a select as wide as its longest option); min-w-0 lets it fit a phone. */}
-        <fieldset disabled={!editable || save.isPending} className="flex min-w-0 flex-col gap-6">
-          <section className="flex flex-col gap-4">
-            <h2 className="label-caps">{t("identity")}</h2>
+        <fieldset disabled={!editable || save.isPending} className="flex min-w-0 flex-col gap-4">
+          <Panel title={t("identity")} bodyClassName="flex flex-col gap-4">
             <Field id="org-name" label={t("name")}>
               <Input id="org-name" maxLength={LIMITS.name} value={name} onChange={(e) => setName(e.target.value)} required data-testid="settings-name" />
             </Field>
             <Field id="org-slug" label={t("slug")} hint={t("slugHint")} error={slugTaken ? t("slugTaken") : !SLUG_PATTERN.test(slug) ? t("slugInvalid") : undefined}>
               <Input id="org-slug" value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase())} />
             </Field>
-          </section>
-          <section className="flex flex-col gap-4">
-            <h2 className="label-caps">{t("defaults")}</h2>
+          </Panel>
+          <Panel title={t("defaults")} bodyClassName="flex flex-col gap-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Field id="org-currency" label={t("currency")}>
                 <CurrencyPicker id="org-currency" value={settings.defaultCurrency ?? ""} onChange={(code) => set("defaultCurrency", code)} optional />
@@ -154,9 +153,8 @@ export function GeneralSettings() {
                 <Input id="org-date" value={settings.dateFormat ?? ""} onChange={(e) => set("dateFormat", e.target.value)} />
               </Field>
             </div>
-          </section>
-          <section className="flex flex-col gap-3">
-            <h2 className="label-caps">{t("workflow")}</h2>
+          </Panel>
+          <Panel title={t("workflow")} bodyClassName="flex flex-col gap-3">
             <Toggle id="org-links" checked={settings.publicLinksAllowed ?? true} onChange={(v) => set("publicLinksAllowed", v)} label={t("publicLinks")} disabled={!inPlan("shareLinks") && !(settings.publicLinksAllowed ?? true)} hint={inPlan("shareLinks") ? undefined : t("notInPlan")} />
             <Toggle id="org-saved-only" checked={settings.shareOnlySavedVersions ?? false} onChange={(v) => set("shareOnlySavedVersions", v)} label={t("savedOnly")} hint={t("savedOnlyHint")} />
             <Field id="org-project-creation" label={t("projectCreation")} hint={t("projectCreationHint")}>
@@ -182,11 +180,10 @@ export function GeneralSettings() {
               hint={!inPlan("approvalWorkflow") ? t("notInPlan") : !settings.approvalRequired ? t("fourEyesNeedsApproval") : t("onlyChosenReviewersHint")} />
             <Toggle id="org-approver-not-saver" checked={settings.approverNotSaver ?? false} onChange={(v) => set("approverNotSaver", v)} label={t("approverNotSaver")} disabled={!settings.approvalRequired || !inPlan("approvalWorkflow")}
               hint={!inPlan("approvalWorkflow") ? t("notInPlan") : !settings.approvalRequired ? t("fourEyesNeedsApproval") : t("approverNotSaverHint")} />
-          </section>
+          </Panel>
           {/* Review D-29: the presets BoQs and project defaults may choose */}
           <PresetPolicyFields orgId={org.id} value={settings.presetPolicy} onChange={(policy) => set("presetPolicy", policy)} />
-          <section className="flex flex-col gap-3">
-            <h2 className="label-caps">{t("security")}</h2>
+          <Panel title={t("security")} bodyClassName="flex flex-col gap-3">
             <Field id="org-session-idle" label={t("sessionIdle")} hint={t("sessionIdleHint")}>
               <NativeSelect
                 id="org-session-idle"
@@ -202,16 +199,15 @@ export function GeneralSettings() {
                 ))}
               </NativeSelect>
             </Field>
-          </section>
+          </Panel>
           {/* Reviews D-06b, D-07: off until the org opts in; only the name (and for the suggester its field and the term list) leaves boqlet.
               Review E-29 (D210): and only once the platform admin allows the source; until then it shows off and can't be switched on. */}
-          <section className="flex flex-col gap-3">
-            <h2 className="label-caps">{t("nameSuggestions")}</h2>
+          <Panel title={t("nameSuggestions")} bodyClassName="flex flex-col gap-3">
             <Toggle id="org-bsdd-lookup" checked={allows.bsddLookup && (settings.bsddLookup ?? false)} onChange={(v) => set("bsddLookup", v)} label={t("bsddLookup")}
               disabled={!allows.bsddLookup} hint={allows.bsddLookup ? t("bsddLookupHint") : t("notAllowedByPlatform")} />
             <Toggle id="org-ai-names" checked={allows.aiNameSuggestions && (settings.aiNameSuggestions ?? false)} onChange={(v) => set("aiNameSuggestions", v)} label={t("aiNameSuggestions")}
               disabled={!allows.aiNameSuggestions} hint={allows.aiNameSuggestions ? t("aiNameSuggestionsHint") : t("notAllowedByPlatform")} />
-          </section>
+          </Panel>
           {save.error && !slugTaken && !sameMarks && (
             <p role="alert" className="text-error">
               {message(save.error)}
@@ -264,9 +260,8 @@ function DeleteOrg() {
     onError: () => {},
   });
   return (
-    <section className="flex flex-col gap-3 border-t border-[var(--status-error)] pt-6">
-      <h2 className="label-caps text-error">{t("title")}</h2>
-      <p className="prose-text text-muted-foreground">{t("body")}</p>
+    <Panel title={<span className="text-error">{t("title")}</span>} className="border-[var(--status-error)]" bodyClassName="flex flex-col gap-3">
+      <p className="max-w-prose text-muted-foreground">{t("body")}</p>
       <AlertDialog>
         <AlertDialogTrigger render={<Button variant="destructive" className="self-start" />}>{t("open")}</AlertDialogTrigger>
         <AlertDialogContent>
@@ -288,6 +283,6 @@ function DeleteOrg() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </section>
+    </Panel>
   );
 }

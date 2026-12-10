@@ -11,6 +11,11 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { LastOrgShell } from "@/components/shell/last-org-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EmptyState, Panel } from "@/components/ui/panel";
+import { StatusTag } from "@/components/ui/status-tag";
+import { PageNotices, PageTitle } from "@/components/shell/page-chrome";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Ellipsis } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,7 +44,7 @@ export default function AccountRoute() {
   const held = useSyncExternalStore(subscribeTwoStepHold, heldForTwoStep, () => false);
   if (held)
     return (
-      <main id="main" className="mx-auto max-w-3xl px-6 py-8">
+      <main id="main" className="mx-auto max-w-3xl px-4 py-4">
         <AccountPage held />
       </main>
     );
@@ -68,39 +73,50 @@ function AccountPage({ held = false }: { held?: boolean }) {
     onError: (e, orgId) => setLeaveError({ orgId, text: message(e) }),
   });
 
+  // P64: the title in the top bar; each part of the account a panel in one column; leaving an org in its row's ⋯.
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-10">
-      <h1 className="text-title">{t("title")}</h1>
-      {held && <TwoStepHold />}
+    <div className="flex max-w-2xl flex-col gap-4">
+      <PageTitle>{t("title")}</PageTitle>
+      {held && (
+        <PageNotices>
+          <TwoStepHold />
+        </PageNotices>
+      )}
       {me.isError && <InlineError error={me.error} onRetry={() => me.refetch()} />}
       {me.isPending && <LoadingLines />}
       {me.data && <ProfileForm user={me.data.user} />}
       {me.data && <EmailPreferences />}
       {me.data && <TwoStepSignIn />}
-      <section className="flex flex-col gap-3">
-        <h2 className="label-caps">{t("orgs")}</h2>
-        {me.data?.memberships.length === 0 && <p className="text-muted-foreground">{t("noOrgs")}</p>}
-        <ul className="flex flex-col divide-y divide-border border-y border-border">
+      <Panel title={t("orgs")} flush>
+        {me.data?.memberships.length === 0 && <EmptyState>{t("noOrgs")}</EmptyState>}
+        <ul className="flex flex-col divide-y divide-divider">
           {me.data?.memberships.map((m) => (
-            <li key={m.org.id} className="flex flex-col gap-1 py-2" data-testid={`account-org-${m.org.slug}`}>
-              <div className="flex items-center gap-4">
-                <Link href={`/${m.org.slug}`} className="flex-1 hover:underline">
+            <li key={m.org.id} className="flex flex-col px-3" data-testid={`account-org-${m.org.slug}`}>
+              <div className="flex min-h-[30px] items-center gap-3">
+                <Link href={`/${m.org.slug}`} className="min-w-0 flex-1 truncate text-foreground-strong hover:underline">
                   {m.org.name}
                 </Link>
-                <span className="label-caps text-muted-foreground">{roles(m.role)}</span>
-                <Button variant="ghost" onClick={() => leave.mutate(m.org.id)} data-testid={`leave-${m.org.slug}`}>
-                  {t("leave")}
-                </Button>
+                <StatusTag kind="quiet">{roles(m.role)}</StatusTag>
+                <DropdownMenu>
+                  <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={t("orgMenu", { name: m.org.name })} data-testid={`account-org-menu-${m.org.slug}`} />}>
+                    <Ellipsis aria-hidden />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => leave.mutate(m.org.id)} data-testid={`leave-${m.org.slug}`}>
+                      {t("leave")}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
               {leaveError?.orgId === m.org.id && (
-                <p role="alert" className="text-error">
+                <p role="alert" className="pb-1.5 text-error">
                   {leaveError.text}
                 </p>
               )}
             </li>
           ))}
         </ul>
-      </section>
+      </Panel>
       {me.data && <DeleteAccount email={me.data.user.email} />}
     </div>
   );
@@ -125,9 +141,8 @@ function DeleteAccount({ email }: { email: string }) {
     ? ((remove.error.details?.orgs as { name?: string }[] | undefined) ?? []).map((o) => o.name ?? "").filter(Boolean)
     : [];
   return (
-    <section className="flex flex-col gap-3 border-t border-[var(--status-error)] pt-6" data-testid="delete-account">
-      <h2 className="label-caps text-error">{t("title")}</h2>
-      <p className="prose-text text-muted-foreground">{t("body")}</p>
+    <Panel title={<span className="text-error">{t("title")}</span>} bodyClassName="flex flex-col gap-3" data-testid="delete-account">
+      <p className="max-w-prose text-muted-foreground">{t("body")}</p>
       <AlertDialog>
         <AlertDialogTrigger render={<Button variant="destructive" className="self-start" data-testid="delete-account-open" />}>{t("open")}</AlertDialogTrigger>
         <AlertDialogContent>
@@ -149,6 +164,6 @@ function DeleteAccount({ email }: { email: string }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </section>
+    </Panel>
   );
 }

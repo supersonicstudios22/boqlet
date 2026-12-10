@@ -8,13 +8,17 @@
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ClassificationMap, CodeTarget, LineMatch, MapRule } from "@ifc-boq/types";
+import { ArrowDown, ArrowUp, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import { Panel } from "@/components/ui/panel";
 import { cn } from "@/lib/utils";
 import { move, put, removeAt, replaceAt, uniqueId } from "../shared/doc";
-import { ExprInput, Field, LazyText, LogicTree, Num, Options, RowList, Section, Select, StringList, Text, TextArea, inputClass, linkButton, matches, type RowInfo } from "../shared/fields";
+import { ExprInput, Field, LazyText, LogicTree, Num, Options, RowList, Section, Select, StringList, Text, TextArea, inputClass, matches, type RowInfo } from "../shared/fields";
 import { cap } from "../shared/story";
 import { LINE_FIELDS, MANUAL_KINDS } from "../shared/vocab";
 import { CodePicker } from "./class-table";
+import { Fold } from "./fold";
 import { useClassWords } from "./class-story";
 import { asList, targetCodes, type LineKind } from "./model";
 import { NavLink } from "./nav";
@@ -52,13 +56,11 @@ function ItemsPicker({ ids, onChange, kinds, itemLabel }: { ids: string[]; onCha
   return (
     <div className="flex flex-wrap items-center gap-1">
       {ids.map((id) => (
-        <span key={id} className="inline-flex items-center gap-1 rounded-[var(--radius)] border border-border px-1.5 py-0.5">
+        <span key={id} className="inline-flex h-control items-center gap-0.5 rounded-[var(--radius)] border border-border-strong bg-control pl-2">
           <Tooltip content={id}>
             <span>{itemLabel(id)}</span>
           </Tooltip>
-          <button type="button" className="text-muted-foreground hover:text-foreground" aria-label={t("removeItem", { item: itemLabel(id) })} onClick={() => onChange(ids.filter((x) => x !== id))}>
-            ×
-          </button>
+          <IconButton label={t("removeItem", { item: itemLabel(id) })} icon={<X />} className="size-6" onClick={() => onChange(ids.filter((x) => x !== id))} />
         </span>
       ))}
       <select className={cn(inputClass, "w-auto")} value="" onChange={(e) => e.target.value && onChange([...ids, e.target.value])} aria-label={t("addItem")}>
@@ -109,17 +111,16 @@ function TargetEditor({ value, onChange }: { value: CodeTarget; onChange: (v: Co
           <div className="col-span-full flex flex-col gap-1">
             <span className="label-caps text-muted-foreground">{t("valueToCode")}</span>
             {Object.entries(value.table).map(([k, code], i, all) => (
-              <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2rem] items-start gap-2">
+              <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-2">
                 <LazyText mono value={k} aria-label={t("value")} onCommit={(nk) => onChange({ ...value, table: Object.fromEntries(all.map((r, j) => (j === i ? [nk, r[1]] : r))) })} />
                 <CodePicker value={code} onChange={(c) => onChange({ ...value, table: { ...value.table, [k]: c ?? "" } })} aria-label={t("codeForValue", { value: k })} />
-                <button type="button" className="h-8 text-muted-foreground hover:text-foreground" aria-label={t("removeValue", { value: k })} onClick={() => onChange({ ...value, table: Object.fromEntries(all.filter((_, j) => j !== i)) })}>
-                  ×
-                </button>
+                <IconButton label={t("removeValue", { value: k })} icon={<X />} onClick={() => onChange({ ...value, table: Object.fromEntries(all.filter((_, j) => j !== i)) })} />
               </div>
             ))}
-            <button type="button" className={cn(linkButton, "self-start")} onClick={() => onChange({ ...value, table: { ...value.table, [`value${Object.keys(value.table).length + 1}`]: "" } })}>
+            <Button type="button" variant="outline" className="self-start" onClick={() => onChange({ ...value, table: { ...value.table, [`value${Object.keys(value.table).length + 1}`]: "" } })}>
+              <Plus data-icon="inline-start" />
               {t("addRow")}
-            </button>
+            </Button>
           </div>
         </>
       )}
@@ -164,7 +165,7 @@ export function MapTab({ map, onChange, titles, table, initial, kinds, itemLabel
 
   return (
     <div className="flex flex-col gap-4" data-testid="class-rules">
-      <p className="text-muted-foreground">{t("hint", { ask: map.onConflict === "ask" ? "yes" : "no" })}</p>
+      <p className="max-w-prose text-muted-foreground">{t("hint", { ask: map.onConflict === "ask" ? "yes" : "no" })}</p>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]">
         <RowList
           rows={rows}
@@ -192,9 +193,11 @@ export function MapTab({ map, onChange, titles, table, initial, kinds, itemLabel
                 ) : (
                   <>
                     <Button type="button" variant="outline" disabled={sel === 0} reason={tc("alreadyFirst")} onClick={() => (setRules(move(rules, sel, -1)), setSel(sel - 1))}>
+                      <ArrowUp data-icon="inline-start" />
                       {t("moveUp")}
                     </Button>
                     <Button type="button" variant="outline" disabled={sel === rules.length - 1} reason={tc("alreadyLast")} onClick={() => (setRules(move(rules, sel, 1)), setSel(sel + 1))}>
+                      <ArrowDown data-icon="inline-start" />
                       {t("moveDown")}
                     </Button>
                     <Button
@@ -205,15 +208,16 @@ export function MapTab({ map, onChange, titles, table, initial, kinds, itemLabel
                         setSel(null);
                       }}
                     >
+                      <Trash2 data-icon="inline-start" />
                       {t("delete")}
                     </Button>
                   </>
                 )}
               </div>
-              <div className="prose-text flex flex-col gap-1 rounded-[var(--radius)] border border-border bg-card p-3" data-testid="rule-story">
+              <Panel data-testid="rule-story" bodyClassName="flex flex-col gap-1">
                 <p>{t.rich("sentence", { what: cap(w.match(rule.match, itemLabel)), code: w.code(rule.code, titles), b: (c) => <b>{c}</b> })}</p>
                 <p className="text-muted-foreground">{t("prioritySentence", { priority, wins: priority >= 5 ? "yes" : "no", hasNote: rule.note ? "yes" : "no", note: rule.note ?? "" })}</p>
-              </div>
+              </Panel>
               <fieldset className="min-w-0" disabled={fromTable}>
                 <div className={cn("flex flex-col gap-4", fromTable && "opacity-70")}>
                   <Section title={t("whichLines")}>
@@ -240,9 +244,7 @@ export function MapTab({ map, onChange, titles, table, initial, kinds, itemLabel
                       <ExprInput value={rule.expect} onChange={(v) => set(put(rule, "expect", v || undefined))} placeholder={t("expectExample")} aria-label={t("expect")} />
                     </Field>
                   </Section>
-                  <details className="rounded-[var(--radius)] border border-border p-3">
-                    <summary className="cursor-pointer">{t("moreOptions")}</summary>
-                    <div className="mt-3">
+                  <Fold summary={t("moreOptions")}>
                       <Section title={t("labels")}>
                         <Field label={t("note")} wide>
                           <TextArea value={rule.note} onChange={(v) => set(put(rule, "note", v))} rows={2} />
@@ -251,8 +253,7 @@ export function MapTab({ map, onChange, titles, table, initial, kinds, itemLabel
                           <Text mono value={rule.id} onChange={(v) => set({ ...rule, id: v ?? "" })} optional={false} />
                         </Field>
                       </Section>
-                    </div>
-                  </details>
+                  </Fold>
                 </div>
               </fieldset>
             </>

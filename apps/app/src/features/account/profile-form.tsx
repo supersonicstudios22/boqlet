@@ -12,6 +12,7 @@ import { Field } from "@/components/field";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Panel } from "@/components/ui/panel";
 import { LOCALE_COOKIE, offeredLocales } from "@/i18n/config";
 import { LIMITS } from "@/lib/limits";
 
@@ -39,48 +40,50 @@ export function ProfileForm({ user }: { user: { name: string; email: string; loc
     onError: () => {},
   });
 
+  // P64: a panel with its heading; the fields in one column, Save the panel's one primary.
   return (
-    <form
-      className="flex flex-col gap-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!tooLong) save.mutate();
-      }}
-    >
-      <h2 className="label-caps">{t("profile")}</h2>
-      <Field id="account-name" label={t("name")} error={tooLong ? t("nameTooLong", { max: LIMITS.personName }) : undefined}>
-        <Input
-          id="account-name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-          aria-invalid={tooLong || undefined}
-          aria-describedby={tooLong ? "account-name-error" : undefined}
-          data-testid="account-name"
-        />
-      </Field>
-      <Field id="account-email" label={t("email")} hint={t("emailHint")}>
-        <Input id="account-email" value={user.email} readOnly />
-      </Field>
-      <Field id="account-locale" label={t("language")}>
-        <NativeSelect id="account-locale" value={locale} onChange={(e) => setLocale(e.target.value)} data-testid="account-locale">
-          {offeredLocales(user.locale).map((l) => (
-            <option key={l} value={l}>
-              {t(`languages.${l}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </Field>
-      {save.error && (
-        <p role="alert" className="text-error">
-          {message(save.error)}
-        </p>
-      )}
-      <div>
-        <Button type="submit" disabled={!name.trim() || save.isPending} data-testid="account-save">
-          {t("save")}
-        </Button>
-      </div>
-    </form>
+    <Panel title={t("profile")}>
+      <form
+        className="flex max-w-md flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!tooLong) save.mutate();
+        }}
+      >
+        <Field id="account-name" label={t("name")} error={tooLong ? t("nameTooLong", { max: LIMITS.personName }) : undefined}>
+          <Input
+            id="account-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            aria-invalid={tooLong || undefined}
+            aria-describedby={tooLong ? "account-name-error" : undefined}
+            data-testid="account-name"
+          />
+        </Field>
+        <Field id="account-email" label={t("email")} hint={t("emailHint")}>
+          <Input id="account-email" value={user.email} readOnly />
+        </Field>
+        <Field id="account-locale" label={t("language")}>
+          <NativeSelect id="account-locale" value={locale} onChange={(e) => setLocale(e.target.value)} data-testid="account-locale">
+            {offeredLocales(user.locale).map((l) => (
+              <option key={l} value={l}>
+                {t(`languages.${l}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+        {save.error && (
+          <p role="alert" className="text-error">
+            {message(save.error)}
+          </p>
+        )}
+        <div>
+          <Button type="submit" disabled={!name.trim() || save.isPending} data-testid="account-save">
+            {t("save")}
+          </Button>
+        </div>
+      </form>
+    </Panel>
   );
 }

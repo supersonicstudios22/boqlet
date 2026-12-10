@@ -60,7 +60,7 @@ export function BoqDetailsDialog({ boq, open, onOpenChange }: { boq: Boq; open: 
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-[var(--radius)] border border-input bg-control px-2 py-1 text-ui outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
               data-testid="boq-details-description"
             />
           </Field>

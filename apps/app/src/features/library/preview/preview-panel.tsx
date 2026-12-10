@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { usePreview, type Preset, type PreviewResult } from "@/api/hooks/library";
 import { useErrorMessage } from "@/components/errors/use-error-message";
+import { PanelHeading } from "@/components/ui/panel";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ModelVersionPicker, type PickedModelVersion } from "./model-version-picker";
@@ -95,13 +96,17 @@ export function PreviewPanel({ preset, saves, onResult, fixed, otherInputs }: {
   const qty = (q: number | null) => (q === null ? t("toConfirm") : boqFormat.quantity(q));
 
   return (
-    <aside className="flex min-w-0 flex-col gap-3 rounded-[var(--radius)] border border-border p-3" data-testid="preview-panel" data-state={preview.isPending ? "running" : data ? "done" : "idle"}>
-      <div className="flex items-center gap-2">
-        <h2 className="label-caps flex-1">{t("title")}</h2>
-        <Button variant="outline" size="sm" disabled={!picked || preview.isPending} reason={!picked && t("runNeeded")} onClick={() => run()} data-testid="preview-run">
-          {preview.isPending ? t("running") : t("run")}
-        </Button>
-      </div>
+    // P64: the editor's right panel, beside the document; its heading carries Run.
+    <aside className="flex min-w-0 flex-col gap-3 self-start border border-border bg-panel pb-3 xl:sticky xl:top-0 [&>*:not(.panel-heading)]:mx-3" data-testid="preview-panel" data-state={preview.isPending ? "running" : data ? "done" : "idle"}>
+      <PanelHeading
+        end={
+          <Button variant="outline" disabled={!picked || preview.isPending} loading={preview.isPending} reason={!picked && t("runNeeded")} onClick={() => run()} data-testid="preview-run">
+            {preview.isPending ? t("running") : t("run")}
+          </Button>
+        }
+      >
+        {t("title")}
+      </PanelHeading>
       {fixed === undefined && <ModelVersionPicker projectId={preset.projectId} value={picked} onChange={choose} />}
       {!picked && <p className="text-muted-foreground" data-testid="preview-reason">{t("needsModel")}</p>}
       <label className="flex items-center gap-2">
@@ -133,7 +138,7 @@ export function PreviewPanel({ preset, saves, onResult, fixed, otherInputs }: {
           <div className="max-h-[60vh] overflow-auto">
             <table className="w-full border-collapse text-ui" data-testid="preview-lines">
               <thead>
-                <tr className="label-caps text-muted-foreground">
+                <tr className="text-muted-foreground">
                   <th className="py-1 text-left font-medium">{t("description")}</th>
                   <th className="py-1 text-right font-medium">{t("quantity")}</th>
                   <th className="py-1 pl-2 text-left font-medium">{t("unit")}</th>
@@ -146,13 +151,13 @@ export function PreviewPanel({ preset, saves, onResult, fixed, otherInputs }: {
                     data-testid="preview-line"
                     data-key={line.key}
                     data-change={change?.change ?? "same"}
-                    className={cn("border-t border-border align-top", change?.change === "removed" && "text-muted-foreground line-through", change && change.change !== "removed" && "bg-selection")}
+                    className={cn("border-t border-divider align-top", change?.change === "removed" && "text-muted-foreground line-through", change && change.change !== "removed" && "bg-accent-tint")}
                   >
                     <td className="py-1 pr-2">
                       {line.description}
                       {change?.change === "added" && <span className="label-caps ml-2 text-link">{t("added")}</span>}
                     </td>
-                    <td className="py-1 text-right tabular-nums whitespace-nowrap">
+                    <td className="py-1 text-right font-mono text-data tabular-nums whitespace-nowrap">
                       {change?.change === "changed" && change.before && change.before.quantity !== line.quantity && <span className="text-muted-foreground">{qty(change.before.quantity)} → </span>}
                       {qty(line.quantity)}
                     </td>

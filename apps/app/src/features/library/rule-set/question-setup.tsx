@@ -80,9 +80,9 @@ export function QuestionSetup({ doc, onChange, parent, parentVersionId, slots, u
 
   return (
     <div className="flex flex-col gap-4" data-testid="question-setup">
-      <p className="max-w-[72ch] text-muted-foreground">{t("intro")}</p>
+      <p className="max-w-prose text-muted-foreground">{t("intro")}</p>
       <SectionsEditor doc={doc} onChange={onChange} parent={parent} slots={slots} />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[var(--spacing-panel-outline)_minmax(0,1fr)]">
         <RowList
           rows={rows}
           selected={sel}
@@ -430,9 +430,9 @@ function SectionsEditor({ doc, onChange, parent, slots }: { doc: OurRuleType; on
   };
 
   return (
-    <details className="rounded-[var(--radius)] border border-border p-3" data-testid="sections-editor">
-      <summary className="cursor-pointer">{t("sections", { n: shown.length })}</summary>
-      <div className="mt-3 flex flex-col gap-2">
+    <details className="group border border-border bg-panel" data-testid="sections-editor">
+      <summary className="panel-heading cursor-pointer border-b-0 group-open:border-b">{t("sections", { n: shown.length })}</summary>
+      <div className="flex flex-col gap-2 px-3 py-3">
         <div className="label-caps grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,1fr)_4rem] gap-2 text-muted-foreground">
           <span>{t("sectionTitle")}</span>
           <span>{t("sectionIntro")}</span>

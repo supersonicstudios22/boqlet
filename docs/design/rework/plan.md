@@ -353,3 +353,19 @@ Made during Phase 2 without asking (the brief says so), each with its reason.
     `/[org]/settings/audit`): the shell grew every route by about 3 KiB gzipped (the rail, the page-chrome slots, the
     notices) and these five were within 3 KiB of their budget. Lazy-loading the rail's menus would make their
     triggers appear late for little gain (the menu code is shared with the pages), so the budgets move instead.
+16. **Step 5 ran in five lanes** (projects; models and BoQ tabs; org pages; personal, help and admin; library
+    editors), each owning its files and message namespaces, then integrated and checked as one change.
+17. **On a phone the top bar's title keeps 6rem** and the page's actions scroll sideways, rather than every page
+    folding its secondaries into ⋯ by hand: a long preset or model name had squeezed the title to one letter.
+18. **Settings sections are tabs in the shell's tab row** (scrolling sideways at 390 px), as section 6 says; the
+    project library keeps its own kind tabs in the page, because the tab row belongs to the project there.
+19. **Archiving a project now asks first** (the plan said "as today", but there was no confirm before); Leave an
+    organisation, the admin console's plan and trial actions, and a preset's star, details, discard and archive
+    moved into ⋯ menus; the browser specs follow (`account-org-menu-<slug>` before `leave-<slug>`).
+20. **The setup sections render plain inside another panel** (`EmbeddedSections`: project defaults, new project),
+    so no panel nests in a panel and the BoQ setup tab's outline ids stay unique to it.
+21. **The rule-set editor keeps its own tab row** (Settings / BoQ items / Advanced) under the shell's Edit / Versions
+    / Where used; merging them would lift each editor's tab state into the page, more than a visual change.
+22. **Two more budgets up by 10 KiB** (the preset page, settings / members), over by 1–3 KiB after their panels.
+23. **Help pages render a `div`, not a second `main`**, inside the shell's own `main`; the specs look them up by test
+    id.

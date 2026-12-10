@@ -2,8 +2,8 @@
 
 import { Textarea } from "@/components/ui/textarea";
 import { usePageTitle } from "@/lib/page-title";
-import { useState, type ReactNode } from "react";
-import Link from "next/link";
+import { useState } from "react";
+import { Ellipsis } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
@@ -18,8 +18,13 @@ import {
 } from "@/api/hooks/admin";
 import { Field } from "@/components/field";
 import { NativeSelect } from "@/components/native-select";
+import { Crumb, PageActions, PageNotices, PageTitle } from "@/components/shell/page-chrome";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { noticeRowClass } from "@/components/ui/notice";
+import { EmptyState, KeyValue, KeyValueList, Panel, PanelHeading } from "@/components/ui/panel";
+import { StatusTag } from "@/components/ui/status-tag";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EntitlementsTable, LimitEventsTable, SettingsList, UsageTable } from "./org-facts";
 import { ReasonDialog } from "./reason-dialog";
@@ -32,19 +37,13 @@ import { useLimitName } from "@/i18n/limits";
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
-function Section({ title, children, testId }: { title: ReactNode; children: ReactNode; testId?: string }) {
-  return (
-    <section className="flex flex-col gap-3" data-testid={testId}>
-      <h2 className="label-caps">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
 /**
  * S36 org detail (F19 §4): metadata, subscription, entitlements with overrides, members, counts,
  * usage, limit events, setup, notes and tags; actions with a reason (plan, trial, override,
  * suspend). Never project content (BR-57): the API sends none.
+ *
+ * P64: "Platform admin / Organisations / name" with the plan and status as the title's chip; the actions in the top
+ * bar (the two common ones as buttons, the rest in ⋯); each part of the page a panel.
  */
 export function AdminOrgDetailView({ orgId }: { orgId: string }) {
   const t = useTranslations("admin.org");
@@ -56,82 +55,100 @@ export function AdminOrgDetailView({ orgId }: { orgId: string }) {
   usePageTitle(2, org.data?.name, ta("nav.orgs"), ta("title"));
   // Every key a plan or override may set (P57), so the entitlements list the unlimited ones too (QA BUG-085).
   const plans = useAdminPlans();
+  const crumb = (
+    <Crumb level={2} href="/admin/orgs">
+      {ta("nav.orgs")}
+    </Crumb>
+  );
   if (org.isError)
     return (
-      <InlineError error={org.error} onRetry={() => org.refetch()} />
+      <>
+        {crumb}
+        <InlineError error={org.error} onRetry={() => org.refetch()} />
+      </>
     );
-  if (!org.data) return <LoadingLines />;
+  if (!org.data)
+    return (
+      <>
+        {crumb}
+        <LoadingLines />
+      </>
+    );
   const o = org.data;
   const date = (d: string | null | undefined, time = false) => (d ? format.dateTime(new Date(d), time ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }) : to("never"));
   const suspended = o.status === "suspended";
 
   return (
-    <div className="flex max-w-5xl flex-col gap-8" data-testid="admin-org">
-      <div className="flex flex-col gap-2">
-        <Link href="/admin/orgs" className="text-link underline-offset-4 hover:underline">
-          {t("back")}
-        </Link>
-        <div className="flex flex-wrap items-baseline gap-3">
-          <h1 className="text-title" data-testid="admin-org-name">
-            {o.name}
-          </h1>
-          <span className="label-caps text-muted-foreground" data-testid="admin-org-status">
+    <div className="flex max-w-6xl flex-col gap-4" data-testid="admin-org">
+      {crumb}
+      <PageTitle
+        data-testid="admin-org-name"
+        chip={
+          <StatusTag kind={suspended ? "error" : "quiet"} data-testid="admin-org-status">
             {o.planId} · {suspended ? to("statuses.suspended") : o.subscriptionStatus === "trialing" ? to("statuses.trialing") : to("statuses.active")}
-          </span>
-        </div>
-        <p className="text-muted-foreground">
-          {t("slugless", { date: date(o.createdAt) })} · {o.ownerEmail}
-          {o.country ? ` · ${o.country}` : ""}
-        </p>
-        {suspended && (
-          <p role="status" className="border-l-2 border-[var(--status-error)] pl-3" data-testid="admin-org-suspended">
-            {t("suspendedBanner")}
-          </p>
-        )}
-      </div>
-
+          </StatusTag>
+        }
+      >
+        {o.name}
+      </PageTitle>
       <Actions org={o} />
+      {suspended && (
+        <PageNotices>
+          <div role="status" className={noticeRowClass("error")} data-testid="admin-org-suspended">
+            {t("suspendedBanner")}
+          </div>
+        </PageNotices>
+      )}
+      <p className="max-w-prose text-muted-foreground">
+        {t("slugless", { date: date(o.createdAt) })} · {o.ownerEmail}
+        {o.country ? ` · ${o.country}` : ""}
+      </p>
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <Section title={t("subscription")}>
-          <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
-            <dt className="text-muted-foreground">{t("provider")}</dt>
-            <dd>{t("providerManual")}</dd>
-            <dt className="text-muted-foreground">{t("subscriptionStatus")}</dt>
-            <dd data-testid="admin-org-subscription">{o.subscriptionStatus === "trialing" ? to("statuses.trialing") : to("statuses.active")}</dd>
-            <dt className="text-muted-foreground">{t("trialEndsAt")}</dt>
-            <dd data-testid="admin-org-trial">{o.trialEndsAt ? trialDay(o.trialEndsAt, (d, options) => format.dateTime(d, options)) : t("noTrial")}</dd>
-            <dt className="text-muted-foreground">{t("endsAt")}</dt>
-            <dd data-testid="admin-org-ends">
-              {o.endsAt && o.fallbackPlanId
-                ? t("endsThen", { date: trialDay(o.endsAt, (d, options) => format.dateTime(d, options)), plan: o.fallbackPlanId })
-                : t("noEnd")}
-            </dd>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <Panel title={t("subscription")} flush>
+          <KeyValueList>
+            <KeyValue label={t("provider")}>{t("providerManual")}</KeyValue>
+            <KeyValue label={t("subscriptionStatus")}>
+              <span data-testid="admin-org-subscription">{o.subscriptionStatus === "trialing" ? to("statuses.trialing") : to("statuses.active")}</span>
+            </KeyValue>
+            <KeyValue label={t("trialEndsAt")}>
+              <span data-testid="admin-org-trial">{o.trialEndsAt ? trialDay(o.trialEndsAt, (d, options) => format.dateTime(d, options)) : t("noTrial")}</span>
+            </KeyValue>
+            <KeyValue label={t("endsAt")}>
+              <span data-testid="admin-org-ends">
+                {o.endsAt && o.fallbackPlanId
+                  ? t("endsThen", { date: trialDay(o.endsAt, (d, options) => format.dateTime(d, options)), plan: o.fallbackPlanId })
+                  : t("noEnd")}
+              </span>
+            </KeyValue>
             {/* Review D-18: the version of its plan's terms the org is on, and newer terms due at its renewal. */}
-            <dt className="text-muted-foreground">{t("planVersion")}</dt>
-            <dd data-testid="admin-org-plan-version">
-              {t("planVersionValue", { v: o.planVersion ?? 1 })}
-              {o.nextPlanVersion ? ` · ${t("planVersionNext", { v: o.nextPlanVersion })}` : ""}
-            </dd>
-          </dl>
-          <h3 className="label-caps text-muted-foreground">{t("planHistory")}</h3>
+            <KeyValue label={t("planVersion")}>
+              <span data-testid="admin-org-plan-version">
+                {t("planVersionValue", { v: o.planVersion ?? 1 })}
+                {o.nextPlanVersion ? ` · ${t("planVersionNext", { v: o.nextPlanVersion })}` : ""}
+              </span>
+            </KeyValue>
+          </KeyValueList>
+          <PanelHeading as="h3">{t("planHistory")}</PanelHeading>
           {(o.planHistory ?? []).length === 0 ? (
-            <p className="text-muted-foreground">{t("noPlanHistory")}</p>
+            <EmptyState>{t("noPlanHistory")}</EmptyState>
           ) : (
-            <ul className="flex flex-col gap-1" data-testid="admin-org-plan-history">
+            <ul className="flex flex-col divide-y divide-divider" data-testid="admin-org-plan-history">
               {(o.planHistory ?? []).map((h, i) => (
-                <li key={i}>{t("planChangedBy", { plan: h.planId ?? "", date: date(h.at, true), by: h.by ?? "" })}</li>
+                <li key={i} className="px-3 py-1.5">
+                  {t("planChangedBy", { plan: h.planId ?? "", date: date(h.at, true), by: h.by ?? "" })}
+                </li>
               ))}
             </ul>
           )}
-        </Section>
+        </Panel>
 
-        <Section title={t("entitlements")} testId="admin-org-entitlements">
+        <Panel title={t("entitlements")} flush data-testid="admin-org-entitlements">
           <EntitlementsTable catalogue={plans.data?.entitlementKeys} entitlements={o.entitlements} overrides={o.overrides} />
-        </Section>
+        </Panel>
       </div>
 
-      <Section title={t("members")} testId="admin-org-members">
+      <Panel title={t("members")} flush data-testid="admin-org-members">
         <Table>
           <TableHeader>
             <TableRow>
@@ -154,61 +171,58 @@ export function AdminOrgDetailView({ orgId }: { orgId: string }) {
             ))}
           </TableBody>
         </Table>
-      </Section>
+      </Panel>
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <Section title={t("counts")} testId="admin-org-counts">
-          <dl className="grid grid-cols-[1fr_max-content] gap-x-6 gap-y-1">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <Panel title={t("counts")} flush data-testid="admin-org-counts">
+          <KeyValueList>
             {Object.entries(o.counts ?? {}).map(([k, n]) => (
-              <div key={k} className="contents">
-                <dt className="text-muted-foreground">{t.has(`countNames.${k}`) ? t(`countNames.${k}`) : k}</dt>
-                <dd className="text-right tabular-nums">{format.number(n)}</dd>
-              </div>
+              <KeyValue key={k} label={t.has(`countNames.${k}`) ? t(`countNames.${k}`) : k} mono>
+                {format.number(n)}
+              </KeyValue>
             ))}
-          </dl>
-        </Section>
-        <Section title={t("setup")}>
+          </KeyValueList>
+        </Panel>
+        <Panel title={t("setup")}>
           <p data-testid="admin-org-setup">
             {!o.setup ? t("setupNone") : o.setup.status === "done" ? t("setupDone", { date: date(o.setup.completedAt ?? o.setup.updatedAt) }) : t("setupStep", { step: o.setup.step })}
           </p>
-        </Section>
+        </Panel>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        <Section title={t("usage")} testId="admin-org-usage">
-          {(o.usageByMonth ?? []).length === 0 ? (
-            <p className="text-muted-foreground">{t("noUsage")}</p>
-          ) : (
-            <UsageTable usage={o.usageByMonth ?? []} />
-          )}
-        </Section>
-        <Section title={tr("title")} testId="admin-org-plan-requests">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <Panel title={t("usage")} flush data-testid="admin-org-usage">
+          {(o.usageByMonth ?? []).length === 0 ? <EmptyState>{t("noUsage")}</EmptyState> : <UsageTable usage={o.usageByMonth ?? []} />}
+        </Panel>
+        <Panel title={tr("title")} flush data-testid="admin-org-plan-requests">
           {(o.planRequests ?? []).length === 0 ? (
-            <p className="text-muted-foreground">{tr("noneOrg")}</p>
+            <EmptyState>{tr("noneOrg")}</EmptyState>
           ) : (
             <PlanRequestsTable requests={o.planRequests ?? []} showOrg={false} testId="admin-org-plan-requests-table" />
           )}
-        </Section>
-        <Section title={t("limitEvents")} testId="admin-org-limit-events">
+        </Panel>
+        <Panel title={t("limitEvents")} flush data-testid="admin-org-limit-events">
           {(o.limitEvents ?? []).length === 0 ? (
-            <p className="text-muted-foreground">{t("noLimitEvents")}</p>
+            <EmptyState>{t("noLimitEvents")}</EmptyState>
           ) : (
             <LimitEventsTable events={o.limitEvents ?? []} date={(at) => date(at, true)} />
           )}
-        </Section>
+        </Panel>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <Notes orgId={o.id} />
         <Tags org={o} />
       </div>
 
-      <Section title={t("settings")}>
+      <Panel title={t("settings")} flush>
         <SettingsList settings={o.settings} />
-      </Section>
+      </Panel>
     </div>
   );
 }
+
+type ActionDialog = "version" | "keepPlan" | "endTrial" | "override" | "suspend";
 
 function Actions({ org }: { org: AdminOrgDetail }) {
   const t = useTranslations("admin.org");
@@ -234,9 +248,14 @@ function Actions({ org }: { org: AdminOrgDetail }) {
   const fromTrial = org.trialEndsAt && org.trialEndsAt > new Date().toISOString() ? new Date(org.trialEndsAt) : new Date();
   // Review D-18: an org that kept an earlier version of its plan can be moved to the current one.
   const currentVersion = plans.data?.plans.find((p) => p.id === org.planId)?.version ?? 1;
+  // The ⋯ menu's actions open their dialog outside the menu (a menu item unmounts with its menu).
+  const [dialog, setDialog] = useState<ActionDialog | null>(null);
+  const openFor = (which: ActionDialog) => ({ open: dialog === which, onOpenChange: (next: boolean) => setDialog(next ? which : null) });
+  const versionBehind = (org.planVersion ?? 1) < currentVersion;
   return (
-    <Section title={t("actions")}>
-      <div className="flex flex-wrap gap-2" data-testid="admin-org-actions">
+    <>
+      <PageActions>
+        <div className="contents" data-testid="admin-org-actions">
         <ReasonDialog
           testId="admin-plan"
           trigger={<Button variant="outline" data-testid="admin-plan">{t("changePlan")}</Button>}
@@ -276,20 +295,6 @@ function Actions({ org }: { org: AdminOrgDetail }) {
           </Field>
         </ReasonDialog>
 
-        {(org.planVersion ?? 1) < currentVersion && (
-          <ReasonDialog
-            testId="admin-plan-version"
-            trigger={<Button variant="outline" data-testid="admin-plan-version">{t("moveToVersion", { v: currentVersion })}</Button>}
-            title={t("moveToVersion", { v: currentVersion })}
-            body={t("moveToVersionBody", { from: org.planVersion ?? 1, v: currentVersion })}
-            submit={t("save")}
-            onSubmit={async (reason) => {
-              await subscription.mutateAsync({ planId: org.planId, reason });
-              saved();
-            }}
-          />
-        )}
-
         <ReasonDialog
           testId="admin-trial"
           trigger={<Button variant="outline" data-testid="admin-trial">{t("extendTrial")}</Button>}
@@ -305,7 +310,7 @@ function Actions({ org }: { org: AdminOrgDetail }) {
             <Input id="admin-trial-date" type="date" min={tomorrow()} value={pickedDay} onChange={(e) => { setTrialDay(e.target.value); subscription.reset(); }} aria-invalid={endRefused === "trialEndsAt" || undefined} data-testid="admin-trial-date" />
           </Field>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="label-caps text-muted-foreground">{t("trialDays")}</span>
+            <span className="text-muted-foreground">{t("trialDays")}</span>
             {[7, 14, 30].map((n) => (
               <Button key={n} type="button" variant="outline" size="sm" onClick={() => setTrialDay(day(new Date(fromTrial.getTime() + n * 86_400_000)))} data-testid={`admin-trial-plus-${n}`}>
                 {t("trialPlus", { n })}
@@ -314,85 +319,125 @@ function Actions({ org }: { org: AdminOrgDetail }) {
           </div>
         </ReasonDialog>
 
-        {org.endsAt && !org.trialEndsAt && (
-          <ReasonDialog
-            testId="admin-pass-end"
-            trigger={<Button variant="outline" data-testid="admin-pass-end">{t("keepPlan")}</Button>}
-            title={t("keepPlan")}
-            body={t("keepPlanBody")}
-            submit={t("save")}
-            onSubmit={async (reason) => {
-              await subscription.mutateAsync({ endsAt: null, reason });
-              saved();
-            }}
-          />
-        )}
-
-        {org.trialEndsAt && (
-          <ReasonDialog
-            testId="admin-trial-end"
-            trigger={<Button variant="outline" data-testid="admin-trial-end">{t("endTrial")}</Button>}
-            title={t("endTrial")}
-            submit={t("save")}
-            onSubmit={async (reason) => {
-              await subscription.mutateAsync({ trialEndsAt: null, reason });
-              saved();
-            }}
-          />
-        )}
-
-        <ReasonDialog
-          testId="admin-override"
-          trigger={<Button variant="outline" data-testid="admin-override">{t("override")}</Button>}
-          title={t("override")}
-          submit={t("save")}
-          canSubmit={parsed !== undefined}
-          onSubmit={async (reason) => {
-            await overrides.mutateAsync({ overrides: { [key]: parsed ?? null }, reason });
-            setValue("");
-            saved();
-          }}
-        >
-          <Field id="admin-override-key" label={t("overrideKey")}>
-            <NativeSelect id="admin-override-key" value={key} onChange={(e) => setKey(e.target.value)} data-testid="admin-override-key">
-              {keys.map((k) => (
-                <option key={k} value={k}>
-                  {limitName(k)}
-                </option>
-              ))}
-            </NativeSelect>
-          </Field>
-          {/* QA BUG-045: a number the API can't hold is refused here, with the maximum. */}
-          <Field id="admin-override-value" label={t("overrideValue")} hint={t("overrideValueHint")} error={overMaxEntitlement(value) ? t("overrideTooLarge", { max: MAX_ENTITLEMENT }) : undefined}>
-            <Input
-              id="admin-override-value"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              aria-invalid={overMaxEntitlement(value) || undefined}
-              aria-describedby={overMaxEntitlement(value) ? "admin-override-value-error" : undefined}
-              data-testid="admin-override-value"
-            />
-          </Field>
-        </ReasonDialog>
-
-        <ReasonDialog
-          testId="admin-suspend"
-          destructive={!suspended}
-          trigger={
-            <Button variant={suspended ? "outline" : "destructive"} data-testid="admin-suspend">
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={t("more")} data-testid="admin-org-menu" />}>
+            <Ellipsis aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {versionBehind && (
+              <DropdownMenuItem onClick={() => setDialog("version")} data-testid="admin-plan-version">
+                {t("moveToVersion", { v: currentVersion })}
+              </DropdownMenuItem>
+            )}
+            {org.endsAt && !org.trialEndsAt && (
+              <DropdownMenuItem onClick={() => setDialog("keepPlan")} data-testid="admin-pass-end">
+                {t("keepPlan")}
+              </DropdownMenuItem>
+            )}
+            {org.trialEndsAt && (
+              <DropdownMenuItem onClick={() => setDialog("endTrial")} data-testid="admin-trial-end">
+                {t("endTrial")}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onClick={() => setDialog("override")} data-testid="admin-override">
+              {t("override")}
+            </DropdownMenuItem>
+            <DropdownMenuItem variant={suspended ? "default" : "destructive"} onClick={() => setDialog("suspend")} data-testid="admin-suspend">
               {suspended ? t("reactivate") : t("suspend")}
-            </Button>
-          }
-          title={suspended ? t("reactivate") : t("suspend")}
-          body={suspended ? t("reactivateBody") : t("suspendBody")}
-          submit={suspended ? t("reactivate") : t("suspend")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        </div>
+      </PageActions>
+
+      {versionBehind && (
+        <ReasonDialog
+          testId="admin-plan-version"
+          {...openFor("version")}
+          title={t("moveToVersion", { v: currentVersion })}
+          body={t("moveToVersionBody", { from: org.planVersion ?? 1, v: currentVersion })}
+          submit={t("save")}
           onSubmit={async (reason) => {
-            await update.mutateAsync({ status: suspended ? "active" : "suspended", reason });
+            await subscription.mutateAsync({ planId: org.planId, reason });
             saved();
           }}
         />
-      </div>
-    </Section>
+      )}
+
+      {org.endsAt && !org.trialEndsAt && (
+        <ReasonDialog
+          testId="admin-pass-end"
+          {...openFor("keepPlan")}
+          title={t("keepPlan")}
+          body={t("keepPlanBody")}
+          submit={t("save")}
+          onSubmit={async (reason) => {
+            await subscription.mutateAsync({ endsAt: null, reason });
+            saved();
+          }}
+        />
+      )}
+
+      {org.trialEndsAt && (
+        <ReasonDialog
+          testId="admin-trial-end"
+          {...openFor("endTrial")}
+          title={t("endTrial")}
+          submit={t("save")}
+          onSubmit={async (reason) => {
+            await subscription.mutateAsync({ trialEndsAt: null, reason });
+            saved();
+          }}
+        />
+      )}
+
+      <ReasonDialog
+        testId="admin-override"
+        {...openFor("override")}
+        title={t("override")}
+        submit={t("save")}
+        canSubmit={parsed !== undefined}
+        onSubmit={async (reason) => {
+          await overrides.mutateAsync({ overrides: { [key]: parsed ?? null }, reason });
+          setValue("");
+          saved();
+        }}
+      >
+        <Field id="admin-override-key" label={t("overrideKey")}>
+          <NativeSelect id="admin-override-key" value={key} onChange={(e) => setKey(e.target.value)} data-testid="admin-override-key">
+            {keys.map((k) => (
+              <option key={k} value={k}>
+                {limitName(k)}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+        {/* QA BUG-045: a number the API can't hold is refused here, with the maximum. */}
+        <Field id="admin-override-value" label={t("overrideValue")} hint={t("overrideValueHint")} error={overMaxEntitlement(value) ? t("overrideTooLarge", { max: MAX_ENTITLEMENT }) : undefined}>
+          <Input
+            id="admin-override-value"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            aria-invalid={overMaxEntitlement(value) || undefined}
+            aria-describedby={overMaxEntitlement(value) ? "admin-override-value-error" : undefined}
+            data-testid="admin-override-value"
+          />
+        </Field>
+      </ReasonDialog>
+
+      <ReasonDialog
+        testId="admin-suspend"
+        destructive={!suspended}
+        {...openFor("suspend")}
+        title={suspended ? t("reactivate") : t("suspend")}
+        body={suspended ? t("reactivateBody") : t("suspendBody")}
+        submit={suspended ? t("reactivate") : t("suspend")}
+        onSubmit={async (reason) => {
+          await update.mutateAsync({ status: suspended ? "active" : "suspended", reason });
+          saved();
+        }}
+      />
+    </>
   );
 }
 
@@ -403,9 +448,9 @@ function Notes({ orgId }: { orgId: string }) {
   const add = useAdminAddNote(orgId);
   const [text, setText] = useState("");
   return (
-    <Section title={t("notes")} testId="admin-org-notes">
+    <Panel title={t("notes")} flush data-testid="admin-org-notes">
       <form
-        className="flex flex-col gap-2"
+        className="flex flex-col gap-2 px-3 py-3"
         onSubmit={async (e) => {
           e.preventDefault();
           if (!text.trim()) return;
@@ -420,23 +465,23 @@ function Notes({ orgId }: { orgId: string }) {
           aria-label={t("notes")}
           maxLength={LIMITS.text}
           placeholder={t("notePlaceholder")}
-          className="rounded-[var(--radius)] border border-input bg-transparent px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-[var(--radius)] border border-input bg-control px-2 py-1 text-ui outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
           data-testid="admin-note-text"
         />
         <Button type="submit" variant="outline" className="self-start" disabled={!text.trim() || add.isPending} reason={!text.trim() && t("noteNeeded")} data-testid="admin-note-add">
           {t("addNote")}
         </Button>
       </form>
-      {notes.data && notes.data.length === 0 && <p className="text-muted-foreground">{t("noNotes")}</p>}
-      <ul className="flex flex-col divide-y divide-border">
+      {notes.data && notes.data.length === 0 && <EmptyState className="border-t border-divider">{t("noNotes")}</EmptyState>}
+      <ul className="flex flex-col divide-y divide-divider border-t border-divider empty:hidden">
         {(notes.data ?? []).map((n) => (
-          <li key={n.id} className="flex flex-col gap-0.5 py-2" data-testid="admin-note">
+          <li key={n.id} className="flex flex-col gap-0.5 px-3 py-1.5" data-testid="admin-note">
             <span className="whitespace-pre-wrap">{n.text}</span>
             <span className="text-muted-foreground">{t("noteBy", { name: n.author.name, date: format.dateTime(new Date(n.createdAt), { dateStyle: "medium", timeStyle: "short" }) })}</span>
           </li>
         ))}
       </ul>
-    </Section>
+    </Panel>
   );
 }
 
@@ -445,35 +490,41 @@ function Tags({ org }: { org: AdminOrgDetail }) {
   const update = useAdminUpdateOrg(org.id);
   const [raw, setRaw] = useState((org.tags ?? []).join(", "));
   return (
-    <Section title={t("tags")} testId="admin-org-tags">
+    <Panel
+      title={t("tags")}
+      end={
+        <ReasonDialog
+          testId="admin-tags"
+          trigger={
+            <Button variant="outline" size="sm" data-testid="admin-tags" onClick={() => setRaw((org.tags ?? []).join(", "))}>
+              {t("editTags")}
+            </Button>
+          }
+          title={t("editTags")}
+          submit={t("save")}
+          onSubmit={async (reason) => {
+            await update.mutateAsync({ tags: parseTags(raw), reason });
+          }}
+        >
+          <Field id="admin-tags-input" label={t("tagsField")}>
+            <Input id="admin-tags-input" value={raw} onChange={(e) => setRaw(e.target.value)} data-testid="admin-tags-input" />
+          </Field>
+        </ReasonDialog>
+      }
+      flush
+      data-testid="admin-org-tags"
+    >
       {(org.tags ?? []).length === 0 ? (
-        <p className="text-muted-foreground">{t("noTags")}</p>
+        <EmptyState>{t("noTags")}</EmptyState>
       ) : (
-        <ul className="flex flex-wrap gap-2" data-testid="admin-org-tag-list">
+        <ul className="flex flex-wrap gap-1.5 px-3 py-3" data-testid="admin-org-tag-list">
           {(org.tags ?? []).map((tag) => (
-            <li key={tag} className="label-caps border border-foreground px-2 py-0.5">
-              {tag}
+            <li key={tag}>
+              <StatusTag kind="quiet">{tag}</StatusTag>
             </li>
           ))}
         </ul>
       )}
-      <ReasonDialog
-        testId="admin-tags"
-        trigger={
-          <Button variant="outline" className="self-start" data-testid="admin-tags" onClick={() => setRaw((org.tags ?? []).join(", "))}>
-            {t("editTags")}
-          </Button>
-        }
-        title={t("editTags")}
-        submit={t("save")}
-        onSubmit={async (reason) => {
-          await update.mutateAsync({ tags: parseTags(raw), reason });
-        }}
-      >
-        <Field id="admin-tags-input" label={t("tagsField")}>
-          <Input id="admin-tags-input" value={raw} onChange={(e) => setRaw(e.target.value)} data-testid="admin-tags-input" />
-        </Field>
-      </ReasonDialog>
-    </Section>
+    </Panel>
   );
 }

@@ -27,7 +27,7 @@ export function WizardHeader({ step, screen, onStep }: { step: WizardStep; scree
         <p className="label-caps text-muted-foreground" data-testid="wizard-step-label">
           {t("poster.label", { n: String(index + 1).padStart(2, "0"), step: t(`stepNames.${step}`).toUpperCase() })}
         </p>
-        <h1 className="display text-display-sm">{t(`poster.titles.${step}`)}</h1>
+        <h2 className="display text-display-sm">{t(`poster.titles.${step}`)}</h2>
         <div className="flex flex-col gap-2">
           <div data-testid="wizard-progress" aria-live="polite">
             <DimensionRule progress={progress} label={label} />

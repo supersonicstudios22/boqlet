@@ -19,6 +19,8 @@ import { Field } from "@/components/field";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Panel } from "@/components/ui/panel";
+import { PageTitle } from "@/components/shell/page-chrome";
 import { CountryPicker, CurrencyPicker } from "@/features/orgs/code-pickers";
 import { useOrg } from "@/features/orgs/org-context";
 import { NewProjectGate } from "@/features/projects/new-project-gate";
@@ -33,9 +35,12 @@ export default function NewProjectPage() {
   const t = useTranslations("projects.new");
   usePageTitle(2, t("title"), useOrg().org.name);      // review C-47: "New project · Firm · boqlet"
   return (
-    <NewProjectGate>
-      <NewProjectForm />
-    </NewProjectGate>
+    <>
+      <PageTitle>{t("title")}</PageTitle>
+      <NewProjectGate>
+        <NewProjectForm />
+      </NewProjectGate>
+    </>
   );
 }
 
@@ -98,76 +103,78 @@ function NewProjectForm() {
   const projects = useQuota(org.id, "activeProjects");
 
   return (
-    <form
-      className="flex max-w-2xl flex-col gap-6"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (form.name.trim()) create.mutate();
-      }}
-    >
-      <h1 className="text-title">{t("title")}</h1>
-      <Field id="project-name" label={t("name")}>
-        <Input id="project-name" maxLength={LIMITS.name} value={form.name} onChange={set("name")} required autoFocus data-testid="project-name" />
-      </Field>
-      <div className="grid grid-cols-2 gap-4">
-        <Field id="project-code" label={t("code")} hint={t("optional")}>
-          <Input id="project-code" maxLength={LIMITS.name} value={form.code} onChange={set("code")} />
+    // P64: the form in one panel; Create stays its own primary at the foot of the form.
+    <Panel className="max-w-2xl">
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (form.name.trim()) create.mutate();
+        }}
+      >
+        <Field id="project-name" label={t("name")}>
+          <Input id="project-name" maxLength={LIMITS.name} value={form.name} onChange={set("name")} required autoFocus data-testid="project-name" />
         </Field>
-        <Field id="project-client" label={t("client")} hint={t("optional")}>
-          <Input id="project-client" maxLength={LIMITS.name} value={form.client} onChange={set("client")} />
-        </Field>
-      </div>
-      <div className="grid grid-cols-[2fr_1fr] gap-4">
-        <Field id="project-address" label={t("address")} hint={t("optional")}>
-          <Input id="project-address" maxLength={LIMITS.text} value={form.address} onChange={set("address")} />
-        </Field>
-        <Field id="project-country" label={t("country")} hint={t("optional")}>
-          <CountryPicker id="project-country" value={form.country} onChange={(country) => setForm((f) => ({ ...f, country }))} optional />
-        </Field>
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        <Field id="project-currency" label={t("currency")}>
-          <CurrencyPicker id="project-currency" value={form.currency} onChange={(currency) => setForm((f) => ({ ...f, currency }))} />
-        </Field>
-        <Field id="project-units" label={t("units")} hint={metricOnly}>
-          <NativeSelect id="project-units" value={form.unitSystem} onChange={set("unitSystem")}>
-            <option value="metric">{t("metric")}</option>
-            <option value="imperial">{t("imperial")}</option>
-          </NativeSelect>
-        </Field>
-      </div>
-      {presets && <NewProjectPresets orgId={org.id} presets={presets} onChange={choose} />}
-      {/* Review C-44: the project quota before the form is sent, and the way to free a place. */}
-      {projects && (
-        <p className={projects.full ? "text-error" : "text-muted-foreground"} id="project-quota" data-testid="project-quota" data-full={projects.full}>
-          {projects.full ? t(fullQuotaKey(projects, "quotaFull", "quotaOver"), { used: projects.used, max: projects.max }) : t("quota", { used: projects.used, max: projects.max })}
-          {projects.full && (
-            <>
-              {" "}
-              <Link href={`/${org.slug}/projects`} className="text-link underline underline-offset-2">
-                {t("quotaArchive")}
-              </Link>
-            </>
-          )}
-        </p>
-      )}
-      {create.error && !limit && (
-        <p role="alert" className="text-error">
-          {message(create.error)}
-        </p>
-      )}
-      <div className="flex items-center gap-3">
-        {/* Review C-52: a disabled primary says why (the quota's reason is above). */}
-        <Button
-          type="submit"
-          disabled={!form.name.trim() || create.isPending || !!projects?.full}
-          reason={!form.name.trim() && !projects?.full && t("nameNeeded")}
-          aria-describedby={projects?.full ? "project-quota" : undefined}
-          data-testid="create-project"
-        >
-          {t("create")}
-        </Button>
-      </div>
-    </form>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field id="project-code" label={t("code")} hint={t("optional")}>
+            <Input id="project-code" maxLength={LIMITS.name} value={form.code} onChange={set("code")} />
+          </Field>
+          <Field id="project-client" label={t("client")} hint={t("optional")}>
+            <Input id="project-client" maxLength={LIMITS.name} value={form.client} onChange={set("client")} />
+          </Field>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr]">
+          <Field id="project-address" label={t("address")} hint={t("optional")}>
+            <Input id="project-address" maxLength={LIMITS.text} value={form.address} onChange={set("address")} />
+          </Field>
+          <Field id="project-country" label={t("country")} hint={t("optional")}>
+            <CountryPicker id="project-country" value={form.country} onChange={(country) => setForm((f) => ({ ...f, country }))} optional />
+          </Field>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field id="project-currency" label={t("currency")}>
+            <CurrencyPicker id="project-currency" value={form.currency} onChange={(currency) => setForm((f) => ({ ...f, currency }))} />
+          </Field>
+          <Field id="project-units" label={t("units")} hint={metricOnly}>
+            <NativeSelect id="project-units" value={form.unitSystem} onChange={set("unitSystem")}>
+              <option value="metric">{t("metric")}</option>
+              <option value="imperial">{t("imperial")}</option>
+            </NativeSelect>
+          </Field>
+        </div>
+        {presets && <NewProjectPresets orgId={org.id} presets={presets} onChange={choose} />}
+        {/* Review C-44: the project quota before the form is sent, and the way to free a place. */}
+        {projects && (
+          <p className={projects.full ? "text-error" : "text-muted-foreground"} id="project-quota" data-testid="project-quota" data-full={projects.full}>
+            {projects.full ? t(fullQuotaKey(projects, "quotaFull", "quotaOver"), { used: projects.used, max: projects.max }) : t("quota", { used: projects.used, max: projects.max })}
+            {projects.full && (
+              <>
+                {" "}
+                <Link href={`/${org.slug}/projects`} className="text-link underline underline-offset-2">
+                  {t("quotaArchive")}
+                </Link>
+              </>
+            )}
+          </p>
+        )}
+        {create.error && !limit && (
+          <p role="alert" className="text-error">
+            {message(create.error)}
+          </p>
+        )}
+        <div className="flex items-center gap-3">
+          {/* Review C-52: a disabled primary says why (the quota's reason is above). */}
+          <Button
+            type="submit"
+            disabled={!form.name.trim() || create.isPending || !!projects?.full}
+            reason={!form.name.trim() && !projects?.full && t("nameNeeded")}
+            aria-describedby={projects?.full ? "project-quota" : undefined}
+            data-testid="create-project"
+          >
+            {t("create")}
+          </Button>
+        </div>
+      </form>
+    </Panel>
   );
 }

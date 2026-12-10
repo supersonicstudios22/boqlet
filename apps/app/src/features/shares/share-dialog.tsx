@@ -12,10 +12,12 @@ import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { StatusTag } from "@/components/ui/status-tag";
 import { GROUP_RULE, GROUP_STOREY } from "@/features/boq-sheet/model";
 import { useOrg } from "@/features/orgs/org-context";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { LIMITS } from "@/lib/limits";
+import { cn } from "@/lib/utils";
 
 const EXPIRY = ["never", "7", "30", "90"] as const;
 type Expiry = (typeof EXPIRY)[number];
@@ -195,7 +197,7 @@ export function ShareDialog({ boq, open, onOpenChange }: { boq: Boq; open: boole
 }
 
 /** One link of a list (the BoQ's, or the org's with its project and BoQ): status, what, views; edit and revoke as allowed. */
-export function LinkRow({ link, systems = [], showBoq }: { link: ShareLink; systems?: { id: string; name: string }[]; showBoq?: boolean }) {
+export function LinkRow({ link, systems = [], showBoq, className }: { link: ShareLink; systems?: { id: string; name: string }[]; showBoq?: boolean; className?: string }) {
   const t = useTranslations("shares");
   const format = useFormatter();
   const relative = useRelativeTime();
@@ -214,12 +216,12 @@ export function LinkRow({ link, systems = [], showBoq }: { link: ShareLink; syst
   ];
 
   return (
-    <div className="flex flex-col gap-2 border-b border-border py-2" data-testid="share-link" data-status={link.status} data-label={link.label ?? ""}>
+    <div className={cn("flex flex-col gap-2 border-b border-border py-2", className)} data-testid="share-link" data-status={link.status} data-label={link.label ?? ""}>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="font-semibold">{link.label ?? t("unlabelled")}</span>
-        <span className="label-caps rounded-[var(--radius)] border border-border px-1" data-testid="share-status">
+        <StatusTag kind={link.status === "active" ? "working" : link.status === "suspended" ? "attention" : "quiet"} data-testid="share-status">
           {t(`status.${link.status}`)}
-        </span>
+        </StatusTag>
         {showBoq && (
           <span className="text-muted-foreground">
             {link.projectName} · {link.boqName}

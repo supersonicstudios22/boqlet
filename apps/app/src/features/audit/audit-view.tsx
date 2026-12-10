@@ -73,10 +73,10 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
 
   return (
     <div className="flex flex-col gap-4" data-testid="audit-view">
-      {/* A filter is never wider than the page (BUG-096): the action list has long entries. */}
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex max-w-full min-w-0 flex-col gap-1">
-          <span className="label-caps text-muted-foreground">{t("actor")}</span>
+      {/* A filter is never wider than the page (BUG-096): the action list has long entries. One toolbar row (P64), wrapping when narrow. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <label className="flex max-w-full min-w-0 items-center gap-1.5">
+          <span className="shrink-0 text-muted-foreground">{t("actor")}</span>
           <NativeSelect className="max-w-full" value={actorId} onChange={(e) => setActorId(e.target.value)} data-testid="audit-actor">
             <option value="">{t("anyone")}</option>
             {(actors.data ?? []).map((u) => (
@@ -86,8 +86,8 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
             ))}
           </NativeSelect>
         </label>
-        <label className="flex max-w-full min-w-0 flex-col gap-1">
-          <span className="label-caps text-muted-foreground">{t("action")}</span>
+        <label className="flex max-w-full min-w-0 items-center gap-1.5">
+          <span className="shrink-0 text-muted-foreground">{t("action")}</span>
           <NativeSelect className="max-w-full" value={action} onChange={(e) => setAction(e.target.value)} data-testid="audit-action">
             <option value="">{t("anyAction")}</option>
             {AUDIT_ACTIONS.map((a) => (
@@ -97,8 +97,8 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
             ))}
           </NativeSelect>
         </label>
-        <label className="flex max-w-full min-w-0 flex-col gap-1">
-          <span className="label-caps text-muted-foreground">{t("entity")}</span>
+        <label className="flex max-w-full min-w-0 items-center gap-1.5">
+          <span className="shrink-0 text-muted-foreground">{t("entity")}</span>
           <NativeSelect className="max-w-full" value={entityType} onChange={(e) => setEntityType(e.target.value)} data-testid="audit-entity">
             <option value="">{t("anyEntity")}</option>
             {AUDIT_ENTITIES.map((e) => (
@@ -108,12 +108,12 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
             ))}
           </NativeSelect>
         </label>
-        <label className="flex max-w-full min-w-0 flex-col gap-1">
-          <span className="label-caps text-muted-foreground">{t("from")}</span>
+        <label className="flex max-w-full min-w-0 items-center gap-1.5">
+          <span className="shrink-0 text-muted-foreground">{t("from")}</span>
           <Input type="date" value={fromDay} onChange={(e) => setFromDay(e.target.value)} className="w-40" data-testid="audit-from" />
         </label>
-        <label className="flex max-w-full min-w-0 flex-col gap-1">
-          <span className="label-caps text-muted-foreground">{t("to")}</span>
+        <label className="flex max-w-full min-w-0 items-center gap-1.5">
+          <span className="shrink-0 text-muted-foreground">{t("to")}</span>
           <Input type="date" value={toDay} onChange={(e) => setToDay(e.target.value)} className="w-40" data-testid="audit-to" />
         </label>
         {any && (
@@ -148,7 +148,7 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
           loadingMore={pages.isFetchingNextPage}
           onMore={() => void pages.fetchNextPage()}
           header={
-            <div className={cn(grid, "label-caps py-1 text-muted-foreground max-sm:sr-only")}>
+            <div className={cn(grid, "py-1 font-medium text-muted-foreground max-sm:sr-only")}>
               <span role="columnheader">{t("when")}</span>
               <span role="columnheader">{t("actor")}</span>
               <span role="columnheader">{t("action")}</span>
@@ -158,8 +158,8 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
             </div>
           }
           renderRow={(e) => (
-            <div className={cn(grid, "border-b border-border py-1.5")} data-testid="audit-row" data-action={e.action}>
-              <span role="cell" className="whitespace-nowrap tabular-nums text-muted-foreground">{format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })}</span>
+            <div className={cn(grid, "border-b border-divider py-1.5")} data-testid="audit-row" data-action={e.action}>
+              <span role="cell" className="font-mono text-data whitespace-nowrap text-muted-foreground">{format.dateTime(new Date(e.at), { dateStyle: "medium", timeStyle: "short" })}</span>
               <span role="cell" className="truncate max-sm:min-w-0 max-sm:flex-1">
                 {e.actor?.name ?? ta("system")}
               </span>

@@ -127,7 +127,7 @@ export function ReviewStep({ rules, items, names, modelProjectId, onEdit }: { ru
   return (
     <div className="flex flex-col gap-5" data-testid="setup-review">
       <div className="flex flex-col gap-1">
-        <h2 className="text-title">{t("title")}</h2>
+        <h3 className="text-title">{t("title")}</h3>
         <p className="text-muted-foreground">{t("intro")}</p>
       </div>
       <ul className="flex flex-col gap-3">

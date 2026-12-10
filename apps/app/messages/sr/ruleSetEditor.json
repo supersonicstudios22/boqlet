@@ -303,7 +303,8 @@
     "customFormula": "Sopstvena formula (izmenite ispod)",
     "resultIn": "Rezultat u {unit}",
     "resultInUses": "Rezultat u {unit}. Koristi: {uses}",
-    "itemUnit": "jedinica mere stavke"
+    "itemUnit": "jedinica mere stavke",
+    "outline": "Odeljci"
   },
   "setup": {
     "lastAnswer": "Izbor mora da ima bar jedan odgovor.",

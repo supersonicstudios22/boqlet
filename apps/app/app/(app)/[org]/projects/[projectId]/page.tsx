@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useBoqs } from "@/api/hooks/boqs";
 import { useModels } from "@/api/hooks/models";
-import { DimensionRule } from "@/components/dimension-rule";
 import { Button } from "@/components/ui/button";
+import { EmptyState, Panel } from "@/components/ui/panel";
+import { StatusTag } from "@/components/ui/status-tag";
 import { LazyCreateBoqDialog as CreateBoqDialog } from "@/features/boqs/lazy-create-boq-dialog";
 import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
@@ -14,6 +15,9 @@ import { ActivityList } from "@/features/projects/activity-list";
 import { extensions } from "@/extensions";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
+
+/** A row of the overview's lists (P64): 30 px, a divider below. */
+const ROW = "flex min-h-row items-baseline gap-3 border-b border-divider px-3 py-1.5 last:border-b-0";
 
 /** S07: models, BoQs and recent activity of the project (F02 §6). */
 export default function ProjectOverviewPage() {
@@ -29,19 +33,26 @@ export default function ProjectOverviewPage() {
   const [creating, setCreating] = useState(false);
   const newBoq = useRef<HTMLButtonElement>(null);
   const anyReady = (models.data ?? []).some((m) => m.latestVersion);
+  const all = (href: string, label: string) => (
+    <Link href={href} className="text-link hover:underline">
+      {label}
+    </Link>
+  );
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-      <section className="flex flex-col gap-3" data-testid="overview-models">
-        <h2 className="label-caps">{t("models")}</h2>
+    // P64: Models and BoQs as two panels side by side, the recent activity a panel under them; nothing moves to menus.
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <Panel title={t("models")} end={all(`${base}/models`, t("allModels"))} flush data-testid="overview-models">
         {models.isError ? (
-          <InlineError error={models.error} onRetry={() => models.refetch()} />
+          <div className="px-3 py-3">
+            <InlineError error={models.error} onRetry={() => models.refetch()} />
+          </div>
         ) : models.isPending ? (
-          <LoadingLines />
+          <LoadingLines className="px-3 py-3" />
         ) : models.data.length ? (
-          <ul className="flex flex-col divide-y divide-border border-y border-border">
+          <ul className="flex flex-col">
             {models.data.map((m) => (
-              <li key={m.id} className="flex items-baseline gap-3 py-2">
-                <Link href={`${base}/models/${m.id}`} className="flex-1 hover:underline">
+              <li key={m.id} className={ROW}>
+                <Link href={`${base}/models/${m.id}`} className="min-w-0 flex-1 truncate text-foreground-strong hover:underline">
                   {m.name}
                 </Link>
                 {/* C-39: the newest attempt when it isn't ready (a failure shows here, not "no version"). */}
@@ -54,37 +65,37 @@ export default function ProjectOverviewPage() {
             ))}
           </ul>
         ) : (
-          <>
-            <p className="text-muted-foreground">{t("noModels")}</p>
-            <DimensionRule className="max-w-48" />
-            {/* C-38: the empty state leads on. */}
-            {can("editModels") && (
-              <Button className="self-start" render={<Link href={`${base}/models`} />} nativeButton={false} data-testid="overview-upload">
-                {t("uploadModels")}
-              </Button>
-            )}
-          </>
+          // C-38: the empty state leads on.
+          <EmptyState
+            action={
+              can("editModels") && (
+                <Button render={<Link href={`${base}/models`} />} nativeButton={false} data-testid="overview-upload">
+                  {t("uploadModels")}
+                </Button>
+              )
+            }
+          >
+            {t("noModels")}
+          </EmptyState>
         )}
-        <Link href={`${base}/models`} className="text-link hover:underline">
-          {t("allModels")}
-        </Link>
-      </section>
-      <section className="flex flex-col gap-3" data-testid="overview-boqs">
-        <h2 className="label-caps">{t("boqs")}</h2>
+      </Panel>
+      <Panel title={t("boqs")} end={all(`${base}/boqs`, t("allBoqs"))} flush data-testid="overview-boqs">
         {boqs.isError ? (
-          <InlineError error={boqs.error} onRetry={() => boqs.refetch()} />
+          <div className="px-3 py-3">
+            <InlineError error={boqs.error} onRetry={() => boqs.refetch()} />
+          </div>
         ) : boqs.isPending ? (
-          <LoadingLines />
+          <LoadingLines className="px-3 py-3" />
         ) : activeBoqs.length ? (
-          <ul className="flex flex-col divide-y divide-border border-y border-border">
+          <ul className="flex flex-col">
             {activeBoqs.map((b) => {
               const run = b.currentRevision.currentRun;
               return (
-                <li key={b.id} className="flex items-baseline gap-3 py-2">
-                  <Link href={`${base}/boqs/${b.id}`} className="flex-1 hover:underline">
+                <li key={b.id} className={ROW}>
+                  <Link href={`${base}/boqs/${b.id}`} className="min-w-0 flex-1 truncate text-foreground-strong hover:underline">
                     {b.name}
                   </Link>
-                  {b.newModelVersionsAvailable && <span className="label-caps text-muted-foreground">{tb("newVersion.listBadge")}</span>}
+                  {b.newModelVersionsAvailable && <StatusTag kind="attention">{tb("newVersion.listBadge")}</StatusTag>}
                   <span className="text-muted-foreground">
                     {tb(`status.${b.status === "confirmed" ? "confirmed" : b.currentRevision.status}`)} · {run ? tb(`run.status.${run.status}`) : tb("list.notGenerated")}
                   </span>
@@ -93,26 +104,25 @@ export default function ProjectOverviewPage() {
             })}
           </ul>
         ) : (
-          <>
-            <p className="text-muted-foreground">{t("noBoqs")}</p>
-            <DimensionRule className="max-w-48" />
-            {can("editBoqs") && anyReady && (
-              <Button ref={newBoq} className="self-start" onClick={() => setCreating(true)} data-testid="overview-new-boq">
-                {t("createBoq")}
-              </Button>
-            )}
-          </>
+          <EmptyState
+            action={
+              can("editBoqs") &&
+              anyReady && (
+                <Button ref={newBoq} onClick={() => setCreating(true)} data-testid="overview-new-boq">
+                  {t("createBoq")}
+                </Button>
+              )
+            }
+          >
+            {t("noBoqs")}
+          </EmptyState>
         )}
-        <Link href={`${base}/boqs`} className="text-link hover:underline">
-          {t("allBoqs")}
-        </Link>
-      </section>
+      </Panel>
       {can("editBoqs") && <CreateBoqDialog orgSlug={org.slug} orgId={org.id} project={project} open={creating} onOpenChange={setCreating} returnFocus={newBoq} />}
       {can("seeAudit") && (
-        <section className="flex flex-col gap-3 lg:col-span-2">
-          <h2 className="label-caps">{t("activity")}</h2>
+        <Panel title={t("activity")} end={all(`${base}/activity`, t("allActivity"))} flush className="lg:col-span-2">
           <ActivityList projectId={project.id} limit={10} />
-        </section>
+        </Panel>
       )}
       {/* Module cards (`project.overviewCards`, P36). */}
       {extensions("project.overviewCards").map((c) => (

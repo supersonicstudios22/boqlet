@@ -45,7 +45,11 @@
       "confirmedBoqs": "BoQs confirmed",
       "shareLinkViews": "Share-link views"
     },
-    "revenueNote": "At the plans’ prices, trials not included; shown, not charged"
+    "revenueNote": "At the plans’ prices, trials not included; shown, not charged",
+    "figure": "Figure",
+    "value": "Value",
+    "before": "Before",
+    "trend": "Trend"
   },
   "funnel": {
     "title": "Activation funnel",
@@ -277,7 +281,8 @@
     "overrideValueHint": "A number or true / false. Leave empty to remove the override.",
     "suspendBody": "Members keep read access and can still export; every change and every new BoQ run is refused until it is reactivated.",
     "reactivateBody": "Members can work again at once.",
-    "saved": "Saved"
+    "saved": "Saved",
+    "more": "More actions"
   },
   "planRequests": {
     "title": "Plan requests",
@@ -410,7 +415,9 @@
     "delete": "Delete plan",
     "deleteTitle": "Delete {name}",
     "deleteBody": "No organisation is on this plan. It is removed for good.",
-    "deleted": "Plan deleted"
+    "deleted": "Plan deleted",
+    "details": "Plan",
+    "more": "More actions"
   },
   "settings": {
     "title": "Platform settings",
@@ -461,7 +468,8 @@
     "bsddLookupAllowed": "Organisations may look up names in bSDD",
     "bsddLookupAllowedHint": "Check buildingSMART's terms of use for the bSDD API first.",
     "nameSuggestionsAllowed": "Organisations may use the name suggester",
-    "nameSuggestionsAllowedHint": "Check the suggester's data protection first. It also needs BOQLET_NAME_SUGGESTER_URL on the server."
+    "nameSuggestionsAllowedHint": "Check the suggester's data protection first. It also needs BOQLET_NAME_SUGGESTER_URL on the server.",
+    "general": "General"
   },
   "support": {
     "title": "Support inbox",
