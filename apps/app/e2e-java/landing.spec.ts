@@ -31,6 +31,23 @@ test("P58: signed out, / is the landing page with Sign in, and its links lead on
   expect(violations).toEqual([]);
 });
 
+test("P66: signed-out pages stay light with the OS in dark mode and the saved theme dark, and offer no theme switch", async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: "dark" });
+  await context.addInitScript(() => localStorage.setItem("boqlet-theme", "dark"));
+  const page = await context.newPage();
+  for (const path of ["/", "/sign-in", "/privacy"]) {
+    await page.goto(path);
+    await hydrated(page);
+    await expect(page.locator("html"), path).not.toHaveClass(/\bdark\b/);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), path).toBe("light");
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), path).toMatch(/rgb\(255, 255, 255\)|rgb\(246, 246, 247\)/);
+    await expect(page.getByTestId("theme-switch"), path).toHaveCount(0);
+  }
+  // The saved choice is kept for the app.
+  expect(await page.evaluate(() => localStorage.getItem("boqlet-theme"))).toBe("dark");
+  await context.close();
+});
+
 test("review L-01: the closing action follows public sign-up: invitation and Sign in while closed, Create an account while open", async ({ page }) => {
   await setPublicSignUp(false);
   await page.goto("/");

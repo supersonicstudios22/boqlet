@@ -8,7 +8,7 @@
 // SIGN_UP_LINK=/sign-up?token=… (from `npm run local:user -- <throwaway email>`), else one asked for on the
 // form and read from the local MailHog (MAILHOG, default http://localhost:8025; only when public sign-up is open).
 import { createRequire } from "node:module";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -137,3 +137,15 @@ for (const condition of CONDITIONS) {
 }
 await browser.close();
 if (failures.length) console.log(failures.join("\n"));
+
+// The three conditions must look the same (P66): compare each screen's files byte for byte, per width.
+if (CONDITIONS.length > 1) {
+  const differ = [];
+  for (const [name] of screens)
+    for (const width of WIDTHS) {
+      const files = CONDITIONS.map((c) => path.join(out, `${name}.${c}.${width}.png`)).filter((f) => existsSync(f));
+      const first = files[0] && readFileSync(files[0]);
+      for (const f of files.slice(1)) if (!first.equals(readFileSync(f))) differ.push(path.basename(f));
+    }
+  console.log(differ.length ? `DIFFER from ${CONDITIONS[0]}:\n${differ.join("\n")}` : `identical across ${CONDITIONS.join(", ")}`);
+}

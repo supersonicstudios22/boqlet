@@ -3,7 +3,7 @@
 Phase 1 of the owner's brief (2026-12-10): restyle the public landing page and every signed-out screen to the
 new brand (the Technical direction, [P64](../technical-direction.md), and the "Turn" logo, [P65](../../brand/logo/README.md)),
 in **one fixed look** that never follows a theme. Visual only: copy, section order and sections stay.
-Status: **approved by the owner on 2026-12-10 with the recommendations of section 0**; Phase 2 in progress.
+Status: **approved by the owner on 2026-12-10 with the recommendations of section 0; built and verified** (§11).
 
 ## 0. What needs your answer before Phase 2
 
@@ -228,4 +228,33 @@ that touch what changed. One full `npm run test` before each push (memory: check
 2. **The marketing marker turns on the `technical:` variants** (menus, the disabled look, table rows): the
    signed-out pages use the Technical components' looks. `classic:` (the paper look) now applies only where
    neither marker is on the page: the root 404 and the splash.
-3. **The screenshot folders are git-ignored** (Q7); `capture.mjs` recreates them.
+3. **The screenshot folders are git-ignored** (Q7); `capture.mjs` recreates them (DEC-395).
+4. **Section 03 is a static rebuild** of the sheet and inspector (DEC-393); the Source cell's "to confirm" mark is
+   the app's `TriangleAlert` icon, not a literal ⚠ (the no-literal-strings lint).
+5. **"You are here" on the rail**: the section crossing a thin band 40 % down the viewport gets `data-active`
+   (an IntersectionObserver in `LandingMotion`); its tick turns 2 px purple and its number ink. It runs with reduced
+   motion too, since it is a colour, not a movement.
+6. **The hero drawing** is an L-shaped floor plate of twelve bays (matching "12 elements"), 1.5 px ink outline on
+   `#F6F6F7`, `#E4E4E7` bay lines, two 1 px dimension lines with mono measurements; it draws after the logo unfolds.
+7. **Legal pages** get the landing header's wordmark; the share page keeps its layout minus the colour block.
+
+## 11. Verification (Phase 3)
+
+| Check | Result |
+|---|---|
+| After screenshots, 17 screens × 1440 / 390 × OS light, OS dark, app dark (102) | **Taken**; `capture.mjs` compares them byte for byte: **identical across all three conditions** for every screen and width |
+| Theme lock in the browser (OS dark + saved dark) | `/`, `/sign-in`, `/privacy`: no `.dark`, `color-scheme: light`, white page, no theme switch; the saved `dark` is kept and `/help` (an app route) applies it. Now also an e2e test in `landing.spec.ts` |
+| Old palette, poster components, old logo | None in the signed-out components and CSS (`data-blue/orange/yellow/red`, `--paper`, `--ink`, `Poster`, `font-display`, `dark:`, `AuthSplit`, the old wordmark files) |
+| Text contrast, every text node, both widths, both OS schemes | **All ≥ 4.5:1** (3:1 large); lowest 4.59:1 on the landing page; the dark band included |
+| `npm run test` (typecheck, lint, app unit tests, engine tests incl. Duplex) | **Pass**: 209 files / 1089 app tests, 1077 engine tests |
+
+Not reachable locally: the sign-up "sent" state (public sign-up is closed in the local stack, so the page shows
+"Sign-up isn't open yet") and the reset "sent" state (the second dev server's origin is refused, so the form shows
+its inline error). Both are the same card with one paragraph.
+
+**What I'd refine next**
+- The share page's "link no longer available" state has no wordmark: give it the legal pages' header.
+- Bring the sign-in splash, onboarding, the setup wizard and the empty dashboard to the new brand (still paper and
+  ink, §7), then drop Inter Tight and the `classic:` variant.
+- The hero drawing could take a second, quieter pass on phones (at 300 px the bay lines are faint).
+- A visual regression job that runs `capture.mjs` in CI and fails when the three conditions differ.
