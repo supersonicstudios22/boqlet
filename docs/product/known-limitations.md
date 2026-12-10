@@ -135,6 +135,10 @@ finish, even if nobody asked.
 - The Lighthouse mobile performance target (95) is not confirmed: it measured 75–82 under load; measure on a quiet
   machine, and if still short, look at the hero text's render delay (fonts and hydration). The Open Graph image and
   canonical URL wait for the domain move.
+- **The signed-out pages have one fixed light look** (P66): the landing page, sign-in pages, legal texts and share
+  links never follow the system's dark mode or the saved theme. The sign-in splash, onboarding, the setup wizard and
+  the empty dashboard still use the paper-and-ink poster language (P43); they are the next pass
+  ([marketing plan §7](../design/marketing/plan.md)).
 - The page's facts are copied by hand from the repo: the sample wall line (267.16 m² from 340.575 m²
   less 73.413 m², from the sample model, which the page doesn't name) and "30 authoring tools"
   (`apps/app/messages/en/landing.json`). Change them when the engine or the corpus changes.

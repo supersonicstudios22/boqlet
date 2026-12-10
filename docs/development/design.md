@@ -13,13 +13,17 @@ the screenshot script in [docs/design/rework/](../design/rework/plan.md).
 | Where | Look | Why |
 |---|---|---|
 | **The signed-in app** (every page under the shell: dashboard, projects, the BoQ workspace, Library, settings, account, help, the admin console, onboarding and the setup wizard) | **Technical** (P64): a calm, panel-based workspace in the spirit of CAD and BIM tools, neutral greys, Inter for the interface and JetBrains Mono for data, in a dark and a light theme | Quantity surveyors work in it all day: dense data, little noise, every number traceable |
-| **The public pages and moments of brand** (the landing page, sign-in and sign-up, invitations, the takeover question, the public share page, the splash, the logo and its animation) | **Paper and ink** (P43): warm paper, ink, all in mono, the poster shapes and the dimension line | The identity: a measuring instrument on drawing paper |
+| **The signed-out pages** (the landing page, sign-in, sign-up, password reset, invitations, the takeover question, the SSO return, the legal texts, the public share page) | **Marketing** (P66, [plan](../design/marketing/plan.md)): one fixed light look that never follows a theme; white and `#F6F6F7`, ink, Inter with mono labels, the running dimension in hairlines, one dark band on the landing page | The same product as the app, seen before sign-in, identical for everyone |
+| **Moments of brand inside the app** (the sign-in splash, onboarding, the setup wizard, the empty dashboard) | **Paper and ink** (P43): warm paper, ink, the poster shapes and the dimension line | The identity at moments of arrival; the next pass brings them to the new brand |
 
 The setup wizard and the empty dashboard sit in the Technical shell but keep their poster compositions and the
 dimension line (moments of arrival). The signed-in layouts mark the page with `data-ui="technical"`; the
 Technical tokens apply on `<html>` while that marker is on the page (so menus and dialogs portalled to `<body>`
-get them too), and fall back to the paper-and-ink values elsewhere. Shared components that look different
-beyond the tokens use the Tailwind variants `technical:` and `classic:`.
+get them too), and fall back to the paper-and-ink values elsewhere. The signed-out layouts mark the page
+`data-ui="marketing"` the same way: their fixed tokens outrank `.dark`, and `ThemeProvider` forces light on their
+routes (`lib/signed-out-routes.ts`) without changing the saved theme, which applies again after sign-in. Shared
+components that look different beyond the tokens use the Tailwind variants `technical:` (the app and the signed-out
+pages) and `classic:` (neither).
 
 ## Identity
 
@@ -182,7 +186,20 @@ has the measurements).
 stays for act and you are here, so **derived is blue and measured is plain text**; manual is muted. The Source
 cell always carries its word (`meas`, `deri`, `man`, `⚠ conf`), so colour is never the only signal.
 
-### Paper and ink (public pages and brand moments, P43)
+### Marketing (the signed-out pages, P66)
+
+Fixed, never themed: `:root:has([data-ui="marketing"])` in `globals.css`, `--mk-*` values mapped onto the shared
+names, so the app's own buttons, inputs and menus render right at marketing sizes (40 px controls, 14 px text).
+
+| Token | Value | Use |
+|---|---|---|
+| `--mk-bg` / `--mk-bg-subtle` | `#FFFFFF` / `#F6F6F7` | Page and card; the sign-in backdrop, the footer's title block |
+| `--mk-border` / `--mk-input` | `#E4E4E7` / `#8E8E96` | Cards, hairlines, rules / input boundaries (3:1) |
+| `--mk-text` / `--mk-muted` | `#18181B` / `#6A6A73` | Text and ink lines / secondary text and labels (4.96:1 on `#F6F6F7`) |
+| `--mk-accent` | `#6D4AFF` (`#5B3FD6` hover and links) | Actions and "you are here" only |
+| `.mk-dark` | the app's dark tokens (`#18181A`, `#1F1F22`, text `#D4D4D8`, muted `#95959C`, mark `#8F75FF`) | The landing page's sheet band only; `#8F75FF` is a mark, never behind text |
+
+### Paper and ink (brand moments inside the app, P43)
 
 | Name | Hex | Role |
 |---|---|---|
@@ -260,8 +277,8 @@ a red ghost; edited blue; code groups in the data order; models one full hue per
 | Data: codes (A.01.1), quantities, units, chips, the status bar | **JetBrains Mono** | 11.5 px in tables and the status bar (`.data`), 11 px in chips; tabular figures |
 | Panel headings | Inter, UPPERCASE, 0.06 em | 11 px, 500, muted (`.panel-heading`) |
 | Prose: explanations, help, wizard questions | Inter (mono on public pages) | 14 px, line height 1.6, at most about 72 characters per line (`.prose-text`) |
-| Public pages: everything | JetBrains Mono; labels UPPERCASE 0.08 em | 13 px |
-| Display: landing, sign-in, wizard and onboarding titles, empty-dashboard and share-page headers | **Inter Tight** | 800, 32–64 px, −0.02 em |
+| Signed-out pages (P66) | **Inter** for titles (600–700, −0.025 em) and text; **JetBrains Mono** for labels (12 px UPPERCASE 0.06 em), codes, numbers and the dimension line's measurements | 15–17 px text; titles 24 px (sign-in card) to 64 px (landing h1) |
+| Display: wizard and onboarding titles, the empty dashboard | **Inter Tight** | 800, 32–64 px, −0.02 em |
 
 - Sentence case for everything in the app except panel headings and chips (`.label-caps` is a quiet
   sentence-case label inside the app and the uppercase label on the public pages).
@@ -297,9 +314,9 @@ a grid (`components/poster.tsx`).
 | Place | What appears |
 |---|---|
 | Setup wizard and onboarding | A shape and colour per step; large display titles with a poster label ("NO. 02 — HOW YOU MEASURE"); the progress is a dimension line |
-| Sign-in, sign-up, password reset, invitations, the takeover question | The form on paper; beside it from `lg` an ink panel with the still logo, the tagline, a dimension line and the shapes; below `lg` four small shapes beside the wordmark (`AuthSplit`, P58) |
-| The public landing page (`/`, P58) | "The running dimension": one rail down the left of the page; each section is a station with a slashed tick and its number (the same as the section's label), and at the foot of the last section it turns, in one corner, into the purple line under the action. Header and footer share its left edge; the footer is a drawing's title block (ink-ruled cells on a grid that holds when it wraps). The hero poster, the step shapes, a sample sheet on a card in the theme's card colour (P60) |
-| Public share page (F18) | Header with the wordmark and a colour block, the project and BoQ name in display type; below it the calm sheet |
+| Sign-in, sign-up, password reset, invitations, the takeover question | **No poster** since P66: one card under the wordmark on `#F6F6F7` (`AuthCard`) |
+| The public landing page (`/`, P58, P66) | **No poster shapes** since P66. "The running dimension" stays, in hairlines: one 1 px rail down the left; each section is a station with a slashed tick and its mono number, **the section in view has the purple tick**, and at the foot of the last section the rail turns into the purple line under the action. The hero has an ink line drawing of a floor plate measured by two dimension lines; section 03 is a dark band with a static rebuild of the BoQ sheet and its inspector; the footer is a drawing's title block in hairlines |
+| Public share page (F18) | **No colour block** since P66: the wordmark, the firm and project, the BoQ name in display type; below it the calm sheet |
 | Dashboard and project cards | A small composition per project, derived from the project id (deterministic), so projects are recognisable at a glance |
 
 **Not** in the working screens: the BoQ sheet, line detail, viewer, Library editors, settings and the admin
@@ -319,7 +336,9 @@ A line with end ticks and a measurement above it, as on the posters:
 (`--link`) when it shows progress or the selected line's result ("you are here"); ink otherwise. Its ticks
 match what is under them, or it isn't drawn. Used for the setup wizard's progress, a run's progress (it
 draws as the stages complete), the result line of "How it is calculated", section dividers on the share
-page and the landing page's rail.
+page and the landing page's rail. On the landing page (P66) the rail, its ticks, the hero drawing's dimension lines
+and the steps' chain dimension are 1 px hairlines with mono measurements; purple only on the section in view's tick,
+the result line and the closing line under the action.
 
 ## Brand
 

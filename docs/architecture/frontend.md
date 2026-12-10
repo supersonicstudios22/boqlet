@@ -16,7 +16,7 @@ generated from `packages/api/openapi.yaml` (`@ifc-boq/api`).
 | URL state | Next's `useSearchParams` (no `nuqs`) | Tabs (`?tab=`), selected line (`?line=`) |
 | Client state | React state and context (no Zustand) | |
 | i18n | **next-intl** (ICU) | `messages/{en,sr}/*.json`, pseudo-locale `en-XA` ([below](#i18n)) |
-| Styling | **shadcn/ui** from preset `b38miVKzY` (Tailwind CSS 4 + Base UI primitives, components kept in the repo), tokens from [design](../development/design.md); fonts JetBrains Mono (UI) and Inter Tight (display), self-hosted via `@fontsource-variable/*` | **Decided (P23, P43)** |
+| Styling | **shadcn/ui** from preset `b38miVKzY` (Tailwind CSS 4 + Base UI primitives, components kept in the repo), tokens from [design](../development/design.md); fonts Inter (interface and the signed-out pages), JetBrains Mono (data, labels) and Inter Tight (display in onboarding and the wizard), self-hosted via `@fontsource-variable/*` | **Decided (P23, P43, P64, P66)** |
 | 3D | three.js over the engine's `geometry.glb` (`src/features/viewer`) | Lazy-loaded chunk |
 | Decimals | no decimal library: the API sends money as decimal strings, the pricing module formats them (`src/modules/pricing/money.ts`) | |
 | Tests | Vitest + Testing Library (unit); Playwright browser tests against Java (`e2e-java`, `npm run e2e:java -w @ifc-boq/app`) | [testing](../testing/README.md) |
@@ -105,7 +105,7 @@ apps/app/
     api/v1/[...path]/route.ts          # dev proxy to the Java API
     csp-report/route.ts                # CSP violation reports, logged only
     (public)/layout.tsx
-    (public)/(auth)/layout.tsx         # the split sign-in layout: form beside the poster (AuthSplit)
+    (public)/(auth)/layout.tsx         # the sign-in layout: one card under the wordmark (AuthCard, P66)
     (public)/(auth)/{sign-in,sign-up}/[[...rest]]/page.tsx
     (public)/(auth)/{reset-password,session-conflict,sso/callback}/page.tsx
     (public)/(auth)/invite/[token]/page.tsx
