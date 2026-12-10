@@ -39,16 +39,17 @@ export function UserMenu({ rail = false }: { rail?: boolean }) {
     .slice(0, 2)
     .toUpperCase();
   const avatar = (
-    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-muted font-mono text-[10px] font-semibold text-foreground-strong" aria-hidden>
+    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted font-mono text-[9px] font-semibold text-foreground-strong ring-1 ring-border" aria-hidden>
       {initials}
     </span>
   );
   return (
     <DropdownMenu>
       {rail ? (
-        // P64: the account in the side rail, pinned to the bottom.
+        // P64: the account in the side rail, pinned to the bottom. P68: a 20 px avatar centred on the 16 px icons' axis
+        // (7 + 10 = 9 + 8) and its name where the other labels start (7 + 20 + 10 = 9 + 16 + 12).
         <Tooltip content={open ? null : name} side="right" off={open}>
-          <DropdownMenuTrigger render={<RailButton className="-ml-[4px] px-[5px]" data-testid="user-menu" />}>
+          <DropdownMenuTrigger render={<RailButton className="gap-2.5 px-[7px]" data-testid="user-menu" />}>
             {avatar}
             <RailLabel data-testid="user-name">{name}</RailLabel>
             <span className="sr-only">{t("menu")}</span>
