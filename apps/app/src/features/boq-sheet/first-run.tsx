@@ -5,6 +5,7 @@ import { useGenerating, type Boq, type Run } from "@/api/hooks/boqs";
 import { headerState } from "@/features/boqs/run-state";
 import { DimensionRule } from "@/components/dimension-rule";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingMark } from "@/components/shell/logo";
 
 /** How many placeholder rows the skeleton shows: about a screen's worth. */
 const ROWS = 12;
@@ -26,7 +27,8 @@ export function SheetPlaceholder({ generating }: { generating: boolean }) {
   }
   return (
     <div className="flex flex-col gap-3" data-testid="sheet-skeleton" aria-busy="true">
-      <p role="status" className="text-muted-foreground">
+      <p role="status" className="flex items-center gap-2 text-muted-foreground">
+        <LoadingMark decorative />
         {t("generatingFirst")}
       </p>
       <div className="flex flex-col border-y border-border" aria-hidden>

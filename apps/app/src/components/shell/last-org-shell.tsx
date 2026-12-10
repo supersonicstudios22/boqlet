@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore, type ReactNode } from "react";
 import { useMe } from "@/api/hooks/me";
+import { PageLoading } from "@/components/page-loading";
 import { lastOrg, OrgProvider } from "@/features/orgs/org-context";
 import { ShellFrame } from "./shell-frame";
 
@@ -18,7 +19,7 @@ export function LastOrgShell({ children }: { children: ReactNode }) {
   const remembered = useSyncExternalStore(noSubscription, lastOrg, () => null);
   const memberships = me.data?.memberships ?? [];
   const slug = memberships.find((m) => m.org.slug === remembered)?.org.slug ?? memberships[0]?.org.slug;
-  if (me.isPending) return <div className="min-h-dvh" aria-busy="true" />;
+  if (me.isPending) return <PageLoading />;
   if (!slug) {
     return (
       <main id="main" className="mx-auto max-w-3xl px-6 py-8">

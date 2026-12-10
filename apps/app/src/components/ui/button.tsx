@@ -1,9 +1,9 @@
 import { useId, type ReactNode } from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
-import { LoaderCircle } from "lucide-react"
 import { ButtonHint } from "@/components/ui/button-hint"
 import { cn } from "@/lib/utils"
+import { LoadingMark } from "@/components/shell/logo"
 
 const buttonVariants = cva(
   // The disabled look: a dashed outline in muted text on the public pages (`classic:`, D318); 50 % opacity in the
@@ -74,7 +74,7 @@ type ButtonProps = ButtonPrimitive.Props &
     reasonAs?: "beside" | "hint"
     /** Classes for the wrapper that holds the button and a reason beside it (its place in the layout: `ml-auto`). */
     reasonClassName?: string
-    /** The button's own request runs: a spinner before the label, `aria-busy`, and the button off (P64 states). */
+    /** The button's own request runs: the logo's loading mark before the label, `aria-busy`, and the button off (P64 states). */
     loading?: boolean
   }
 
@@ -96,7 +96,7 @@ function Button({
         "aria-busy": true,
         children: (
           <>
-            <LoaderCircle aria-hidden className="animate-spin" />
+            <LoadingMark decorative mono />
             {rest.children as ReactNode}
           </>
         ),

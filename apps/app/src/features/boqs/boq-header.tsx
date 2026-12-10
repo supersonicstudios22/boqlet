@@ -35,6 +35,7 @@ import { useRefocusWhenLost } from "@/lib/focus";
 import { useRouter } from "next/navigation";
 import { useRegisterCommands } from "@/features/command-palette/commands";
 import dynamic from "next/dynamic";
+import { LoadingMark } from "@/components/shell/logo";
 
 // The header's dialogs load when one opens: the BoQ workspace's first load carries none of them (review E-33).
 const SaveVersionDialog = dynamic(() => import("@/features/versions/version-dialogs").then((m) => m.SaveVersionDialog), { ssr: false });
@@ -354,6 +355,7 @@ export function BoqHeader({
           {!viewed && state.kind === "none" && !starting && <span>{t("run.notGenerated")}</span>}
           {working && (
             <span className="flex min-w-0 items-center gap-2" data-testid="run-progress">
+              <LoadingMark decorative />
               <span className="truncate">{stageLabel}</span>
               <span role="progressbar" aria-label={stageLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="h-1 w-24 shrink-0 overflow-hidden rounded-[var(--radius)] bg-divider">
                 <span className="block h-full bg-[var(--selection-bar)] transition-[width]" style={{ width: `${pct}%` }} />

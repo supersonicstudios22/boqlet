@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
+import { PageLoading } from "@/components/page-loading";
 import { authAdapter, useSession } from "@/auth";
 import { openAppSession } from "./app-session";
 import { isLeaving } from "./leaving";
@@ -76,6 +77,6 @@ export function AuthGate({ children }: { children: ReactNode }) {
         <InlineError error={new ApiError(503, "api_unavailable", "")} onRetry={() => authAdapter.retrySession?.()} />
       </div>
     );
-  if (status !== "authenticated" || !bound) return <div className="min-h-dvh" aria-busy="true" />;
+  if (status !== "authenticated" || !bound) return <PageLoading />;
   return children;
 }
