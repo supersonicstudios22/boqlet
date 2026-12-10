@@ -1,0 +1,12 @@
+/* ---- Fold: wordmark -> mark, 1.2 s. Add .reverse for mark -> wordmark (landing intro, rail expanding). ---- */
+.play .ca{animation:ca 1.2s cubic-bezier(.6,0,.2,1) both}@keyframes ca{0%,25%{transform:translateX(0)}100%{transform:translateX(900px)}}
+.play .cb{animation:cb 1.2s cubic-bezier(.6,0,.2,1) both}@keyframes cb{0%,25%{transform:translateX(0)}100%{transform:translateX(600px)}}
+.play .cq{animation:cq 1.2s cubic-bezier(.6,0,.2,1) both}@keyframes cq{0%,25%{transform:translateX(0)}100%{transform:translateX(-600px)}}
+.play .cl{animation:cl 1.2s ease-in-out both}@keyframes cl{0%{opacity:1;transform:translateX(0)}40%,100%{opacity:0;transform:translateX(160px)}}
+.reverse .ca,.reverse .cb,.reverse .cq,.reverse .cl{animation-direction:reverse}
+
+/* ---- Loading: half-turn 0.84 s + 0.56 s rest, loops. Identical after 180 deg, so the loop never jumps. ---- */
+.sp{transform-box:fill-box;transform-origin:center;animation:sp 1.4s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes sp{0%{transform:rotate(0)}60%,100%{transform:rotate(180deg)}}
+
+@media (prefers-reduced-motion: reduce){.ca,.cb,.cq,.cl,.sp{animation:none!important}}
