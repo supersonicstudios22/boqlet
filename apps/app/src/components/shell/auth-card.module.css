@@ -2,6 +2,13 @@
  * The sign-in card (auth-card.tsx, P66): white on the grey page, a 1 px border, 3 px corners, no shadow. The forms
  * inside are the app's own; the card only sizes their title. Tokens only.
  */
+.page {
+  /* The drafting grid and the glow behind the card (P68): they fade out before the page's edges. */
+  --grid-color: var(--mk-border);
+  --grid-glow: var(--mk-accent-tint);
+  overflow: hidden;
+}
+
 .card {
   display: flex;
   flex-direction: column;

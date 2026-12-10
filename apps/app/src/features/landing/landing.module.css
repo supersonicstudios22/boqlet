@@ -2,8 +2,8 @@
  * The landing page (P58, restyled P66): "the running dimension". One hairline runs down the left of the page;
  * every section is a station on it (its slashed tick and number), and at the foot of the last one it turns, in one
  * corner, into the purple line under the action. The section in view has the purple tick (`[data-active]`, set by
- * landing-motion.tsx). One fixed light look (the `marketing` tokens in globals.css) with one dark band, section 03,
- * scoped `.mk-dark`. Tokens only; no `dark:` and no `.dark`: the page never follows a theme.
+ * landing-motion.tsx). One fixed light look (the `marketing` tokens in globals.css) with one grey band, section 03,
+ * that shows the BoQ sheet. Tokens only; no `dark:` and no `.dark`: the page never follows a theme.
  *
  * Motion. Everything is drawn by default: a server render, a visit without JavaScript or one with
  * `prefers-reduced-motion` shows the finished page. `landing-motion.tsx` adds `.motion` to the page once
@@ -198,6 +198,10 @@
    leave room for the dimension lines' measurements. */
 .heroDrawing {
   position: relative;
+  /* The drafting grid and a soft purple glow behind the plate (P68), bled past the drawing so they fade out. */
+  --grid-bleed: -22% -30%;
+  --grid-color: var(--mk-border);
+  --grid-glow: var(--mk-accent-tint);
   width: 100%;
   max-width: 420px;
   justify-self: end;
@@ -351,13 +355,13 @@
   right: 0;
 }
 
-/* --- Section 03: the dark band ----------------------------------------------------------------- */
+/* --- Section 03: the sheet band (grey, P68) ----------------------------------------------------------------- */
 
 /* Full bleed: the section's own background, spread sideways by a shadow and clipped to its height, so it covers
-   the page's rail; the band draws its own rail in its own line colour. */
+   the page's rail; the band draws the rail again on top. */
 .band {
-  background: var(--background);
-  box-shadow: 0 0 0 100vmax var(--background);
+  background: var(--mk-bg-subtle);
+  box-shadow: 0 0 0 100vmax var(--mk-bg-subtle);
   clip-path: inset(0 -100vmax);
 }
 
@@ -458,7 +462,7 @@
   }
 }
 
-/* The selected line's result: large, mono, white, over the purple line. */
+/* The selected line's result: large, mono, ink, over the purple line. */
 .result {
   font-size: 30px;
   line-height: 1.1;

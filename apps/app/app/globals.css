@@ -264,44 +264,6 @@
   color-scheme: light;
 }
 
-/*
- * The landing page's showcase band (P66): the app's dark tokens, scoped to the band. #8F75FF is a mark only (the
- * selected row's bar, the result line, the active tick), never behind text: white on it is 3.4:1 (plan Q2).
- */
-:root:has([data-ui="marketing"]) .mk-dark {
-  --mk-bg: #18181a;
-  --mk-bg-subtle: #1f1f22;
-  --mk-border: #2e2e32;
-  --mk-text: #ffffff;
-  --mk-muted: #95959c;
-  --mk-accent: #8f75ff;
-  --mk-accent-tint: #2f2a45;
-  --mk-line: #3a3a3e;
-
-  --background: #18181a;
-  --foreground: #d4d4d8;
-  --foreground-strong: #ffffff;
-  --card: #1f1f22;
-  --card-foreground: #d4d4d8;
-  --panel: #1f1f22;
-  --tabbar: #1f1f22;
-  --muted: #26262a;
-  --muted-foreground: #95959c;
-  --border: #2e2e32;
-  --divider: #26262a;
-  --link: #c7b8ff;
-  --selection: #2f2a45;
-  --selection-bar: #8f75ff;
-  --status-derived: #7fb4ff;
-  --warning: #f0a85a;
-  --brand: #8f75ff;
-  --ring: #8f75ff;
-
-  color-scheme: dark;
-  background-color: var(--background);
-  color: var(--foreground);
-}
-
 /* On the signed-out pages labels are mono. */
 :root:has([data-ui="marketing"]) .label-caps {
   font-family: var(--font-mono);
@@ -512,6 +474,32 @@
       linear-gradient(var(--grid-line) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
     background-size: 24px 24px;
+  }
+  /* A drafting grid that fades out to the box's edges, with an optional soft glow under it (P68): the landing
+     hero, the sign-in pages and the project cards. Set --grid-color, --grid-glow and --grid-bleed on the box. */
+  .drafting-grid {
+    position: relative;
+    isolation: isolate;
+  }
+  .drafting-grid::before,
+  .drafting-grid::after {
+    content: "";
+    position: absolute;
+    inset: var(--grid-bleed, 0);
+    pointer-events: none;
+  }
+  .drafting-grid::before {
+    z-index: -1;
+    background-image:
+      linear-gradient(var(--grid-color, var(--grid-line)) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color, var(--grid-line)) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: center;
+    mask-image: radial-gradient(closest-side, black 35%, transparent);
+  }
+  .drafting-grid::after {
+    z-index: -2;
+    background: radial-gradient(closest-side, var(--grid-glow, transparent), transparent);
   }
   /* Display: titles of arrival (sign-in, the wizard, onboarding, the share page, the landing page): Inter 700. */
   .display {

@@ -18,7 +18,6 @@ function block(selector: string): Record<string, string> {
 const root = block(":root");
 const dark = { ...root, ...block(".dark") };
 const marketing = { ...root, ...block(':root:has([data-ui="marketing"])') };
-const band = { ...marketing, ...block(':root:has([data-ui="marketing"]) .mk-dark') };
 
 function resolve(vars: Record<string, string>, name: string): string {
   let value = vars[name];
@@ -131,12 +130,11 @@ describe("P66: the signed-out pages' fixed look", () => {
     expect(contrast(resolve(marketing, token), resolve(marketing, "mk-bg"))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(resolve(marketing, token), resolve(marketing, "mk-bg-subtle"))).toBeGreaterThanOrEqual(4.5);
   });
-  it("the dark band's text is readable on its page and panel; its purple is a mark (3:1)", () => {
-    for (const ground of ["background", "panel"]) {
-      for (const token of ["foreground", "foreground-strong", "muted-foreground", "link", "status-derived", "warning"])
-        expect(contrast(resolve(band, token), resolve(band, ground)), `${token} on ${ground}`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(resolve(band, "selection-bar"), resolve(band, ground))).toBeGreaterThanOrEqual(3);
+  it("the sheet band's text is readable on the sheet and its selected row; its purple is a mark (3:1, P68)", () => {
+    for (const ground of ["mk-bg", "mk-bg-subtle", "selection"]) {
+      for (const token of ["foreground", "muted-foreground", "status-derived", "warning"])
+        expect(contrast(resolve(marketing, token), resolve(marketing, ground)), `${token} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(resolve(marketing, "selection-bar"), resolve(marketing, ground))).toBeGreaterThanOrEqual(3);
     }
-    expect(contrast(resolve(band, "muted-foreground"), resolve(band, "selection"))).toBeGreaterThanOrEqual(4.5);
   });
 });

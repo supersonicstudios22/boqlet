@@ -19,8 +19,8 @@ const delay = (seconds: number) => ({ "--delay": `${seconds}s` }) as CSSProperti
 /**
  * The public landing page at `/` (P58): what boqlet is, then how it works, for people who have never seen
  * the app. The running dimension (P59) in the new brand (P66, docs/design/marketing/plan.md): one fixed light
- * look, Inter with mono labels, ink hairlines, purple only for actions and the section you are in, and one dark
- * band that shows the BoQ sheet as the app draws it. Server-rendered; `LandingMotion` and `AccessAction` are the
+ * look, Inter with mono labels, ink hairlines, purple only for actions and the section you are in, and one grey
+ * band that shows the BoQ sheet as the app draws it (P68; dark until then). Server-rendered; `LandingMotion` and `AccessAction` are the
  * only client code.
  */
 export function LandingPage() {
@@ -131,7 +131,7 @@ const BAYS = ["M120 40 V200", "M200 40 V200", "M280 40 V200", "M40 120 H360", "M
  */
 function HeroDrawing({ area, elements }: { area: string; elements: string }) {
   return (
-    <div className={styles.heroDrawing} aria-hidden>
+    <div className={cn(styles.heroDrawing, "drafting-grid")} aria-hidden>
       <svg viewBox="0 0 400 400" className={styles.plate}>
         <path d={PLATE} className={cn(styles.plateFill, styles.heroFade)} />
         {BAYS.map((d) => (
@@ -237,7 +237,7 @@ function Source({ kind }: { kind: "derived" | "toConfirm" }) {
 }
 
 /**
- * Section 03, the dark band (P66): the product as people use it, in the app's dark theme (`.mk-dark`). A faithful
+ * Section 03, the sheet band (P66, light since P68): the product as people use it, on a grey band. A faithful
  * static rebuild of the BoQ sheet, not a screenshot (plan §6): the table with its Source words and the selected
  * line, and beside it the inspector with how that line was calculated.
  */
@@ -245,7 +245,7 @@ function HowItIsCalculated() {
   const t = useTranslations("landing.calc");
   const tr = useTranslations("landing.rail");
   return (
-    <section className={cn("mk-dark", styles.section, styles.band, "flex flex-col gap-10")} data-draw data-station>
+    <section className={cn(styles.section, styles.band, "flex flex-col gap-10")} data-draw data-station>
       <div className={styles.bandRail} aria-hidden />
       <RailMarks label={tr("s3")} />
       <div className="flex max-w-[760px] flex-col gap-4">
