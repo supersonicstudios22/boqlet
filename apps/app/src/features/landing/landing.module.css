@@ -229,8 +229,9 @@
   vector-effect: non-scaling-stroke;
 }
 
+/* The bays in the stronger border colour: #E4E4E7 on the plate's #F6F6F7 all but vanished on a phone. */
 .bay {
-  stroke: var(--border);
+  stroke: var(--border-strong);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }

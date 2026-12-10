@@ -12,6 +12,7 @@ import { publicExport, usePublicLine, usePublicLines, usePublicShare } from "@/a
 import type { RunLine } from "@/api/hooks/sheet";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Wordmark } from "@/components/shell/logo";
+import { PublicHeader } from "@/components/shell/public-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LineDetailBody } from "@/features/boq-sheet/line-detail";
@@ -148,10 +149,13 @@ export function PublicSharePage({ token }: { token: string }) {
   }
   if (share.isError) {
     return (
-      <main className="mx-auto flex min-h-[60vh] max-w-xl flex-col justify-center gap-3 p-8" data-testid="share-gone">
-        <h1 className="text-title">{t("gone")}</h1>
-        <p className="text-muted-foreground">{t("goneHint")}</p>
-      </main>
+      <>
+        <PublicHeader />
+        <main className="mx-auto flex min-h-[60vh] w-full max-w-3xl flex-col justify-center gap-3 px-6 py-8" data-testid="share-gone">
+          <h1 className="display text-[28px] leading-[1.1]">{t("gone")}</h1>
+          <p className="max-w-[60ch] text-muted-foreground">{t("goneHint")}</p>
+        </main>
+      </>
     );
   }
   if (!share.data) return <LoadingLines className="mx-auto max-w-[1400px] p-6" />;
