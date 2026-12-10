@@ -11,8 +11,9 @@
 @custom-variant dark (&:is(.dark *));
 /* Inside the signed-in app (the Technical direction, P64) or outside it (the public pages' paper and ink), for
    the few shared components whose look differs beyond the tokens (the disabled look, the tab). */
-@custom-variant technical (&:where(:root:has([data-ui="technical"]) *));
-@custom-variant classic (&:where(:root:not(:has([data-ui="technical"])) *));
+/* The signed-out pages (`data-ui="marketing"`, P66) use the Technical components' looks too. */
+@custom-variant technical (&:where(:root:has([data-ui="technical"], [data-ui="marketing"]) *));
+@custom-variant classic (&:where(:root:not(:has([data-ui="technical"], [data-ui="marketing"])) *));
 
 :root {
   /* Palette (the posters). Text use is limited by contrast: see the guidelines' table. */
@@ -304,6 +305,143 @@
   color-scheme: dark;
 }
 
+
+/*
+ * The signed-out pages (P66, docs/design/marketing/plan.md): the landing page, sign-in pages, legal texts and share
+ * links mark themselves `data-ui="marketing"` and get one fixed, light look. `:root:has(...)` outranks `.dark`, so
+ * neither the system's dark mode nor the saved theme reaches them (ThemeProvider also forces light there). The
+ * `--mk-*` values are the palette; the shared names below point at them, so the app's own Button, Input and menus
+ * render right. Muted is #6A6A73, not #71717A: 4.96:1 on #F6F6F7 (plan Q1). Inputs keep a 3:1 border (Q3).
+ */
+:root:has([data-ui="marketing"]) {
+  --mk-bg: #ffffff;
+  --mk-bg-subtle: #f6f6f7;
+  --mk-border: #e4e4e7;
+  --mk-input: #8e8e96;
+  --mk-text: #18181b;
+  --mk-muted: #6a6a73;
+  --mk-accent: #6d4aff;
+  --mk-accent-hover: #5b3fd6;
+  --mk-accent-tint: #efeaff;
+  --mk-error: #c62423;
+  /* The rail and other ink lines. */
+  --mk-line: var(--mk-text);
+
+  --background: var(--mk-bg);
+  --foreground: var(--mk-text);
+  --card: var(--mk-bg);
+  --card-foreground: var(--mk-text);
+  --popover: var(--mk-bg);
+  --popover-foreground: var(--mk-text);
+  --primary: var(--mk-text);
+  --primary-foreground: var(--mk-bg);
+  --secondary: var(--mk-bg-subtle);
+  --secondary-foreground: var(--mk-text);
+  --muted: var(--mk-bg-subtle);
+  --muted-foreground: var(--mk-muted);
+  --accent: var(--mk-bg-subtle);
+  --accent-foreground: var(--mk-text);
+  --destructive: var(--mk-error);
+  --destructive-foreground: var(--mk-bg);
+  --border: var(--mk-border);
+  --input: var(--mk-input);
+  --ring: var(--mk-accent);
+
+  --brand: var(--mk-accent);
+  --action: var(--mk-accent);
+  --action-hover: var(--mk-accent-hover);
+  --action-foreground: var(--mk-bg);
+  --hover: var(--mk-bg-subtle);
+  --link: var(--mk-accent-hover);
+  --selection: var(--mk-accent-tint);
+  --selection-bar: var(--mk-accent);
+  --status-derived: #2461e6;
+  --status-change: #2461e6;
+  --status-manual: var(--mk-muted);
+  --status-attention: #ad5009;
+  --status-error: var(--mk-error);
+  --highlight: var(--mk-accent);
+  --on-fill: var(--mk-bg);
+
+  --panel: var(--mk-bg);
+  --tabbar: var(--mk-bg-subtle);
+  --control: var(--mk-bg);
+  --viewport: #fafafa;
+  --grid-line: #ececef;
+  --border-strong: #d4d4d8;
+  --divider: var(--mk-border);
+  --foreground-strong: var(--mk-text);
+  --faint: #86868e;
+  --warning: #ad5009;
+  --source-measured: var(--mk-text);
+  --sidebar: var(--mk-bg);
+
+  --radius: 3px;
+  --row-height: 30px;
+  --row-height-compact: 26px;
+  --row-height-comfortable: 34px;
+  /* Marketing sizes: 40 px buttons and inputs, 14 px text. */
+  --control-height: 40px;
+  --ui-font: "Inter Variable", "Inter", system-ui, sans-serif;
+  --ui-text: 14px;
+  --ui-leading: 20px;
+  --ui-title: 16px;
+  /* Eyebrow labels: mono, uppercase (`.label-caps` below). */
+  --label-size: 12px;
+  --label-transform: uppercase;
+  --label-tracking: 0.06em;
+
+  color-scheme: light;
+}
+
+/*
+ * The landing page's showcase band (P66): the app's dark tokens, scoped to the band. #8F75FF is a mark only (the
+ * selected row's bar, the result line, the active tick), never behind text: white on it is 3.4:1 (plan Q2).
+ */
+:root:has([data-ui="marketing"]) .mk-dark {
+  --mk-bg: #18181a;
+  --mk-bg-subtle: #1f1f22;
+  --mk-border: #2e2e32;
+  --mk-text: #ffffff;
+  --mk-muted: #95959c;
+  --mk-accent: #8f75ff;
+  --mk-accent-tint: #2f2a45;
+  --mk-line: #3a3a3e;
+
+  --background: #18181a;
+  --foreground: #d4d4d8;
+  --foreground-strong: #ffffff;
+  --card: #1f1f22;
+  --card-foreground: #d4d4d8;
+  --panel: #1f1f22;
+  --tabbar: #1f1f22;
+  --muted: #26262a;
+  --muted-foreground: #95959c;
+  --border: #2e2e32;
+  --divider: #26262a;
+  --link: #c7b8ff;
+  --selection: #2f2a45;
+  --selection-bar: #8f75ff;
+  --status-derived: #7fb4ff;
+  --warning: #f0a85a;
+  --brand: #8f75ff;
+  --ring: #8f75ff;
+
+  color-scheme: dark;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* On the signed-out pages titles are Inter, not Inter Tight (plan Q6), and labels are mono. */
+:root:has([data-ui="marketing"]) .display {
+  font-family: var(--ui-font);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+:root:has([data-ui="marketing"]) .label-caps {
+  font-family: var(--font-mono);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -352,6 +490,8 @@
   --color-error: var(--status-error);
   --color-highlight: var(--highlight);
   --color-on-fill: var(--on-fill);
+  --color-mk-subtle: var(--mk-bg-subtle);
+  --color-mk-line: var(--mk-line);
   --color-panel: var(--panel);
   --color-tabbar: var(--tabbar);
   --color-control: var(--control);

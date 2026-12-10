@@ -6,6 +6,8 @@ import { AppProviders } from "@/components/providers";
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <AppProviders>
+      {/* The signed-out pages' fixed look (globals.css "marketing", P66) applies while this marker is on the page. */}
+      <div data-ui="marketing" hidden />
       <NotFoundGate framed>{children}</NotFoundGate>
     </AppProviders>
   );

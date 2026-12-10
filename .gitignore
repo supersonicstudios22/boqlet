@@ -24,3 +24,7 @@ presets/user/
 
 # A second production build of the app (NEXT_DIST_DIR=.next-qa)
 apps/app/.next-qa/
+
+# Marketing restyle screenshots (P66): recreated by docs/design/marketing/capture.mjs, not kept (plan Q7).
+docs/design/marketing/before/
+docs/design/marketing/after/
