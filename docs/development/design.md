@@ -13,7 +13,7 @@ the screenshot script in [docs/design/rework/](../design/rework/plan.md).
 | Where | Look | Why |
 |---|---|---|
 | **The signed-in app** (every page under the shell: dashboard, projects, the BoQ workspace, Library, settings, account, help, the admin console, onboarding and the setup wizard) | **Technical** (P64): a calm, panel-based workspace in the spirit of CAD and BIM tools, neutral greys, Inter for the interface and JetBrains Mono for data, in a dark and a light theme | Quantity surveyors work in it all day: dense data, little noise, every number traceable |
-| **The signed-out pages** (the landing page, sign-in, sign-up, password reset, invitations, the takeover question, the SSO return, the legal texts, the public share page) | **Marketing** (P66, [plan](../design/marketing/plan.md)): one fixed light look that never follows a theme; white and `#F6F6F7`, ink, Inter with mono labels, the running dimension in hairlines, one dark band on the landing page | The same product as the app, seen before sign-in, identical for everyone |
+| **The signed-out pages** (the landing page, sign-in, sign-up, password reset, invitations, the takeover question, the SSO return, the legal texts, the public share page) | **Marketing** (P66, [plan](../design/marketing/plan.md)): one fixed light look that never follows a theme; white and `#F6F6F7`, ink, Inter with mono labels, the running dimension in hairlines, one grey sheet band on the landing page, a fading drafting grid behind the hero drawing and the sign-in card (P68) | The same product as the app, seen before sign-in, identical for everyone |
 
 The app's tokens are the defaults in `globals.css` (`:root` light, `.dark` dark), so every page without a marker,
 the splash, onboarding, the setup wizard, `/app`, the 404 and the error pages included, looks like the app and
@@ -136,8 +136,9 @@ logo's loading mark, `aria-busy`).
   panel and its model and inspector panel, "How it is calculated", the confirm dialog, the limit dialog, error
   and not-found views, presence avatars, the term and code pickers, the file drop, readable formulas, diff
   cells, inline edit with its marker and restore, the shared sheet and 3D filter, the setup wizard's step
-  frame, the session takeover screen, the command palette, the poster (`components/poster.tsx`) and the
-  dimension rule (`components/dimension-rule.tsx`).
+  frame, the session takeover screen, the command palette, the project card's plan drawing
+  (`features/projects/plan-thumb.tsx`), the drafting grid (`.drafting-grid`) and the dimension rule
+  (`components/dimension-rule.tsx`).
 - **Status tags:** one `StatusTag` with one look per meaning: blocking (warning fill), working (outline),
   confirmed (filled), attention (warning outline), error (error outline), quiet (muted outline).
 - Placeholders read as examples ("For example: Tender BoQ"), never as a filled value.
@@ -194,7 +195,12 @@ names, so the app's own buttons, inputs and menus render right at marketing size
 | `--mk-border` / `--mk-input` | `#E4E4E7` / `#8E8E96` | Cards, hairlines, rules / input boundaries (3:1) |
 | `--mk-text` / `--mk-muted` | `#18181B` / `#6A6A73` | Text and ink lines / secondary text and labels (4.96:1 on `#F6F6F7`) |
 | `--mk-accent` | `#6D4AFF` (`#5B3FD6` hover and links) | Actions and "you are here" only |
-| `.mk-dark` | the app's dark tokens (`#18181A`, `#1F1F22`, text `#D4D4D8`, muted `#95959C`, mark `#8F75FF`) | The landing page's sheet band only; `#8F75FF` is a mark, never behind text |
+| `--mk-accent-tint` | `#EFEAFF` | The selected row; the soft glow under the drafting grid (P68), never behind body text |
+
+The landing page's sheet band is `#F6F6F7` with the sheet in white (P68; it was a dark band, `.mk-dark`, which
+stood out from the page). `.drafting-grid` draws the 24 px grid in `--grid-color` fading out to its box's edges,
+with an optional `--grid-glow` under it: behind the hero drawing, behind the sign-in card and in the project
+cards.
 
 ### Data colours of the old palette
 
@@ -293,18 +299,19 @@ a red ghost; edited blue; code groups in the data order; models one full hue per
 | 768–1023 px | The model panel is a toggled overlay on the right; the table full width |
 | < 768 px | The rail is a drawer; toolbars fold into a menu; tables scroll sideways in their own box |
 
-## The poster language
+## The poster language (retired)
 
-Squares, circles, quarter circles and triangles in solid poster colours and ink, from tokens, composed on
-a grid (`components/poster.tsx`).
+The poster shapes (squares, circles, quarter circles and triangles in the poster colours) are gone: P66 and P67
+took them off the pages, and P68 replaced the last ones, on the project cards, with plan drawings. What each place
+shows now:
 
 | Place | What appears |
 |---|---|
 | Setup wizard and onboarding | **No shapes** since P67: a mono step label ("NO. 02 — HOW YOU MEASURE"), the title in display type, the progress as a dimension line; onboarding is one centred column |
 | Sign-in, sign-up, password reset, invitations, the takeover question | **No poster** since P66: one card under the wordmark on `#F6F6F7` (`AuthCard`) |
-| The public landing page (`/`, P58, P66) | **No poster shapes** since P66. "The running dimension" stays, in hairlines: one 1 px rail down the left; each section is a station with a slashed tick and its mono number, **the section in view has the purple tick**, and at the foot of the last section the rail turns into the purple line under the action. The hero has an ink line drawing of a floor plate measured by two dimension lines; section 03 is a dark band with a static rebuild of the BoQ sheet and its inspector; the footer is a drawing's title block in hairlines |
+| The public landing page (`/`, P58, P66) | **No poster shapes** since P66. "The running dimension" stays, in hairlines: one 1 px rail down the left; each section is a station with a slashed tick and its mono number, **the section in view has the purple tick**, and at the foot of the last section the rail turns into the purple line under the action. The hero has an ink line drawing of a floor plate measured by two dimension lines; section 03 is a grey band with a static rebuild of the BoQ sheet and its inspector; the footer is a drawing's title block in hairlines |
 | Public share page (F18) | **No colour block** since P66: the wordmark, the firm and project, the BoQ name in display type; below it the calm sheet |
-| Dashboard and project cards | The empty dashboard has **no poster** since P67 (a title, one line, the first actions). Each project card keeps a small composition derived from the project id, in the data colours, so projects are recognisable at a glance: the poster language's one remaining place |
+| Dashboard and project cards | The empty dashboard has **no poster** since P67 (a title, one line, the first actions). Each project card has a **plan drawing** (P68): a small floor plate in hairlines, with its bays and an overall dimension, on a fading drafting grid; the shape, its hand and the bay spacing come from the project id, so a project keeps its drawing |
 
 **Not** in the working screens: the BoQ sheet, line detail, viewer, Library editors, settings and the admin
 console stay plain. Their empty states use a short line of text and, where useful, a dimension line, but no
@@ -568,5 +575,3 @@ reference for that review.
 
 ## Still to supply (owner)
 
-- Optionally, the poster artwork as SVG for sign-in and onboarding; until then the frontend composes the
-  shapes in code from the palette.
