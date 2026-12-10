@@ -10,7 +10,6 @@ import { keys } from "@/api/keys";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { DimensionRule } from "@/components/dimension-rule";
 import { describedBy, Field } from "@/components/field";
-import { Poster } from "@/components/poster";
 import { Wordmark } from "@/components/shell/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,18 +80,17 @@ export default function OnboardingPage() {
 
   if (created) {
     return (
-      <main className="mx-auto grid min-h-dvh max-w-5xl grid-cols-1 items-center gap-12 px-8 py-12 md:grid-cols-[1fr_320px]">
+      <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-12 px-8 py-12">
         <div className="flex flex-col gap-6">
           <Wordmark />
           <InviteStep orgId={created.id} seatsLeft={created.seatsLeft} onDone={() => toWizard(created.slug)} />
         </div>
-        <Poster variant={1} className="hidden w-full md:grid" />
       </main>
     );
   }
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-5xl grid-cols-1 items-center gap-12 px-8 py-12 md:grid-cols-[1fr_320px]">
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-8 py-12">
       <form
         className="flex max-w-xl flex-col gap-6"
         noValidate
@@ -188,7 +186,6 @@ export default function OnboardingPage() {
           </div>
         </div>
       </form>
-      <Poster variant={0} className="hidden w-full md:grid" />
     </main>
   );
 }

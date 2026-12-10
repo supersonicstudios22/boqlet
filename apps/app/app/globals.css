@@ -1,72 +1,19 @@
 /*
- * boqlet design tokens (docs/development/design.md, P43).
- * shadcn/ui preset b38miVKzY (style base-mira on Base UI, Lucide, JetBrains Mono, compact) with its
- * colour and radius tokens replaced by the guidelines' palette. Components are restyled through
- * these tokens, never one by one. Light is the default; `.dark` on <html> switches to dark.
+ * boqlet design tokens (docs/development/design.md: the app's look, P64; the signed-out pages' fixed look, P66).
+ * shadcn/ui preset b38miVKzY (style base-mira on Base UI, Lucide) with its colour and radius tokens replaced by
+ * the guidelines' palette. Components are restyled through these tokens, never one by one. Light is the default;
+ * `.dark` on <html> switches to dark; `data-ui="marketing"` on a page fixes the light marketing look.
  */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
-/* Inside the signed-in app (the Technical direction, P64) or outside it (the public pages' paper and ink), for
-   the few shared components whose look differs beyond the tokens (the disabled look, the tab). */
-/* The signed-out pages (`data-ui="marketing"`, P66) use the Technical components' looks too. */
-@custom-variant technical (&:where(:root:has([data-ui="technical"], [data-ui="marketing"]) *));
-@custom-variant classic (&:where(:root:not(:has([data-ui="technical"], [data-ui="marketing"])) *));
 
 :root {
-  /* Palette (the posters). Text use is limited by contrast: see the guidelines' table. */
-  --paper: #f2ede3;
-  --ink: #151515;
-  --blue: #1e4fb8;
-  --orange: #e8590c;
-  --yellow: #f2b705;
-  --red: #c62423;
-
-  /* shadcn tokens */
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card: #f7f4ee;
-  --card-foreground: var(--ink);
-  --popover: #fbf9f5;
-  --popover-foreground: var(--ink);
-  --primary: var(--ink);
-  --primary-foreground: var(--paper);
-  --secondary: #e8e2d6;
-  --secondary-foreground: var(--ink);
-  --muted: #e8e2d6;
-  --muted-foreground: #625e59;
-  --accent: #e8e2d6;
-  --accent-foreground: var(--ink);
-  --destructive: #c62423;
-  --destructive-foreground: var(--paper);
-  --border: #d6d0c4;
-  --input: #8a857d;
-  --ring: var(--brand);
-
-  /* The product's own semantic tokens */
-  /* The logo's purple ("boq" and the mark, docs/brand/logo/README.md). It is also the interactive
-     accent (P55): purple means act, or you are here. The primary button, links, focus, selection,
-     the active tab and nav item. Blue is a status colour (derived, edited, added). */
-  --brand: #6d3ce0;
-  --action: var(--brand);
-  --action-hover: #5b2fc4;
-  --action-foreground: var(--paper);
-  /* Hover fill for secondary and quiet buttons, nav items and toggles. */
-  --hover: #ddd5c6;
-  --link: var(--brand);
-  --selection: #e6def5;
-  --selection-bar: var(--link);
-  --status-derived: #1e4fb8;
-  /* Edited cells and added or changed items in a comparison: blue, like derived. */
-  --status-change: #1e4fb8;
-  --status-manual: #f2b705;
-  --status-attention: #e8590c;
-  --status-error: #c62423;
-  --highlight: #f2b705;
-  /* Text that sits on a manual, attention or highlight fill is always ink. */
-  --on-fill: #151515;
+  /* The logo's purple ("boq" and the mark, docs/brand/logo/README.md). Purple is also the interactive accent
+     (P55): act, or you are here. Blue is a status colour (derived, edited, added). */
+  --brand: #6d4aff;
 
   /* Data colours: blue, orange, yellow, red, ink; full, mid, pale (used in that order). */
   --data-blue: #1e4fb8;
@@ -91,7 +38,6 @@
   --chart-5: var(--data-ink);
 
   /* Sidebar (shadcn) follows the page: rules, not boxes. */
-  --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -100,49 +46,12 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
-  /* Shape: 2 px on every control and surface, 3 px on the expressive shapes and swatches. */
-  --radius: 2px;
+  /* The swatches' and code groups' corner. */
   --radius-shape: 3px;
-
-  /* Density: controls and table rows 32 px; sheet density switch 28 / 36 px. */
-  --row-height: 32px;
-  --row-height-compact: 28px;
-  --row-height-comfortable: 36px;
-  --control-height: 32px;
-
-  /*
-   * Tokens of the Technical direction (docs/development/design.md, P64). Outside the signed-in app (landing,
-   * sign-in, share page) they fall back to the paper-and-ink values above, so those pages keep their look.
-   */
-  --panel: var(--card);
-  --tabbar: var(--background);
-  --control: var(--background);
-  --viewport: var(--background);
-  --grid-line: var(--border);
-  --border-strong: var(--input);
-  --divider: var(--border);
-  --foreground-strong: var(--foreground);
-  --faint: var(--muted-foreground);
-  --warning: var(--status-attention);
-  --source-measured: var(--foreground);
   --accent-tint: var(--selection);
   --accent-text: var(--link);
-  --ui-font: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --ui-text: 13px;
-  --ui-leading: 20px;
-  --ui-title: 18px;
-  --label-size: 11px;
-  --label-transform: uppercase;
-  --label-tracking: 0.08em;
 
-  color-scheme: light;
-}
-
-/*
- * The Technical direction (P64): the signed-in app's shell marks itself `data-ui="technical"`; the tokens sit on
- * <html> so menus, dialogs and toasts portalled to <body> get them too. Light first, then dark.
- */
-:root:has([data-ui="technical"]) {
+  /* The app's look (P64), the default everywhere (P66): light first; `.dark` below. */
   --background: #f6f6f7;
   --foreground: #27272a;
   --card: #ffffff;
@@ -209,50 +118,11 @@
   --label-size: 12px;
   --label-transform: none;
   --label-tracking: 0;
+
+  color-scheme: light;
 }
 
 .dark {
-  --background: var(--ink);
-  --foreground: var(--paper);
-  --card: #1e1e1e;
-  --card-foreground: var(--paper);
-  --popover: #232323;
-  --popover-foreground: var(--paper);
-  --primary: var(--paper);
-  --primary-foreground: var(--ink);
-  --secondary: #2a2926;
-  --secondary-foreground: var(--paper);
-  --muted: #2a2926;
-  --muted-foreground: #a39e95;
-  --accent: #2a2926;
-  --accent-foreground: var(--paper);
-  --destructive: #e06a69;
-  --destructive-foreground: var(--ink);
-  --border: #3a3833;
-  --input: #7a766f;
-  --ring: #a88bf0;
-
-  /* Lighter on ink so the logo keeps 3:1 (WCAG non-text contrast). */
-  --brand: #8f6af0;
-  /* Text and ink-on-purple need more: #a88bf0 is 6.6:1 on ink and with ink on it. */
-  --action: #a88bf0;
-  --action-hover: #b9a2f4;
-  --action-foreground: var(--ink);
-  --hover: #36342f;
-  --link: #a88bf0;
-  --selection: #2a2240;
-  --status-derived: #7d9be6;
-  --status-change: #7d9be6;
-  --status-manual: #f2b705;
-  --status-attention: #e8590c;
-  --status-error: #e06a69;
-  --highlight: #f2b705;
-  --on-fill: #151515;
-
-  color-scheme: dark;
-}
-
-:root.dark:has([data-ui="technical"]) {
   --background: #18181a;
   --foreground: #d4d4d8;
   --card: #1f1f22;
@@ -276,7 +146,8 @@
 
   --brand: #8f6af0;
   --action: #7a5cf0;
-  --action-hover: #8b70f3;
+  /* Darker on hover, not lighter: white on #8B70F3 was 3.7:1 (P66). */
+  --action-hover: #6d4ee6;
   --action-foreground: #ffffff;
   --hover: #26262a;
   --link: #c7b8ff;
@@ -304,7 +175,6 @@
 
   color-scheme: dark;
 }
-
 
 /*
  * The signed-out pages (P66, docs/design/marketing/plan.md): the landing page, sign-in pages, legal texts and share
@@ -432,12 +302,7 @@
   color: var(--foreground);
 }
 
-/* On the signed-out pages titles are Inter, not Inter Tight (plan Q6), and labels are mono. */
-:root:has([data-ui="marketing"]) .display {
-  font-family: var(--ui-font);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
+/* On the signed-out pages labels are mono. */
 :root:has([data-ui="marketing"]) .label-caps {
   font-family: var(--font-mono);
 }
@@ -532,11 +397,10 @@
   --radius-2xl: var(--radius);
   --radius-shape: var(--radius-shape);
 
-  /* Faces (self-hosted, FE-002): the UI face is JetBrains Mono on the public pages and Inter in the signed-in
-     app (P64); JetBrains Mono for data (codes, quantities, units, chips); Inter Tight 800 for display. */
+  /* Faces (self-hosted, FE-002): Inter for the interface and titles, JetBrains Mono for data (codes, quantities,
+     units, chips) and the signed-out pages' labels (P64, P66; Inter Tight was retired with P66). */
   --font-sans: var(--ui-font);
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --font-display: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
 
   /* Type scale */
   --text-label: var(--label-size);
@@ -649,11 +513,11 @@
       linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
     background-size: 24px 24px;
   }
-  /* Display: wizard and onboarding titles, sign-in, share page, the wordmark. */
+  /* Display: titles of arrival (sign-in, the wizard, onboarding, the share page, the landing page): Inter 700. */
   .display {
-    font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-family: var(--ui-font);
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
   /* Prose: explanations, item texts, help; at most about 72 characters per line. */
   .prose-text {

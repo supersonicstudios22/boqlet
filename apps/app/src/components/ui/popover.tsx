@@ -26,7 +26,7 @@ function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "z-50 max-h-(--available-height) origin-(--transform-origin) overflow-y-auto rounded-lg bg-popover p-3 text-popover-foreground shadow-md ring-1 ring-foreground/10 technical:rounded-[var(--radius)] technical:bg-panel technical:shadow-menu technical:ring-border outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+            "z-50 max-h-(--available-height) origin-(--transform-origin) overflow-y-auto rounded-[var(--radius)] bg-panel p-3 text-popover-foreground shadow-menu ring-1 ring-border outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
             className,
           )}
           {...props}

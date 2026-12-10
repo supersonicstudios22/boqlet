@@ -101,7 +101,7 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
       <Panel flush>
         <Table data-testid="code-table">
           <TableHeader>
-            <TableRow className="technical:hover:bg-transparent">
+            <TableRow className="hover:bg-transparent">
               <TableHead className="w-[35%] px-3">{t("headCode")}</TableHead>
               <TableHead>{t("headTitle")}</TableHead>
               <TableHead className="w-24">{t("headUnit")}</TableHead>
@@ -116,7 +116,7 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
               const line = samples?.get(c.code);
               return (
                 <Fragment key={i}>
-                  <TableRow className={cn("border-b-0 align-top technical:hover:bg-transparent", depth === 0 && "font-semibold text-foreground-strong")} data-testid="code-row" data-code={c.code}>
+                  <TableRow className={cn("border-b-0 align-top hover:bg-transparent", depth === 0 && "font-semibold text-foreground-strong")} data-testid="code-row" data-code={c.code}>
                     <TableCell className="px-3 pb-0.5 align-top">
                       <div style={{ paddingLeft: depth * 18 }}>
                         <LazyText mono value={c.code} aria-label={t("codeLabel")} onCommit={(v) => v.trim() && setCodes(renameCode(codes, i, v.trim()))} />
@@ -143,7 +143,7 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
                       </span>
                     </TableCell>
                   </TableRow>
-                  <TableRow className="technical:hover:bg-transparent">
+                  <TableRow className="hover:bg-transparent">
                     <TableCell colSpan={5} className="px-3 pt-0.5 pb-2 whitespace-normal">
                       <div style={{ paddingLeft: depth * 18 }}>
                         <ItemTextBox

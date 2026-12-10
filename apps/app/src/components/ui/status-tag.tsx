@@ -32,7 +32,7 @@ export function StatusTag({ kind, children, className, ...rest }: { kind: Status
 
 /** A chip's type (P64): mono 11 px uppercase, 3 px corners, in the signed-in app; the caps label on public pages. */
 export const CHIP =
-  "label-caps inline-block rounded-[var(--radius)] px-1 technical:font-mono technical:text-[11px] technical:leading-4 technical:font-medium technical:tracking-[0.04em] technical:uppercase";
+  "inline-block rounded-[var(--radius)] px-1 font-mono text-[11px] leading-4 font-medium tracking-[0.04em] uppercase";
 
 /**
  * The state of the version you are in, next to the title in the top bar (`A · Working`, P64): on the accent tint,

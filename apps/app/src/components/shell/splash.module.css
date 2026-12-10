@@ -1,12 +1,11 @@
 /*
- * The sign-in splash (splash.tsx): the logo's fold (logo.tsx, the keyframes in logo.module.css) over the
- * app while it loads, on a faint drawing grid, with the brand's shapes laid out around it
- * (splash-composition.ts, a new layout each time), then a 300 ms fade into it.
+ * The sign-in splash (splash.tsx): the logo's fold (logo.tsx, the keyframes in logo.module.css) over the app while
+ * it loads, on the app's own background, then a 300 ms fade into it. Nothing else moves (P66: the poster shapes
+ * and their grid are retired).
  *
- *   0.00–0.50 s  the wordmark holds; the grid fades in (0–0.4 s)
- *   0.30–1.20 s  the shapes arrive one by one (one entrance for all: rise, pop, slide or wipe), 0.7 s each
- *   0.50–1.70 s  the fold: "let" fades, "b" and "q" slide into the "o"; the shapes drift a few pixels with it
- *   1.70–2.50 s  a purple dimension line draws over one shape while the mark holds
+ *   0.00–0.50 s  the wordmark holds
+ *   0.50–1.70 s  the fold: "let" fades, "b" and "q" slide into the "o"
+ *   1.70–2.60 s  the mark holds
  *   2.60 s       the fade into the app
  */
 
@@ -24,152 +23,20 @@
   transition: opacity 300ms ease;
 }
 
-/* The grid the shapes snap to (SPLASH_CELL), as on the sign-in poster: barely there. */
-.screen::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px);
-  background-size: 24px 24px;
-  animation: fade-in 0.4s ease both;
-}
-
 .leaving {
   opacity: 0;
 }
 
+/* The logo at a calm size: a signature, not a poster. */
 .logo {
   position: relative;
-  width: min(70vw, 640px);
+  width: min(56vw, 360px);
   height: auto;
-}
-
-.shapes {
-  position: absolute;
-  inset: 0;
-}
-
-.piece {
-  position: absolute;
-  animation: drift 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.8s both;
-}
-
-.enter {
-  width: 100%;
-  height: 100%;
-}
-
-/* The entrances (one per splash). Each ends in the shape's own place, so with no animation it is just there. */
-.rise {
-  animation: rise 0.7s ease var(--delay, 0s) both;
-}
-
-.pop {
-  animation: pop 0.6s var(--delay, 0s) both;
-}
-
-.slide {
-  animation: slide 0.85s cubic-bezier(0.3, 0.7, 0.4, 1) var(--delay, 0s) both;
-}
-
-.wipe {
-  animation: wipe 0.7s cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) both;
-}
-
-/* The dimension line over the measured shape: its top edge, 12 px above it, once the mark has settled. */
-.measure {
-  position: absolute;
-  bottom: calc(100% + 12px);
-  left: 0;
-  animation: fade-in 0.3s ease 1.7s both;
-}
-
-.measureLine {
-  transform-origin: left;
-  animation: draw-x 0.8s cubic-bezier(0.65, 0, 0.35, 1) 1.7s both;
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* A small overshoot, then its size. */
-@keyframes pop {
-  0% {
-    transform: scale(0);
-    animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
-  }
-  55% {
-    transform: scale(1.06);
-    animation-timing-function: ease-in-out;
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-/* Out from the logo. */
-@keyframes slide {
-  0% {
-    opacity: 0;
-    transform: translate(var(--from-x), var(--from-y));
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Drawn in from one side. */
-@keyframes wipe {
-  from {
-    clip-path: var(--clip);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-
-@keyframes drift {
-  to {
-    transform: translateX(var(--drift));
-  }
-}
-
-@keyframes draw-x {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .screen,
-  .screen *,
-  .screen::before {
+  .screen * {
     animation: none !important;
     transition: none !important;
   }

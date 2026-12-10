@@ -11,7 +11,6 @@ import { useRelativeTime } from "@/i18n/use-relative-time";
 import { useAttention, useProjects } from "@/api/hooks/projects";
 import { useMe, useUpdatePreferences } from "@/api/hooks/me";
 import { useLeadsProjects } from "@/features/team/leads";
-import { Poster } from "@/components/poster";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Panel, PanelHeading } from "@/components/ui/panel";
 import { Notice } from "@/components/ui/notice";
@@ -107,10 +106,10 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
           {projects.isPending && <LoadingLines />}
           {projects.data && own.length === 0 && waiting && <NotAddedYet canCreate={canCreate} />}
           {projects.data && own.length === 0 && !waiting && (
-            // The empty dashboard is a moment of arrival (plan §6): the poster stays, on the new tokens.
-            <div className="grid grid-cols-1 items-center gap-8 p-3 md:grid-cols-[1fr_200px]" data-testid="empty-dashboard">
+            // The empty dashboard: a title, one line and the first actions; no poster since P66.
+            <div className="flex flex-col p-3" data-testid="empty-dashboard">
               <div className="flex flex-col gap-4">
-                <h3 className="display text-display-sm">{t("emptyTitle")}</h3>
+                <h3 className="text-[20px] font-semibold text-foreground-strong">{t("emptyTitle")}</h3>
                 <p className="prose-text max-w-prose text-muted-foreground">{t("emptyBody")}</p>
                 <div className="flex flex-wrap gap-3">
                   {canCreate && (
@@ -121,7 +120,6 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
                   <ExploreSample org={org} />
                 </div>
               </div>
-              <Poster variant={2} className="hidden w-full md:grid" />
             </div>
           )}
           {!!projects.data?.length && (
@@ -151,9 +149,9 @@ function NotAddedYet({ canCreate }: { canCreate: boolean }) {
   // Those who can add someone to any project (owners and admins act as lead everywhere).
   const admins = (members.data ?? []).filter((m) => orgCan(m.role, "seeAllProjects")).map((m) => m.user.name).slice(0, 3);
   return (
-    <div className="grid grid-cols-1 items-center gap-8 p-3 md:grid-cols-[1fr_200px]" data-testid="not-added-yet">
+    <div className="flex flex-col p-3" data-testid="not-added-yet">
       <div className="flex flex-col gap-4">
-        <h3 className="display text-display-sm">{t("notAddedTitle")}</h3>
+        <h3 className="text-[20px] font-semibold text-foreground-strong">{t("notAddedTitle")}</h3>
         <p className="prose-text max-w-prose text-muted-foreground">
           {admins.length ? t("notAddedAsk", { names: admins.join(", "), count: admins.length }) : t("notAddedAskAnyone", { org: org.name })}
         </p>
@@ -167,7 +165,6 @@ function NotAddedYet({ canCreate }: { canCreate: boolean }) {
           )}
         </div>
       </div>
-      <Poster variant={2} className="hidden w-full md:grid" />
     </div>
   );
 }

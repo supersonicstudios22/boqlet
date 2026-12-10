@@ -42,7 +42,7 @@ export function OrgSwitcher() {
       <Tooltip content={open ? null : org.name} side="right" off={open}>
         {/* Named by its own text, not an aria-label: the initials are visible text, which an aria-label would have to
             contain (axe label-content-name-mismatch). */}
-        <DropdownMenuTrigger render={<RailButton className="border border-border technical:bg-control" data-testid="org-switcher" />}>
+        <DropdownMenuTrigger render={<RailButton className="border border-border bg-control" data-testid="org-switcher" />}>
           <span aria-hidden className="grid size-4 shrink-0 place-items-center font-mono text-[10px] font-semibold text-link">
             {initialsOf(org.name)}
           </span>

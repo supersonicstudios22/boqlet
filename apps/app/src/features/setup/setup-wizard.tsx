@@ -33,7 +33,6 @@ import { NamesStep } from "./names-step";
 import { ItemsStep } from "./items-step";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
-import { Poster } from "@/components/poster";
 import { LoadingLines } from "@/components/loading";
 import { useRefocusWhenLost } from "@/lib/focus";
 import { usePageTitle } from "@/lib/page-title";
@@ -401,13 +400,10 @@ function StartStep({ onStarted, onSuggested }: {
   if (!ours)
     return (
       <div className="flex max-w-4xl flex-col gap-8" data-testid="setup-start" data-choice="pending">
-        <div className="grid grid-cols-1 items-end gap-6 md:grid-cols-[minmax(0,1fr)_120px]">
-          <div className="flex flex-col gap-3">
-            <p className="label-caps text-muted-foreground">{tw("poster.startLabel")}</p>
-            <h2 className="display text-display-sm">{t("title")}</h2>
-            <p className="prose-text max-w-[72ch] text-muted-foreground">{t("chooseIntro")}</p>
-          </div>
-          <Poster variant={2} className="hidden w-full md:grid" />
+        <div className="flex flex-col gap-3">
+          <p className="label-caps text-muted-foreground">{tw("poster.startLabel")}</p>
+          <h2 className="display text-display-sm">{t("title")}</h2>
+          <p className="prose-text max-w-[72ch] text-muted-foreground">{t("chooseIntro")}</p>
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <section className="flex flex-col gap-3 border border-border bg-panel p-4" data-testid="setup-choice-suggested">

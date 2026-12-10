@@ -66,7 +66,7 @@ describe("Button's reason while disabled", () => {
     expect(document.getElementById(b.getAttribute("aria-describedby")!)!.hidden).toBe(true);
     act(() => b.click());
     expect(press).not.toHaveBeenCalled();
-    expect(b.className).toContain("aria-disabled:border-dashed");
+    expect(b.className).toContain("aria-disabled:opacity-50");
   });
 
   it("a disabled submit that keeps the focus doesn't send its form", () => {
