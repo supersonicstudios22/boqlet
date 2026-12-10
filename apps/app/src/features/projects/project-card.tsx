@@ -4,17 +4,17 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import type { Schemas } from "@ifc-boq/api";
-import { Poster } from "@/components/poster";
 import { StatusTag } from "@/components/ui/status-tag";
+import { PlanThumb } from "./plan-thumb";
 
-/** A stable small number from an id, so each project keeps its composition (design guidelines). */
+/** A stable small number from an id, so each project keeps its drawing (design guidelines). */
 export function hashId(id: string): number {
   let h = 2166136261;
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
   return Math.abs(h);
 }
 
-/** A dashboard card: a generated composition, then name, code, status, counts, last activity (F02 §5). */
+/** A dashboard card: a generated plan drawing (P68), then name, code, status, counts, last activity (F02 §5). */
 export function ProjectCard({ org, project }: { org: string; project: Schemas["ProjectListItem"] }) {
   const t = useTranslations("projects.card");
   const relativeTime = useRelativeTime();
@@ -25,7 +25,7 @@ export function ProjectCard({ org, project }: { org: string; project: Schemas["P
       className="group flex flex-col gap-3 rounded-[var(--radius)] border border-border bg-background p-3 hover:border-border-strong hover:bg-hover"
       data-testid={`project-card-${project.name}`}
     >
-      <Poster variant={hashId(project.id)} className="w-16" />
+      <PlanThumb seed={hashId(project.id)} className="h-[72px]" />
       <div className="flex flex-col gap-1">
         <div className="flex min-w-0 items-baseline gap-2">
           <span className="truncate font-semibold text-foreground-strong">{project.name}</span>
