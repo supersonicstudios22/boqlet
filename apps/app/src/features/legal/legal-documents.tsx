@@ -9,6 +9,8 @@ import { LoadingLines } from "@/components/loading";
 import { usePageTitle } from "@/lib/page-title";
 import { Markdown } from "./markdown";
 import { SupportLine } from "@/features/help/support";
+import { Wordmark } from "@/components/shell/logo";
+import { APP_NAME } from "@/config";
 
 export type LegalKind = Schemas["LegalDocument"]["kind"];
 
@@ -24,27 +26,35 @@ export function useLegalDocument(kind: LegalKind) {
 /** `/terms` and `/privacy`: the text the platform admin published, rendered from Markdown. */
 export function LegalPage({ kind }: { kind: LegalKind }) {
   const t = useTranslations("legal");
+  const nav = useTranslations("landing.nav");
   const format = useFormatter();
   const doc = useLegalDocument(kind);
   const other: LegalKind = kind === "terms" ? "privacy" : "terms";
   usePageTitle(2, t(kind));
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-6 px-6 py-12" data-testid={`legal-${kind}`}>
-      <h1 className="display text-display-sm">{t(kind)}</h1>
-      {doc.isError ? (
-        <p role="alert">{t("unavailable")}</p>
-      ) : !doc.data ? (
-        <LoadingLines />
-      ) : doc.data.version === 0 || !doc.data.body ? (
-        <p className="prose-text" data-testid="legal-placeholder">{t("placeholder")}</p>
-      ) : (
+    <>
+      {/* The signed-out pages' header (P66): the wordmark home, as on the landing page. */}
+      <header className="mx-auto flex max-w-3xl px-6 pt-6">
+        <Link href="/" aria-label={nav("home", { appName: APP_NAME })}>
+          <Wordmark className="text-[22px]" />
+        </Link>
+      </header>
+      <main className="mx-auto flex max-w-3xl flex-col gap-6 px-6 pt-10 pb-12" data-testid={`legal-${kind}`}>
+        <h1 className="display text-[32px] leading-[1.1]">{t(kind)}</h1>
+        {doc.isError ? (
+          <p role="alert">{t("unavailable")}</p>
+        ) : !doc.data ? (
+          <LoadingLines />
+        ) : doc.data.version === 0 || !doc.data.body ? (
+          <p className="prose-text" data-testid="legal-placeholder">{t("placeholder")}</p>
+        ) : (
         <>
-          {doc.data.publishedAt && (
-            <p className="text-muted-foreground" data-testid="legal-version">
-              {t("version", { version: doc.data.version, date: format.dateTime(new Date(doc.data.publishedAt), { dateStyle: "long" }) })}
-            </p>
-          )}
-          <Markdown text={doc.data.body} className="prose-text" />
+            {doc.data.publishedAt && (
+              <p className="text-muted-foreground" data-testid="legal-version">
+                {t("version", { version: doc.data.version, date: format.dateTime(new Date(doc.data.publishedAt), { dateStyle: "long" }) })}
+              </p>
+            )}
+            <Markdown text={doc.data.body} className="prose-text" />
         </>
       )}
       <SupportLine className="text-muted-foreground" />
@@ -55,5 +65,6 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
         })}
       </p>
     </main>
+    </>
   );
 }

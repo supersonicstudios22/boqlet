@@ -12,7 +12,6 @@ import { publicExport, usePublicLine, usePublicLines, usePublicShare } from "@/a
 import type { RunLine } from "@/api/hooks/sheet";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Wordmark } from "@/components/shell/logo";
-import { Poster } from "@/components/poster";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LineDetailBody } from "@/features/boq-sheet/line-detail";
@@ -162,16 +161,15 @@ export function PublicSharePage({ token }: { token: string }) {
   return (
     <BoqFormatProvider settings={formats}>
     <main id="main" className="mx-auto flex max-w-[1400px] flex-col gap-6 p-4 sm:p-6" data-testid="public-share" data-working={working ? "true" : "false"}>
-      {/* The share page's header (design.md "The poster language", review C-27): the wordmark and a
-          colour block, the project and BoQ in display type; below it the calm sheet. */}
+      {/* The share page's header (review C-27, P66): the wordmark, the firm and project in a mono label, the BoQ
+          in display type; below it the calm sheet. The signed-out pages' fixed light look, no colour block. */}
       <header className="flex flex-wrap items-stretch gap-x-6 gap-y-4 border-b border-border pb-5" data-testid="share-header">
-        <Poster variant={1} className="hidden w-24 shrink-0 self-start sm:grid" />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <Wordmark className="self-start text-[20px]" />
           <span className="label-caps text-muted-foreground">
             {s.firmName} · {s.projectName}
           </span>
-          <h1 className="display text-display-sm break-words sm:text-display" data-testid="share-title">
+          <h1 className="display text-[28px] leading-[1.1] break-words sm:text-[36px]" data-testid="share-title">
             {s.boqName}
           </h1>
           {shown && (

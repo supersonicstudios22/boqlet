@@ -248,12 +248,12 @@ describe("review C-26 share sheet: numbers, marks, phone-safe quantities, large 
 });
 
 describe("review C-27 share page: header, working version, edit marks off", () => {
-  it("the header has the wordmark, a colour block and the BoQ in display type", () => {
+  it("the header has the wordmark and the BoQ in display type, and no poster block (P66)", () => {
     data.lines = [line("a", "Wall")];
     const page = mount();
     const header = page.querySelector("[data-testid=share-header]")!;
     expect(header.querySelector("[data-testid=wordmark]"), "the wordmark").not.toBeNull();
-    expect(header.querySelector("[aria-hidden][class*=aspect-square]"), "the poster block").not.toBeNull();
+    expect(header.querySelector("[aria-hidden][class*=aspect-square]"), "the poster block").toBeNull();
     expect(page.querySelector("[data-testid=share-title]")!.className).toContain("display");
   });
 
