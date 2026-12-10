@@ -14,16 +14,13 @@ the screenshot script in [docs/design/rework/](../design/rework/plan.md).
 |---|---|---|
 | **The signed-in app** (every page under the shell: dashboard, projects, the BoQ workspace, Library, settings, account, help, the admin console, onboarding and the setup wizard) | **Technical** (P64): a calm, panel-based workspace in the spirit of CAD and BIM tools, neutral greys, Inter for the interface and JetBrains Mono for data, in a dark and a light theme | Quantity surveyors work in it all day: dense data, little noise, every number traceable |
 | **The signed-out pages** (the landing page, sign-in, sign-up, password reset, invitations, the takeover question, the SSO return, the legal texts, the public share page) | **Marketing** (P66, [plan](../design/marketing/plan.md)): one fixed light look that never follows a theme; white and `#F6F6F7`, ink, Inter with mono labels, the running dimension in hairlines, one dark band on the landing page | The same product as the app, seen before sign-in, identical for everyone |
-| **Moments of brand inside the app** (the sign-in splash, onboarding, the setup wizard, the empty dashboard) | **Paper and ink** (P43): warm paper, ink, the poster shapes and the dimension line | The identity at moments of arrival; the next pass brings them to the new brand |
 
-The setup wizard and the empty dashboard sit in the Technical shell but keep their poster compositions and the
-dimension line (moments of arrival). The signed-in layouts mark the page with `data-ui="technical"`; the
-Technical tokens apply on `<html>` while that marker is on the page (so menus and dialogs portalled to `<body>`
-get them too), and fall back to the paper-and-ink values elsewhere. The signed-out layouts mark the page
-`data-ui="marketing"` the same way: their fixed tokens outrank `.dark`, and `ThemeProvider` forces light on their
-routes (`lib/signed-out-routes.ts`) without changing the saved theme, which applies again after sign-in. Shared
-components that look different beyond the tokens use the Tailwind variants `technical:` (the app and the signed-out
-pages) and `classic:` (neither).
+The app's tokens are the defaults in `globals.css` (`:root` light, `.dark` dark), so every page without a marker,
+the splash, onboarding, the setup wizard, `/app`, the 404 and the error pages included, looks like the app and
+follows the theme (P67). The signed-out layouts mark the page `data-ui="marketing"`: their fixed tokens outrank
+`.dark`, and `ThemeProvider` forces light on their routes (`lib/signed-out-routes.ts`) without changing the saved
+theme, which applies again after sign-in. Paper and ink, Inter Tight and the `technical:` / `classic:` variants
+were retired with P67.
 
 ## Identity
 
@@ -199,20 +196,10 @@ names, so the app's own buttons, inputs and menus render right at marketing size
 | `--mk-accent` | `#6D4AFF` (`#5B3FD6` hover and links) | Actions and "you are here" only |
 | `.mk-dark` | the app's dark tokens (`#18181A`, `#1F1F22`, text `#D4D4D8`, muted `#95959C`, mark `#8F75FF`) | The landing page's sheet band only; `#8F75FF` is a mark, never behind text |
 
-### Paper and ink (brand moments inside the app, P43)
+### Data colours of the old palette
 
-| Name | Hex | Role |
-|---|---|---|
-| Paper | `#F2EDE3` | Page background (light); text and surfaces on dark |
-| Ink | `#151515` | Text, rules, filled tags; background (dark) |
-| Purple (the brand) | `#6D3CE0` (`#A88BF0` on ink for text; `--brand` `#8F6AF0` the logo on ink) | The interactive accent (P55) |
-| Blue | `#1E4FB8` (`#7D9BE6` on ink) | Status: derived, changed; the first data colour |
-| Orange | `#E8590C` | Attention; fills, markers, large text only on paper (3.1:1) |
-| Yellow | `#F2B705` | Marking: fills only, with ink text |
-| Red | `#C62423` (`#E06A69` on ink) | Errors and destructive actions only |
-
-On paper: ink 15.7:1, muted `#625E59` 5.5:1, purple 5.3:1, blue 6.3:1, red 4.9:1. These are the `:root` and
-`.dark` values in `globals.css`; the Technical block overrides them inside the app.
+Blue, orange, yellow and red stay only as **data colours** (`--data-*`: charts, the 3D colour modes, code groups,
+the project cards' small compositions); paper and ink are gone (P67).
 
 There is **no green** in either look. Success is the text colour with a check mark and plain words.
 
@@ -278,7 +265,7 @@ a red ghost; edited blue; code groups in the data order; models one full hue per
 | Panel headings | Inter, UPPERCASE, 0.06 em | 11 px, 500, muted (`.panel-heading`) |
 | Prose: explanations, help, wizard questions | Inter (mono on public pages) | 14 px, line height 1.6, at most about 72 characters per line (`.prose-text`) |
 | Signed-out pages (P66) | **Inter** for titles (600–700, −0.025 em) and text; **JetBrains Mono** for labels (12 px UPPERCASE 0.06 em), codes, numbers and the dimension line's measurements | 15–17 px text; titles 24 px (sign-in card) to 64 px (landing h1) |
-| Display: wizard and onboarding titles, the empty dashboard | **Inter Tight** | 800, 32–64 px, −0.02 em |
+| Display (`.display`): titles of arrival (sign-in, onboarding, the wizard, the share page) | **Inter** | 700, −0.025 em; 24–36 px (P67: Inter Tight retired) |
 
 - Sentence case for everything in the app except panel headings and chips (`.label-caps` is a quiet
   sentence-case label inside the app and the uppercase label on the public pages).
@@ -288,7 +275,7 @@ a red ghost; edited blue; code groups in the data order; models one full hue per
 
 ## Shape, space, density
 
-- **Corners:** 3 px on controls and chips in the app (2 px on the public pages); panels have none. 3 px
+- **Corners:** 3 px on controls and chips in the app (the signed-out pages too, P66); panels have none. 3 px
   (`--radius-shape`) on the expressive shapes; circles only where deliberate (avatars, compositions).
 - **Rules, not boxes:** 1 px borders and dividers; **no shadows inside the app shell**, depth from the panel
   and background colours; menus and popovers have one soft shadow.
@@ -313,11 +300,11 @@ a grid (`components/poster.tsx`).
 
 | Place | What appears |
 |---|---|
-| Setup wizard and onboarding | A shape and colour per step; large display titles with a poster label ("NO. 02 — HOW YOU MEASURE"); the progress is a dimension line |
+| Setup wizard and onboarding | **No shapes** since P67: a mono step label ("NO. 02 — HOW YOU MEASURE"), the title in display type, the progress as a dimension line; onboarding is one centred column |
 | Sign-in, sign-up, password reset, invitations, the takeover question | **No poster** since P66: one card under the wordmark on `#F6F6F7` (`AuthCard`) |
 | The public landing page (`/`, P58, P66) | **No poster shapes** since P66. "The running dimension" stays, in hairlines: one 1 px rail down the left; each section is a station with a slashed tick and its mono number, **the section in view has the purple tick**, and at the foot of the last section the rail turns into the purple line under the action. The hero has an ink line drawing of a floor plate measured by two dimension lines; section 03 is a dark band with a static rebuild of the BoQ sheet and its inspector; the footer is a drawing's title block in hairlines |
 | Public share page (F18) | **No colour block** since P66: the wordmark, the firm and project, the BoQ name in display type; below it the calm sheet |
-| Dashboard and project cards | A small composition per project, derived from the project id (deterministic), so projects are recognisable at a glance |
+| Dashboard and project cards | The empty dashboard has **no poster** since P67 (a title, one line, the first actions). Each project card keeps a small composition derived from the project id, in the data colours, so projects are recognisable at a glance: the poster language's one remaining place |
 
 **Not** in the working screens: the BoQ sheet, line detail, viewer, Library editors, settings and the admin
 console stay plain. Their empty states use a short line of text and, where useful, a dimension line, but no
@@ -370,15 +357,10 @@ the result line and the closing line under the action.
 
 ### Sign-in splash
 
-After each sign-in the app opens with the wordmark over the app while it loads; after 0.5 s it folds into
-the mark, holds, and fades into the app (2.6 s in all).
-Around the logo, on a faint 24 px grid, the poster shapes are laid out afresh each time
-(`components/shell/splash-composition.ts`, P60): 4–6 of square, circle, quarter circle, triangle and an ink
-bar, each kind and data colour once before any repeats, snapped to the grid, one per quarter of the screen,
-clear of the logo and of each other. One entrance for all of them per sign-in (rise, pop, slide out from
-the logo, or wipe in as if drawn) while the wordmark holds and folds, a few pixels' drift with the fold, and a
-purple dimension line over the largest whole shape once the mark has settled. Once per sign-in, never on a
-reload; a click or any key skips it.
+After each sign-in the app opens with the wordmark over the app while it loads, on the app's own background; after
+0.5 s it folds into the mark, holds, and fades into the app (2.6 s in all). Nothing else moves: the poster shapes,
+their grid and the purple dimension line of P60 were retired with P67. Once per sign-in, never on a reload; a click
+or any key skips it.
 
 ## Icons
 
@@ -421,8 +403,7 @@ sent by Enter while its submit is off.
 
 - Working screens: 120–200 ms fades and slides for panels, dialogs and toasts; the rail's width 150 ms;
   nothing decorative.
-- Wizard and onboarding: shapes move between steps and the dimension line draws as you progress, both
-  at most 400 ms.
+- Wizard and onboarding: the dimension line draws as you progress, at most 400 ms.
 - Longer only for the logo's fold (1.2 s) and the landing page's draws. Draw easing
   `cubic-bezier(0.65, 0, 0.35, 1)`; rises of 10 px over 0.7 s.
 - `prefers-reduced-motion: reduce` turns every movement off: a fold or unfold shows its end state at once,

@@ -252,9 +252,9 @@ Not reachable locally: the sign-up "sent" state (public sign-up is closed in the
 "Sign-up isn't open yet") and the reset "sent" state (the second dev server's origin is refused, so the form shows
 its inline error). Both are the same card with one paragraph.
 
-**What I'd refine next**
-- The share page's "link no longer available" state has no wordmark: give it the legal pages' header.
-- Bring the sign-in splash, onboarding, the setup wizard and the empty dashboard to the new brand (still paper and
-  ink, §7), then drop Inter Tight and the `classic:` variant.
-- The hero drawing could take a second, quieter pass on phones (at 300 px the bay lines are faint).
-- A visual regression job that runs `capture.mjs` in CI and fails when the three conditions differ.
+**Refinements (done, P67)**
+- Done: the share page's "link no longer available" state has the legal pages' header (`PublicHeader`).
+- Done: the sign-in splash, onboarding, the setup wizard and the empty dashboard are in the new brand; Inter Tight and
+  the `classic:`/`technical:` variants are gone (P67). The project cards keep their compositions.
+- Done: the hero's bay lines use `--border-strong`, legible at 300 px.
+- Done: an e2e test in the browser smoke compares the three conditions pixel for pixel (DEC-397).
