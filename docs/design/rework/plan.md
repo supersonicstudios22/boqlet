@@ -34,9 +34,9 @@ Other things to confirm (smaller):
 
 ## 1. Screenshots (before)
 
-`docs/design/rework/before/<page>.<light|dark>.<1440|390>.png`: 52 pages × 2 themes × 2 widths = 208, captured
-from `npm run local:demo` (Demo Firm, the Duplex sample, the demo account made a platform admin) by
-[capture.mjs](capture.mjs), which Phase 3 reruns unchanged into `after/`. All 52 pages loaded without error.
+52 pages × 2 themes × 2 widths = 208, captured from `npm run local:demo` (Demo Firm, the Duplex sample, the demo
+account made a platform admin) by [capture.mjs](capture.mjs), which Phase 3 reran unchanged for the after set. All
+52 pages loaded without error. Neither set is kept in the repo (decision 24); rerun the script to see the pages.
 
 Pages: dashboard, projects, project-new, team, project-overview, models, model, model-version, boqs, boq-sheet,
 boq-{questions, viewer, changes, log, setup, exports, versions}, decisions, project-library, project-settings,
@@ -369,3 +369,23 @@ Made during Phase 2 without asking (the brief says so), each with its reason.
 22. **Two more budgets up by 10 KiB** (the preset page, settings / members), over by 1–3 KiB after their panels.
 23. **Help pages render a `div`, not a second `main`**, inside the shell's own `main`; the specs look them up by test
     id.
+24. **The screenshots are not kept** (owner, 2026-12-10): both sets were taken and reviewed, then removed; the
+    before set leaves the working tree (its 26 MB stay in git history, which is not rewritten), the after set was
+    never pushed. [capture.mjs](capture.mjs) makes them again from a local demo when needed.
+
+## Phase 3: done when (checked 2026-12-10)
+
+| Item | Result |
+|---|---|
+| Tokens for both themes in `globals.css`; design guide describes the Technical direction | **Pass**: `apps/app/app/globals.css` (scoped to `data-ui="technical"`), [design.md](../../development/design.md) rewritten |
+| One shell (rail, top bar, tab row, status bar) for every signed-in page | **Pass**: `(app)` and `(admin)` layouts; the pricing module's vendor area keeps its own header ([known limitations](../../product/known-limitations.md)) |
+| BoQ sheet matches the brief in both themes at 1440 px, toolbar never wraps | **Pass**: checked on the after screenshots; the toolbar is one 40 px row that scrolls sideways |
+| Every other signed-in page uses the shell, shared components and decluttering rules | **Pass**: step 5 (decisions 16–23); the in-shell 404 keeps its large title (known limitations) |
+| No raw hex values or one-off button styles in app components | **Pass**: hex left only in `global-error.tsx` (renders without CSS), the viewer's WebGL fallback copy of the tokens (`palette.ts`) and the marketing OpenGraph image (out of scope); no hand-rolled bordered buttons (the sheet grid's row toggles and inline links are the grid's own keyboard model) |
+| Before and after screenshots, both themes, 1440 and 390 px | **Taken and reviewed, not kept** (decision 24): before 208, after 212 (52 screens × 4, plus the selected line) |
+| Lint, typecheck, tests pass; no feature or route removed | **Pass**: typecheck, lint, 1,082 app unit tests, engine suite, bundle budgets, browser smoke against Java (84 passed, then C-47's breadcrumb fixed and rerun with the axe, en-XA and sr sweeps: all passed); every route and test id kept |
+
+**Contrast** (`contrast.py`, every surface each colour sits on): muted text 4.56–5.35 light, 4.59–5.96 dark;
+warning 4.55–5.35 light, 6.80–9.16 dark; link and accent text ≥ 5.72; all ≥ 4.5. Faint is for icons and
+decoration only (section 3, approved): 3.07–4.14, ≥ 3:1 for non-text; the one place it coloured text (the project
+code in the project header) now uses muted.

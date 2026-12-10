@@ -6,7 +6,7 @@ direction of the signed-in app P64) and confirmed by the owner in interactive sp
 [Technical direction brief](../design/technical-direction.md) with its reference images. An agent that needs a
 visual decision this page doesn't cover asks the owner instead of inventing a style. The tokens live in
 `apps/app/app/globals.css`; the brand assets in [docs/brand/](../brand/); the rework's plan, decisions and
-before/after screenshots in [docs/design/rework/](../design/rework/plan.md).
+the screenshot script in [docs/design/rework/](../design/rework/plan.md).
 
 ## Two looks, one product
 

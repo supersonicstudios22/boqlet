@@ -36,7 +36,7 @@ export function ProjectHeader({ org }: { org: string }) {
     <>
       <Crumb level={1} href={base} data-testid="project-title">
         {project.name}
-        {project.code && <span className="ml-1.5 font-mono text-[11px] text-faint">{project.code}</span>}
+        {project.code && <span className="ml-1.5 font-mono text-[11px] text-muted-foreground">{project.code}</span>}
       </Crumb>
       {current && <PageTitle priority={-1}>{t(`sections.${current.key}`)}</PageTitle>}
       <ShellTabs label={t("nav")}>
