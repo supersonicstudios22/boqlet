@@ -579,7 +579,7 @@ API: `POST /revisions/{revisionId}/issue | submit | request-changes | approve | 
 ## F12 Exports
 
 Every export is written by the engine from a stored run (only the engine computes), as a job (`export_xlsx`,
-spinner, then `GET /exports/{exportId}/download`, a 302 to a signed URL). Code: `apps/app/src/features/exports`,
+the loading mark, then `GET /exports/{exportId}/download`, a 302 to a signed URL). Code: `apps/app/src/features/exports`,
 Java `boq/BoqExports`, engine `export_xlsx.py`, `export_formats.py`, `export_ifc_cost.py`, `sheets/boq_import.py`.
 
 | Export | Content | Trigger |

@@ -133,9 +133,8 @@ finish, even if nobody asked.
 - A browser whose session ended while it was closed still carries the signed-in hint, so its next
   visit to `/` opens the sign-in page instead of the landing page. That visit clears the hint.
 - The Lighthouse mobile performance target (95) is not confirmed: it measured 75–82 under load; measure on a quiet
-  machine, and if still short, look at the hero text's render delay (fonts and hydration). The brand video and GIF
-  (`docs/brand/boqlet.mp4`, `.gif`) show the old animation steps; a new recording is the owner's to make. The Open
-  Graph image and canonical URL wait for the domain move.
+  machine, and if still short, look at the hero text's render delay (fonts and hydration). The Open Graph image and
+  canonical URL wait for the domain move.
 - The page's facts are copied by hand from the repo: the sample wall line (267.16 m² from 340.575 m²
   less 73.413 m², from the sample model, which the page doesn't name) and "30 authoring tools"
   (`apps/app/messages/en/landing.json`). Change them when the engine or the corpus changes.

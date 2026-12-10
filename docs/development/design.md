@@ -125,8 +125,8 @@ signed-in page uses it (`components/shell/`).
 | Empty state | `ui/panel.tsx` `EmptyState` | One line of muted text and one action, inside its panel |
 
 **States** every interactive component has: rest, hover, focus-visible (2 px accent ring), active or selected,
-disabled (50 % opacity, no hover; its reason as below), and loading where it fetches (`Button`'s `loading`: a
-spinner, `aria-busy`).
+disabled (50 % opacity, no hover; its reason as below), and loading where it fetches (`Button`'s `loading`: the
+logo's loading mark, `aria-busy`).
 
 - Other primitives: Alert dialog, Breadcrumb, Dialog, Hint mark, Label, Separator, Skeleton, Toasts (Sonner),
   Tooltip. Selects are native; checkboxes and radios are native, in the text colour (`accent-color`).
@@ -325,32 +325,40 @@ page and the landing page's rail.
 
 - The product name is **boqlet**, always lowercase (also in label rows). It comes from one config value
   (`APP_NAME`, `apps/app/src/config.ts`), which is also the logo's accessible name.
-- **The logo** is the owner's ([boqlet.svg](../brand/boqlet.svg)): "boq" in `--brand`, "let" in the text
-  colour. The app draws it from one module (`components/shell/logo.ts`) as the `Wordmark` component, sized
-  by the font size. It appears in the top bar, sign-in and the share page footer ("Made with boqlet" on the
-  free plan, F18); emails name the product in text. At most one display-size logo per screen, its letters
-  no bigger than the screen's headline; the small header wordmark is navigation and doesn't count.
-- **The favicon** is the logo's "b" (P56): `apps/app/app/icon.svg`, brand purple on paper with
-  almost-square corners and the lighter purple on ink when the system is dark (`prefers-color-scheme`
-  inside the SVG); `apps/app/app/apple-icon.png` (180 × 180) is the same mark full-bleed on paper. A
-  change to the logo redraws both.
-- **The logo animation** (`AnimatedWordmark`, `components/shell/animated-wordmark.tsx`), 3.8 s with its
-  hold: one "o" pops in; "b" and "q" slide out from behind it in one movement, their stems growing; the
-  word slides left as "boq" turns purple and "let" fades in; "boqlet" holds. It plays once at a moment of
-  arrival: the sign-in splash and the landing hero (P60). The sign-in poster and everywhere else show the
-  still logo. The owner's [boqlet.mp4](../brand/boqlet.mp4) and [boqlet.gif](../brand/boqlet.gif) show the
-  earlier steps ("o", "ooo", "boq") and are kept as the originals.
+- **The logo** is "Turn" ([spec](../brand/logo/README.md), P65), drawn from JetBrains Mono ExtraBold outlines:
+  every letter of "boq" is one "o" plus a stem, and the **mark** is that "o" with both stems. "boq" and the
+  mark in `--brand`, "let" in the text colour (`currentColor`); the spec's hex values are not used, the
+  tokens are. One component draws every form, from a copy of the spec's `glyphs.json` and its keyframes
+  (`components/shell/logo.tsx`; `logo.test.tsx` keeps both the same as `docs/brand/logo/`):
+  `Wordmark` and `Mark` (still), `Logo state="fold" | "unfold"` (moving) and `LoadingMark`. Sized by the font
+  size like text. The wordmark is in the expanded rail, the landing header and footer, sign-in, onboarding,
+  the share page and `/app`; the mark in the collapsed rail; emails name the product in text. At most one
+  display-size logo per screen, its letters no bigger than the screen's headline; the small header wordmark
+  is navigation and doesn't count. Never redraw the paths or set the name in live text instead.
+- **Motion** is one movement, the **fold** (wordmark to mark, 1.2 s: "let" fades, "b" and "q" slide into
+  the "o"), played forwards or in reverse (**unfold**), plus the mark's **half-turn** for loading (0.84 s
+  turn, 0.56 s rest, looping). The splash folds; the landing hero unfolds once per load; the rail folds when
+  it collapses and unfolds when it expands, only when the person toggles it (`frame="fit"` narrows the logo's
+  box with the fold); a page load (the auth gate), a button's own request, a run's progress, "Generating…" and
+  a loading toast show the half-turn. Not decoratively: loading, and at most one half-turn to confirm a save.
+  A moving logo has an accessible name (the product, or "Loading…" where nothing beside it says so).
+- **The favicon** is the mark (`apps/app/app/icon.svg`, the spec's `favicon.svg` as it is: the lighter
+  purple when the system is dark). The app icons are the mark on purple (`app-icon-purple.svg`) as PNGs:
+  `icon1.png` 32 px, `icon2.png` 192 px and `icon3.png` 512 px (the PWA icons in `app/manifest.ts`) and
+  `apple-icon.png` 180 px, rendered by `node apps/app/scripts/logo-icons.mjs`. A change to the artwork
+  reruns it.
 - Poster-style section labels ("NO. 03 — MEASURE", "IFC → BOQ") may be used in the expressive places.
 
 ### Sign-in splash
 
-After each sign-in the app opens with the logo animation over the app while it loads, then fades into it.
+After each sign-in the app opens with the wordmark over the app while it loads; after 0.5 s it folds into
+the mark, holds, and fades into the app (2.6 s in all).
 Around the logo, on a faint 24 px grid, the poster shapes are laid out afresh each time
 (`components/shell/splash-composition.ts`, P60): 4–6 of square, circle, quarter circle, triangle and an ink
 bar, each kind and data colour once before any repeats, snapped to the grid, one per quarter of the screen,
 clear of the logo and of each other. One entrance for all of them per sign-in (rise, pop, slide out from
-the logo, or wipe in as if drawn) while "b" and "q" split, a few pixels' drift as the word slides, and a
-purple dimension line over the largest whole shape once "boqlet" has settled. Once per sign-in, never on a
+the logo, or wipe in as if drawn) while the wordmark holds and folds, a few pixels' drift with the fold, and a
+purple dimension line over the largest whole shape once the mark has settled. Once per sign-in, never on a
 reload; a click or any key skips it.
 
 ## Icons
@@ -378,7 +386,7 @@ An action that waits for the person says why, through the shared `Button`'s `rea
 | **Primary** (a form's or dialog's next step: Create, Send, Save settings) | Visible text beside the button: what is still missing ("Give the project a name to create it.") | `reason`; or `aria-describedby` to a reason the screen already shows (a quota line, a field's error) |
 | **Secondary, quiet and icon buttons** | The button's tooltip, on hover and keyboard focus. The button keeps the focus (`aria-disabled`, not native `disabled`) and does nothing when pressed; in a toolbar the arrows reach it, Tab doesn't stop on it | `reason` (an icon button's name tooltip is off while the reason shows) |
 | **A state, not an action** ("Current plan") | A label (`StatusTag`), not a disabled button | |
-| **Busy** (the button's own request runs) | No reason: the label or a spinner says it | `reason={false}`, so the button stays the same element |
+| **Busy** (the button's own request runs) | No reason: the label or the loading mark says it | `reason={false}`, so the button stays the same element |
 
 Say what to do, not what is wrong: "Select elements to isolate them.", "No changes to save.". A form is not
 sent by Enter while its submit is off.
@@ -396,10 +404,11 @@ sent by Enter while its submit is off.
   nothing decorative.
 - Wizard and onboarding: shapes move between steps and the dimension line draws as you progress, both
   at most 400 ms.
-- Longer only for the logo animation (3.8 s) and the landing page's draws. Draw easing
+- Longer only for the logo's fold (1.2 s) and the landing page's draws. Draw easing
   `cubic-bezier(0.65, 0, 0.35, 1)`; rises of 10 px over 0.7 s.
-- `prefers-reduced-motion: reduce` turns every movement off; the splash shows the finished logo for
-  300 ms and then the app, with no fade. A visit without JavaScript shows the finished drawing.
+- `prefers-reduced-motion: reduce` turns every movement off: a fold or unfold shows its end state at once,
+  the loading mark stands still (the text beside it, or its name, says it is loading), and the splash shows
+  the mark for 300 ms and then the app, with no fade. A visit without JavaScript shows the finished drawing.
 
 ## Accessibility
 

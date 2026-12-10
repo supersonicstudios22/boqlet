@@ -6,7 +6,7 @@ features behind them: [features-accounts-and-admin.md](features-accounts-and-adm
 [features-boq.md](features-boq.md), [library-and-setup.md](library-and-setup.md),
 [plans-and-limits.md](plans-and-limits.md), [pricing-module.md](pricing-module.md).
 
-Every data screen handles **loading** (skeletons, not spinners for whole pages), **empty** (says the next
+Every data screen handles **loading** (skeletons for a screen's data; while the whole app waits for the session, the logo's loading mark), **empty** (says the next
 action), **error** (message and retry; the `404` page for not found or no access) and **read-only** (archived
 project, saved version, confirmed BoQ, a role without the right) states.
 
