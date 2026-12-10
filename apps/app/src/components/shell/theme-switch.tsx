@@ -27,7 +27,8 @@ export function ThemeSwitch({ rail = false }: { rail?: boolean }) {
       {rail ? (
         // P64: in the side rail; the label names the theme in use.
         <Tooltip content={open ? null : t("label")} side="right" off={open}>
-          <DropdownMenuTrigger render={<RailButton aria-label={open ? undefined : t("label")} data-testid="theme-switch" />}>
+          {/* The name holds the theme's word too, the trigger's text (axe label-content-name-mismatch). */}
+          <DropdownMenuTrigger render={<RailButton aria-label={`${t("label")}: ${t(theme === "light" || theme === "dark" ? theme : "system")}`} data-testid="theme-switch" />}>
             <SunIcon className="dark:hidden" aria-hidden />
             <MoonIcon className="hidden dark:block" aria-hidden />
             <RailLabel>{t(theme === "light" || theme === "dark" ? theme : "system")}</RailLabel>

@@ -16,7 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip } from "@/components/ui/tooltip";
-import { RailButton, RailLabel, useRail } from "@/components/shell/rail";
+import { RailButton, useRail } from "@/components/shell/rail";
 import { rememberOrg, useOrg } from "./org-context";
 
 /** The initials of a name, for the collapsed rail ("Boqlet Pilot Test" → "BP"). */
@@ -40,11 +40,18 @@ export function OrgSwitcher({ rail = false }: { rail?: boolean }) {
   const { open } = useRail();
   const trigger = rail ? (
     <Tooltip content={open ? null : org.name} side="right" off={open}>
-      <DropdownMenuTrigger render={<RailButton className="border border-border technical:bg-control" data-testid="org-switcher" aria-label={t("trigger", { name: org.name })} />}>
+      {/* Named by its own text, not an aria-label: the initials are visible text, which an aria-label would have to
+          contain (axe label-content-name-mismatch). */}
+      <DropdownMenuTrigger render={<RailButton className="border border-border technical:bg-control" data-testid="org-switcher" />}>
         <span aria-hidden className="grid size-4 shrink-0 place-items-center font-mono text-[10px] font-semibold text-link">
           {initialsOf(org.name)}
         </span>
-        <RailLabel className="text-foreground">{org.name}</RailLabel>
+        {open && (
+          <span aria-hidden className="min-w-0 flex-1 truncate text-foreground">
+            {org.name}
+          </span>
+        )}
+        <span className="sr-only">{t("trigger", { name: org.name })}</span>
         {open && <ChevronsUpDownIcon className="ml-auto" aria-hidden />}
       </DropdownMenuTrigger>
     </Tooltip>

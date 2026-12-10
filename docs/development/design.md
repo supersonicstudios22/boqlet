@@ -89,7 +89,9 @@ signed-in page uses it (`components/shell/`).
 - **Pages declare their chrome** (`usePageChrome`, `components/shell/page-chrome.tsx`): breadcrumb segments,
   title, chip, actions, tabs, tab-row notice, status bar. Layouts add their segments (org, project), pages the
   rest.
-- **Notices** are one line: in the tab row's end, or a dismissible row above the content; never a block.
+- **Notices** are one line: in the tab row's end (`TabNotice`), or a row under the tab row (`PageNotices`, the
+  `notices` slot) or above the content; never a block. A notice with buttons or a list that opens is a
+  `noticeRowClass` row: its first line is one line, the rest opens on demand.
 
 ## Components
 
@@ -118,8 +120,8 @@ signed-in page uses it (`components/shell/`).
 | Key–value row | `ui/panel.tsx` `KeyValue` | Label muted left, value right, divider below; mono for codes and numbers |
 | Table row | `ui/table.tsx`, the sheet | 30 px, divider below; hover tint; selected = accent tint + 2 px left accent bar; no zebra |
 | Rail item | `nav-styles.ts` `railItemClass` | Icon 16 px in a 34 px square; label when expanded; active = accent tint + left bar |
-| Status bar | `shell/status-bar.tsx` | 24 px, `bg-panel`, mono 11.5 px, muted; the selection sum right-aligned in accent text |
-| Notice | `ui/notice.tsx` | One line; warning tone with a mark |
+| Status bar | `shell/shell-frame.tsx` (`StatusBar`), filled through `StatusStart` / `StatusEnd` | 24 px, `bg-panel`, mono 11.5 px, muted; the selection sum right-aligned |
+| Notice | `ui/notice.tsx` (`Notice`, `noticeRowClass`) | One line; warning tone with a mark; a row has a 2 px bar in its tone |
 | Empty state | `ui/panel.tsx` `EmptyState` | One line of muted text and one action, inside its panel |
 
 **States** every interactive component has: rest, hover, focus-visible (2 px accent ring), active or selected,

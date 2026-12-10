@@ -323,3 +323,33 @@ Made during Phase 2 without asking (the brief says so), each with its reason.
    lose their caps.
 5. **Lint ignored `apps/app/.next-qa`'s build output** only by luck of the folder names; the ignore list now covers
    every `.next-*` folder (the baseline `npm run test` failed on 1,434 errors there, none in source).
+6. **Notices get a shell slot of their own** (`notices`, under the tab row, full width) rather than the tab row's
+   end: the BoQ's run notices (pending edits with Apply, a newer model version with Use vN, the review strip with
+   Approve) carry buttons and lists that don't fit a 32 px row. Each is a one-line row with a 2 px bar in its tone
+   (`noticeRowClass`); a list (pending edits, newer presets) opens below its line on demand.
+7. **The header's secondary actions fold into ⋯ below 1024 px** (each has a menu item with its own test id,
+   `<key>-menu-item`); the primary stays in the top bar at every width. Below 768 px the breadcrumb shows only the
+   title, and below 640 px the state chip gives way (the title and the primary need the room).
+8. **The run's figures move to the status bar** whole (line count, generated when, complete / needs input, lines to
+   confirm, optional questions): nothing is dropped; the Sources panel repeats the counts as filters, as the spec
+   asks. The run's progress is a slim bar with its stage there too; the dimension line stays on the brand pages.
+9. **The status gutter became the Source column** (a mono word after Quantity, `⚠ conf` in the warning colour, the
+   full word as tooltip and name); it keeps the gutter's rule of C-02: always shown, at every width and beside the
+   model. Item is off by default (it repeats the group's code) and stays in Columns.
+10. **The line detail sits under the model** in the right panel (the model's area capped at half the panel while a
+    line is open); without the model the detail is a panel of its own, resizable as before. Below 1024 px the panel
+    lies over the table. The inspector's key–values are the detail's own head (description, quantity with source,
+    how it is calculated), not a second copy of them.
+11. **The 3D canvas is transparent**, so the viewport colour and its 24 px grid show behind the model (the software
+    path copies its frame through a transparent quad); the selected line's elements draw in the accent
+    (`--highlight`), a picked element in blue.
+12. **Row heights 26 / 30 / 34 px** for compact / default / comfortable (were 28 / 32 / 36).
+13. **The outline's open state is this browser's** (`boqlet-outline`), open by default at 1280 px and wider; below
+    that it is a strip with its toggle and opens over the table. The model's open state stays the user's server-side
+    preference (C-03).
+14. **The other BoQ tabs keep their content** in the new shell (tabs, actions, status bar and notices are shared);
+    the Setup tab's outline and the Questions tab's one-row toolbar are left for step 5's pass over the forms.
+15. **Five bundle budgets up by 10 KiB** (`/[org]/library/answers`, the project overview, activity, decisions and
+    `/[org]/settings/audit`): the shell grew every route by about 3 KiB gzipped (the rail, the page-chrome slots, the
+    notices) and these five were within 3 KiB of their budget. Lazy-loading the rail's menus would make their
+    triggers appear late for little gain (the menu code is shared with the pages), so the budgets move instead.

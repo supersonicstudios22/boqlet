@@ -183,7 +183,7 @@ function ChoiceAnswer({ options, value, onChange, disabled, label, testId }: { o
       }}
     >
       {options.map((o) => (
-        <label key={o.value} className={cn("flex items-center gap-1.5", disabled ? "opacity-60" : "cursor-pointer")}>
+        <label key={o.value} className={cn("flex min-h-6 items-center gap-1.5", disabled ? "opacity-60" : "cursor-pointer")}>
           <input
             type="radio"
             name={name}

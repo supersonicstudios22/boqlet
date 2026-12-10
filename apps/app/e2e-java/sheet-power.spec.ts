@@ -101,12 +101,12 @@ test("@c2-sheet C-06: sort inside groups, density, wrap text, column widths", as
   await page.getByTestId("columns-menu").click();
   await page.getByTestId("density-compact").click();
   await page.keyboard.press("Escape");
-  await expect.poll(async () => (await renderedRows(page)).find((r) => !r.group)?.height).toBe(28);
+  await expect.poll(async () => (await renderedRows(page)).find((r) => !r.group)?.height).toBe(26);
   await expect.poll(async () => (await apiAs<{ preferences?: { sheetDensity?: string } }>(owner, "GET", "/me")).preferences?.sheetDensity).toBe("compact");
   await page.getByTestId("columns-menu").click();
   await page.getByTestId("density-comfortable").click();
   await page.keyboard.press("Escape");
-  await expect.poll(async () => (await renderedRows(page)).find((r) => !r.group)?.height).toBe(36);
+  await expect.poll(async () => (await renderedRows(page)).find((r) => !r.group)?.height).toBe(34);
 
   // Wrap text: descriptions clamp at three lines; rows never overlap and the last line is still reached.
   await page.getByTestId("columns-menu").click();
@@ -135,7 +135,7 @@ test("@c2-sheet C-06: sort inside groups, density, wrap text, column widths", as
   await openSheet(page, url);
   await expect.poll(async () => Math.round((await page.locator("[role=columnheader][data-header=unit]").boundingBox())!.width)).toBe(Math.round(after));
   // The density and wrapping came back from the server too.
-  await expect.poll(async () => (await renderedRows(page)).find((r) => !r.group)?.height).toBeGreaterThanOrEqual(36);
+  await expect.poll(async () => (await renderedRows(page)).find((r) => !r.group)?.height).toBeGreaterThanOrEqual(34);
   await expect(page.locator("[data-testid=sheet-line] [data-column=description] > span.line-clamp-3").first()).toBeVisible();
   await context.close();
 });
