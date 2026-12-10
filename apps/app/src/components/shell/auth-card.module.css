@@ -1,0 +1,24 @@
+/*
+ * The sign-in card (auth-card.tsx, P66): white on the grey page, a 1 px border, 3 px corners, no shadow. The forms
+ * inside are the app's own; the card only sizes their title. Tokens only.
+ */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+@media (max-width: 479px) {
+  .card {
+    padding: 24px 20px;
+  }
+}
+
+.card h1 {
+  font-size: 24px;
+  line-height: 1.2;
+}
