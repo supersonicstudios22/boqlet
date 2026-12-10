@@ -11,6 +11,7 @@
   },
   "theme": {
     "label": "Theme",
+    "current": "Theme: {value}",
     "light": "Light",
     "dark": "Dark",
     "system": "Follow the system"

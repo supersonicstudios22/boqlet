@@ -11,6 +11,7 @@
   },
   "theme": {
     "label": "Tema",
+    "current": "Tema: {value}",
     "light": "Svetla",
     "dark": "Tamna",
     "system": "Prati sistem"
