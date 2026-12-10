@@ -48,6 +48,25 @@ test("P66: signed-out pages stay light with the OS in dark mode and the saved th
   await context.close();
 });
 
+test("P66: signed-out pages look the same, pixel for pixel, with the OS light, the OS dark and the saved theme dark", async ({ browser }) => {
+  const shots = new Map<string, Buffer[]>();
+  for (const [scheme, saved] of [["light", null], ["dark", null], ["light", "dark"]] as const) {
+    const context = await browser.newContext({ colorScheme: scheme, reducedMotion: "reduce", viewport: { width: 1280, height: 800 } });
+    if (saved) await context.addInitScript((theme) => localStorage.setItem("boqlet-theme", theme), saved);
+    const page = await context.newPage();
+    for (const path of ["/", "/sign-in", "/reset-password", "/terms"]) {
+      await page.goto(path);
+      await hydrated(page);
+      // The legal text and the support address arrive after load: shoot the settled page.
+      await page.waitForLoadState("networkidle");
+      await page.mouse.move(0, 0);
+      shots.set(path, [...(shots.get(path) ?? []), await page.screenshot()]);
+    }
+    await context.close();
+  }
+  for (const [path, [first, ...rest]] of shots) for (const shot of rest) expect(shot.equals(first!), path).toBe(true);
+});
+
 test("review L-01: the closing action follows public sign-up: invitation and Sign in while closed, Create an account while open", async ({ page }) => {
   await setPublicSignUp(false);
   await page.goto("/");

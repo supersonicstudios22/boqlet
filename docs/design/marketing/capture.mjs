@@ -103,7 +103,13 @@ for (const condition of CONDITIONS) {
   // A second dev server on another port (ORIGIN=http://localhost:3000): the backend allows one origin, so the
   // API calls carry that one.
   if (process.env.ORIGIN)
-    await ctx.route("**/api/v1/**", (route) => route.continue({ headers: { ...route.request().headers(), origin: process.env.ORIGIN } }));
+    // Writes are sent from here, not the browser: a browser sets the Origin itself, whatever a route says. Reads
+    // (event streams among them) go as they are.
+    await ctx.route("**/api/v1/**", async (route) =>
+      route.request().method() === "GET"
+        ? route.continue()
+        : route.fulfill({ response: await route.fetch({ headers: { ...route.request().headers(), origin: process.env.ORIGIN } }) }),
+    );
   const page = await ctx.newPage();
   if (!link && (!only || "set-password".includes(only))) link = await signUpLink(page).catch(() => null);
   for (const width of WIDTHS) {
