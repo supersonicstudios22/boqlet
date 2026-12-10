@@ -8,8 +8,8 @@
  * `prefers-reduced-motion` shows the finished page. `landing-motion.tsx` adds `.motion` to the page once
  * it runs (and only without reduced motion); from then on a section waits undrawn until it first enters
  * the viewport, when it gets `.drawn`. The hero is drawn by CSS animations on load instead, so it never
- * flashes: its shapes arrive while the logo plays, and its two dimension lines draw as "boqlet" settles
- * (2.54 s, animated-wordmark.module.css), one focal point at a time. The rail grows with the page's scroll
+ * flashes: its shapes arrive while the logo unfolds from the mark, and its two dimension lines draw as
+ * "boqlet" settles (1.2 s, logo-motion.css), one focal point at a time. The rail grows with the page's scroll
  * where scroll-driven animations exist. These draws are longer than the guidelines' 400 ms: like the logo
  * animation, the landing page is the exception.
  */
@@ -452,29 +452,29 @@
     }
   }
 
-  /* The hero, on load: the shapes rise one by one while the logo plays (0.2–1.5 s); the two dimension lines
-     and their measurements arrive as "boqlet" settles (2.3–3.6 s). */
+  /* The hero, on load: the shapes rise one by one while the logo unfolds (0.2–1.5 s); the two dimension lines
+     and their measurements arrive once "boqlet" has settled (1.3–2.6 s). */
   .heroShape {
     animation: rise 0.7s ease var(--delay, 0s) both;
   }
 
   /* Each dimension line, ticks and all, appears as it starts to draw, not before. */
   .heroDim {
-    animation: fade 0.3s ease 2.3s both;
+    animation: fade 0.3s ease 1.3s both;
   }
 
   .heroDrawX {
     transform-origin: left;
-    animation: draw-x 1.1s var(--ease-draw) 2.3s both;
+    animation: draw-x 1.1s var(--ease-draw) 1.3s both;
   }
 
   .heroDrawY {
     transform-origin: top;
-    animation: draw-y 1s var(--ease-draw) 2.45s both;
+    animation: draw-y 1s var(--ease-draw) 1.45s both;
   }
 
   .heroMeasure {
-    animation: fade 0.5s ease 2.9s both;
+    animation: fade 0.5s ease 1.9s both;
   }
 
   /* The other sections, once `.motion` is on: undrawn until they first enter the viewport. */

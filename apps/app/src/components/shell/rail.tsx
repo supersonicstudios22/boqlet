@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, Folder, LayoutGrid, Library, Puzzle, Setting
 import { Tooltip } from "@/components/ui/tooltip";
 import { railItemClass } from "@/components/nav-styles";
 import { cn } from "@/lib/utils";
-import { BqMark, Wordmark } from "./wordmark";
+import { Logo } from "./logo";
 
 /*
  * The side rail (P64, design.md "The app shell"): 52 px of icons, or 232 px with labels. Collapsed by default; the
@@ -54,9 +54,11 @@ interface RailState {
   /** Below 768 px: the drawer is shown. */
   drawer: boolean;
   setDrawer: (open: boolean) => void;
+  /** The logo's movement after the person toggled the rail (fold on collapse, unfold on expand); none on a load. */
+  motion: "fold" | "unfold" | null;
 }
 
-const Rail = createContext<RailState>({ open: false, toggle: () => {}, drawer: false, setDrawer: () => {} });
+const Rail = createContext<RailState>({ open: false, toggle: () => {}, drawer: false, setDrawer: () => {}, motion: null });
 
 export const useRail = () => useContext(Rail);
 
@@ -70,7 +72,12 @@ function inTextField(target: EventTarget | null) {
 export function RailProvider({ children }: { children: ReactNode }) {
   const stored = useSyncExternalStore(subscribe, readOpen, () => false);
   const [drawer, setDrawer] = useState(false);
-  const toggle = useCallback(() => writeOpen(!readOpen()), []);
+  const [motion, setMotion] = useState<"fold" | "unfold" | null>(null);
+  const toggle = useCallback(() => {
+    const next = !readOpen();
+    setMotion(next ? "unfold" : "fold");
+    writeOpen(next);
+  }, []);
   const pathname = usePathname();
   // A page change closes the drawer.
   const [at, setAt] = useState(pathname);
@@ -89,7 +96,7 @@ export function RailProvider({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [toggle]);
-  return <Rail.Provider value={{ open: stored || drawer, toggle, drawer, setDrawer }}>{children}</Rail.Provider>;
+  return <Rail.Provider value={{ open: stored || drawer, toggle, drawer, setDrawer, motion }}>{children}</Rail.Provider>;
 }
 
 /** An item of the rail as a link: its icon, its label when open, its label as a tooltip when collapsed. */
@@ -145,7 +152,9 @@ export const ModuleIcon = Puzzle;
  */
 export function SideRail({ home, top, nav, bottom }: { home: string; top?: ReactNode; nav: ReactNode; bottom: ReactNode }) {
   const t = useTranslations("shell");
-  const { open, toggle, drawer, setDrawer } = useRail();
+  const { open, toggle, drawer, setDrawer, motion } = useRail();
+  // The full logo when open, the mark when collapsed; a toggle plays the fold between them (the drawer is always open).
+  const logo = drawer ? "wordmark" : motion === (open ? "unfold" : "fold") ? motion! : open ? "wordmark" : "mark";
   return (
     <>
       {drawer && <div className="fixed inset-0 z-40 bg-black/40 md:hidden" aria-hidden onClick={() => setDrawer(false)} />}
@@ -162,7 +171,7 @@ export function SideRail({ home, top, nav, bottom }: { home: string; top?: React
       >
         <div className="flex h-bar-top shrink-0 items-center gap-2 px-[9px]">
           <Link href={home} aria-label={t("home", { appName: "boqlet" })} className="flex h-[34px] min-w-[34px] items-center justify-center rounded-[var(--radius)] px-1.5 hover:bg-hover" data-testid="wordmark">
-            {open ? <Wordmark className="text-[20px]" /> : <BqMark className="text-[18px]" />}
+            <Logo state={logo} frame="fit" decorative className="text-[20px]" />
           </Link>
           {drawer && (
             <button type="button" onClick={() => setDrawer(false)} aria-label={t("closeNav")} className="ml-auto grid size-control place-items-center rounded-[var(--radius)] text-faint hover:bg-hover hover:text-foreground md:hidden">

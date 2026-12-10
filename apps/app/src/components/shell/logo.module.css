@@ -1,0 +1,130 @@
+/*
+ * The boqlet logo's motion (logo.tsx). The first block is docs/brand/logo/logo-motion.css, verbatim: the
+ * production keyframes (logo.test.ts keeps them the same). Lengths in transforms are SVG user units (the
+ * glyphs' font units). Below it, what the app adds: the static mark (the fold's end state), a start delay,
+ * the "fit" frame that narrows the visible window from the wordmark to the mark with the fold (the side
+ * rail), and the final states with `prefers-reduced-motion`.
+ */
+
+/* ---- Fold: wordmark -> mark, 1.2 s. Add .reverse for mark -> wordmark (landing intro, rail expanding). ---- */
+.play .ca{animation:ca 1.2s cubic-bezier(.6,0,.2,1) both}@keyframes ca{0%,25%{transform:translateX(0)}100%{transform:translateX(900px)}}
+.play .cb{animation:cb 1.2s cubic-bezier(.6,0,.2,1) both}@keyframes cb{0%,25%{transform:translateX(0)}100%{transform:translateX(600px)}}
+.play .cq{animation:cq 1.2s cubic-bezier(.6,0,.2,1) both}@keyframes cq{0%,25%{transform:translateX(0)}100%{transform:translateX(-600px)}}
+.play .cl{animation:cl 1.2s ease-in-out both}@keyframes cl{0%{opacity:1;transform:translateX(0)}40%,100%{opacity:0;transform:translateX(160px)}}
+.reverse .ca,.reverse .cb,.reverse .cq,.reverse .cl{animation-direction:reverse}
+
+/* ---- Loading: half-turn 0.84 s + 0.56 s rest, loops. Identical after 180 deg, so the loop never jumps. ---- */
+.sp{transform-box:fill-box;transform-origin:center;animation:sp 1.4s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes sp{0%{transform:rotate(0)}60%,100%{transform:rotate(180deg)}}
+
+@media (prefers-reduced-motion: reduce){.ca,.cb,.cq,.cl,.sp{animation:none!important}}
+
+/* ---- The app's additions ---- */
+
+.logo {
+  display: inline-block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+/* A fold or unfold may wait before it starts (the splash holds the wordmark first). */
+.play .ca,
+.play .cb,
+.play .cq,
+.play .cl {
+  animation-delay: var(--logo-delay, 0s);
+}
+
+/* The mark, still: the fold's end state. */
+.folded .ca {
+  transform: translateX(900px);
+}
+.folded .cb {
+  transform: translateX(600px);
+}
+.folded .cq {
+  transform: translateX(-600px);
+}
+.folded .cl {
+  opacity: 0;
+}
+
+/*
+ * The "fit" frame: a window as tall as the logo (--logo-h) that is as wide as the wordmark (viewBox 3510 units)
+ * and narrows to the mark (910 units), its left edge moving 1320 units right, on the fold's own timing, so the
+ * logo takes only the room it shows (the side rail's 52 px when collapsed).
+ */
+.fit {
+  --logo-h: 0.91em;
+  display: inline-block;
+  flex-shrink: 0;
+  height: var(--logo-h);
+  width: calc(var(--logo-h) * 3510 / 910);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.art {
+  display: block;
+  height: var(--logo-h);
+  width: calc(var(--logo-h) * 3510 / 910);
+}
+
+.play.fit {
+  animation: fit-window 1.2s cubic-bezier(0.6, 0, 0.2, 1) var(--logo-delay, 0s) both;
+}
+
+.play .art {
+  animation: fit-art 1.2s cubic-bezier(0.6, 0, 0.2, 1) var(--logo-delay, 0s) both;
+}
+
+.reverse.fit,
+.reverse .art {
+  animation-direction: reverse;
+}
+
+@keyframes fit-window {
+  0%,
+  25% {
+    width: calc(var(--logo-h) * 3510 / 910);
+  }
+  100% {
+    width: var(--logo-h);
+  }
+}
+
+@keyframes fit-art {
+  0%,
+  25% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(calc(var(--logo-h) * -1320 / 910));
+  }
+}
+
+/* Reduced motion: no animation, the final state at once (docs/brand/logo/README.md "Motion"). */
+@media (prefers-reduced-motion: reduce) {
+  .play.fit,
+  .play .art {
+    animation: none !important;
+  }
+  .play:not(.reverse) .ca {
+    transform: translateX(900px);
+  }
+  .play:not(.reverse) .cb {
+    transform: translateX(600px);
+  }
+  .play:not(.reverse) .cq {
+    transform: translateX(-600px);
+  }
+  .play:not(.reverse) .cl {
+    opacity: 0;
+  }
+  .play.fit:not(.reverse) {
+    width: var(--logo-h);
+  }
+  .play:not(.reverse) .art {
+    transform: translateX(calc(var(--logo-h) * -1320 / 910));
+  }
+}

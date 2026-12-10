@@ -12,7 +12,7 @@ import { NativeSelect } from "@/components/native-select";
 import { navItemClass } from "@/components/nav-styles";
 import { ThemeSwitch } from "@/components/shell/theme-switch";
 import { UserMenu } from "@/components/shell/user-menu";
-import { Wordmark } from "@/components/shell/wordmark";
+import { Wordmark } from "@/components/shell/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";

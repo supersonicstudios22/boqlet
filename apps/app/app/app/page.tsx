@@ -9,7 +9,7 @@ import { useMe } from "@/api/hooks/me";
 import { makeQueryClient } from "@/api/query-client";
 import { useSession } from "@/auth";
 import { AuthGate } from "@/auth/auth-gate";
-import { Wordmark } from "@/components/shell/wordmark";
+import { Wordmark } from "@/components/shell/logo";
 import { lastOrg } from "@/features/orgs/org-context";
 import { InlineError } from "@/components/errors/inline-error";
 import { accountHome } from "@/extensions";

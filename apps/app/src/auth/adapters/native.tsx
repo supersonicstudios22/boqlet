@@ -339,7 +339,7 @@ function NativeForm({ setup }: { setup: boolean }) {
         return;
       }
       if (response.ok) {
-        // A sign-in opens the app with the logo animation; setting a password signs in too (review C-28).
+        // A sign-in opens the app with the splash (the logo's fold); setting a password signs in too (review C-28).
         signedIn();
         requestSplash();
         window.location.replace(returnTo);

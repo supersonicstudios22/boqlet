@@ -27,7 +27,7 @@ vi.mock("@/components/ui/button", () => ({
   Button: (props: Record<string, unknown>) => <button {...Object.fromEntries(Object.entries(props).filter(([k]) => k !== "variant" && k !== "size"))} />,
 }));
 vi.mock("@/components/ui/input", () => ({ Input: (props: Record<string, unknown>) => <input {...(props as object)} /> }));
-vi.mock("@/components/shell/wordmark", () => ({ Wordmark: () => <span data-testid="wordmark" /> }));
+vi.mock("@/components/shell/logo", async (original) => ({ ...(await original<typeof import("@/components/shell/logo")>()), Wordmark: () => <span data-testid="wordmark" /> }));
 vi.mock("@/i18n/units", () => ({ useUnit: () => (u: string) => u }));
 const seen = vi.hoisted(() => ({ detail: null as Record<string, unknown> | null, viewer: null as Record<string, unknown> | null }));
 vi.mock("@/features/viewer/lazy-viewer", () => ({

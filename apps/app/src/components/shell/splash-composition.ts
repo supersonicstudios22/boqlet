@@ -1,14 +1,14 @@
 /**
  * The sign-in splash's composition (splash.tsx): the brand's shapes, laid out afresh for every sign-in around the
- * logo animation. Random, within rules that keep it calm and on-brand (design.md "Sign-in splash"):
+ * logo's fold. Random, within rules that keep it calm and on-brand (design.md "Sign-in splash"):
  *
  * - 4 to 6 shapes from the poster language: square, circle, quarter circle, triangle, ink bar; each kind once
  *   before any repeats, each data colour once before any repeats, the bar always ink.
  * - Snapped to the 24 px grid drawn behind them, one shape per quarter of the screen before any quarter gets a
  *   second, never over the logo or another shape, and allowed to run a third off the screen's edge.
  * - One entrance for all of them per sign-in (rise, pop, slide out from the logo, or wipe as if drawn), staggered
- *   while "b" and "q" split; a few pixels' drift left as the word slides; and, once "boqlet" has settled, a purple
- *   dimension line drawn over the largest shape that is fully on screen.
+ *   while the wordmark holds and starts to fold; a few pixels' drift left as it folds; and, once the mark has
+ *   settled, a purple dimension line drawn over the largest shape that is fully on screen.
  *
  * Pure: `rand` (a `Math.random` stand-in) decides everything, so tests can pin it.
  */
@@ -38,7 +38,7 @@ export type SplashShape = {
   turn: 0 | 90 | 180 | 270;
   /** Seconds after the splash opens. */
   delay: number;
-  /** px the shape drifts left as the word slides. */
+  /** px the shape drifts left as the logo folds. */
   drift: number;
   /** "slide": where it starts, relative to its place (toward the logo). */
   fromX: number;
@@ -56,10 +56,10 @@ export type SplashComposition = {
 
 type Box = { x: number; y: number; w: number; h: number };
 
-/** The logo's box (splash.module.css: `width: min(70vw, 640px)`, centred; the viewBox is 3559 × 940). */
+/** The logo's box (splash.module.css: `width: min(70vw, 640px)`, centred; the wordmark's viewBox is 3510 × 910). */
 export function logoBox(width: number, height: number): Box {
   const w = Math.min(width * 0.7, 640);
-  const h = (w * 940) / 3559;
+  const h = (w * 910) / 3510;
   return { x: (width - w) / 2, y: (height - h) / 2, w, h };
 }
 
@@ -112,7 +112,7 @@ export function composeSplash(rand: () => number, width: number, height: number)
       if (maxX < minX || maxY < minY) break;
       const box = { x: snap(minX + rand() * (maxX - minX)), y: snap(minY + rand() * (maxY - minY)), w, h };
       if (overlaps(box, keepOut, 0) || shapes.some((s) => overlaps(box, s, cell))) continue;
-      // Slide out from the logo, as "b" and "q" do from the "o": start a little toward the centre.
+      // Slide out from the logo: start a little toward the centre.
       const dx = centre.x - (box.x + w / 2);
       const dy = centre.y - (box.y + h / 2);
       const length = Math.hypot(dx, dy) || 1;
@@ -132,7 +132,7 @@ export function composeSplash(rand: () => number, width: number, height: number)
     }
   });
 
-  // They arrive one after another, in a random order, while "b" and "q" split (0.6–1.45 s).
+  // They arrive one after another, in a random order, while the wordmark holds and folds (0.3–1.1 s).
   shuffle(
     shapes.map((_, i) => i),
     rand,

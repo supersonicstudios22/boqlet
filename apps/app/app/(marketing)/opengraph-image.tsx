@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
 import { APP_NAME } from "@/config";
-import { LOGO_B, LOGO_LET, LOGO_O, LOGO_Q, LOGO_VIEW_BOX } from "@/components/shell/logo";
+import glyphs from "@/components/shell/logo-glyphs.json";
 
 /**
  * The landing page's shared image (P58, G-045), the card a link to booqlet.com shows in chats and on social sites:
@@ -36,16 +36,21 @@ export default async function Image() {
           borderLeft: `16px solid ${BRAND}`,
         }}
       >
-        <svg viewBox={LOGO_VIEW_BOX} width={340} height={90}>
+        {/* The still wordmark (docs/brand/logo/wordmark-light.svg), from the same outlines as the app's Logo. */}
+        <svg viewBox="25 -730 3510 910" width={347} height={90}>
           <g fill={BRAND}>
-            <path d={LOGO_B} />
-            <path d={LOGO_O} />
-            <path d={LOGO_Q} />
+            <path d={glyphs.o} />
+            <rect x={glyphs.bStem.x} y={glyphs.bStem.y} width={glyphs.bStem.w} height={glyphs.bStem.h} />
+            <path d={glyphs.o} transform={`translate(${glyphs.cells.o} 0)`} />
+            <g transform={`translate(${glyphs.cells.q} 0)`}>
+              <path d={glyphs.o} />
+              <rect x={glyphs.qStem.x} y={glyphs.qStem.y} width={glyphs.qStem.w} height={glyphs.qStem.h} />
+            </g>
           </g>
           <g fill={INK}>
-            {LOGO_LET.map((d) => (
-              <path key={d} d={d} />
-            ))}
+            <path d={glyphs.l} transform={`translate(${glyphs.cells.l} 0)`} />
+            <path d={glyphs.e} transform={`translate(${glyphs.cells.e} 0)`} />
+            <path d={glyphs.t} transform={`translate(${glyphs.cells.t} 0)`} />
           </g>
         </svg>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>

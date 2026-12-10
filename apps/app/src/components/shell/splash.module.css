@@ -1,13 +1,13 @@
 /*
- * The sign-in splash (splash.tsx): the logo animation (AnimatedWordmark, its timeline in
- * animated-wordmark.module.css) over the app while it loads, on a faint drawing grid, with the brand's
- * shapes laid out around it (splash-composition.ts, a new layout each time), then a 300 ms fade into it.
+ * The sign-in splash (splash.tsx): the logo's fold (logo.tsx, the keyframes in logo.module.css) over the
+ * app while it loads, on a faint drawing grid, with the brand's shapes laid out around it
+ * (splash-composition.ts, a new layout each time), then a 300 ms fade into it.
  *
- *   0.00–0.40 s  the grid fades in
+ *   0.00–0.50 s  the wordmark holds; the grid fades in (0–0.4 s)
  *   0.30–1.20 s  the shapes arrive one by one (one entrance for all: rise, pop, slide or wipe), 0.7 s each
- *   1.70–2.54 s  as the word slides left, each shape drifts a few pixels left with it
- *   2.45–3.25 s  a purple dimension line draws over one shape
- *   3.80 s       the fade into the app
+ *   0.50–1.70 s  the fold: "let" fades, "b" and "q" slide into the "o"; the shapes drift a few pixels with it
+ *   1.70–2.50 s  a purple dimension line draws over one shape while the mark holds
+ *   2.60 s       the fade into the app
  */
 
 .screen {
@@ -43,6 +43,7 @@
 .logo {
   position: relative;
   width: min(70vw, 640px);
+  height: auto;
 }
 
 .shapes {
@@ -52,7 +53,7 @@
 
 .piece {
   position: absolute;
-  animation: drift 0.84s cubic-bezier(0.65, 0, 0.35, 1) 1.7s both;
+  animation: drift 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.8s both;
 }
 
 .enter {
@@ -77,17 +78,17 @@
   animation: wipe 0.7s cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) both;
 }
 
-/* The dimension line over the measured shape: its top edge, 12 px above it, once "boqlet" has settled. */
+/* The dimension line over the measured shape: its top edge, 12 px above it, once the mark has settled. */
 .measure {
   position: absolute;
   bottom: calc(100% + 12px);
   left: 0;
-  animation: fade-in 0.3s ease 2.45s both;
+  animation: fade-in 0.3s ease 1.7s both;
 }
 
 .measureLine {
   transform-origin: left;
-  animation: draw-x 0.8s cubic-bezier(0.65, 0, 0.35, 1) 2.45s both;
+  animation: draw-x 0.8s cubic-bezier(0.65, 0, 0.35, 1) 1.7s both;
 }
 
 @keyframes fade-in {
@@ -110,7 +111,7 @@
   }
 }
 
-/* As the "o" pops in (animated-wordmark.module.css): a small overshoot, then its size. */
+/* A small overshoot, then its size. */
 @keyframes pop {
   0% {
     transform: scale(0);
@@ -125,7 +126,7 @@
   }
 }
 
-/* Out from the logo, as "b" and "q" come out of the "o". */
+/* Out from the logo. */
 @keyframes slide {
   0% {
     opacity: 0;

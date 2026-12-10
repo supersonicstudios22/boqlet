@@ -2,8 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { DimensionRule } from "@/components/dimension-rule";
-import { AnimatedWordmark } from "@/components/shell/animated-wordmark";
-import { Wordmark } from "@/components/shell/wordmark";
+import { Logo, Wordmark } from "@/components/shell/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { APP_NAME } from "@/config";
 import { cn } from "@/lib/utils";
@@ -103,7 +102,7 @@ function Hero() {
         <div className="flex min-w-0 flex-col gap-7">
           <p className="label-caps text-[12px] text-foreground">{t("hero.label")}</p>
           {/* The signature, not the headline: its letters stay no bigger than the h1's (design.md "Brand"). */}
-          <AnimatedWordmark className={styles.heroLogo} />
+          <Logo state="unfold" className={cn(styles.heroLogo, "h-auto")} />
           <h1 id="landing-title" className={cn(styles.display, styles.h1)}>
             {t("hero.title")}
           </h1>

@@ -11,7 +11,7 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { DimensionRule } from "@/components/dimension-rule";
 import { describedBy, Field } from "@/components/field";
 import { Poster } from "@/components/poster";
-import { Wordmark } from "@/components/shell/wordmark";
+import { Wordmark } from "@/components/shell/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/native-select";

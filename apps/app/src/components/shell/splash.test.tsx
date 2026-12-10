@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * The splash after a sign-in: the logo animation plays once per sign-in, over the app, and fades into
+ * The splash after a sign-in: the logo's fold plays once per sign-in, over the app, and fades into
  * it at the end of the animation, on a click or on any key. A reload doesn't play it again.
  */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -55,8 +55,8 @@ describe("sign-in splash", () => {
     expect(splash()!.getAttribute("aria-hidden")).toBe("true");
     expect(sessionStorage.length).toBe(0);
 
-    // The animation is 3.8 s with its hold on "boqlet" (animated-wordmark.module.css).
-    act(() => vi.advanceTimersByTime(3760));
+    // 2.6 s: the wordmark's hold, the fold (1.2 s) and the hold on the mark (splash.tsx).
+    act(() => vi.advanceTimersByTime(2560));
     expect(splash()).not.toBeNull();
     act(() => vi.advanceTimersByTime(40));
     expect(splash()).not.toBeNull(); // fading

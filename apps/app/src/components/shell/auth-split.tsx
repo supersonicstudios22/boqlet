@@ -5,7 +5,7 @@ import { DimensionRule } from "@/components/dimension-rule";
 import { APP_NAME } from "@/config";
 import { cn } from "@/lib/utils";
 import { PublicFooterLinks } from "@/features/help/support";
-import { Wordmark } from "./wordmark";
+import { Wordmark } from "./logo";
 import styles from "./auth-split.module.css";
 
 const delay = (seconds: number) => ({ "--delay": `${seconds}s` }) as CSSProperties;

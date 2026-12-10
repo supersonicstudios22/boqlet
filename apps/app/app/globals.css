@@ -45,7 +45,7 @@
   --ring: var(--brand);
 
   /* The product's own semantic tokens */
-  /* The logo's purple ("boq" in the wordmark, docs/brand/boqlet.svg). It is also the interactive
+  /* The logo's purple ("boq" and the mark, docs/brand/logo/README.md). It is also the interactive
      accent (P55): purple means act, or you are here. The primary button, links, focus, selection,
      the active tab and nav item. Blue is a status colour (derived, edited, added). */
   --brand: #6d3ce0;

@@ -3,13 +3,15 @@
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { DimensionRule } from "@/components/dimension-rule";
 import { cn } from "@/lib/utils";
-import { ANIMATED_WORDMARK_MS, AnimatedWordmark } from "./animated-wordmark";
+import { LOGO_FOLD_MS, Logo } from "./logo";
 import { composeSplash, type SplashComposition, type SplashShape } from "./splash-composition";
 import styles from "./splash.module.css";
 
 const KEY = "boqlet-splash";
-/** The logo animation's length, its hold on "boqlet" included (animated-wordmark.module.css), then the fade. */
-const PLAY_MS = ANIMATED_WORDMARK_MS;
+/** The wordmark holds this long before it folds (splash.module.css times the shapes to it). */
+const HOLD_S = 0.5;
+/** The hold, the fold into the mark (1.2 s, logo-motion.css), and 0.9 s on the mark; then the fade. */
+const PLAY_MS = HOLD_S * 1000 + LOGO_FOLD_MS + 900;
 /** With reduced motion: the finished logo, this long in all, with no fade (review C-33, DEC-52). */
 const STILL_MS = 300;
 const FADE_MS = 300;
@@ -52,10 +54,10 @@ function finish() {
 }
 
 /**
- * The splash after a sign-in: the logo animation over the app while it loads underneath, with the brand's
- * shapes laid out afresh around it each time (splash-composition.ts), then a fade into the app. A click or
- * any key skips it. Shown once per sign-in (`requestSplash`), never on a reload. It is the only place the
- * logo plays after the landing page (the sign-in pages show it still).
+ * The splash after a sign-in: the logo's fold (the wordmark folding into the mark, as the collapsed rail shows it)
+ * over the app while it loads underneath, with the brand's shapes laid out afresh around it each time
+ * (splash-composition.ts), then a fade into the app. A click or any key skips it. Shown once per sign-in
+ * (`requestSplash`), never on a reload. The sign-in pages show the logo still.
  */
 export function Splash() {
   const show = useSyncExternalStore(subscribe, take, () => false);
@@ -93,7 +95,7 @@ function SplashScreen() {
       onClick={() => setLeaving(true)}
     >
       <Shapes composition={composition} />
-      <AnimatedWordmark className={styles.logo} />
+      <Logo state="fold" delay={HOLD_S} decorative className={cn(styles.logo, "h-auto")} />
     </div>
   );
 }

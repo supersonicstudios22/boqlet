@@ -11,7 +11,7 @@ import { saveFile } from "@/api/hooks/exports";
 import { publicExport, usePublicLine, usePublicLines, usePublicShare } from "@/api/hooks/shares";
 import type { RunLine } from "@/api/hooks/sheet";
 import { useErrorMessage } from "@/components/errors/use-error-message";
-import { Wordmark } from "@/components/shell/wordmark";
+import { Wordmark } from "@/components/shell/logo";
 import { Poster } from "@/components/poster";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

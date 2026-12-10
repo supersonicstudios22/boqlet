@@ -21,7 +21,7 @@ vi.mock("@/i18n/use-relative-time", () => ({ useRelativeTime: () => () => "5 min
 let search = "email=ada%40example.test";
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(search) }));
 vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a> }));
-vi.mock("@/components/shell/wordmark", () => ({ Wordmark: () => null }));
+vi.mock("@/components/shell/logo", async (original) => ({ ...(await original<typeof import("@/components/shell/logo")>()), Wordmark: () => null }));
 vi.mock("@/components/ui/button", () => ({
   // variant and size are styling only
   Button: (props: Record<string, unknown>) => <button {...Object.fromEntries(Object.entries(props).filter(([k]) => k !== "variant" && k !== "size"))} />,
