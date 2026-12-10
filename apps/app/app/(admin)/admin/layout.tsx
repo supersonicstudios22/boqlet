@@ -8,6 +8,8 @@ import { AdminShell } from "@/features/admin/admin-shell";
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <AppProviders>
+      {/* The Technical direction's tokens (globals.css, P64) apply while this marker is on the page. */}
+      <div data-ui="technical" hidden />
       <Suspense>
         <AuthGate>
           <AdminShell>

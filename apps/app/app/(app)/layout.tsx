@@ -10,6 +10,8 @@ import { RealtimeProvider } from "@/realtime/realtime-provider";
 export default function SignedInLayout({ children }: { children: ReactNode }) {
   return (
     <AppProviders>
+      {/* The Technical direction's tokens (globals.css, P64) apply while this marker is on the page. */}
+      <div data-ui="technical" hidden />
       <Suspense>
         <AuthGate>
           <RealtimeProvider>

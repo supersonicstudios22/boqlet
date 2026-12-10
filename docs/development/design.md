@@ -1,200 +1,241 @@
 # Design
 
 How boqlet looks, moves and speaks: the identity, the tokens, the components and the UI text. Decided
-by the owner (P41, P43, the interactive accent P55, the logo and splash P56, P58, P60) and confirmed by the
-owner in interactive specimens of the common elements. An agent that needs a visual decision this page
-doesn't cover asks the owner instead of inventing a style. The tokens live in `apps/app/app/globals.css`;
-the brand assets in [docs/brand/](../brand/).
+by the owner (P41, P43, the interactive accent P55, the logo and splash P56, P58, P60, and the Technical
+direction of the signed-in app P64) and confirmed by the owner in interactive specimens and in the
+[Technical direction brief](../design/technical-direction.md) with its reference images. An agent that needs a
+visual decision this page doesn't cover asks the owner instead of inventing a style. The tokens live in
+`apps/app/app/globals.css`; the brand assets in [docs/brand/](../brand/); the rework's plan, decisions and
+before/after screenshots in [docs/design/rework/](../design/rework/plan.md).
 
-`docs/design/` (untracked) is the work in progress for the UI redesign; when it lands it supersedes parts
-of this page.
+## Two looks, one product
+
+| Where | Look | Why |
+|---|---|---|
+| **The signed-in app** (every page under the shell: dashboard, projects, the BoQ workspace, Library, settings, account, help, the admin console, onboarding and the setup wizard) | **Technical** (P64): a calm, panel-based workspace in the spirit of CAD and BIM tools, neutral greys, Inter for the interface and JetBrains Mono for data, in a dark and a light theme | Quantity surveyors work in it all day: dense data, little noise, every number traceable |
+| **The public pages and moments of brand** (the landing page, sign-in and sign-up, invitations, the takeover question, the public share page, the splash, the logo and its animation) | **Paper and ink** (P43): warm paper, ink, all in mono, the poster shapes and the dimension line | The identity: a measuring instrument on drawing paper |
+
+The setup wizard and the empty dashboard sit in the Technical shell but keep their poster compositions and the
+dimension line (moments of arrival). The signed-in layouts mark the page with `data-ui="technical"`; the
+Technical tokens apply on `<html>` while that marker is on the page (so menus and dialogs portalled to `<body>`
+get them too), and fall back to the paper-and-ink values elsewhere. Shared components that look different
+beyond the tokens use the Tailwind variants `technical:` and `classic:`.
 
 ## Identity
 
-Written in the landing design review (2026-11-28) and approved by the owner.
+**The app (Technical):** a screen a quantity surveyor can work in all day. Panels side by side (outline,
+content, model and inspector), fixed bars around one scrolling body, each fact once per screen, one primary
+action per view. Depth comes from panel and background colours, never from shadows. Purple means act or you
+are here; colour elsewhere is rare and always comes with its word.
 
-**What boqlet should feel like:** a measuring instrument on drawing paper. Exact and plain, and a little
-proud of its arithmetic. It reads like a good tender drawing: everything dimensioned, nothing decorative
-that doesn't also measure something, one colour for "you are here" and "do this". Its users (quantity
-surveyors, estimators, contractors, BIM coordinators) read drawings all day and spot a wrong dimension at
-once: credibility comes from precision, not polish.
-
-**The direction:** warm paper background, ink text, everything set in a monospace face, hairline rules,
-almost-square corners. Colour is rare and means something: the brand purple marks what to do next and
-where you are; the poster colours (blue, orange, yellow, red) appear only where something needs attention
-or carries meaning. The working screens (the BoQ sheet, the Library, settings, the admin console) are calm
-and dense. The moments of arrival (the landing page, sign-in, the setup wizard, onboarding, the dashboard,
-a shared BoQ) may use the poster language: big geometric shapes, a heavy display face, the dimension line.
-The proof of concept's ruled sheet (tag `poc-final`) is the visual reference for the sheet.
+**The brand (paper and ink),** written in the landing design review (2026-11-28) and approved by the owner: a
+measuring instrument on drawing paper. Exact and plain, and a little proud of its arithmetic. It reads like a
+good tender drawing: everything dimensioned, nothing decorative that doesn't also measure something, one colour
+for "you are here" and "do this". Warm paper background, ink text, everything set in a monospace face, hairline
+rules, almost-square corners; the poster colours (blue, orange, yellow, red) only where something needs
+attention or carries meaning, and the poster language at moments of arrival.
 
 ## Principles
 
-1. **Numbers first.** Tabular figures, right-aligned quantities, units in their own column, never a
+1. **Numbers first.** Tabular figures in mono, right-aligned quantities, units in their own column, never a
    truncated number.
-2. **Status is always explicit.** Source (measured, derived, manual, flagged, overridden), version and BoQ
-   state, job state: each has one tag style, used everywhere, and never colour alone.
-3. **Density with breathing room.** Compact rows in tables, comfortable forms, whitespace around the work
-   area.
-4. **Plain language.** The tone of "Walls are measured by area, openings over 0.5 m² deducted". No jargon
+2. **Status is always explicit.** Source (measured, derived, manual, to confirm, edited), version and BoQ
+   state, job state: each has one look, used everywhere, and never colour alone.
+3. **Each fact once per screen** (P64). A count or status in the outline or the status bar is not repeated in
+   the header.
+4. **One row per job** (P64). Navigation, page actions, view controls and content each get one row; nothing
+   wraps into a second row at 1440 px. At most about seven visible controls in a toolbar; rarely used actions
+   go into grouped menus.
+5. **Secondary information moves to the sides:** outline and source counts on the left, the selected item's
+   details in the inspector on the right.
+6. **Plain language.** The tone of "Walls are measured by area, openings over 0.5 m² deducted". No jargon
    without a hint.
-5. **Nothing hidden.** Flagged and unclassified lines are visible by default (BR-03); filters show what
-   they hide.
-6. **Keyboard friendly** (P23). Everything is reachable and usable from the keyboard.
-7. **Measure, don't decorate.** Every line on a page is a dimension, a rule or a tick, and states what it
-   measures. Don't draw ruler marks that don't match what is under them.
-8. **The shapes are the poster, not the furniture.** At most one composition per screen, only at moments
-   of arrival, on a grid. Never as icons, bullets, backgrounds or texture, never in the working screens.
-9. **Purple means "you are here" or "do this".** The one primary action, the current tab or nav item, the
-   selected line and its result, the logo's "boq". Never decoration, headings, a second primary, or status.
-10. **Type does the hierarchy.** Inter Tight 800 carries one statement per section; JetBrains Mono carries
-    everything that is data or explanation. The headline leads; the wordmark never stands in for it.
-11. **Motion draws, once.** Lines draw and shapes settle once, on arrival, one focal point at a time. No
-    loops, no parallax, nothing animated that is being read.
+7. **Nothing hidden.** Flagged and unclassified lines are visible by default (BR-03); filters show what they
+   hide; actions that move into menus stay reachable (and in the command palette).
+8. **Keyboard friendly** (P23). Everything is reachable and usable from the keyboard.
+9. **Purple means "you are here" or "do this".** The one primary action, the current tab, rail item and
+   selected row, the selection sum, links, the logo's "boq", the state chip of the version you are in. Never
+   decoration, headings, a second primary, or a status (derived is blue, not purple; P64).
+10. **Quiet labels.** Sentence case everywhere; uppercase only for panel headings and chips.
+11. **Measure, don't decorate.** The poster shapes and the dimension line stay at moments of arrival, never in
+    the working screens.
+12. **Motion draws, once.** Panels slide in 120–200 ms; the rail's width animates 150 ms; nothing animated
+    that is being read; nothing at all with reduced motion.
 
-**What to avoid:** gradients, glows, glass, shadows on content, rounded "cards with icons"; stock imagery,
-illustrations of people, screenshots as decoration; emoji and ornamental icons; green; numbers that aren't
-real (every figure on a public page comes from the repo, the Duplex sample or the test corpus, and is
-kept in sync, [known limitations](../product/known-limitations.md)); anything that reads as a generic SaaS
-template (hero gradients, testimonial carousels, logo walls, "trusted by" bands); promises the product
-can't keep, such as an access button that leads nowhere.
+**What to avoid:** gradients, glows, glass, shadows inside the app shell (only menus and popovers have one
+soft shadow); rounded "cards with icons"; stock imagery, illustrations of people, screenshots as decoration;
+emoji and ornamental icons; **green**; numbers that aren't real (every figure on a public page comes from the
+repo, the Duplex sample or the test corpus, and is kept in sync,
+[known limitations](../product/known-limitations.md)); anything that reads as a generic SaaS template; promises
+the product can't keep, such as an access button that leads nowhere.
+
+## The app shell (P64)
+
+The shell is a full-height side rail plus a column of fixed-height bars; only the page body scrolls. Every
+signed-in page uses it (`components/shell/`).
+
+| Region | Size | Holds |
+|---|---|---|
+| Side rail (`nav`) | 52 px collapsed, 232 px expanded | Logo (the "bq" mark collapsed, the wordmark expanded), org switcher, Dashboard, Projects, Library, Team, Settings, module items; at the bottom Help, the theme toggle, the account, the collapse toggle |
+| Top bar | 40 px | Breadcrumb (org / project / section / object; the last segment is the page's `h1`, 13 px), the state chip, then search (Ctrl+K), notifications and the page's actions: at most one primary, the rest secondary or in a ⋯ menu |
+| Tab row | 32 px | The tabs of the object you are in (project tabs, or inside a BoQ the BoQ tabs instead), plus one short notice at the right end |
+| Page body (`main`) | the rest, scrolls | Panels: outline, content, model and inspector |
+| Status bar | 24 px | Counts and totals for the view and the selection, mono 11.5 px |
+
+- **Rail:** collapsed by default; the choice is kept per browser (`localStorage`); `[` toggles it outside text
+  fields; collapsed items show their label as a tooltip; expanding pushes the content; 150 ms width animation,
+  none with reduced motion. Below 768 px the rail is a drawer opened from the top bar's menu button. Active
+  item: accent tint and a 2 px accent bar on the left. Icons 16 px stroke in 34 px squares (44 px on touch).
+- **Pages declare their chrome** (`usePageChrome`, `components/shell/page-chrome.tsx`): breadcrumb segments,
+  title, chip, actions, tabs, tab-row notice, status bar. Layouts add their segments (org, project), pages the
+  rest.
+- **Notices** are one line: in the tab row's end, or a dismissible row above the content; never a block.
 
 ## Components
 
 - The app was initialised from the shadcn preset **`b38miVKzY`** (`apps/app/components.json`: style
-  `base-mira`, components on **Base UI**, Lucide icons, JetBrains Mono). The preset's colours and radius
-  are replaced by the tokens below; components are restyled through tokens, not one by one, and no colour,
-  size or font is hard-coded in a component.
+  `base-mira`, components on **Base UI**, Lucide icons). Its colours and radius are replaced by the tokens
+  below; components are restyled through tokens, not one by one, and no colour, size or font is hard-coded in a
+  component.
 - **Add a shadcn component only with `npm run ui:add -w @ifc-boq/app -- <name> [--overwrite]`, never
   `npx shadcn add`**: the script (`apps/app/scripts/ui-add.mjs`) writes the files with `cn` from
   `@/lib/utils` and prints the npm dependencies to pin.
 - Components live in `apps/app/src/components`. There is no Storybook: a component is documented by its doc
   comment and seen in the screens that use it.
-- **Primitives** (`components/ui`): Alert dialog, Badge, Breadcrumb, Button (with `reason`, below),
-  Dialog, Dropdown menu, Hint mark, Input (32 px, the page background), Label, Popover, Separator,
-  Skeleton, Status tag, Table, Textarea, Toasts (Sonner), Tooltip. Selects are native
-  (`components/native-select.tsx`); checkboxes and radios are native and ink (`accent-color` in
-  `globals.css`). No shared Combobox, Sheet, Tabs (each screen has its URL-bound tab bar), Progress,
-  Switch or resizable panels.
-- **Product components:** the app shell (top bar with org switcher, notifications, theme switch, user
-  menu; left nav; project sub-nav), the BoQ sheet (virtualised, sticky header, group subtotals, column
-  chooser, keyboard grid), the line detail panel, "How it is calculated", the confirm dialog
-  (`components/confirm-dialog.tsx`), the limit dialog, error and not-found views, presence avatars, the
-  term and code pickers, the file drop, readable formulas, diff cells, inline edit with its marker and
-  restore, the shared sheet and 3D filter, the setup wizard's step frame, the session takeover screen,
-  the command palette, the poster (`components/poster.tsx`) and the dimension rule
-  (`components/dimension-rule.tsx`).
-- **Status tags:** one `StatusTag` (`components/ui/status-tag.tsx`) with one look per meaning: blocking
-  (attention fill, ink text), working (ink outline), confirmed (filled ink), attention (attention
-  outline), error (error outline), quiet (muted outline). The sheet gutter's letters keep their own marks.
+- **No page hand-rolls its own variant** of a shared component.
+
+| Component | Where | Spec |
+|---|---|---|
+| Button, primary | `ui/button.tsx` `variant="default"` | Accent fill, white text, 26 px, 600. **One per view**, on the next step |
+| Button, secondary | `variant="outline"` | `bg-control`, `border-strong`, text colour |
+| Button, quiet | `variant="ghost"` | No border; hover tint. Toolbars, menus |
+| Button, icon | `ui/icon-button.tsx` | 26 × 26, 16 px stroke icon; `label` is required and is both `aria-label` and tooltip |
+| Input, search, select, textarea | `ui/input.tsx`, `native-select.tsx`, `ui/textarea.tsx` | `bg-control`, a 3:1 border (`--input`), 26 px; focus ring 2 px accent |
+| Menu, popover | `ui/dropdown-menu.tsx`, `ui/popover.tsx` | `bg-panel`, border, 3 px, one soft shadow (`shadow-menu`), 28 px items |
+| Tab | `nav-styles.ts` `tabClass` | 32 px row; active = page background, a 2 px accent line on top, strong text; count inside the label |
+| Chip | `ui/status-tag.tsx` `StatusTag`, `StateChip` | Mono 11 px uppercase, 3 px. The state chip (A · Working) on the accent tint, only for the version you are in |
+| Panel, panel heading | `ui/panel.tsx` `Panel`, `PanelHeading` (`.panel-heading`) | Flat on `bg-panel`, 1 px rules, no radius; heading 11 px uppercase muted, 0.06 em, 8 × 12 px, rule below |
+| Key–value row | `ui/panel.tsx` `KeyValue` | Label muted left, value right, divider below; mono for codes and numbers |
+| Table row | `ui/table.tsx`, the sheet | 30 px, divider below; hover tint; selected = accent tint + 2 px left accent bar; no zebra |
+| Rail item | `nav-styles.ts` `railItemClass` | Icon 16 px in a 34 px square; label when expanded; active = accent tint + left bar |
+| Status bar | `shell/status-bar.tsx` | 24 px, `bg-panel`, mono 11.5 px, muted; the selection sum right-aligned in accent text |
+| Notice | `ui/notice.tsx` | One line; warning tone with a mark |
+| Empty state | `ui/panel.tsx` `EmptyState` | One line of muted text and one action, inside its panel |
+
+**States** every interactive component has: rest, hover, focus-visible (2 px accent ring), active or selected,
+disabled (50 % opacity, no hover; its reason as below), and loading where it fetches (`Button`'s `loading`: a
+spinner, `aria-busy`).
+
+- Other primitives: Alert dialog, Breadcrumb, Dialog, Hint mark, Label, Separator, Skeleton, Toasts (Sonner),
+  Tooltip. Selects are native; checkboxes and radios are native, in the text colour (`accent-color`).
+- **Product components:** the shell (rail, top bar, tab row, status bar, page chrome), the BoQ sheet
+  (virtualised, sticky header and group rows, group subtotals, column chooser, keyboard grid) with its outline
+  panel and its model and inspector panel, "How it is calculated", the confirm dialog, the limit dialog, error
+  and not-found views, presence avatars, the term and code pickers, the file drop, readable formulas, diff
+  cells, inline edit with its marker and restore, the shared sheet and 3D filter, the setup wizard's step
+  frame, the session takeover screen, the command palette, the poster (`components/poster.tsx`) and the
+  dimension rule (`components/dimension-rule.tsx`).
+- **Status tags:** one `StatusTag` with one look per meaning: blocking (warning fill), working (outline),
+  confirmed (filled), attention (warning outline), error (error outline), quiet (muted outline).
 - Placeholders read as examples ("For example: Tender BoQ"), never as a filled value.
 
 ## Colour
 
-### Palette
+### Technical tokens (the signed-in app, P64)
+
+Every colour comes from a token; components never use raw hex values. Spec values from the brief, a few tuned
+so every text and background pair reaches 4.5:1 (marked *; the brief asks for 4.5:1 and the plan's section 3
+has the measurements).
+
+| Token (CSS variable) | Spec name | Dark | Light | Used for |
+|---|---|---|---|---|
+| `--background` | bg-app | `#18181A` | `#F6F6F7` | Page background, the active tab |
+| `--panel` (`--card`, `--popover`, `--sidebar`) | bg-panel | `#1F1F22` | `#FFFFFF` | Rail, top bar, side panels, group rows, menus |
+| `--tabbar` | bg-tabbar | `#1F1F22` | `#F4F4F5` | Tab row |
+| `--control` | bg-control | `#2A2A2D` | `#FFFFFF` | Buttons, inputs |
+| `--viewport` | bg-viewport | `#141416` | `#FAFAFA` | The 3D model's background |
+| `--grid-line` | grid-line | `#232328` | `#ECECEF` | The viewport's 24 px grid |
+| `--border` | border | `#2E2E32` | `#E4E4E7` | Panel and bar dividers |
+| `--border-strong` | border-strong | `#3A3A3E` | `#D4D4D8` | Secondary button borders |
+| `--input` | — | `#77777E` | `#8E8E96` | Input, select and checkbox borders: 3:1 against control and panel (amends P55) |
+| `--divider` | divider | `#26262A` | `#EFEFF1` | Table row lines |
+| `--foreground` | text | `#D4D4D8` | `#27272A` | Body text |
+| `--foreground-strong` | text-strong | `#FFFFFF` | `#18181B` | Titles, quantities, the active tab |
+| `--muted-foreground` | text-muted | `#95959C`* | `#6A6A73`* | Labels, codes, secondary text |
+| `--faint` | text-faint | `#77777E`* | `#86868E`* | Icons at rest only (3:1); **never text**: placeholders are muted |
+| `--action` (`--ring`, `--selection-bar`) | accent | `#7A5CF0` | `#6D4AFF` | Primary button, active marks, focus, the model highlight |
+| `--action-hover` | — | `#8B70F3` | `#5B3FD6` | The primary's hover |
+| `--action-foreground` | — | `#FFFFFF` | `#FFFFFF` | Text on the accent (4.55 / 5.15:1) |
+| `--selection` (`--accent-tint`) | accent-tint | `#2F2A45` | `#EFEAFF` | Selected row, active rail item, state chip |
+| `--link` (`--accent-text`) | accent-text | `#C7B8FF` | `#5B3FD6` | Links, accent text on the tint, the selection sum |
+| `--warning` (`--status-attention`) | warning | `#F0A85A` | `#AD5009`* | To confirm, outdated presets, blocking counts |
+| `--source-measured` | source-measured | text | text | Source cell: measured (quiet: most lines) |
+| `--status-derived` (`--status-change`) | — | `#7FB4FF` | `#2461E6`* | Source cell: derived; edited cells; added or changed in a comparison |
+| `--status-manual` | source-manual | `#95959C` | `#6A6A73` | Source cell: manual |
+| `--status-error`, `--destructive` | — | `#F07070` | `#C62423` | Errors and destructive actions only |
+| `--hover` | — | `#26262A` | `#F0F0F2` | Hover tint of rows, quiet buttons, menu items |
+| `--highlight` | — | the accent | the accent | 3D selection (35 % fill and an accent outline), search hits |
+
+**P64 against the brief:** the brief gives derived lines the accent purple and measured lines blue. Purple
+stays for act and you are here, so **derived is blue and measured is plain text**; manual is muted. The Source
+cell always carries its word (`meas`, `deri`, `man`, `⚠ conf`), so colour is never the only signal.
+
+### Paper and ink (public pages and brand moments, P43)
 
 | Name | Hex | Role |
 |---|---|---|
 | Paper | `#F2EDE3` | Page background (light); text and surfaces on dark |
-| Ink | `#151515` | Text, rules, filled tags (Confirmed); background (dark) |
-| Purple (the brand, "boq" in the logo) | `#6D3CE0` | **Interactive accent** (P55): the primary button, links, focus, selection, the active tab and nav item |
-| Blue | `#1E4FB8` | Status: derived, edited cells, added or changed in a comparison; the first data colour |
-| Orange | `#E8590C` | Attention: to confirm, warnings, things to act on |
-| Yellow | `#F2B705` | Marking: manual lines, highlights, the selected element in 3D |
-| Red | `#C62423` | Errors and destructive actions only |
+| Ink | `#151515` | Text, rules, filled tags; background (dark) |
+| Purple (the brand) | `#6D3CE0` (`#A88BF0` on ink for text; `--brand` `#8F6AF0` the logo on ink) | The interactive accent (P55) |
+| Blue | `#1E4FB8` (`#7D9BE6` on ink) | Status: derived, changed; the first data colour |
+| Orange | `#E8590C` | Attention; fills, markers, large text only on paper (3.1:1) |
+| Yellow | `#F2B705` | Marking: fills only, with ink text |
+| Red | `#C62423` (`#E06A69` on ink) | Errors and destructive actions only |
 
-There is **no green**. Success is ink with a check mark and plain words.
+On paper: ink 15.7:1, muted `#625E59` 5.5:1, purple 5.3:1, blue 6.3:1, red 4.9:1. These are the `:root` and
+`.dark` values in `globals.css`; the Technical block overrides them inside the app.
 
-### What may be text, and what only fill (WCAG 2.2 AA)
+There is **no green** in either look. Success is the text colour with a check mark and plain words.
 
-| On paper `#F2EDE3` | Contrast | Use |
-|---|---|---|
-| Ink | 15.7 | All text |
-| Muted `#625E59` | 5.5 | Secondary text; 4.9 on the selected-row fill `#E6DEF5`, 5.0 on `--muted` `#E8E2D6` |
-| Purple `#6D3CE0` | 5.3 | Text, links, icons, the active tab; 4.8 on the selection fill; paper text on a purple fill 5.3 |
-| Blue `#1E4FB8` | 6.3 | Status text and marks |
-| Red `#C62423` | 4.9 | Error text |
-| Orange `#E8590C` | 3.1 | **Fills, markers, large text only**; small text on it in ink (5.1) |
-| Yellow `#F2B705` | 1.6 | **Fills only**, with ink text (10.0) |
+### Status
 
-On ink (dark theme) purple, blue and red get lighter variants for text (`#A88BF0` 6.6, also with ink
-text on it; `#7D9BE6` 6.7; `#E06A69` 5.6); orange (5.1) and yellow (10.0) work as text and fills. The
-logo's purple on ink is `--brand` `#8F6AF0` (3:1, a graphic, not text).
+Quiet by default; colour only where attention is needed or the origin matters. Never colour alone.
 
-### Tokens
-
-shadcn variable names plus the product's semantic tokens. Light is the default; dark follows the OS and
-can be switched by the user.
-
-| Token | Light | Dark |
-|---|---|---|
-| `--background` | `#F2EDE3` | `#151515` |
-| `--foreground` | `#151515` | `#F2EDE3` |
-| `--card` | `#F7F4EE` | `#1E1E1E` |
-| `--popover` | `#FBF9F5` | `#232323` |
-| `--primary` (filled ink: tags, the avatar) | `#151515` | `#F2EDE3` |
-| `--primary-foreground` | `#F2EDE3` | `#151515` |
-| `--brand` (the logo's "boq") | `#6D3CE0` | `#8F6AF0` |
-| `--action` (the primary button) | `#6D3CE0` | `#A88BF0` |
-| `--action-hover` | `#5B2FC4` | `#B9A2F4` |
-| `--action-foreground` | `#F2EDE3` | `#151515` |
-| `--hover` (secondary and quiet buttons, menus, nav, toggles) | `#DDD5C6` | `#36342F` |
-| `--secondary`, `--accent`, `--muted` (quiet fills) | `#E8E2D6` | `#2A2926` |
-| `--muted-foreground` | `#625E59` | `#A39E95` |
-| `--border` (rules, dividers) | `#D6D0C4` | `#3A3833` |
-| `--input` (control borders, 3:1) | `#8A857D` | `#7A766F` |
-| `--ring` (focus) | `#6D3CE0` | `#A88BF0` |
-| `--destructive` | `#C62423` | `#E06A69` |
-| `--link` (links, the active tab and nav item, a toggle that is on) | `#6D3CE0` | `#A88BF0` |
-| `--selection` (selected row, active nav item, a toggle that is on) | `#E6DEF5` + 3 px `--link` bar on the left | `#2A2240` + bar |
-| `--status-derived`, `--status-change` | `#1E4FB8` | `#7D9BE6` |
-| `--status-manual`, `--highlight` (3D selection, search hits) | `#F2B705` | `#F2B705` |
-| `--status-attention` | `#E8590C` | `#E8590C` |
-| `--status-error` | `#C62423` | `#E06A69` |
-
-### Status colours
-
-Quiet by default; colour only where attention is needed or the origin matters. Never colour alone:
-every coloured status also has its word or mark.
-
-| Status | Shown as |
+| Status | In the app (Technical) |
 |---|---|
-| Measured (most lines) | Nothing extra: ink text |
-| Derived | `DERIVED` label with a blue outline |
-| Manual | Yellow fill tag `MANUAL`, ink text |
-| To confirm (flagged) | Orange fill tag `TO CONFIRM`, ink text; quantity shown as "—" |
+| Measured | Source cell `meas` in the text colour |
+| Derived | `deri` in blue |
+| Manual | `man` in muted grey |
+| To confirm (flagged) | `⚠ conf` in the warning colour; quantity "—" |
 | Edited | A small blue dot in the cell; the engine's value on hover |
-| Excluded | Struck through, muted, no colour |
-| Error, failed job | Red text and a red rule; destructive buttons red |
-| Warning | Orange marker and ink text |
-| Success, saved, complete | Ink with a check mark and the word |
-| Working / Saved / Confirmed; In review / Approved | Ink outline tags; Confirmed a filled ink tag. A status never borrows the accent |
+| Excluded | Struck through, muted |
+| Error, failed job | Red text with a mark; destructive buttons red |
+| Warning | Warning colour with ⚠ and its words |
+| Success, saved, complete | Text colour with a check mark and the word |
+| Working / Saved / Confirmed; In review / Approved | `StatusTag`s (outline; Confirmed filled). The version you are in shows as the `StateChip` in the top bar |
 
-### Actions and place (P55)
-
-Purple means **act** or **you are here**; nothing else is purple except the logo.
+### Actions and place (P55, P64)
 
 | Level | Looks like | Use |
 |---|---|---|
-| Primary | Purple fill, paper text, semibold | The next step. **One per screen or dialog**. In the BoQ header it follows the flow (Generate or Retry → Answer N questions when questions block → Save version, or Submit / Save approved with approval on → Confirm BoQ → Share); `nextStep` in `features/boqs/run-state.ts` picks it |
-| Secondary (`outline`) | 1 px `--input` border, ink text; ink border and `--hover` fill on hover | Every other action beside it, Cancel in a dialog |
-| Quiet (`ghost`) | No border; `--hover` fill on hover | Toolbars, icon buttons, the ··· menu |
+| Primary | Accent fill, white text, 600 | The next step. **One per view or dialog**. In the BoQ top bar it follows the flow (Generate or Retry → Answer N questions when questions block → Save version, or Submit / Save approved with approval on → Confirm BoQ → Share); `nextStep` in `features/boqs/run-state.ts` picks it |
+| Secondary (`outline`) | `bg-control`, `border-strong` | Every other action beside it, Cancel in a dialog |
+| Quiet (`ghost`), icon | No border; hover tint | Toolbars, the ⋯ menu |
 | Destructive | Red fill | Delete, archive, suspend |
-| Disabled (any level) | Dashed `--input` border, muted text, no fill | See [Disabled actions](#disabled-actions) |
+| Disabled (any level) | 50 % opacity, no hover (the public pages: a dashed outline) | See [Disabled actions](#disabled-actions) |
 
-- **Where you are:** the active tab has bold purple text and a 3 px purple underline; the active nav item a
-  3 px purple bar, the selection fill and semibold purple text. Inactive items are muted with `--hover` on
-  hover. Every tab row and nav uses one set of classes (`components/nav-styles.ts`).
-- **Toggles** (a button with `aria-pressed`, a small tab group, an on/off chip) are *selected* when on:
-  the selection fill, a purple border and purple text. A toggle is never primary.
-- **Counts** sit on the tab: the Questions tab shows its unanswered questions in an orange fill when some
-  block the BoQ, as a muted outline when all are optional.
-- The empty dashboard's "Create your first project" is its only primary; every plan's "Choose" and
-  "Export Excel" are secondary.
+- **Where you are:** the active tab has the page background, a 2 px accent line on top and strong text; the
+  active rail item the accent tint and a 2 px accent bar on the left; the selected row the tint and a 2 px left
+  bar. One set of classes (`components/nav-styles.ts`).
+- **Toggles** (`aria-pressed`, small tab groups, on/off chips) are *selected* when on: the tint, an accent
+  border and accent text. A toggle is never primary.
+- **Counts** sit inside the tab label (Questions 2): in the warning colour when some block the BoQ, muted when
+  all are optional.
 
-### Data colours (charts, 3D, code groups)
+### Data colours (charts, 3D colour modes, code groups)
 
-Only the poster hues, three strengths each. Order: blue, orange, yellow, red, ink (full), then the mids,
-then the pales; beyond 15 categories, repeat with a diagonal hatch.
+The poster hues, three strengths each, stay the data colours in both looks. Order: blue, orange, yellow, red,
+ink (full), then the mids, then the pales; beyond 15 categories, repeat with a diagonal hatch.
 
 | Hue | Full | Mid | Pale |
 |---|---|---|---|
@@ -204,38 +245,47 @@ then the pales; beyond 15 categories, repeat with a diagonal hatch.
 | Red | `#C62423` | `#DA6F6E` | `#EDBEBD` |
 | Ink | `#151515` | `#6B6966` | `#B9B5AE` |
 
-**3D viewer modes (F07):** selected elements yellow, everything else ghosted paper-grey at about 15 %;
-coverage: measured ink-grey, excluded pale, unmatched orange, covered by its parent blue-pale; changes:
-added blue, changed orange, removed a red ghost; edited blue; code groups in the data order; models one
-full hue per discipline (architecture ink, structure blue, services orange).
+**3D viewer (F07, P64):** the viewport on `--viewport` with a 24 px grid; the elements of the selected line in
+the accent at about 35 % fill with an accent outline, everything else ghosted; coverage: measured grey,
+excluded pale, unmatched orange, covered by its parent blue-pale; changes: added blue, changed orange, removed
+a red ghost; edited blue; code groups in the data order; models one full hue per discipline.
 
 ## Typography
 
 | Use | Face | Size / weight |
 |---|---|---|
-| All UI, tables, numbers, body text | **JetBrains Mono** | 13 px in tables and controls |
-| Prose: explanations, item texts, wizard questions, help | JetBrains Mono | 14 px, line height 1.6, at most about 72 characters per line |
-| Labels: column headers, section labels, tabs, badges, small meta | JetBrains Mono, UPPERCASE, letter-spacing 0.08em | 11–12 px, medium |
-| Display: wizard and onboarding titles, sign-in, landing, empty-dashboard and share-page headers | **Inter Tight** | 800, 32–64 px, letter-spacing −0.02em |
-| Page and card titles in the working screens | JetBrains Mono | 16–20 px, semibold, sentence case |
+| App interface text: labels, buttons, menus, tabs, descriptions | **Inter** | 12 px base; 13 px for the top bar's title; weights 400, 500, 600 |
+| Data: codes (A.01.1), quantities, units, chips, the status bar | **JetBrains Mono** | 11.5 px in tables and the status bar (`.data`), 11 px in chips; tabular figures |
+| Panel headings | Inter, UPPERCASE, 0.06 em | 11 px, 500, muted (`.panel-heading`) |
+| Prose: explanations, help, wizard questions | Inter (mono on public pages) | 14 px, line height 1.6, at most about 72 characters per line (`.prose-text`) |
+| Public pages: everything | JetBrains Mono; labels UPPERCASE 0.08 em | 13 px |
+| Display: landing, sign-in, wizard and onboarding titles, empty-dashboard and share-page headers | **Inter Tight** | 800, 32–64 px, −0.02 em |
 
-- Buttons, menus, questions and content are sentence case; only labels are caps.
-- Numbers are tabular (`font-variant-numeric: tabular-nums`) and right-aligned in tables; units in their
-  own column, with superscripts (m², m³).
-- Both faces are self-hosted from `@fontsource-variable/*` (Latin Extended and Cyrillic); nothing is
-  loaded from Google at runtime.
+- Sentence case for everything in the app except panel headings and chips (`.label-caps` is a quiet
+  sentence-case label inside the app and the uppercase label on the public pages).
+- Numbers are tabular and right-aligned in tables; units in their own column, with superscripts (m², m³).
+- All faces are self-hosted from `@fontsource-variable/*` (Latin Extended and Cyrillic); nothing is loaded from
+  Google at runtime.
 
 ## Shape, space, density
 
-- **Corners:** no sharp corners. 2 px on buttons, inputs, cards, panels, dialogs, menus and tags; 3 px
-  (`--radius-shape`) on the expressive shapes and the data swatches; triangles get rounded tips of the
-  same size (SVG with a round line join). Circles only where deliberate (avatars, compositions).
-- **Rules, not boxes:** 1 px borders in `--border` and whitespace around the work area. Shadows only on
-  popovers, menus and dialogs.
-- **Grids:** a 4 px spacing grid everywhere; a 24 px drafting grid at 5 % ink where the page is
-  expressive (landing, sign-in poster); one left edge per page.
-- **Density:** controls and table rows 32 px; a density switch on the sheet (compact 28 px, comfortable
-  36 px); long text stays in the 14 px prose style.
+- **Corners:** 3 px on controls and chips in the app (2 px on the public pages); panels have none. 3 px
+  (`--radius-shape`) on the expressive shapes; circles only where deliberate (avatars, compositions).
+- **Rules, not boxes:** 1 px borders and dividers; **no shadows inside the app shell**, depth from the panel
+  and background colours; menus and popovers have one soft shadow.
+- **Grids:** a 4 px spacing grid; panel padding 12 px horizontal; the 24 px grid in the 3D viewport and on the
+  expressive public pages.
+- **Sizes:** controls 26 px (`h-control`), top bar 40, tab row 32, table rows 30 (`h-row`; the sheet's density
+  switch: compact 26, comfortable 36), status bar 24, outline panel 240, model panel 360.
+
+### Responsiveness
+
+| Width | Layout |
+|---|---|
+| ≥ 1280 px | Rail, outline, content, model panel |
+| 1024–1279 px | The outline collapses to a toggle; the model panel stays |
+| 768–1023 px | The model panel is a toggled overlay on the right; the table full width |
+| < 768 px | The rail is a drawer; toolbars fold into a menu; tables scroll sideways in their own box |
 
 ## The poster language
 
@@ -303,8 +353,8 @@ reload; a click or any key skips it.
 
 ## Icons
 
-**Lucide**, sparingly: only where an icon carries meaning (viewer tools, file types, status marks), always
-with text or a tooltip.
+**Lucide**, 16 px stroke: the rail's items, icon buttons in toolbars and the viewport corner, file types and
+status marks. Always with text, or with the name as `aria-label` and tooltip (`IconButton`). Never ornamental.
 
 ## Hints
 
@@ -340,7 +390,8 @@ sent by Enter while its submit is off.
 
 ## Motion
 
-- Working screens: 120–200 ms fades and slides for panels, dialogs and toasts, nothing decorative.
+- Working screens: 120–200 ms fades and slides for panels, dialogs and toasts; the rail's width 150 ms;
+  nothing decorative.
 - Wizard and onboarding: shapes move between steps and the dimension line draws as you progress, both
   at most 400 ms.
 - Longer only for the logo animation (3.8 s) and the landing page's draws. Draw easing

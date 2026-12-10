@@ -9,6 +9,10 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Inside the signed-in app (the Technical direction, P64) or outside it (the public pages' paper and ink), for
+   the few shared components whose look differs beyond the tokens (the disabled look, the tab). */
+@custom-variant technical (&:where(:root:has([data-ui="technical"]) *));
+@custom-variant classic (&:where(:root:not(:has([data-ui="technical"])) *));
 
 :root {
   /* Palette (the posters). Text use is limited by contrast: see the guidelines' table. */
@@ -103,8 +107,107 @@
   --row-height: 32px;
   --row-height-compact: 28px;
   --row-height-comfortable: 36px;
+  --control-height: 32px;
+
+  /*
+   * Tokens of the Technical direction (docs/development/design.md, P64). Outside the signed-in app (landing,
+   * sign-in, share page) they fall back to the paper-and-ink values above, so those pages keep their look.
+   */
+  --panel: var(--card);
+  --tabbar: var(--background);
+  --control: var(--background);
+  --viewport: var(--background);
+  --grid-line: var(--border);
+  --border-strong: var(--input);
+  --divider: var(--border);
+  --foreground-strong: var(--foreground);
+  --faint: var(--muted-foreground);
+  --warning: var(--status-attention);
+  --source-measured: var(--foreground);
+  --accent-tint: var(--selection);
+  --accent-text: var(--link);
+  --ui-font: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --ui-text: 13px;
+  --ui-leading: 20px;
+  --ui-title: 18px;
+  --label-size: 11px;
+  --label-transform: uppercase;
+  --label-tracking: 0.08em;
 
   color-scheme: light;
+}
+
+/*
+ * The Technical direction (P64): the signed-in app's shell marks itself `data-ui="technical"`; the tokens sit on
+ * <html> so menus, dialogs and toasts portalled to <body> get them too. Light first, then dark.
+ */
+:root:has([data-ui="technical"]) {
+  --background: #f6f6f7;
+  --foreground: #27272a;
+  --card: #ffffff;
+  --card-foreground: #27272a;
+  --popover: #ffffff;
+  --popover-foreground: #27272a;
+  --primary: #27272a;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #27272a;
+  --muted: #f4f4f5;
+  /* Spec #71717A, darkened to reach 4.5:1 on the tab bar and the selected-row tint. */
+  --muted-foreground: #6a6a73;
+  --accent: #f4f4f5;
+  --accent-foreground: #27272a;
+  --destructive: #c62423;
+  --destructive-foreground: #ffffff;
+  --border: #e4e4e7;
+  /* Input, select and checkbox borders: 3:1 against the control and the panel (P64, amends P55). */
+  --input: #8e8e96;
+  --ring: #6d4aff;
+
+  --action: #6d4aff;
+  --action-hover: #5b3fd6;
+  --action-foreground: #ffffff;
+  --hover: #f0f0f2;
+  --link: #5b3fd6;
+  --selection: #efeaff;
+  --selection-bar: #6d4aff;
+  /* Derived and edited: blue (P64 keeps purple for act / you are here). Spec #2563EB, tuned for the tint. */
+  --status-derived: #2461e6;
+  --status-change: #2461e6;
+  --status-manual: #6a6a73;
+  /* Spec #B45309, tuned to 4.5:1 on the selected-row tint. */
+  --status-attention: #ad5009;
+  --status-error: #c62423;
+  --highlight: #6d4aff;
+  --on-fill: #ffffff;
+
+  --panel: #ffffff;
+  --tabbar: #f4f4f5;
+  --control: #ffffff;
+  --viewport: #fafafa;
+  --grid-line: #ececef;
+  --border-strong: #d4d4d8;
+  --divider: #efeff1;
+  --foreground-strong: #18181b;
+  /* Icons at rest and decoration only (3:1); never text. Spec #A1A1AA. */
+  --faint: #86868e;
+  --warning: #ad5009;
+  --source-measured: var(--foreground);
+  --sidebar: var(--panel);
+
+  --radius: 3px;
+  --row-height: 30px;
+  --row-height-compact: 26px;
+  --row-height-comfortable: 36px;
+  --control-height: 26px;
+
+  --ui-font: "Inter Variable", "Inter", system-ui, sans-serif;
+  --ui-text: 12px;
+  --ui-leading: 18px;
+  --ui-title: 14px;
+  --label-size: 12px;
+  --label-transform: none;
+  --label-tracking: 0;
 }
 
 .dark {
@@ -144,6 +247,59 @@
   --status-error: #e06a69;
   --highlight: #f2b705;
   --on-fill: #151515;
+
+  color-scheme: dark;
+}
+
+:root.dark:has([data-ui="technical"]) {
+  --background: #18181a;
+  --foreground: #d4d4d8;
+  --card: #1f1f22;
+  --card-foreground: #d4d4d8;
+  --popover: #1f1f22;
+  --popover-foreground: #d4d4d8;
+  --primary: #d4d4d8;
+  --primary-foreground: #18181a;
+  --secondary: #26262a;
+  --secondary-foreground: #d4d4d8;
+  --muted: #26262a;
+  /* Spec #8E8E96, lightened to reach 4.5:1 on the control and the selected-row tint. */
+  --muted-foreground: #95959c;
+  --accent: #26262a;
+  --accent-foreground: #d4d4d8;
+  --destructive: #f07070;
+  --destructive-foreground: #18181a;
+  --border: #2e2e32;
+  --input: #77777e;
+  --ring: #7a5cf0;
+
+  --brand: #8f6af0;
+  --action: #7a5cf0;
+  --action-hover: #8b70f3;
+  --action-foreground: #ffffff;
+  --hover: #26262a;
+  --link: #c7b8ff;
+  --selection: #2f2a45;
+  --selection-bar: #7a5cf0;
+  --status-derived: #7fb4ff;
+  --status-change: #7fb4ff;
+  --status-manual: #95959c;
+  --status-attention: #f0a85a;
+  --status-error: #f07070;
+  --highlight: #7a5cf0;
+  --on-fill: #18181a;
+
+  --panel: #1f1f22;
+  --tabbar: #1f1f22;
+  --control: #2a2a2d;
+  --viewport: #141416;
+  --grid-line: #232328;
+  --border-strong: #3a3a3e;
+  --divider: #26262a;
+  --foreground-strong: #ffffff;
+  --faint: #77777e;
+  --warning: #f0a85a;
+  --sidebar: var(--panel);
 
   color-scheme: dark;
 }
@@ -196,6 +352,21 @@
   --color-error: var(--status-error);
   --color-highlight: var(--highlight);
   --color-on-fill: var(--on-fill);
+  --color-panel: var(--panel);
+  --color-tabbar: var(--tabbar);
+  --color-control: var(--control);
+  --color-viewport: var(--viewport);
+  --color-grid-line: var(--grid-line);
+  --color-border-strong: var(--border-strong);
+  --color-divider: var(--divider);
+  --color-foreground-strong: var(--foreground-strong);
+  --color-faint: var(--faint);
+  --color-warning: var(--warning);
+  --color-source-measured: var(--source-measured);
+  --color-source-derived: var(--status-derived);
+  --color-source-manual: var(--status-manual);
+  --color-accent-tint: var(--selection);
+  --color-accent-text: var(--link);
   --color-data-blue: var(--data-blue);
   --color-data-orange: var(--data-orange);
   --color-data-yellow: var(--data-yellow);
@@ -212,7 +383,7 @@
   --color-data-red-pale: var(--data-red-pale);
   --color-data-ink-pale: var(--data-ink-pale);
 
-  /* Every radius step is 2 px: no sharp corners, nothing rounder than 2 px except shapes. */
+  /* Every radius step is the one radius (2 px; 3 px in the Technical direction): no sharp corners. */
   --radius-xs: var(--radius);
   --radius-sm: var(--radius);
   --radius-md: var(--radius);
@@ -221,22 +392,30 @@
   --radius-2xl: var(--radius);
   --radius-shape: var(--radius-shape);
 
-  /* Faces: JetBrains Mono for everything, Inter Tight 800 for display (self-hosted, FE-002). */
-  --font-sans: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* Faces (self-hosted, FE-002): the UI face is JetBrains Mono on the public pages and Inter in the signed-in
+     app (P64); JetBrains Mono for data (codes, quantities, units, chips); Inter Tight 800 for display. */
+  --font-sans: var(--ui-font);
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --font-display: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
 
   /* Type scale */
-  --text-label: 11px;
+  --text-label: var(--label-size);
   --text-label--line-height: 16px;
-  --text-label--letter-spacing: 0.08em;
+  --text-label--letter-spacing: var(--label-tracking);
   --text-label--font-weight: 500;
-  --text-ui: 13px;
-  --text-ui--line-height: 20px;
+  --text-ui: var(--ui-text);
+  --text-ui--line-height: var(--ui-leading);
+  /* Data in mono: tables, chips, the status bar (11.5 px); the top bar's title (13 px). */
+  --text-data: 11.5px;
+  --text-data--line-height: 16px;
+  --text-bar: 13px;
+  --text-bar--line-height: 18px;
+  --text-panel: 11px;
+  --text-panel--line-height: 16px;
   --text-prose: 14px;
   --text-prose--line-height: 1.6;
-  --text-title: 18px;
-  --text-title--line-height: 26px;
+  --text-title: var(--ui-title);
+  --text-title--line-height: 1.4;
   --text-title--font-weight: 600;
   --text-display-sm: 32px;
   --text-display-sm--line-height: 1.05;
@@ -248,6 +427,16 @@
   --spacing-row: var(--row-height);
   --spacing-row-compact: var(--row-height-compact);
   --spacing-row-comfortable: var(--row-height-comfortable);
+  --spacing-control: var(--control-height);
+  /* The shell (P64): rail 52 / 232, top bar 40, tab row 32, status bar 24, side panels 240 / 360. */
+  --spacing-rail: 52px;
+  --spacing-rail-open: 232px;
+  --spacing-bar-top: 40px;
+  --spacing-bar-tabs: 32px;
+  --spacing-bar-status: 24px;
+  --spacing-panel-outline: 240px;
+  --spacing-panel-model: 360px;
+  --shadow-menu: 0 6px 20px rgb(0 0 0 / 0.14);
 }
 
 @layer base {
@@ -282,13 +471,43 @@
 }
 
 @layer utilities {
-  /* Section labels, column headers, tabs, badges: uppercase mono. */
+  /* Labels: column headers, field labels, small meta. Uppercase mono on the public pages; in the Technical app a
+     quiet sentence-case label (P64): uppercase is kept for panel headings only (`.panel-heading`). */
   .label-caps {
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    letter-spacing: 0.08em;
+    font-size: var(--label-size);
+    line-height: 16px;
+    letter-spacing: var(--label-tracking);
+    font-weight: 500;
+    text-transform: var(--label-transform);
+  }
+  /* A panel's heading: 11 px uppercase, 0.06 em, muted, 8 × 12 px, a rule below (P64). */
+  .panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 8px 12px;
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.06em;
     font-weight: 500;
     text-transform: uppercase;
+    color: var(--muted-foreground);
+    border-bottom: 1px solid var(--border);
+  }
+  /* Data: codes, quantities, units, chips, the status bar, in mono with tabular figures. */
+  .data {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The 3D viewport's 24 px grid (P64). */
+  .viewport-grid {
+    background-color: var(--viewport);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
   /* Display: wizard and onboarding titles, sign-in, share page, the wordmark. */
   .display {
