@@ -129,6 +129,10 @@ signed-in page uses it (`components/shell/`).
 disabled (50 % opacity, no hover; its reason as below), and loading where it fetches (`Button`'s `loading`: the
 logo's loading mark, `aria-busy`). A screen's or panel's data loading shows grey skeleton lines led by the turning
 loading mark (`LoadingLines`); a whole project page waiting for its project shows the mark centred (P69).
+A table row's actions are icon buttons (`IconButton`, named in the tooltip) for the frequent ones and a ⋯ menu for
+the rest, never a wrapping stack of text buttons. A form that sits in a column of varying width (the Library
+editors beside their outline and preview) splits into columns by its own width (`@container`, `@xl:`), not the
+window's (P69).
 
 - Other primitives: Alert dialog, Breadcrumb, Dialog, Hint mark, Label, Separator, Skeleton, Toasts (Sonner),
   Tooltip. Selects are native; checkboxes and radios are native, in the text colour (`accent-color`).

@@ -52,9 +52,13 @@ export function Section({ title, hint, children, actions, id }: { title: ReactNo
       <PanelHeading as="h3" end={actions}>
         {title}
       </PanelHeading>
-      <div className="flex flex-col gap-3 px-3 py-3">
+      {/*
+        P69: two columns of fields only when the section itself is wide enough (a container query, 36rem), not the
+        window: beside the outline and the preview the detail is narrow, and the nested grids split it to slivers.
+      */}
+      <div className="@container flex flex-col gap-4 p-4">
         {hint && <p className="max-w-prose text-muted-foreground">{hint}</p>}
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{children}</div>
+        <div className="grid grid-cols-1 gap-x-6 gap-y-4 @xl:grid-cols-2">{children}</div>
       </div>
     </section>
   );
@@ -397,19 +401,23 @@ export function ExprInput({ value, onChange, placeholder, rows = 1, slots, ...re
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <div className="flex items-start gap-1">
-        {code ? (
-          <textarea ref={area} className={cn(textareaClass, "font-mono")} rows={rows} value={value ?? ""} placeholder={ph} spellCheck={false} onChange={(e) => onChange(e.target.value || undefined)} {...rest} />
-        ) : (
-          <textarea ref={area} className={cn(textareaClass, error && "border-error")} rows={rows} value={draft} placeholder={ph} spellCheck={false} onChange={(e) => edit(e.target.value)} aria-invalid={!!error} {...rest} />
-        )}
-        <Tooltip content={t("fields.namesTitle")}><Button type="button" variant="outline" aria-expanded={panel === "names"} onClick={() => toggle("names")}>
+      {/*
+        P69: the formula takes the field's whole width, its tools in a small row under it: beside it, the three
+        buttons squeezed the formula to a few letters in a narrow column (the rule editor's two-column fields).
+      */}
+      {code ? (
+        <textarea ref={area} className={cn(textareaClass, "font-mono")} rows={rows} value={value ?? ""} placeholder={ph} spellCheck={false} onChange={(e) => onChange(e.target.value || undefined)} {...rest} />
+      ) : (
+        <textarea ref={area} className={cn(textareaClass, error && "border-error")} rows={rows} value={draft} placeholder={ph} spellCheck={false} onChange={(e) => edit(e.target.value)} aria-invalid={!!error} {...rest} />
+      )}
+      <div className="flex flex-wrap items-center gap-1">
+        <Tooltip content={t("fields.namesTitle")}><Button type="button" variant="ghost" size="sm" aria-expanded={panel === "names"} onClick={() => toggle("names")} className="text-muted-foreground aria-expanded:bg-hover aria-expanded:text-foreground">
           {t("fields.names")}
         </Button></Tooltip>
-        <Tooltip content={t("fields.syntaxTitle")}><Button type="button" variant="outline" aria-expanded={panel === "help"} onClick={() => toggle("help")}>
+        <Tooltip content={t("fields.syntaxTitle")}><Button type="button" variant="ghost" size="sm" aria-expanded={panel === "help"} onClick={() => toggle("help")} className="font-mono text-muted-foreground aria-expanded:bg-hover aria-expanded:text-foreground">
           {t("fields.fx")}
         </Button></Tooltip>
-        <Tooltip content={t("fields.codeTitle")}><Button type="button" variant="outline" aria-pressed={code} onClick={() => setCode(!code)}>
+        <Tooltip content={t("fields.codeTitle")}><Button type="button" variant="ghost" size="sm" aria-pressed={code} onClick={() => setCode(!code)} className="font-mono text-muted-foreground aria-pressed:bg-hover aria-pressed:text-foreground">
           {t("fields.code")}
         </Button></Tooltip>
       </div>

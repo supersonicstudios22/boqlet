@@ -161,6 +161,7 @@
     "note": "Note",
     "used": "Used by latest runs",
     "actions": "Actions",
+    "more": "More actions",
     "termGone": "Term no longer exists",
     "promoted": "Promoted",
     "differs": "{count, plural, one {Differs in # other project} other {Differs in # other projects}}",

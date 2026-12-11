@@ -385,8 +385,8 @@ export function QuantityEditor({ value, onChange, slots, depth = 0, suggest }: {
   };
   const startLabels = (o: string) => vocab.words("start", o);
   return (
-    <div className={cn("flex flex-col gap-3", depth > 0 && "border-l-2 border-border pl-3")} data-testid="quantity-editor">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <div className={cn("@container flex flex-col gap-4", depth > 0 && "border-l-2 border-border pl-3")} data-testid="quantity-editor">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-4 @xl:grid-cols-2">
         <Field label={t("measureBy")}>
           <KindSelect value={q.kind} suggest={suggest} onChange={setKind} />
         </Field>
@@ -539,9 +539,9 @@ function Deduction({ d, slots, onChange, onRemove }: { d: DeductionRule; slots: 
   const [narrow, setNarrow] = useState(!!d.where);
   const sized = isRef(d.mode) || MODES_WITH_SIZE.includes(d.mode) || d.threshold !== undefined;
   return (
-    <div className="flex flex-col gap-2 rounded-[var(--radius)] border border-border p-3">
+    <div className="@container flex flex-col gap-3 rounded-[var(--radius)] border border-border p-3">
       <div className="flex items-start gap-2">
-        <div className="grid flex-1 grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="grid flex-1 grid-cols-1 gap-x-6 gap-y-3 @xl:grid-cols-2">
           <Field label={t("takeOut")}>
             <Select value={d.what} options={DEDUCTION_WHAT} labels={(o) => vocab.words("deductWhat", o)} onChange={(w) => onChange({ ...d, what: w ?? "openings" })} />
           </Field>

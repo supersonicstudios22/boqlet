@@ -161,6 +161,7 @@
     "note": "Napomena",
     "used": "Korišćeno u poslednjim obračunima",
     "actions": "Radnje",
+    "more": "Još radnji",
     "termGone": "Termin više ne postoji",
     "promoted": "Preneto",
     "differs": "{count, plural, one {Razlikuje se u # drugom projektu} other {Razlikuje se u # drugih projekata}}",

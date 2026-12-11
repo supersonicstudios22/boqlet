@@ -158,7 +158,7 @@ export function QuestionsTab({ doc, onChange, parent, slots, usage, scope, ruleL
         const list = orderQuestions(slots, all).filter(({ n }) => n === focus || (onlyChanged ? answered(n) : applies(slots, n)));
         if (list.length === 0) return null;
         return (
-          <section key={g.id} id={`q-${g.id}`} data-section={g.id} className="scroll-mt-2 border border-border bg-panel" data-testid="question-section">
+          <section key={g.id} id={`q-${g.id}`} data-section={g.id} className="@container scroll-mt-2 border border-border bg-panel" data-testid="question-section">
             <PanelHeading>{g.title}</PanelHeading>
             {g.intro && <p className="max-w-prose border-b border-divider px-3 py-2 text-muted-foreground">{g.intro}</p>}
             {list.map(({ n, depth }) => {
@@ -176,7 +176,7 @@ export function QuestionsTab({ doc, onChange, parent, slots, usage, scope, ruleL
                   data-mine={mine ? "true" : undefined}
                   data-focused={focused ? "true" : undefined}
                   className={cn(
-                    "grid grid-cols-1 gap-3 border-b border-divider px-3 py-2 last:border-b-0 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]",
+                    "grid grid-cols-1 gap-3 border-b border-divider px-3 py-3 last:border-b-0 @2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @2xl:gap-6",
                     (mine || focused) && "shadow-[inset_2px_0_0_var(--selection-bar)]",
                     focused && "bg-accent-tint",
                   )}

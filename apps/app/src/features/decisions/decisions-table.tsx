@@ -2,13 +2,14 @@
 
 import { Textarea } from "@/components/ui/textarea";
 import { useMemo, useState } from "react";
-import { Download, Ellipsis } from "lucide-react";
+import { Download, Ellipsis, Eraser, History, Pencil } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { api } from "@/api/client";
 import { useDecisionHistory, useDecisions, useTerms, type Answer, type Decision } from "@/api/hooks/decisions";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EmptyState, Panel } from "@/components/ui/panel";
 import { PageActions } from "@/components/shell/page-chrome";
@@ -42,8 +43,8 @@ import { safeFileName } from "@/lib/file-name";
  * take a line of their own under the row.
  */
 const DECISION_GRID =
-  "grid grid-cols-[7rem_minmax(0,1.6fr)_minmax(0,1fr)_9rem_minmax(0,1fr)_4rem] xl:grid-cols-[8rem_minmax(0,1.6fr)_minmax(0,1fr)_10rem_minmax(0,1fr)_4rem_13rem] items-start gap-x-3 gap-y-1 px-1";
-const ACTIONS_CELL = "col-span-full flex flex-wrap justify-end xl:col-span-1";
+  "grid grid-cols-[7rem_minmax(0,1.6fr)_minmax(0,1fr)_9rem_minmax(0,1fr)_4rem] xl:grid-cols-[8rem_minmax(0,1.6fr)_minmax(0,1fr)_10rem_minmax(0,1fr)_4rem_7.5rem] items-start gap-x-3 gap-y-1 px-1";
+const ACTIONS_CELL = "col-span-full flex flex-wrap items-center justify-end gap-0.5 xl:col-span-1";
 
 export function DecisionsTable() {
   const t = useTranslations("questions.decisions");
@@ -202,29 +203,36 @@ export function DecisionsTable() {
                   <span role="cell" className="max-w-xs break-words text-muted-foreground">{d.note ?? ""}</span>
                   <span role="cell" data-testid="decision-used">{d.usedByLatestRuns ? t("yes") : t("no")}</span>
                   <span role="cell" className={ACTIONS_CELL}>
-                    {/* review D-25: the answers this one replaced, and who gave them */}
-                    <Button variant="ghost" onClick={() => setHistory(d)} data-testid="decision-history">
-                      {t("history.open")}
-                    </Button>
+                    {/*
+                      P69: the frequent actions as icon buttons with their names as tooltips (four text buttons wrapped
+                      into a stack in the 13rem column); promote and propose, rarer and longer, in a ⋯ menu.
+                      Review D-25: History shows the answers this one replaced, and who gave them.
+                    */}
+                    <IconButton label={t("history.open")} icon={<History aria-hidden />} onClick={() => setHistory(d)} data-testid="decision-history" />
                     {canAnswer && (
                       <>
-                        <Button variant="ghost" onClick={() => setEditing(d)} data-testid="decision-edit">
-                          {t("edit")}
-                        </Button>
-                        <Button variant="ghost" disabled={flow.busy} onClick={() => flow.remove(d)} data-testid="decision-clear">
-                          {tq("clear")}
-                        </Button>
+                        <IconButton label={t("edit")} icon={<Pencil aria-hidden />} onClick={() => setEditing(d)} data-testid="decision-edit" />
+                        <IconButton label={tq("clear")} icon={<Eraser aria-hidden />} disabled={flow.busy} onClick={() => flow.remove(d)} data-testid="decision-clear" />
                       </>
                     )}
-                    {promotable && (
-                      <Button variant="ghost" onClick={() => setPromoting(d.id)} data-testid="decision-promote">
-                        {tq("promoteAction")}
-                      </Button>
-                    )}
-                    {proposable && (
-                      <Button variant="ghost" onClick={() => setProposing(d)} data-testid="decision-propose">
-                        {t("propose")}
-                      </Button>
+                    {(promotable || proposable) && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={t("more")} data-testid="decision-more" />}>
+                          <Ellipsis aria-hidden />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {promotable && (
+                            <DropdownMenuItem onClick={() => setPromoting(d.id)} data-testid="decision-promote">
+                              {tq("promoteAction")}
+                            </DropdownMenuItem>
+                          )}
+                          {proposable && (
+                            <DropdownMenuItem onClick={() => setProposing(d)} data-testid="decision-propose">
+                              {t("propose")}
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     )}
                   </span>
                 </div>
