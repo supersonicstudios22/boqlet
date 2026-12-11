@@ -14,8 +14,8 @@ type Question = { id: string; kind: string; answer: { kind: string; options?: { 
 test("E-40: a colleague's answer replaced: the dialog names her, she is told under the bell @e9-replace", async ({ page, browser }) => {
   const owner = await newPerson("Rita Replacer");
   const org = await createOrg(owner, "Replace Firm");
-  // Review C-34: the org was made with its sample Duplex.
-  const project = (await apiAs<{ id: string; sample?: boolean }[]>(owner, "GET", `/orgs/${org.id}/projects`)).find((p) => p.sample)!;
+  // The Duplex sample, imported (P70: a new org starts empty).
+  const project = await apiAs<{ id: string; sample?: boolean }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "Duplex (sample)", sample: "duplex" });
   const boq = await waitFor("the sample BoQ", async () => {
     const boqs = await apiAs<Boq[]>(owner, "GET", `/projects/${project.id}/boqs`);
     const status = boqs[0]?.currentRevision.currentRun?.status;

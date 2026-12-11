@@ -74,7 +74,7 @@ class ExportQueuePriorityTest {
         session = signIn.browser("export-queue-" + tag + "@example.test", "Export Lead");
         user = db.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, "export-queue-" + tag + "@example.test");
         org = Lenient.text(send(post("/api/v1/orgs").content("{\"name\":\"Export Firm\",\"slug\":\"export-queue-" + tag + "\"}"), 201).path("id"));
-        // The new org's sample project queues work of its own: out of this test's way.
+        // Work other tests left queued: out of this test's way.
         db.update("UPDATE jobs SET status = 'cancelled', finished_at = now() WHERE status = 'queued'");
         project = Lenient.text(send(post("/api/v1/orgs/" + org + "/projects").content("{\"name\":\"Exports\"}"), 201).path("id"));
         var boq = send(post("/api/v1/projects/" + project + "/boqs").content("{\"name\":\"Bill\",\"inputs\":{\"models\":[" + model() + "]}}"), 201);

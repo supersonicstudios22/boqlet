@@ -30,12 +30,14 @@ class SampleProjects {
     private final TransactionTemplate transactions;
     private final Boqs boqs;
     private final Runs runs;
+    private final SampleCatalogue catalogue;
 
-    SampleProjects(JdbcTemplate database, TransactionTemplate transactions, Boqs boqs, Runs runs) {
+    SampleProjects(JdbcTemplate database, TransactionTemplate transactions, Boqs boqs, Runs runs, SampleCatalogue catalogue) {
         this.database = database;
         this.transactions = transactions;
         this.boqs = boqs;
         this.runs = runs;
+        this.catalogue = catalogue;
     }
 
     @Scheduled(fixedDelayString = "${BOQLET_SAMPLE_POLL_MS:2000}")
@@ -43,8 +45,11 @@ class SampleProjects {
         var ready = database.queryForList("""
                 SELECT s.project_id FROM sample_projects s JOIN model_versions v ON v.id = s.model_version_id
                 JOIN projects p ON p.id = s.project_id JOIN orgs o ON o.id = p.org_id
-                WHERE s.run_id IS NULL AND s.attempts < 5 AND s.available_at <= now()
+                WHERE s.run_id IS NULL AND s.fetched AND s.attempts < 5 AND s.available_at <= now()
                   AND v.status = 'ready' AND p.status = 'active' AND o.status = 'active'
+                  -- P70: a sample of several models waits until each has finished parsing
+                  AND NOT EXISTS (SELECT 1 FROM model_versions mv JOIN models m ON m.id = mv.model_id
+                                  WHERE m.project_id = s.project_id AND mv.deleted_at IS NULL AND mv.status NOT IN ('ready', 'failed'))
                 ORDER BY s.available_at, s.project_id LIMIT 10
                 """, UUID.class);
         for (UUID project : ready) {
@@ -63,12 +68,23 @@ class SampleProjects {
 
     private void createBoq(UUID project) {
         database.query("""
-                SELECT s.created_by, v.model_id, v.id FROM sample_projects s JOIN model_versions v ON v.id = s.model_version_id
+                SELECT s.created_by, s.catalogue_id FROM sample_projects s
                 WHERE s.project_id = ? AND s.run_id IS NULL AND s.available_at <= now() FOR NO KEY UPDATE OF s SKIP LOCKED
-                """, (row, index) -> new Seed(row.getObject(1, UUID.class), row.getObject(2, UUID.class),
-                row.getObject(3, UUID.class)), project).stream().findFirst().ifPresent(seed -> {
-            var input = new RevisionInputsPartial().models(List.of(new RevisionModelInput(seed.model(), seed.version(), "architecture")));
-            var boq = boqs.create(project, seed.actor(), new CreateBoqRequest("Duplex quantities").description(DESCRIPTION).inputs(input));
+                """, (row, index) -> new Seed(row.getObject(1, UUID.class), row.getString(2)), project).stream().findFirst().ifPresent(seed -> {
+            // Every model of the sample with its parsed version, in its discipline (P70: the clinic has two).
+            var models = database.query("""
+                    SELECT m.id, mv.id, m.discipline FROM models m JOIN model_versions mv ON mv.model_id = m.id
+                    WHERE m.project_id = ? AND mv.status = 'ready' AND mv.deleted_at IS NULL AND NOT m.archived ORDER BY m.created_at, mv.number DESC
+                    """, (row, index) -> new RevisionModelInput(row.getObject(1, UUID.class), row.getObject(2, UUID.class), row.getString(3)), project)
+                    .stream().collect(java.util.stream.Collectors.toMap(RevisionModelInput::getModelId, m -> m, (a, b) -> a,
+                            java.util.LinkedHashMap::new)).values().stream().toList();
+            if (models.isEmpty()) throw new IllegalStateException("No parsed model in the sample.");
+            var input = new RevisionInputsPartial().models(models);
+            boolean duplex = "duplex".equals(seed.catalogueId());
+            var entry = catalogue.entry(seed.catalogueId());
+            String name = duplex ? "Duplex quantities" : (entry == null ? "Sample" : entry.name()) + " quantities";
+            var boq = boqs.create(project, seed.actor(), new CreateBoqRequest(name).description(duplex ? DESCRIPTION : SAMPLE_DESCRIPTION).inputs(input));
+            if (duplex) {
             // Review C-34 (DEC-59): one example answer, the sample's own (not the person's), and the party wall's
             // volume contradiction left open so the sample teaches it. Gap G-010: with the question it answers, as
             // an answer given in the app stores it; no run of the project asks it, so it can't be read from one.
@@ -77,6 +93,7 @@ class SampleProjects {
                     VALUES (?, ?, ?, 'contradiction', CAST(? AS jsonb), CAST(? AS jsonb), ?, ?)
                     """, Ids.newId(), project, EXAMPLE_QUESTION_ID, "\"reported\"", EXAMPLE_QUESTION.toString(), EXAMPLE_NOTE,
                     SAMPLE_ACTOR);
+            }
             var generated = runs.generateSample(boq.getCurrentRevision().getId(), seed.actor());
             database.update("UPDATE sample_projects SET run_id = ? WHERE project_id = ?", generated.getRun().getId(), project);
         });
@@ -122,5 +139,8 @@ class SampleProjects {
     private static final String EXAMPLE_NOTE = "An example answer from the sample, not from a person: the thickness "
             + "the model reports is taken. Change it and generate again to see what it moves.";
 
-    private record Seed(UUID actor, UUID model, UUID version) {}
+    private static final String SAMPLE_DESCRIPTION = "A sample BoQ of a public model, generated with the system's "
+            + "\"As modelled\" rules. Open its questions to see what the engine could not decide on its own.";
+
+    private record Seed(UUID actor, String catalogueId) {}
 }

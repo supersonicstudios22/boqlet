@@ -12,6 +12,7 @@ import { LazyCreateBoqDialog as CreateBoqDialog } from "@/features/boqs/lazy-cre
 import { useOrg } from "@/features/orgs/org-context";
 import { useProjectScope } from "@/features/projects/project-context";
 import { ActivityList } from "@/features/projects/activity-list";
+import { SampleSourcePanel } from "@/features/projects/sample-source";
 import { extensions } from "@/extensions";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
@@ -41,6 +42,7 @@ export default function ProjectOverviewPage() {
   return (
     // P64: Models and BoQs as two panels side by side, the recent activity a panel under them; nothing moves to menus.
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {project.sample && <SampleSourcePanel projectId={project.id} />}
       <Panel title={t("models")} end={all(`${base}/models`, t("allModels"))} flush data-testid="overview-models">
         {models.isError ? (
           <div className="px-3 py-3">

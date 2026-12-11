@@ -23,8 +23,9 @@ test("F01-AC1: a new person signs up from a setup link, creates an org, takes th
   // Review C-35: one click for the suggested setup; nothing is copied into the library.
   await page.getByTestId("setup-suggested-go").click();
   await expect(page.getByTestId("empty-dashboard")).toBeVisible();
-  // Review C-34: the sample Duplex was made with the org.
-  await expect(page.getByTestId("project-cards")).toContainText("Duplex (sample)");
+  // P70: a new org starts empty; a sample is offered, not made.
+  await expect(page.getByTestId("project-cards")).toHaveCount(0);
+  await expect(page.getByTestId("empty-dashboard").getByTestId("import-sample")).toBeVisible();
   await expect(page.getByTestId("needs-you")).toBeVisible();
   expect(Date.now() - started).toBeLessThan(60_000);
   await expect(page.getByTestId("user-name")).toHaveText("New Person");

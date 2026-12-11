@@ -22,21 +22,16 @@ class OrgController implements OrgsApi {
     private final TeamView team;
     private final Idempotency idempotency;
     private final com.boqlet.api.project.OrgSearch search;
-    private final com.boqlet.api.project.Projects projects;
     private final Teams teams;
     private final OrgDataExports dataExports;
-    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(OrgController.class);
-    /** The sample project's name, as the app names the one "Try with a sample project" makes. */
-    static final String SAMPLE_NAME = "Duplex (sample)";
 
     OrgController(OrgAccess access, Orgs orgs, Invitations invitations, AuditReader audit, Attention attention, TeamView team,
-                  Idempotency idempotency, com.boqlet.api.project.OrgSearch search, com.boqlet.api.project.Projects projects,
+                  Idempotency idempotency, com.boqlet.api.project.OrgSearch search,
                   Teams teams, OrgDataExports dataExports) {
         this.dataExports = dataExports;
         this.teams = teams;
         this.team = team;
         this.search = search;
-        this.projects = projects;
         this.access = access;
         this.orgs = orgs;
         this.invitations = invitations;
@@ -53,14 +48,8 @@ class OrgController implements OrgsApi {
     @Override
     public ResponseEntity<Org> createOrg(OrgCreate request) {
         Org created = orgs.create(actor(), request);
-        // Review C-34 (DEC-39): the sample Duplex exists from the start (outside the project limit, its parse not
-        // billed), so the setup wizard can preview on it. After the org's own transaction: a sample that can't be
-        // made never fails the org; "Try with a sample project" makes one later.
-        try {
-            projects.create(created.getId(), actor(), new ProjectCreate(SAMPLE_NAME).sample(ProjectCreate.SampleEnum.DUPLEX));
-        } catch (RuntimeException failure) {
-            LOG.warn("Could not create the sample project for org {} ({})", created.getId(), failure.getClass().getSimpleName());
-        }
+        // P70: a new org starts empty (it had the Duplex from the start, review C-34); a sample project is imported
+        // from the catalogue when the firm wants one.
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 

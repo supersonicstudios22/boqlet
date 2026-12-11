@@ -124,8 +124,8 @@ test("TF-172: the share page shows Quantity at 360 px", async ({ browser }) => {
 test("@c12b review C-56, G-102, G-103: no horizontal scroll at 390, 360 and 320 px on the dashboard, the sheet, the questions, the Library and the Models page", async ({ page }) => {
   const owner = await newPerson("Nora Narrow");
   const org = await createOrg(owner, "Narrow Firm");
-  const project = (await apiAs<{ id: string; sample?: boolean }[]>(owner, "GET", `/orgs/${org.id}/projects`)).find((p) => p.sample)!;
-  // A project of the org's own: the dashboard's Projects heading then has "Explore the sample" and "New project" (G-103).
+  const project = await apiAs<{ id: string; sample?: boolean }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "Duplex (sample)", sample: "duplex" });
+  // A project of the org's own: the dashboard's Projects heading then has "Import a sample project" and "New project" (G-103).
   await apiAs(owner, "POST", `/orgs/${org.id}/projects`, { name: "Narrow project" });
   const boq = await waitFor("the sample BoQ", async () => {
     const boqs = await apiAs<{ id: string; currentRevision: { currentRun?: { status: string } } }[]>(owner, "GET", `/projects/${project.id}/boqs`);
@@ -165,7 +165,7 @@ test("review C-53 (G-020): the Models page has one primary button with an empty 
 test("review C-18, C-57 (G-049): the Decisions table's header lines up with its rows at 1400 and 768 px, nothing overlaps", async ({ page }) => {
   const owner = await newPerson("Dora Decided");
   const org = await createOrg(owner, "Decided Firm");
-  const project = (await apiAs<{ id: string; sample?: boolean }[]>(owner, "GET", `/orgs/${org.id}/projects`)).find((p) => p.sample)!;
+  const project = await apiAs<{ id: string; sample?: boolean }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "Duplex (sample)", sample: "duplex" });
   // The sample's example answer is stored with its BoQ, once the model is parsed (SampleProjects), and the page
   // doesn't refresh: wait for the sample's run (its "Used by latest runs" filled too) before opening it.
   await waitFor("the sample BoQ", async () => {

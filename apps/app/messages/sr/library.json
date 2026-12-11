@@ -860,7 +860,7 @@
     "toConfirm": "za potvrdu",
     "added": "novo",
     "changedAgainst": "U odnosu na {name}: dodato {added}, uklonjeno {removed}, izmenjeno {changed}.",
-    "useSample": "Pretpregled na primeru Duplex",
+    "useSample": "Pretpregled na vašem primeru projekta",
     "needsModel": "Izaberite verziju modela za pretpregled."
   },
   "publish": {

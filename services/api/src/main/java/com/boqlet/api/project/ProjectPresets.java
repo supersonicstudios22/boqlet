@@ -60,6 +60,13 @@ class ProjectPresets {
                 .dictionaryVersionIds(dictionaries("global-seed", "project-duplex"));
     }
 
+    /** P70: a catalogue sample's presets: the Duplex's without its own name dictionary. */
+    ProjectDefaults catalogueSampleDefaults() {
+        return new ProjectDefaults().ruleSetVersionId(system("rule_set", "as-modelled").getFirst())
+                .classificationVersionIds(system("classification", "acme-cost-codes"))
+                .dictionaryVersionIds(dictionaries("global-seed"));
+    }
+
     void validate(UUID org, UUID project, ProjectDefaults defaults) {
         if (defaults.getRuleSetVersionId().isPresent()) require(org, project, "rule_set", defaults.getRuleSetVersionId().get());
         if (defaults.getFederationVersionId().isPresent()) require(org, project, "federation", defaults.getFederationVersionId().get());

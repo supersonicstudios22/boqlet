@@ -1,15 +1,16 @@
 # Sample projects: public IFC models to offer in the app
 
-**Status: proposal, not built** (owner request, 2026-12-11). This page lists the public IFC models we could offer
-as sample projects, says which ones may legally be used, and sketches how the feature could work, so that it can be
-picked up later. Today every new org gets the Duplex as its sample project automatically (DEC-39, C-34; see
-`apps/app/src/features/projects/sample.tsx`).
+**Status: built (P70, 2026-12-11).** This page lists the public IFC models offered as sample projects, says why
+each may be used and how it must be credited, and how the import works. The catalogue the API serves is
+`services/api/src/main/resources/samples/catalogue.json` (the allow-list, DEC-407); the app's import dialog is
+`apps/app/src/features/projects/import-sample.tsx`. New orgs start empty; the Duplex stays bundled (tests, the
+demo) but isn't listed.
 
 Licences were checked against each source on 2026-12-11 (README and LICENSE files read at the pinned commit; the
 files downloaded and their contents counted). This is a careful reading, not legal advice: re-check a source's
 licence before shipping it, and record the result here.
 
-## The idea
+## How it works (as built)
 
 - A new org starts **empty**: no Duplex is made for it.
 - **"Import a sample project"** (where "Explore the sample" is today) opens a short catalogue: a few distinct
@@ -19,12 +20,12 @@ licence before shipping it, and record the result here.
 - Choosing one **fetches the file from its source**, pinned (a commit or a checksum), and imports it as an upload
   into a new project marked `sample`. The project keeps the credit and licence on its overview and on its exports.
 - A few distinct models are enough; the set below has six.
+- A person has one active project of each sample (DEC-408); asking again opens it.
 
-**To solve first:** the Duplex is also what the Library's preview and the setup wizard preview against
-(`useSampleModel`). With an empty start, those need either a model of the firm's own, a prompt to import a sample
-first, or a small sample kept for previews (FZK Haus would do).
+**Previews:** the Library's preview and the setup wizard preview on the person's sample when they have one
+(`useSampleModel`); otherwise the person picks any project's model, and the wizard offers "Import a sample project".
 
-Other points for the integration:
+Points the implementation follows:
 
 - Fetching runs on the backend (the worker), not the browser. Allow only the catalogue's URLs (no user-given URL:
   SSRF), check the SHA-256 after download, and cache the file in storage so a source going down doesn't break it.

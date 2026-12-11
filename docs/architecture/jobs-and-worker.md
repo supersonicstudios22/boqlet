@@ -410,7 +410,8 @@ four scheduler threads (`SchedulingConfiguration`), so a slow run of one task ne
 | Limit alerts | 1 h (`BOQLET_LIMIT_ALERT_POLL_MS`) | `limit.near` / `limit.reached` notifications | `billing/LimitAlerts.java` |
 | Trials and passes | 1 h (`BOQLET_BILLING_POLL_MS`) | a subscription past `ends_at` drops to its fallback plan; notices 7 days and 1 day before and at the end | `billing/SubscriptionTerms.java` |
 | Email outbox | 3 s (`BOQLET_SMTP_POLL_MS`) | send pending email | `mail/EmailDelivery.java` |
-| Sample projects | 2 s (`BOQLET_SAMPLE_POLL_MS`) | provision the sample Duplex BoQ once its model is ready | `project/SampleProjects.java` |
+| Sample projects | 2 s (`BOQLET_SAMPLE_POLL_MS`) | provision a sample's BoQ once all its models are parsed | `project/SampleProjects.java` |
+| Sample fetches | 2 s (`BOQLET_SAMPLE_POLL_MS`) | fetch a catalogue sample's files from their source (P70): cached once in `system/samples/<sha256>`, accepted only on a matching SHA-256, then seeded as the project's models; retried after 1, 2, 3… minutes, five times | `project/SampleFetcher.java` |
 | Org data exports | 15 s (`BOQLET_ORG_EXPORT_POLL_MS`) | pick up queued exports and put back those whose writer went away | `org/OrgDataExports.java` |
 | Alerts | 1 min (`BOQLET_ALERT_POLL_MS`) | alert thresholds as log lines | `maintenance/AlertMonitor.java` |
 | Sign-in housekeeping | 1 h | delete old rate-limit windows, expired set-up links and SSO sign-in states | `http/RateLimits`, `identity/NativeCredentials`, `identity/sso/SsoSignIn` |

@@ -17,8 +17,11 @@ class ProjectController implements ProjectsApi {
     private final ProjectAccess access;
     private final AuditReader audit;
     private final com.boqlet.api.library.PresetCatalog catalog;
+    private final SampleCatalogue sampleCatalogue;
 
-    ProjectController(Projects projects, ProjectAccess access, AuditReader audit, com.boqlet.api.library.PresetCatalog catalog) {
+    ProjectController(Projects projects, ProjectAccess access, AuditReader audit, com.boqlet.api.library.PresetCatalog catalog,
+                      SampleCatalogue sampleCatalogue) {
+        this.sampleCatalogue = sampleCatalogue;
         this.projects = projects;
         this.access = access;
         this.audit = audit;
@@ -33,7 +36,14 @@ class ProjectController implements ProjectsApi {
         if (defaults.getClassificationVersionIds() != null) ids.addAll(defaults.getClassificationVersionIds());
         if (defaults.getDictionaryVersionIds() != null) ids.addAll(defaults.getDictionaryVersionIds());
         ids.add(defaults.getFederationVersionId().orElse(null));
-        return project.defaultPresets(catalog.inputs(ids, true));
+        return project.defaultPresets(catalog.inputs(ids, true)).sampleSource(Boolean.TRUE.equals(project.getSample()) ? projects.sampleSource(project.getId()) : null);
+    }
+
+    /** P70: the public models a firm may import as a sample project. */
+    @Override
+    public ResponseEntity<List<SampleCatalogueEntry>> listSampleProjects() {
+        actor();
+        return ResponseEntity.ok(sampleCatalogue.listed());
     }
 
     @Override

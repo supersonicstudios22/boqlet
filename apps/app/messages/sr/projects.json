@@ -1,5 +1,4 @@
 {
-  "sampleName": "Duplex (primer)",
   "team": {
     "title": "Tim",
     "scopeOrg": "Svi aktivni projekti organizacije.",
@@ -46,10 +45,8 @@
     "projects": "Projekti",
     "newProject": "Novi projekat",
     "emptyTitle": "Započnite prvi projekat",
-    "emptyBody": "Projekat sadrži modele, predmere i odluke za jednu zgradu. Napravite ga ili istražite primer napravljen od stvarnog modela.",
+    "emptyBody": "Projekat sadrži modele, predmere i odluke za jednu zgradu. Napravite ga ili uvezite primer napravljen od javnog modela.",
     "createFirst": "Napravite prvi projekat",
-    "trySample": "Probajte sa primerom projekta",
-    "exploreSample": "Istražite primer",
     "notAddedTitle": "Još niste dodati ni na jedan projekat",
     "notAddedAsk": "Projekti se ovde prikazuju kada vas neko doda. Zamolite nekoga od sledećih da vas doda na projekat: {names}.",
     "notAddedAskAnyone": "Projekti se ovde prikazuju kada vas neko doda. Zamolite vlasnika ili administratora organizacije {org} da vas doda na projekat.",
@@ -367,5 +364,51 @@
     "via": "Dodat preko",
     "viaTeam": "Tim {name}",
     "viaTeamGone": "Tim {name} (obrisan)"
+  },
+  "samples": {
+    "open": "Uvezi primer projekta",
+    "title": "Uvezi primer projekta",
+    "disclaimer": "Javni modeli koje su objavili njihovi autori, ne boqlet, za isprobavanje boqleta. Svaki zadržava licencu svog autora, navedenu uz njega. Datoteka se preuzima odande gde je autor objavljuje; projekat je vaš da ga istražite i obrišete.",
+    "credit": "Autor: {credit}.",
+    "source": "Izvor",
+    "size": "{mb} MB",
+    "import": "Uvezi",
+    "close": "Zatvori",
+    "projectName": "{name} (primer)",
+    "disciplines": {
+      "architecture": "Arhitektura",
+      "structure": "Konstrukcija",
+      "mep": "Instalacije"
+    },
+    "entries": {
+      "fzk_haus": {
+        "kind": "Mala kuća",
+        "description": "Dvospratna kuća sa zidovima, pločama, vratima, prozorima i stepeništem: dovoljno mala da se svaka stavka proveri ručno. Odavde počnite."
+      },
+      "kit_office": {
+        "kind": "Poslovna zgrada",
+        "description": "Poslovna zgrada od pet spratova sa mnogo vrata i prozora, stepeništima i prostorijama: ovako izgleda predmer cele zgrade."
+      },
+      "smiley_west": {
+        "kind": "Kuće u nizu",
+        "description": "Deset kuća u nizu: ponovljene jedinice pokazuju kako se stavke grupišu i sabiraju."
+      },
+      "gymzaal": {
+        "kind": "Sportska hala",
+        "description": "Stvarna sportska hala sa stubovima, gredama, krovovima i fasadnim zidovima; datoteka nosi standardne skupove količina."
+      },
+      "clinic": {
+        "kind": "Klinika, dve discipline",
+        "description": "Stvarna dvospratna klinika kao model arhitekture i model konstrukcije, merena zajedno kao jedna federacija."
+      },
+      "esplanades": {
+        "kind": "Stambena zgrada",
+        "description": "Stvarna stambena zgrada od sedam spratova; njeni neklasifikovani elementi pokazuju pitanja koja mašina postavlja."
+      }
+    },
+    "aboutTitle": "O ovom primeru",
+    "aboutBody": "{name} je javni model, uvezen za isprobavanje boqleta. Nije delo vaše firme; obrišite projekat kada vam više ne treba.",
+    "fetching": "Model se preuzima sa izvora. Zatim se obrađuje i pravi se primer predmera; to traje nekoliko minuta.",
+    "failed": "Model nije mogao da se preuzme sa izvora: {reason} Obrišite ovaj projekat i pokušajte kasnije."
   }
 }

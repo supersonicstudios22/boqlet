@@ -898,6 +898,18 @@ paths:
       responses:
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Project" } } } }
         "402": { $ref: "#/components/responses/LimitReached" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /sample-projects:
+    get:
+      tags: [projects]
+      operationId: listSampleProjects
+      description: >-
+        The public IFC models a firm may import as a sample project (P70, docs/product/sample-projects.md), each with
+        its author's credit and licence as the licence asks them to be shown. `createProject` with `sample` set to an
+        entry's id makes the project; the file is fetched from its source, checked against its checksum and parsed
+        in the background. The bundled Duplex is accepted by `createProject` but not listed.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/SampleCatalogueEntry" } } } } }
   /orgs/{orgId}/project-defaults:
     parameters: [{ $ref: "#/components/parameters/OrgId" }]
     get:
@@ -5422,6 +5434,7 @@ components:
         status: { type: string, enum: [active, archived] }
         lockedByPlan: { type: boolean, description: "review D-17: archived by the plan, not by a person: the org has more active projects than its plan allows, so this one is read-only like an archived project (nothing is deleted). `unarchive` makes it writable when the plan has room; a larger plan does so by itself" }
         sample: { type: boolean }
+        sampleSource: { $ref: "#/components/schemas/SampleSource" }
         defaults: { $ref: "#/components/schemas/ProjectDefaults" }
         defaultPresets:
           type: array
@@ -5463,7 +5476,44 @@ components:
         unitSystem: { type: string, enum: [metric, imperial] }
         locale: { type: string, maxLength: 64 }
         defaults: { $ref: "#/components/schemas/ProjectDefaults" }
-        sample: { type: string, enum: [duplex], description: Create the sample project instead (FL-1) }
+        sample:
+          type: string
+          enum: [duplex, fzk_haus, kit_office, smiley_west, gymzaal, clinic, esplanades]
+          description: >-
+            Create a sample project from the catalogue instead (FL-1, P70; `listSampleProjects`): outside the project
+            limit and open to every member. Its model is fetched and parsed in the background, then a sample BoQ is
+            generated. A person has at most one active project of each sample in an org: another is
+            `409 sample_exists`, with the existing project's id in `details.projectId`.
+    SampleCatalogueEntry:
+      type: object
+      description: A public IFC model offered as a sample project (P70), with what its licence asks to be shown.
+      required: [id, name, schema, sizeBytes, disciplines, credit, licence, licenceUrl, sourceUrl]
+      properties:
+        id: { type: string, enum: [duplex, fzk_haus, kit_office, smiley_west, gymzaal, clinic, esplanades] }
+        name: { type: string, description: "The model's own name, as its author gives it (not translated)" }
+        schema: { type: string, description: "IFC2X3, IFC4, …" }
+        sizeBytes: { type: integer, format: int64, description: The files' total size }
+        disciplines: { type: array, items: { type: string }, description: "One model per discipline: architecture, structure, …" }
+        credit: { type: string, description: "The attribution the licence asks for, verbatim" }
+        licence: { type: string, description: "The licence's name, e.g. CC BY 4.0" }
+        licenceUrl: { type: string, format: uri }
+        sourceUrl: { type: string, format: uri, description: Where the model is published }
+    SampleSource:
+      type: object
+      description: >-
+        A sample project's model and where it comes from (P70): the catalogue entry, and whether its files have been
+        fetched. `fetching` until the files are in (a retry waits longer each time); `failed` after five attempts,
+        with `error`. Read-only.
+      required: [id, name, credit, licence, licenceUrl, sourceUrl, status]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        credit: { type: string }
+        licence: { type: string }
+        licenceUrl: { type: string, format: uri }
+        sourceUrl: { type: string, format: uri }
+        status: { type: string, enum: [fetching, ready, failed] }
+        error: { type: string }
     ProjectUpdate:
       type: object
       properties:

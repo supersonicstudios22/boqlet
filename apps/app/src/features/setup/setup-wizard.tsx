@@ -25,6 +25,7 @@ import { useDraft, type Draft } from "@/features/library/shared/use-draft";
 import { useOrg } from "@/features/orgs/org-context";
 import { pickable } from "@/features/library/shared/examples";
 import { useSampleModel } from "@/features/projects/sample";
+import { ImportSampleButton } from "@/features/projects/import-sample";
 import type { PreviewResult } from "@/api/hooks/library";
 import { MeasureStep } from "./measure-step";
 import { WizardHeader } from "./wizard-header";
@@ -196,7 +197,7 @@ function Wizard({ setup, onStep }: { setup: OrgSetup; onStep: (step: Step) => vo
   const items = usePreset(setup.classificationPresetId!);
   const names = usePreset(setup.dictionaryPresetId!);
   const stored = useModelOf(setup.modelVersionId ?? null);
-  // C-36 fix: a setup started before the sample Duplex finished parsing (right after sign-up) stored no model; it
+  // C-36 fix: a setup started before the sample finished parsing (right after sign-up) stored no model; it
   // previews on the sample once that is ready, as "Make it ours" promises (DEC-39).
   const sample = useSampleModel(org.id);
   const model = stored ?? (setup.modelVersionId ? null : sample);
@@ -343,7 +344,7 @@ function StartStep({ onStarted, onSuggested }: {
   const own = useLibraryPresets(org.id, undefined, { layer: "org" });
   // Review C-35: the choice comes first; "Make it ours" opens the steps.
   const [ours, setOurs] = useState(false);
-  // The preview model: the sample Duplex unless the person picks another (C-34, DEC-39).
+  // The preview model: the person's sample project, if they imported one, unless they pick another (C-34, P70).
   const sample = useSampleModel(org.id);
   const [picked, setPicked] = useState<PickedModelVersion | null | undefined>(undefined);
   const model = picked === undefined ? sample : picked;
@@ -448,6 +449,8 @@ function StartStep({ onStarted, onSuggested }: {
         <span className="label-caps text-muted-foreground">{t("model")}</span>
         <ModelVersionPicker value={model} onChange={setPicked} />
         <span className="text-muted-foreground">{model && sample && model.versionId === sample.versionId ? t("modelSample") : t("modelHint")}</span>
+        {/* P70: a new org has no model and no sample; a sample is one import away. */}
+        {!model && <ImportSampleButton org={org} variant="ghost" className="self-start" />}
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="label-caps mb-1.5 text-muted-foreground">{t("startFrom")}</legend>

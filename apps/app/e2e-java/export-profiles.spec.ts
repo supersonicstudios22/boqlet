@@ -20,8 +20,8 @@ let url: string;
 test.beforeAll(async () => {
   owner = await newPerson("Xena Exports");
   const org = await createOrg(owner, "Exports Firm");
-  // Review C-34: the org was made with its sample Duplex.
-  const project = (await apiAs<{ id: string; sample?: boolean }[]>(owner, "GET", `/orgs/${org.id}/projects`)).find((p) => p.sample)!;
+  // The Duplex sample, imported (P70: a new org starts empty).
+  const project = await apiAs<{ id: string; sample?: boolean }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "Duplex (sample)", sample: "duplex" });
   const boq = await waitFor("the sample BoQ", async () => {
     const boqs = await apiAs<Boq[]>(owner, "GET", `/projects/${project.id}/boqs`);
     const status = boqs[0]?.currentRevision.currentRun?.status;

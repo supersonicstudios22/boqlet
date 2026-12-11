@@ -54,7 +54,7 @@ function Dashboard({ unfinished }: { unfinished: boolean }) {
   const canCreate = useCanCreateProjects();
   // Review C-32: someone who sees only their own projects and has none yet hasn't been added to one.
   const waiting = !can("seeAllProjects");
-  // Review C-34: the sample is there from the start; until the firm has a project of its own the welcome stays.
+  // Until the firm has a project of its own the welcome stays (samples, P70, don't count).
   const own = (projects.data ?? []).filter((p) => !p.sample);
 
   return (

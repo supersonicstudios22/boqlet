@@ -35,9 +35,12 @@ public class Projects {
     private final AuditWriter audit;
     private final Notifications notifications;
     private final Models models;
+    private final SampleCatalogue catalogue;
 
     Projects(JdbcTemplate database, OrgAccess orgs, ProjectAccess access, ProjectPresets presets,
-             EntitlementService limits, StoredJson json, AuditWriter audit, Notifications notifications, Models models) {
+             EntitlementService limits, StoredJson json, AuditWriter audit, Notifications notifications, Models models,
+             SampleCatalogue catalogue) {
+        this.catalogue = catalogue;
         this.database = database;
         this.orgs = orgs;
         this.access = access;
@@ -97,6 +100,35 @@ public class Projects {
         }
     }
 
+    /**
+     * P70: a person has one active project of each sample in an org; asking again points to it (`409 sample_exists`
+     * with its id), so a sample can't be imported over and over outside the project limit. Per person, not per org:
+     * a sample is seen only by its members, so another person's would be a project they can't open.
+     */
+    private void requireNewSample(UUID org, UUID actor, String sampleId) {
+        if (catalogue.entry(sampleId) == null) {
+            throw new com.boqlet.api.http.ApiException(HttpStatus.BAD_REQUEST, "invalid_body", "There is no such sample.", Map.of("field", "sample"));
+        }
+        database.query("""
+                SELECT p.id FROM projects p JOIN sample_projects s ON s.project_id = p.id
+                WHERE p.org_id = ? AND p.status = 'active' AND s.catalogue_id = ? AND s.created_by = ? LIMIT 1
+                """, (row, index) -> row.getObject(1, UUID.class), org, sampleId, actor).stream().findFirst().ifPresent(existing -> {
+            throw new com.boqlet.api.http.ApiException(HttpStatus.CONFLICT, "sample_exists",
+                    "You already have a project of this sample.", Map.of("projectId", existing));
+        });
+    }
+
+    /** P70: a sample project's `sampleSource`, or null for a project of the firm's own. */
+    SampleSource sampleSource(UUID project) {
+        return database.query("SELECT catalogue_id, fetched, fetch_attempts, fetch_error FROM sample_projects WHERE project_id = ?", (row, index) -> {
+            var entry = catalogue.entry(row.getString(1));
+            if (entry == null) return null;
+            var status = row.getBoolean(2) ? SampleSource.StatusEnum.READY
+                    : row.getInt(3) >= SampleFetcher.MAX_ATTEMPTS ? SampleSource.StatusEnum.FAILED : SampleSource.StatusEnum.FETCHING;
+            return catalogue.source(entry, status, status == SampleSource.StatusEnum.READY ? null : row.getString(4));
+        }, project).stream().filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
     /** Review E-36: the defaults {@link #create} takes when the request names none, for the creation form's pickers. */
     ProjectDefaults newDefaults(UUID org, UUID actor, String locale) {
         OrgSettings settings = orgs.require(org, actor).org().getSettings();
@@ -107,14 +139,17 @@ public class Projects {
     public Project create(UUID org, UUID actor, ProjectCreate request) {
         var scope = orgs.lock(org, actor);
         OrgSettings settings = scope.org().getSettings();
-        boolean sample = request.getSample() == ProjectCreate.SampleEnum.DUPLEX;
+        String sampleId = request.getSample() == null ? null : request.getSample().getValue();
+        boolean sample = sampleId != null;
+        boolean duplex = "duplex".equals(sampleId);
+        if (sample) requireNewSample(org, actor, sampleId);
         if (!sample) requireProjectCreation(org, actor, scope.role(), settings);
         if (!sample) limits.checkCapacity(org, actor, "activeProjects", limits.activeProjects(org));
         UUID project = Ids.newId();
         UUID dictionary = Ids.newId();
         String name = name(request.getName());
         String locale = first(request.getLocale(), settings.getDefaultLocale(), "en");
-        ProjectDefaults defaults = sample ? presets.sampleDefaults()
+        ProjectDefaults defaults = duplex ? presets.sampleDefaults() : sample ? presets.catalogueSampleDefaults()
                 : request.getDefaults() == null ? presets.defaults(org, locale) : request.getDefaults();
         presets.validate(org, project, defaults);
         // Review D-29: defaults the request chose are checked against the org's preset policy; the org's own are not.
@@ -134,10 +169,18 @@ public class Projects {
         limits.checkSeatsAdded(org, actor, seats);
         record(org, project, actor, "project.created", "project", project, Map.of("name", name, "sample", sample));
         var created = access.require(project, actor);
-        if (sample) {
+        if (duplex) {
             var model = models.seedDuplex(created, actor);
-            database.update("INSERT INTO sample_projects (project_id, model_version_id, created_by) VALUES (?, ?, ?)",
-                    project, model, actor);
+            database.update("""
+                    INSERT INTO sample_projects (project_id, model_version_id, created_by, catalogue_id, fetched)
+                    VALUES (?, ?, ?, 'duplex', true)
+                    """, project, model, actor);
+        } else if (sample) {
+            // P70: the files are fetched from their source in the background (SampleFetcher); the project shows
+            // `sampleSource.status` = fetching until they are in.
+            database.update("INSERT INTO sample_projects (project_id, created_by, catalogue_id, fetched) VALUES (?, ?, ?, false)",
+                    project, actor, sampleId);
+            return access.require(project, actor);
         }
         return created;
     }

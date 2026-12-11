@@ -67,6 +67,8 @@ class SampleProjectMeteringTest {
         session = signIn.browser("meter-" + tag + "@example.test", "Meter Lead");
         UUID user = db.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, "meter-" + tag + "@example.test");
         String org = Lenient.text(send("/api/v1/orgs", "{\"name\":\"Meter Firm\",\"slug\":\"meter-" + tag + "\"}", 201).path("id"));
+        // P70: a new org starts empty; the bundled Duplex is imported as a sample.
+        send("/api/v1/orgs/" + org + "/projects", "{\"name\":\"Duplex (sample)\",\"sample\":\"duplex\"}", 201);
         var sample = db.queryForMap("""
                 SELECT s.project_id, s.model_version_id FROM sample_projects s JOIN projects p ON p.id = s.project_id WHERE p.org_id = ?::uuid
                 """, org);

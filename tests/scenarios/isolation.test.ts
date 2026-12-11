@@ -112,8 +112,8 @@ describe("the command palette's search finds only what the caller can open (revi
 describe("the palette finds lines by code and elements by GlobalId, only in BoQs the caller can open (review E-31)", () => {
   it("the owner finds the sample BoQ's line by its code and by an element's GlobalId; a member outside the project finds neither", async () => {
     const own = client(owner.token);
-    // A new org has the sample Duplex from the start; its BoQ runs in the background.
-    const sample = (await own.GET("/orgs/{orgId}/projects", { params: { path: { orgId } } })).data!.find((p) => p.sample)!;
+    // The Duplex sample, imported (P70: a new org starts empty); its BoQ runs in the background.
+    const sample = (await own.POST("/orgs/{orgId}/projects", { params: { path: { orgId } }, body: { name: "Duplex (sample)", sample: "duplex" } })).data!;
     const deadline = Date.now() + 240_000;
     let runId: string | undefined;
     let sampleBoq: string | undefined;

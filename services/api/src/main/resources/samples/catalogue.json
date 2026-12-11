@@ -1,0 +1,97 @@
+{
+  "_comment": "P70: the public IFC models offered as sample projects (docs/product/sample-projects.md). Each file is fetched from its url and accepted only when its SHA-256 matches. The Duplex is bundled and not listed. Licences checked 2026-12-11.",
+  "entries": [
+    {
+      "id": "duplex",
+      "listed": false,
+      "name": "Duplex Apartment",
+      "schema": "IFC2X3",
+      "credit": "BSI (2020) \"Duplex Apartment Test Files,\" buildingSMART International",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://github.com/buildingsmart-community/Community-Sample-Test-Files",
+      "files": [
+        { "name": "Ifc2x3_Duplex_Architecture.ifc", "model": "Duplex architecture", "discipline": "architecture", "bundled": true, "sizeBytes": 2380763 }
+      ]
+    },
+    {
+      "id": "fzk_haus",
+      "listed": true,
+      "name": "FZK Haus",
+      "schema": "IFC4",
+      "credit": "Institute for Automation and Applied Informatics (IAI) / Karlsruhe Institute of Technology (KIT)",
+      "licence": "KIT IFC Examples: for unrestricted use",
+      "licenceUrl": "https://www.ifcwiki.org/index.php?title=KIT_IFC_Examples",
+      "sourceUrl": "https://www.ifcwiki.org/index.php?title=KIT_IFC_Examples",
+      "files": [
+        { "name": "AC20-FZK-Haus.ifc", "model": "FZK Haus", "discipline": "architecture", "url": "https://www.ifcwiki.org/images/e/e3/AC20-FZK-Haus.ifc", "sha256": "70cc8ff245fc0894201d96496c031005a5cbd7a96b22d8a1b87c5a883fb77994", "sizeBytes": 2570803 }
+      ]
+    },
+    {
+      "id": "kit_office",
+      "listed": true,
+      "name": "Office Building (Institute)",
+      "schema": "IFC4",
+      "credit": "Institute for Automation and Applied Informatics (IAI) / Karlsruhe Institute of Technology (KIT)",
+      "licence": "KIT IFC Examples: for unrestricted use",
+      "licenceUrl": "https://www.ifcwiki.org/index.php?title=KIT_IFC_Examples",
+      "sourceUrl": "https://www.ifcwiki.org/index.php?title=KIT_IFC_Examples",
+      "files": [
+        { "name": "AC20-Institute-Var-2.ifc", "model": "Office building", "discipline": "architecture", "url": "https://www.ifcwiki.org/images/9/98/AC20-Institute-Var-2.ifc", "sha256": "cfb2124497b25d9a72101075e84be0feb44ff669cb1bd3251be11efebeea945c", "sizeBytes": 10934237 }
+      ]
+    },
+    {
+      "id": "smiley_west",
+      "listed": true,
+      "name": "Smiley West",
+      "schema": "IFC4",
+      "credit": "Institute for Automation and Applied Informatics (IAI) / Karlsruhe Institute of Technology (KIT)",
+      "licence": "KIT IFC Examples: for unrestricted use",
+      "licenceUrl": "https://www.ifcwiki.org/index.php?title=KIT_IFC_Examples",
+      "sourceUrl": "https://www.ifcwiki.org/index.php?title=KIT_IFC_Examples",
+      "files": [
+        { "name": "AC-20-Smiley-West-10-Bldg.ifczip", "model": "Smiley West", "discipline": "architecture", "url": "https://www.ifcwiki.org/images/c/c8/AC-20-Smiley-West-10-Bldg.zip", "sha256": "b63301362117534946856474c32577261ab8e7ce1098a881f759f5fd3b4acb29", "sizeBytes": 1280471 }
+      ]
+    },
+    {
+      "id": "gymzaal",
+      "listed": true,
+      "name": "Gymzaal Amersfoort",
+      "schema": "IFC4",
+      "credit": "buildingSMART community Sample-Test-Files, Gymzaal Amersfoort (HTW Dresden)",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/e464f801719a0aa108cfcd8fd279f20cd91069ce/IFC%204.0.2.1%20(IFC%204)/Example%20project%20location",
+      "files": [
+        { "name": "example project location.ifc", "model": "Gymzaal", "discipline": "architecture", "url": "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/e464f801719a0aa108cfcd8fd279f20cd91069ce/IFC%204.0.2.1%20(IFC%204)/Example%20project%20location/example%20project%20location.ifc", "sha256": "2c12c00c675e43fb872af8bec583c29e887e75a40c614d8585abcc2baf7590ed", "sizeBytes": 2959580 }
+      ]
+    },
+    {
+      "id": "clinic",
+      "listed": true,
+      "name": "Medical-Dental Clinic",
+      "schema": "IFC2X3",
+      "credit": "BSI (2020) \"Medical-Dental Test Files,\" buildingSMART International",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/e464f801719a0aa108cfcd8fd279f20cd91069ce/IFC%202.3.0.1%20(IFC%202x3)/Medical-Dental%20Clinic",
+      "files": [
+        { "name": "Clinic_Architectural.ifc", "model": "Clinic architecture", "discipline": "architecture", "url": "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/e464f801719a0aa108cfcd8fd279f20cd91069ce/IFC%202.3.0.1%20(IFC%202x3)/Medical-Dental%20Clinic/Clinic_Architectural.ifc", "sha256": "2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880", "sizeBytes": 13003205 },
+        { "name": "Clinic_Structural.ifc", "model": "Clinic structure", "discipline": "structure", "url": "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/e464f801719a0aa108cfcd8fd279f20cd91069ce/IFC%202.3.0.1%20(IFC%202x3)/Medical-Dental%20Clinic/Clinic_Structural.ifc", "sha256": "325287b375f154dc79504c4bbf67b40c501f458f23a8c4ba13b27171e00533d8", "sizeBytes": 19058175 }
+      ]
+    },
+    {
+      "id": "esplanades",
+      "listed": true,
+      "name": "Esplanades apartment block",
+      "schema": "IFC2X3",
+      "credit": "© Esplan (esplan.ee)",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/e464f801719a0aa108cfcd8fd279f20cd91069ce/IFC%202.3.0.1%20(IFC%202x3)/Esplanades",
+      "files": [
+        { "name": "1807_EP_AR_v18.ifc", "model": "Esplanades architecture", "discipline": "architecture", "url": "https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/e464f801719a0aa108cfcd8fd279f20cd91069ce/IFC%202.3.0.1%20(IFC%202x3)/Esplanades/1807_EP_AR_v18.ifc", "sha256": "b97db10a2cb679a6543ccf4e34cfa8e77753f14e67f51b403e6cd9a819e3748f", "sizeBytes": 12109172 }
+      ]
+    }
+  ]
+}

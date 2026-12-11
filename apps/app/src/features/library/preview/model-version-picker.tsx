@@ -32,7 +32,7 @@ export function ModelVersionPicker({ projectId: fixedProject, value, onChange }:
   const versions = useModelVersions(modelId);
   // Review E-26: archived versions leave the picker, except the one picked.
   const ready = pickableVersions(versions.data ?? [], value?.versionId).filter((v) => v.status === "ready");
-  // Review C-34: the org's sample Duplex is one click away (not for a project's own preset, which previews on its project).
+  // Review C-34, P70: the person's sample project is one click away (not for a project's own preset, which previews on its project).
   const sample = useSampleModel(org.id);
   const onSample = !!sample && value?.versionId === sample.versionId;
   return (

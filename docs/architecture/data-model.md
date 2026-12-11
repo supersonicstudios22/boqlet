@@ -102,7 +102,8 @@ entitlements are listed in [plans-and-limits.md](../product/plans-and-limits.md)
 
 **Project** carries the firm's job number, client, location, currency, unit system and locale, and `defaults`
 (the presets new BoQs start from). Each project gets its own project-layer dictionary preset when it is created.
-`sample` marks the onboarding sample project, which counts towards no limit. A project archived by a downgrade has
+`sample` marks a sample project, which counts towards no limit; `sample_projects` (V10, V64) says which catalogue
+entry it is (`samples/catalogue.json`), whether its files are fetched, and the last fetch error (P70). A project archived by a downgrade has
 `plan_locked_at` set (V38) and is otherwise an ordinary archived project.
 
 **ProjectMember** is unique per (project, user) with a project role (`lead`, `estimator`, `approver`, `viewer`);

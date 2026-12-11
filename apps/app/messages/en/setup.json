@@ -43,10 +43,10 @@
     "suggestedLater": "Nothing is copied into your library, and every part can be made your own later.",
     "suggestedGo": "Use the suggested setup and start",
     "oursTitle": "Make it ours",
-    "oursBody": "Answer a few questions about how your firm measures, on the sample Duplex or your own model. About fifteen minutes; each answer has a suggestion.",
+    "oursBody": "Answer a few questions about how your firm measures, on your own model or a sample project. About fifteen minutes; each answer has a suggestion.",
     "oursGo": "Make it ours",
     "back": "Back",
-    "modelSample": "The sample Duplex: the preview shows its BoQ lines under your answers. Pick another model if you have one."
+    "modelSample": "Your sample project's model: the preview shows its BoQ lines under your answers. Pick another model if you have one."
   },
   "measure": {
     "checklistTitle": "What your BoQ includes",

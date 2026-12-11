@@ -63,6 +63,7 @@
     "not_chosen_reviewer": "Only the reviewers this version was sent to can approve it or request changes.",
     "approver_not_saver": "Someone other than the approver has to save this version (strict four-eyes).",
     "preset_not_allowed": "Your organisation doesn't allow this preset for BoQs. Choose another, or ask an owner or admin.",
+    "sample_exists": "You already have a project of this sample.",
     "four_eyes": "Someone other than the person who submitted it has to approve or save this version (four-eyes).",
     "mfa_required": "Enter the code from your authenticator app.",
     "mfa_invalid": "That code is not right. Enter the code your authenticator app shows now, or a recovery code.",

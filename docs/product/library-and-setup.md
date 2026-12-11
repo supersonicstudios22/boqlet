@@ -184,8 +184,8 @@ display title and a shape, and one progress line that step 1's screens move too 
 **Step 0, start.** A choice first (C-35, D134):
 - **Use the suggested setup and start** finishes in one click: nothing is copied into the Library (no company
   preset is used), new projects keep As modelled and the global seed.
-- **Make it ours** opens the steps. Pick a model to try it on (optional; it starts on the org's sample Duplex,
-  C-34; examples are not offered, C-42), the rule set to start from ("As modelled" by default, or any system or org
+- **Make it ours** opens the steps. Pick a model to try it on (optional; it starts on the person's sample project
+  when they imported one, C-34, P70, else offers "Import a sample project"; examples are not offered, C-42), the rule set to start from ("As modelled" by default, or any system or org
   rule set; no market is built in, P35), and the names of the three drafts it creates: a rule-set patch, a
   classification and a company dictionary. On Free (`libraryOrgPresets` 1 per kind) this fits exactly; a kind the
   org already has is continued in a new draft of that preset instead (no `402`).

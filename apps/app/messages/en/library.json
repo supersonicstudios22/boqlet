@@ -860,7 +860,7 @@
     "toConfirm": "to confirm",
     "added": "new",
     "changedAgainst": "Against {name}: {added} added, {removed} removed, {changed} changed.",
-    "useSample": "Preview on the sample Duplex",
+    "useSample": "Preview on your sample project",
     "needsModel": "Pick a model version to run the preview on."
   },
   "publish": {

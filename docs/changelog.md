@@ -11,6 +11,7 @@ per-task rows are kept in an offline git bundle.
 
 | Dates | What |
 |---|---|
+| 2026-12-11 | **Sample projects from public models** (P70, C131, DEC-407–410): new orgs start empty; "Import a sample project" offers six public IFC models with their credit and licence, fetched from their source (checksum-pinned, cached), parsed and given a sample BoQ; one of each per person. Checks: unit, build, bundle, contract, scenarios (projects, isolation, model-lifecycle), all six fetched live end to end; the full Java suite, browser specs and the stack baseline left to CI at the owner's call. |
 | 2026-12-11 | **Sample projects proposal** ([sample-projects.md](product/sample-projects.md)): six public IFC models cleared for in-app samples (KIT FZK Haus, Office, Smiley West; Gymzaal; Medical-Dental Clinic; Esplanades) with licences, credits and pinned sources; Schependomlaan's licence note corrected (academic use only). |
 | 2026-12-11 | **Library and decisions layout** (P69, DEC-404–406): decision rows use icon buttons with a ⋯ menu; formula tools move under the formula; library editor fields go two-up only when their section is wide enough, with more spacing. |
 | 2026-12-11 | **UI review fixes** (P69, DEC-400–403): a layered floor plan in the landing hero; project cards draw small rectangular plans with rooms, doors and a stair; the loading mark leads skeleton lines and loads project pages; search and notifications pinned right in the top bar; the rail logo no longer overflows on collapse; billing plans in wide rows. |

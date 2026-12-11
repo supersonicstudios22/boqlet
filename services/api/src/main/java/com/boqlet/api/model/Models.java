@@ -202,7 +202,6 @@ public class Models {
 
     @Transactional
     public UUID seedDuplex(Project project, UUID actor) {
-        if (!Boolean.TRUE.equals(project.getSample())) throw new IllegalArgumentException("Expected a sample project.");
         String filename = "Ifc2x3_Duplex_Architecture.ifc";
         byte[] data;
         try (var input = new org.springframework.core.io.ClassPathResource("samples/" + filename).getInputStream()) {
@@ -210,11 +209,34 @@ public class Models {
         } catch (IOException failure) {
             throw new IllegalStateException("The bundled Duplex sample is unavailable.", failure);
         }
-        UUID model = create(project.getId(), actor, new ModelCreate("Duplex architecture").discipline("architecture")).getId();
+        return seed(project, actor, "Duplex architecture", "architecture", filename, data.length,
+                key -> storage.put(key, "application/octet-stream", data));
+    }
+
+    /**
+     * P70: a sample project's model from a file fetched from the catalogue's source (already checked against its
+     * checksum): a model of its own discipline, version 1, parsed in the background like the Duplex.
+     */
+    @Transactional
+    public UUID seedSample(Project project, UUID actor, String modelName, String discipline, String filename, java.nio.file.Path file) {
+        long size;
+        try {
+            size = java.nio.file.Files.size(file);
+        } catch (IOException failure) {
+            throw new IllegalStateException("The fetched sample file could not be read.", failure);
+        }
+        return seed(project, actor, modelName, discipline, filename, size, key -> storage.putFile(key, "application/octet-stream", file));
+    }
+
+    private UUID seed(Project project, UUID actor, String modelName, String discipline, String filename, long size,
+                      java.util.function.Consumer<String> put) {
+        if (!Boolean.TRUE.equals(project.getSample())) throw new IllegalArgumentException("Expected a sample project.");
+        UUID model = create(project.getId(), actor, new ModelCreate(modelName).discipline(discipline)).getId();
         UUID id = Ids.newId();
         UUID org = project.getOrgId();
-        String key = ObjectStorage.orgPrefix(org) + "uploads/" + id + "/source.ifc";
-        storage.put(key, "application/octet-stream", data);
+        boolean zipped = filename.toLowerCase(Locale.ROOT).endsWith(".ifczip");
+        String key = ObjectStorage.orgPrefix(org) + "uploads/" + id + (zipped ? "/source.ifczip" : "/source.ifc");
+        put.accept(key);
         TransactionSynchronizationManager.registerSynchronization(
                 new TransactionSynchronization() {
                     @Override
@@ -225,7 +247,7 @@ public class Models {
         database.update("""
                 INSERT INTO model_versions (id, model_id, org_id, number, file_name, size_bytes, source_key, upload_key, uploaded_by)
                 VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)
-                """, id, model, org, filename, data.length, key, key, actor);
+                """, id, model, org, filename, size, key, key, actor);
         event(project, actor, "model_version.created", "modelVersion", id);
         // The platform's work, not the firm's: not billed (BR-62), and behind every job a person asked for (QA BUG-046).
         enqueue(project, version(id), actor, false, Jobs.BACKGROUND);

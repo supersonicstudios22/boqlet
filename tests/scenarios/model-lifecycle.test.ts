@@ -42,6 +42,8 @@ beforeAll(async () => {
   api = client(owner.token);
   const { data: org } = await api.POST("/orgs", { body: { name: "Lifecycle Firm", slug: slug("lifecycle") } });
   orgId = org!.id;
+  // P70: a new org starts empty; the Duplex sample is imported first, so its parse comes before this suite's uploads.
+  await api.POST("/orgs/{orgId}/projects", { params: { path: { orgId } }, body: { name: "Duplex (sample)", sample: "duplex" } });
   const { data: project } = await api.POST("/orgs/{orgId}/projects", { params: { path: { orgId } }, body: { name: "Lifecycle" } });
   projectId = project!.id;
 }, 120_000);
@@ -137,7 +139,7 @@ describe("model versions (state-machines.md ModelVersion)", () => {
     const retry = await api.POST("/model-versions/{versionId}/retry", { params: { path: { versionId: ready.id } } });
     expect(retry.response.status).toBe(409);
     expect(retry.error).toMatchObject({ code: "invalid_transition", details: { state: "ready" } });
-    // A succeeded parse job: the org's sample Duplex parsed it first (review C-34), so this model's identical
+    // A succeeded parse job: the org's sample Duplex parsed it first (imported in beforeAll), so this model's identical
     // Duplex reused that parse (BR-08) and has no job of its own.
     const sample = (await api.GET("/orgs/{orgId}/projects", { params: { path: { orgId } } })).data!.find((p) => p.sample)!;
     const sampleModel = (await api.GET("/projects/{projectId}/models", { params: { path: { projectId: sample.id } } })).data![0]!;

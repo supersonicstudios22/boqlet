@@ -20,8 +20,8 @@ let boq: Boq;
 test.beforeAll(async () => {
   owner = await newPerson("Arya Areas");
   org = await createOrg(owner, "Areas Firm");
-  // Review C-34: the org was made with its sample Duplex.
-  project = (await apiAs<{ id: string; sample?: boolean }[]>(owner, "GET", `/orgs/${org.id}/projects`)).find((p) => p.sample)!;
+  // The Duplex sample, imported (P70: a new org starts empty).
+  project = await apiAs<{ id: string; sample?: boolean }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "Duplex (sample)", sample: "duplex" });
   boq = await waitFor("the sample BoQ", async () => {
     const boqs = await apiAs<Boq[]>(owner, "GET", `/projects/${project.id}/boqs`);
     const status = boqs[0]?.currentRevision.currentRun?.status;
@@ -149,6 +149,8 @@ test("F19: a platform admin opens the console and an org, and leaves a note; oth
 test("F16: the wizard off its suggested answers: a switch turned, a step back, published as answered @b2b @b2b-wizard", async ({ page }) => {
   const person = await newPerson("Wendy Wizard");
   const fresh = await createOrg(person, "Wizard Firm", { setupDone: false });
+  // P70: the sample is imported, so the preview starts on it.
+  await apiAs(person, "POST", `/orgs/${fresh.id}/projects`, { name: "Duplex (sample)", sample: "duplex" });
   await useSession(page.context(), person);
   await page.goto(`/${fresh.slug}/setup`, { waitUntil: "domcontentloaded" });
   // Review C-35: "Make it ours" opens the steps; the preview starts on the sample Duplex (C-34).
@@ -197,6 +199,8 @@ test("@c8b review C-36: a second admin sees whose setup is in progress and opens
   const second = await newPerson("Sam Second");
   await apiAs(first, "POST", `/orgs/${fresh.id}/invitations`, { email: second.email, role: "admin" });
   await apiAs(second, "POST", `/invitations/${await invitationToken(second.email)}/accept`);
+  // P70: the first admin imports the sample, so the wizard previews on it.
+  await apiAs(first, "POST", `/orgs/${fresh.id}/projects`, { name: "Duplex (sample)", sample: "duplex" });
 
   // The first admin starts "Make it ours" on the sample Duplex.
   await useSession(page.context(), first);
@@ -271,7 +275,8 @@ test("@c8c review C-36b: the wizard's step 2 suggests a code per switched-on ite
   const own = await apiAs<Preset>(person, "POST", `/orgs/${fresh.id}/presets`, { kind: "classification", name: "Items Firm codes", start: { mode: "copy", fromVersionId: example.latestPublishedVersion!.id } });
   const copied = (await apiAs<{ doc: { codeList: unknown; map: Record<string, unknown> } }>(person, "GET", `/preset-versions/${own.draft!.id}`)).doc;
   await apiAs(person, "PUT", `/presets/${own.id}/draft`, { doc: { ...copied, map: { ...copied.map, rules: [] } } });
-  // The sample is parsed before the wizard starts, so step 2 previews on it.
+  // The sample, imported (P70: a new org starts empty), is parsed before the wizard starts, so step 2 previews on it.
+  await apiAs(person, "POST", `/orgs/${fresh.id}/projects`, { name: "Duplex (sample)", sample: "duplex" });
   await waitFor("the sample parsed", async () => {
     const projects = await apiAs<{ id: string; sample?: boolean }[]>(person, "GET", `/orgs/${fresh.id}/projects`);
     const sample = projects.find((p) => p.sample);

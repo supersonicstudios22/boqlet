@@ -45,7 +45,7 @@ test("E-36: a project created with a preset other than the defaults uses it @e9-
 });
 
 test("E-36: the BoQ setup and the name questions name the language seeds the BoQ leaves out @e9-presets", async ({ page }) => {
-  const project = (await apiAs<{ id: string; sample?: boolean }[]>(owner, "GET", `/orgs/${org.id}/projects`)).find((p) => p.sample)!;
+  const project = await apiAs<{ id: string; sample?: boolean }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "Duplex (sample)", sample: "duplex" });
   const boq = await waitFor("the sample BoQ", async () => {
     const boqs = await apiAs<Boq[]>(owner, "GET", `/projects/${project.id}/boqs`);
     const status = boqs[0]?.currentRevision.currentRun?.status;

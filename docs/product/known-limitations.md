@@ -54,6 +54,16 @@ finish, even if nobody asked.
 
 ## Product (app, Java backend, worker)
 
+**Sample projects** (P70, [sample-projects.md](sample-projects.md))
+- **KIT's permission is informal**: the three KIT models ship on ifcwiki.org's "for unrestricted use"; a written
+  confirmation that this covers a commercial product hasn't been asked for yet (DEC-410). Unlisting one is a line in
+  `samples/catalogue.json`.
+- **The credit is shown in the app only**: in the import dialog and on the sample project's overview, not in its
+  exports or share links.
+- **Fetching needs the source online**: a sample whose source is down fails after five tries and says so; the person
+  deletes the project and imports again later. A file cached once (`system/samples/`) no longer needs the source.
+- **No MEP sample**: the clinic's MEP models aren't offered (DEC-409).
+
 **Accounts and billing**
 - **A deleted account's name in copies made before the deletion** (review D-48): views resolve people from
   `users` and show "Deleted user", and saved versions' frozen line edits and the setup starter are rewritten, but

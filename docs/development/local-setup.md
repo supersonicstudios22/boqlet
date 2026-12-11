@@ -53,7 +53,8 @@ npm run local:user -- you@example.com    # prints a sign-up link; open it, set a
 ```
 
 Open the link, choose a password of 15 characters or more, sign in at http://localhost:3000.
-A new account makes its organisation in onboarding; the sample project gives a Duplex BoQ.
+A new account makes its organisation in onboarding, empty; "Import a sample project" fetches a public model from
+its source (the local stack needs internet for that; `local:demo` imports the bundled Duplex instead).
 
 The first `local:up` builds the images and takes several minutes (Maven and the engine's
 dependencies download). Later starts take seconds; they rebuild only what changed.

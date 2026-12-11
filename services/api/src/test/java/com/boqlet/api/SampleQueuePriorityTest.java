@@ -65,6 +65,8 @@ class SampleQueuePriorityTest {
         String tag = UUID.randomUUID().toString().substring(0, 8);
         session = signIn.browser("queue-" + tag + "@example.test", "Queue Lead");
         String org = Lenient.text(send("/api/v1/orgs", "{\"name\":\"Queue Firm\",\"slug\":\"queue-" + tag + "\"}", 201).path("id"));
+        // P70: a new org starts empty; the bundled Duplex is imported as a sample.
+        send("/api/v1/orgs/" + org + "/projects", "{\"name\":\"Duplex (sample)\",\"sample\":\"duplex\"}", 201);
 
         var parse = db.queryForMap("SELECT id, priority, metered, subject_id FROM jobs WHERE org_id = ?::uuid AND type = 'parse'", org);
         assertThat((Integer) parse.get("priority")).as("the sample's parse is behind an upload's (5)").isGreaterThan(5);

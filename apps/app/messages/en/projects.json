@@ -1,5 +1,4 @@
 {
-  "sampleName": "Duplex (sample)",
   "team": {
     "title": "Team",
     "scopeOrg": "Every active project in the organisation.",
@@ -46,10 +45,8 @@
     "projects": "Projects",
     "newProject": "New project",
     "emptyTitle": "Start your first project",
-    "emptyBody": "A project holds one building's models, bills of quantities and decisions. Create one, or explore a sample built from a real model.",
+    "emptyBody": "A project holds one building's models, bills of quantities and decisions. Create one, or import a sample made from a public model.",
     "createFirst": "Create your first project",
-    "trySample": "Try with a sample project",
-    "exploreSample": "Explore the sample",
     "notAddedTitle": "You haven't been added to a project yet",
     "notAddedAsk": "Projects show here once someone adds you. Ask {names} to add you to one.",
     "notAddedAskAnyone": "Projects show here once someone adds you. Ask an owner or admin of {org} to add you to one.",
@@ -367,5 +364,51 @@
     "via": "Added via",
     "viaTeam": "Team {name}",
     "viaTeamGone": "Team {name} (deleted)"
+  },
+  "samples": {
+    "open": "Import a sample project",
+    "title": "Import a sample project",
+    "disclaimer": "Public models published by their authors, not by boqlet, to try boqlet with. Each keeps its author's licence, shown with it. The file is fetched from where the author publishes it; the project is yours to explore and delete.",
+    "credit": "By {credit}.",
+    "source": "Source",
+    "size": "{mb} MB",
+    "import": "Import",
+    "close": "Close",
+    "projectName": "{name} (sample)",
+    "disciplines": {
+      "architecture": "Architecture",
+      "structure": "Structure",
+      "mep": "MEP"
+    },
+    "entries": {
+      "fzk_haus": {
+        "kind": "Small house",
+        "description": "A two-storey house with walls, slabs, doors, windows and a stair: small enough to check every line by hand. The place to start."
+      },
+      "kit_office": {
+        "kind": "Office building",
+        "description": "A five-storey office with many doors and windows, stairs and rooms: what a full building's BoQ looks like."
+      },
+      "smiley_west": {
+        "kind": "Terraced houses",
+        "description": "Ten houses in a terrace: repeated units show how lines group and total."
+      },
+      "gymzaal": {
+        "kind": "Sports hall",
+        "description": "A real sports hall with columns, beams, roofs and curtain walls; its file carries the standard quantity sets."
+      },
+      "clinic": {
+        "kind": "Clinic, two disciplines",
+        "description": "A real two-storey clinic as an architecture and a structure model, measured together as one federation."
+      },
+      "esplanades": {
+        "kind": "Apartment block",
+        "description": "A real seven-storey apartment block; its unclassified elements show the questions the engine asks."
+      }
+    },
+    "aboutTitle": "About this sample",
+    "aboutBody": "{name} is a public model, imported to try boqlet with. It is not your firm's work; delete the project when you no longer need it.",
+    "fetching": "Fetching the model from its source. It is parsed and a sample BoQ is generated next; this takes a few minutes.",
+    "failed": "The model could not be fetched from its source: {reason} Delete this project and try again later."
   }
 }

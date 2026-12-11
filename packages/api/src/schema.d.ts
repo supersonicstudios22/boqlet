@@ -837,6 +837,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sample-projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The public IFC models a firm may import as a sample project (P70, docs/product/sample-projects.md), each with its author's credit and licence as the licence asks them to be shown. `createProject` with `sample` set to an entry's id makes the project; the file is fetched from its source, checked against its checksum and parsed in the background. The bundled Duplex is accepted by `createProject` but not listed. */
+        get: operations["listSampleProjects"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orgs/{orgId}/project-defaults": {
         parameters: {
             query?: never;
@@ -5288,6 +5305,7 @@ export interface components {
             /** @description review D-17: archived by the plan, not by a person: the org has more active projects than its plan allows, so this one is read-only like an archived project (nothing is deleted). `unarchive` makes it writable when the plan has room; a larger plan does so by itself */
             lockedByPlan?: boolean;
             sample?: boolean;
+            sampleSource?: components["schemas"]["SampleSource"];
             defaults: components["schemas"]["ProjectDefaults"];
             /** @description The presets of `defaults`, each with a newer published version and whether it is archived (review A-44); read-only */
             defaultPresets?: components["schemas"]["PresetInputInfo"][];
@@ -5327,10 +5345,51 @@ export interface components {
             locale?: string;
             defaults?: components["schemas"]["ProjectDefaults"];
             /**
-             * @description Create the sample project instead (FL-1)
+             * @description Create a sample project from the catalogue instead (FL-1, P70; `listSampleProjects`): outside the project limit and open to every member. Its model is fetched and parsed in the background, then a sample BoQ is generated. A person has at most one active project of each sample in an org: another is `409 sample_exists`, with the existing project's id in `details.projectId`.
              * @enum {string}
              */
-            sample?: "duplex";
+            sample?: "duplex" | "fzk_haus" | "kit_office" | "smiley_west" | "gymzaal" | "clinic" | "esplanades";
+        };
+        /** @description A public IFC model offered as a sample project (P70), with what its licence asks to be shown. */
+        SampleCatalogueEntry: {
+            /** @enum {string} */
+            id: "duplex" | "fzk_haus" | "kit_office" | "smiley_west" | "gymzaal" | "clinic" | "esplanades";
+            /** @description The model's own name, as its author gives it (not translated) */
+            name: string;
+            /** @description IFC2X3, IFC4, … */
+            schema: string;
+            /**
+             * Format: int64
+             * @description The files' total size
+             */
+            sizeBytes: number;
+            /** @description One model per discipline: architecture, structure, … */
+            disciplines: string[];
+            /** @description The attribution the licence asks for, verbatim */
+            credit: string;
+            /** @description The licence's name, e.g. CC BY 4.0 */
+            licence: string;
+            /** Format: uri */
+            licenceUrl: string;
+            /**
+             * Format: uri
+             * @description Where the model is published
+             */
+            sourceUrl: string;
+        };
+        /** @description A sample project's model and where it comes from (P70): the catalogue entry, and whether its files have been fetched. `fetching` until the files are in (a retry waits longer each time); `failed` after five attempts, with `error`. Read-only. */
+        SampleSource: {
+            id: string;
+            name: string;
+            credit: string;
+            licence: string;
+            /** Format: uri */
+            licenceUrl: string;
+            /** Format: uri */
+            sourceUrl: string;
+            /** @enum {string} */
+            status: "fetching" | "ready" | "failed";
+            error?: string;
         };
         ProjectUpdate: {
             name?: string;
@@ -8965,6 +9024,27 @@ export interface operations {
                 };
             };
             402: components["responses"]["LimitReached"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listSampleProjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleCatalogueEntry"][];
+                };
+            };
         };
     };
     getNewProjectDefaults: {

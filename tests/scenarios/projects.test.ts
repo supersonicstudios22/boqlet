@@ -72,12 +72,33 @@ describe("F02 projects", () => {
     expect(restore.response.status).toBe(402);
   });
 
-  it("C-34: a new org has the sample Duplex from the start, outside the limit; its example answer is the sample's and the party wall's volume stays open", async () => {
+  it("P70: a new org starts empty; the samples are listed with their credit and licence; one of each per person", async () => {
     const { owner, org } = await freeOrg();
     const api = client(owner.token);
+    expect((await api.GET("/orgs/{orgId}/projects", { params: { path: { orgId: org.id } } })).data).toEqual([]);
+    const catalogue = (await api.GET("/sample-projects")).data!;
+    expect(catalogue.map((e) => e.id)).toEqual(["fzk_haus", "kit_office", "smiley_west", "gymzaal", "clinic", "esplanades"]);
+    for (const e of catalogue) {
+      expect(e.credit).toBeTruthy();
+      expect(e.licence).toBeTruthy();
+      expect(e.sourceUrl).toMatch(/^https:\/\//);
+    }
+    expect(catalogue.find((e) => e.id === "clinic")!.disciplines).toEqual(["architecture", "structure"]);
+    const first = await createProject(owner, org.id, "Duplex (sample)", { sample: "duplex" });
+    expect(first.response.status).toBe(201);
+    const again = await createProject(owner, org.id, "Duplex again", { sample: "duplex" });
+    expect(again.response.status).toBe(409);
+    expect(again.error).toMatchObject({ code: "sample_exists", details: { projectId: first.data!.id } });
+  });
+
+  it("C-34: the Duplex sample, imported, is outside the limit; its example answer is the sample's and the party wall's volume stays open", async () => {
+    const { owner, org } = await freeOrg();
+    const api = client(owner.token);
+    const imported = (await createProject(owner, org.id, "Duplex (sample)", { sample: "duplex" })).data!;
     const projects = (await api.GET("/orgs/{orgId}/projects", { params: { path: { orgId: org.id } } })).data!;
     expect(projects.map((p) => ({ name: p.name, sample: p.sample, myRole: p.myRole }))).toEqual([{ name: "Duplex (sample)", sample: true, myRole: "lead" }]);
     const sample = projects[0]!;
+    expect(sample.id).toBe(imported.id);
     // Not counted: the firm's one Free project still fits.
     expect((await createProject(owner, org.id, "Our first")).response.status).toBe(201);
     // "Duplex project answers" goes with the sample (C-42); the example presets are its inputs.

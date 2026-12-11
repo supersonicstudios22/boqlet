@@ -43,10 +43,10 @@
     "suggestedLater": "Ništa se ne kopira u vašu biblioteku, a svaki deo kasnije možete da prilagodite sebi.",
     "suggestedGo": "Koristi predloženo podešavanje i počni",
     "oursTitle": "Prilagodi našoj firmi",
-    "oursBody": "Odgovorite na nekoliko pitanja o tome kako vaša firma meri, na primeru Duplex ili na svom modelu. Oko petnaest minuta; za svaki odgovor postoji predlog.",
+    "oursBody": "Odgovorite na nekoliko pitanja o tome kako vaša firma meri, na svom modelu ili na primeru projekta. Oko petnaest minuta; za svaki odgovor postoji predlog.",
     "oursGo": "Prilagodi našoj firmi",
     "back": "Nazad",
-    "modelSample": "Primer Duplex: pretpregled prikazuje njegove stavke predmera ispod vaših odgovora. Izaberite drugi model ako ga imate."
+    "modelSample": "Model vašeg primera projekta: pretpregled prikazuje njegove stavke predmera ispod vaših odgovora. Izaberite drugi model ako ga imate."
   },
   "measure": {
     "checklistTitle": "Šta sadrži vaš predmer",

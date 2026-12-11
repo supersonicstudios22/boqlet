@@ -32,7 +32,8 @@ the firm get share links (P28).
    that store the ISO code ("Ireland" → `IE`), the same in org settings and project forms (C-29). When the plan has
    seats for colleagues, onboarding's second step invites them (emails and a role each, "Skip for now"; C-30); on a
    one-seat plan it goes straight to the setup wizard ([F16](library-and-setup.md#f16-setup-wizard)).
-   Every new org also gets the sample Duplex project (C-34).
+   A new org starts empty (P70; it got the sample Duplex until then, C-34): "Import a sample project" offers the
+   [public sample models](sample-projects.md).
 5. **Invite:** email and org role, optionally projects to join on accepting, each with its own project role (D-31,
    E-38). Seats are checked when sending (`402 limit_reached`, `limit: "seats"`); pending invitations count. An
    address that already belongs to a member is `409 already_member`. Invitations expire after 14 days and can be
@@ -146,7 +147,7 @@ A project is one building or job: it holds the models, BoQs and decisions, and d
    admins lead every one) may tick "Also my projects' reviews and questions" (`needsYouProjectWide`, D-30) to see
    every waiting review and run in those projects. A member with no project reads "You haven't been added to a
    project yet" with the owners and admins to ask and the sample to learn with; owners and admins see "Start your
-   first project". "Explore the sample" is on the dashboard and the projects list.
+   first project". "Import a sample project" is on the dashboard and the projects list (P70).
 
    5a. **Team view** (`/{org}/team`, D-30, D173): for owners and admins over every active project, for a member over
    the projects they lead (others `403`; the nav shows "Team" only to them): open reviews (who submitted to whom,

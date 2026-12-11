@@ -13,15 +13,24 @@ import { apiAs, createOrg, cspViolations, newPerson, useSession, waitFor, zipOne
 const DUPLEX = path.resolve(__dirname, "..", "..", "..", "fixtures", "ifc", "Ifc2x3_Duplex_Architecture.ifc");
 test.describe.configure({ timeout: 360_000 });
 
-test("FL-1 step 5 (review C-34): a new org has the sample Duplex; Explore the sample opens it with its BoQ", async ({ page }) => {
+test("FL-1 step 5 (P70): a new org starts empty; Import a sample project lists the public models with their credit; a sample opens with its BoQ", async ({ page }) => {
   const owner = await newPerson("Sample Owner");
   const org = await createOrg(owner, "Sample Firm");
   await useSession(page.context(), owner);
   await page.goto(`/${org.slug}`);
-  // The sample is made with the org: the welcome stays (no project of the firm's own yet) and leads to it.
+  // The welcome offers the catalogue: each model with what it is, whose it is and its licence.
   await expect(page.getByTestId("empty-dashboard")).toBeVisible();
-  await page.getByTestId("empty-dashboard").getByTestId("explore-sample").click();
+  await page.getByTestId("empty-dashboard").getByTestId("import-sample").click();
+  const dialog = page.getByTestId("import-sample-dialog");
+  await expect(dialog.getByTestId("sample-entry")).toHaveCount(6);
+  await expect(dialog.locator('[data-sample="fzk_haus"]').getByTestId("sample-credit")).toContainText("Karlsruhe Institute of Technology");
+  await expect(dialog.locator('[data-sample="clinic"]')).toContainText("CC BY 4.0");
+  await dialog.getByRole("button", { name: "Close" }).click();
+  // The catalogue's models come from their sources (not fetched in CI); the bundled Duplex is imported through the API.
+  const sample = await apiAs<{ id: string }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "Duplex (sample)", sample: "duplex" });
+  await page.goto(`/${org.slug}/projects/${sample.id}`);
   await expect(page.getByTestId("project-title")).toHaveText("Duplex (sample)");
+  await expect(page.getByTestId("sample-source")).toContainText("buildingSMART International");
   const project = page.url();
   // The bundled Duplex is parsed and its BoQ generated in the background.
   await page.goto(`${project}/boqs`);
