@@ -97,9 +97,17 @@ function TopBar({ tools }: { tools?: ReactNode }) {
         </div>
         <SlotOutlet name="chip" className="flex shrink-0 items-center empty:hidden max-sm:hidden" />
       </nav>
-      {tools && <div className="flex shrink-0 items-center gap-2">{tools}</div>}
       {/* P64: on a phone the title keeps 6rem and the page's actions scroll sideways instead of squeezing it to a letter. */}
-      <SlotOutlet name="actions" className="flex shrink-0 items-center gap-2 empty:hidden max-md:min-w-0 max-md:shrink max-md:overflow-x-auto" />
+      <SlotOutlet name="actions" className="peer flex shrink-0 items-center gap-2 empty:hidden max-md:min-w-0 max-md:shrink max-md:overflow-x-auto" />
+      {/*
+        P69: search and notifications are the shell's, pinned at the right end, so they stay put while a page's actions
+        come and go to their left; a hairline divides the two when the page has actions.
+      */}
+      {tools && (
+        <div className="flex shrink-0 items-center gap-1 border-l border-border pl-2 peer-empty:border-l-0 peer-empty:pl-0" data-testid="top-bar-tools">
+          {tools}
+        </div>
+      )}
     </header>
   );
 }

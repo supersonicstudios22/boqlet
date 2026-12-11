@@ -153,8 +153,10 @@ export const ModuleIcon = Puzzle;
 export function SideRail({ home, top, nav, bottom }: { home: string; top?: ReactNode; nav: ReactNode; bottom: ReactNode }) {
   const t = useTranslations("shell");
   const { open, toggle, drawer, setDrawer, motion } = useRail();
-  // The full logo when open, the mark when collapsed; a toggle plays the fold between them (the drawer is always open).
-  const logo = drawer ? "wordmark" : motion === (open ? "unfold" : "fold") ? motion! : open ? "wordmark" : "mark";
+  // The full logo when open, the mark when collapsed (the drawer is always open). Expanding plays the unfold, as the rail
+  // is wide at once; collapsing shows the mark at once, since the fold holds the wordmark for its first 300 ms and the
+  // 52 px rail is narrower than it (P69).
+  const logo = drawer ? "wordmark" : open ? (motion === "unfold" ? "unfold" : "wordmark") : "mark";
   return (
     <>
       {drawer && <div className="fixed inset-0 z-40 bg-black/40 md:hidden" aria-hidden onClick={() => setDrawer(false)} />}

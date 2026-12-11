@@ -120,28 +120,95 @@ function Hero() {
   );
 }
 
-/** The plate's outline: an L of twelve 80-unit bays (eight in the top band, four in the leg). */
+/** The plate's outline: an L on an 80-unit structural grid (four bays across the top band, two down the leg). */
 const PLATE = "M40 40 H360 V200 H200 V360 H40 Z";
-const BAYS = ["M120 40 V200", "M200 40 V200", "M280 40 V200", "M40 120 H360", "M120 200 V360", "M40 280 H200"];
+/** The outer walls, cut: the band between the plate's outline and its inner face, 6 units in. */
+const WALLS = `${PLATE} M46 46 V354 H194 V194 H354 V46 Z`;
+/** The structural grid's axes: columns 1–5 across, rows A–E down. */
+const AXES = [40, 120, 200, 280, 360];
+/** The partitions, broken where a door opens. */
+const PARTITIONS = "M120 46 V160 M120 180 V194 M200 46 V120 M120 120 H140 M160 120 H280 M280 46 V140 M280 160 V194 M46 200 H150 M170 200 H194 M46 280 H90 M110 280 H194";
+/** Each door: its leaf, open, and its swing, into the room. */
+const DOORS = [
+  "M120 160 H100 A20 20 0 0 0 120 180",
+  "M140 120 V100 A20 20 0 0 1 160 120",
+  "M280 140 H300 A20 20 0 0 1 280 160",
+  "M150 200 V220 A20 20 0 0 0 170 200",
+  "M90 280 V300 A20 20 0 0 0 110 280",
+  "M220 194 V170 A24 24 0 0 1 244 194",
+];
+/** Windows in the outer walls: [x, y, width, height] of the wall's opening. */
+const WINDOWS: [number, number, number, number][] = [
+  [60, 40, 40, 6], [300, 40, 40, 6], [40, 60, 6, 40], [40, 220, 6, 40], [40, 300, 6, 40],
+  [354, 80, 6, 80], [80, 354, 80, 6], [296, 194, 40, 6], [194, 290, 6, 40],
+];
+/** Columns where the grid meets the partitions inside the plate. */
+const COLUMNS = [[120, 120], [200, 120], [280, 120], [120, 200], [120, 280]];
+/** The stair's treads, in the core between axes 3 and 4. */
+const TREADS = Array.from({ length: 9 }, (_, i) => 208 + i * 8);
 
 /**
- * The hero's drawing: a floor plate in ink hairlines, as on a tender drawing, measured by two dimension lines
- * (its area across the top, its elements down the side). It draws itself once the logo has unfolded; with
- * reduced motion it is simply there. Decorative: the measurements are in the copy beside it.
+ * The hero's drawing (P66, layered in P69): a floor plan in ink, as on a tender drawing. The structural grid with
+ * its bubbles under everything; the plate with its cut outer walls, windows and entrance; partitions, doors and their
+ * swings, a stair and the columns; one room picked out in the accent, as the elements behind a BoQ line are; and the
+ * plate measured by two dimension lines (its area across the top, its elements down the side) over a running chain
+ * of the bays. The outline draws itself once the logo has unfolded and the layers arrive after it; with reduced
+ * motion it is simply there. Decorative: the measurements are in the copy beside it.
  */
 function HeroDrawing({ area, elements }: { area: string; elements: string }) {
   return (
     <div className={cn(styles.heroDrawing, "drafting-grid")} aria-hidden>
       <svg viewBox="0 0 400 400" className={styles.plate}>
+        <g className={styles.heroAxes}>
+          {AXES.map((v, i) => (
+            <g key={v}>
+              <path d={`M${v} 32 V378 M32 ${v} H378`} className={styles.axis} />
+              <circle cx={v} cy={388} r={9} className={styles.bubble} />
+              <text x={v} y={388} className={styles.bubbleText}>
+                {i + 1}
+              </text>
+              <circle cx={388} cy={v} r={9} className={styles.bubble} />
+              <text x={388} y={v} className={styles.bubbleText}>
+                {String.fromCharCode(65 + i)}
+              </text>
+            </g>
+          ))}
+        </g>
         <path d={PLATE} className={cn(styles.plateFill, styles.heroFade)} />
-        {BAYS.map((d) => (
-          <path key={d} d={d} className={cn(styles.bay, styles.heroFade)} />
-        ))}
+        <rect x={283} y={49} width={68} height={142} className={cn(styles.pick, styles.heroPick)} />
+        <g className={styles.heroFade}>
+          {TREADS.map((x) => (
+            <path key={x} d={`M${x} 52 V114`} className={styles.bay} />
+          ))}
+          <path d="M206 83 H268 M260 77 L268 83 L260 89" className={styles.bay} />
+          {DOORS.map((d) => (
+            <path key={d} d={d} className={styles.swing} />
+          ))}
+          <path d={PARTITIONS} className={styles.partition} />
+          {COLUMNS.map(([x, y]) => (
+            <rect key={`${x}-${y}`} x={x! - 4} y={y! - 4} width={8} height={8} className={styles.column} />
+          ))}
+        </g>
+        <g className={styles.heroWalls}>
+          <path d={WALLS} fillRule="evenodd" className={styles.wall} />
+          {/* The entrance, an opening in the wall onto the corridor. */}
+          <rect x={220} y={193} width={24} height={8} className={styles.plateFill} />
+          {WINDOWS.map(([x, y, w, h]) => (
+            <g key={`${x}-${y}`}>
+              <rect x={x} y={y} width={w} height={h} className={styles.glass} />
+              <path d={w > h ? `M${x} ${y + h / 2} H${x + w}` : `M${x + w / 2} ${y} V${y + h}`} className={styles.bay} />
+            </g>
+          ))}
+        </g>
         <path d={PLATE} pathLength={1} className={cn(styles.outline, styles.heroDraw)} />
-        {/* The dimension lines: extension ticks at both ends, the line between. */}
+        {/* The dimension lines: extension ticks at both ends, the line between; the bays' chain inside them. */}
         <g className={cn(styles.dim, styles.heroDim)}>
           <path d="M40 4 V20 M360 4 V20 M40 12 H360" />
           <path d="M4 40 H20 M4 360 H20 M12 40 V360" />
+        </g>
+        <g className={cn(styles.chain, styles.heroDim)}>
+          <path d={`M40 27 H360 ${AXES.map((v) => `M${v - 3} 30 L${v + 3} 24`).join(" ")}`} />
+          <path d={`M27 40 V360 ${AXES.map((v) => `M24 ${v + 3} L30 ${v - 3}`).join(" ")}`} />
         </g>
       </svg>
       <span className={cn(styles.measure, styles.measureX, styles.heroMeasure)}>{area}</span>

@@ -138,48 +138,78 @@ export function BillingSettings() {
       </Panel>
 
       <Panel title={t("change")} bodyClassName="flex flex-col gap-3">
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3">
+        {/*
+          P69: one plan per row, as wide as the page (13 limits in a 200 px card were too dense to read): the name,
+          the price, what it is for and its action on the left; its limits and features in two labelled groups.
+        */}
+        <ul className="flex flex-col gap-3">
           {(billing.data.plans ?? []).map((p: Plan) => {
             const isCurrent = p.id === billing.data.planId;
             const e = p.entitlements as Record<string, unknown>;
-            return (
-              <li key={p.id} className={cn("flex flex-col gap-3 border border-border bg-background p-3", isCurrent && "border-[var(--link)]")} data-testid="plan-card" data-plan={p.id}>
-                <h3 className="font-semibold text-foreground-strong">{p.name}</h3>
-                {/* The price as the platform admin set it, in the platform currency (P57); shown only, not charged (D7). */}
-                <p className="font-mono text-data" data-testid="plan-price">
-                  {priceKind(p) === "price"
-                    ? t("price", { amount: format.number(p.price!.amount, { style: "currency", currency: p.price!.currency }), period: p.price!.period })
-                    : priceKind(p) === "free"
-                      ? t("free")
-                      : t("noPrice")}
-                </p>
-                {p.description && <p className="text-muted-foreground">{p.description}</p>}
-                <dl className="flex flex-col gap-1">
-                  {LISTED.map((key) => (
-                    <div key={key} className="flex justify-between gap-2" data-testid={`plan-limit-${key}`}>
-                      <dt className="text-muted-foreground">{t(`limitNames.${key}`)}</dt>
-                      <dd className="font-mono text-data whitespace-nowrap text-right">{value(key, e[key])}</dd>
-                    </div>
-                  ))}
+            const group = (label: string, keys: readonly string[]) => (
+              <div className="flex min-w-0 flex-col gap-2">
+                <h4 className="label-caps text-muted-foreground">{label}</h4>
+                <dl className="flex flex-col">
+                  {keys.map((key) => {
+                    const off = planLimit(key, e[key]) === false;
+                    return (
+                      <div key={key} className="flex items-baseline justify-between gap-4 border-b border-border py-1.5 last:border-b-0" data-testid={`plan-limit-${key}`}>
+                        <dt className="min-w-0 text-muted-foreground">{t(`limitNames.${key}`)}</dt>
+                        <dd className={cn("font-mono text-data whitespace-nowrap text-right", off ? "text-faint" : "text-foreground-strong")}>{value(key, e[key])}</dd>
+                      </div>
+                    );
+                  })}
                 </dl>
-                {/* Review C-53: one primary per screen; no plan is recommended, so every Choose is secondary. */}
-                {/* The plan the firm is on has a label, not an action that is off (QA BUG-126). */}
-                {isCurrent ? (
-                  <StatusTag kind="working" className="mt-auto self-start" data-testid="current-plan">
-                    {t("current")}
-                  </StatusTag>
-                ) : billing.data.checkout ? (
-                  <Button variant="outline" disabled={checkout.isPending} onClick={() => checkout.mutate({ planId: p.id, returnUrl: here() })} className="mt-auto" data-testid="choose-plan">
-                    {t("choose")}
-                  </Button>
-                ) : (
-                  <RequestPlan
-                    plan={p}
-                    requested={billing.data.request?.planId === p.id}
-                    pending={checkout.isPending}
-                    onRequest={(message) => checkout.mutateAsync({ planId: p.id, returnUrl: here(), message })}
-                  />
+              </div>
+            );
+            return (
+              <li
+                key={p.id}
+                className={cn(
+                  "grid gap-x-8 gap-y-5 rounded-[var(--radius)] border border-border bg-background p-5 md:grid-cols-[minmax(12rem,15rem)_1fr]",
+                  isCurrent && "border-[var(--link)] shadow-[inset_3px_0_0_var(--link)]",
                 )}
+                data-testid="plan-card"
+                data-plan={p.id}
+              >
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-1">
+                    <h3 className="text-title font-semibold text-foreground-strong">{p.name}</h3>
+                    {/* The price as the platform admin set it, in the platform currency (P57); shown only, not charged (D7). */}
+                    <p className="font-mono text-foreground-strong" data-testid="plan-price">
+                      {priceKind(p) === "price"
+                        ? t("price", { amount: format.number(p.price!.amount, { style: "currency", currency: p.price!.currency }), period: p.price!.period })
+                        : priceKind(p) === "free"
+                          ? t("free")
+                          : t("noPrice")}
+                    </p>
+                  </div>
+                  {p.description && <p className="text-muted-foreground">{p.description}</p>}
+                  {/* Review C-53: one primary per screen; no plan is recommended, so every Choose is secondary. */}
+                  {/* The plan the firm is on has a label, not an action that is off (QA BUG-126). */}
+                  <div className="mt-auto pt-1">
+                    {isCurrent ? (
+                      <StatusTag kind="working" data-testid="current-plan">
+                        {t("current")}
+                      </StatusTag>
+                    ) : billing.data.checkout ? (
+                      <Button variant="outline" disabled={checkout.isPending} onClick={() => checkout.mutate({ planId: p.id, returnUrl: here() })} data-testid="choose-plan">
+                        {t("choose")}
+                      </Button>
+                    ) : (
+                      <RequestPlan
+                        plan={p}
+                        requested={billing.data.request?.planId === p.id}
+                        pending={checkout.isPending}
+                        onRequest={(message) => checkout.mutateAsync({ planId: p.id, returnUrl: here(), message })}
+                      />
+                    )}
+                  </div>
+                </div>
+                <div className="grid gap-x-8 gap-y-5 lg:grid-cols-2">
+                  {group(t("limits"), NUMBERS)}
+                  {group(t("features"), SWITCHES)}
+                </div>
               </li>
             );
           })}
@@ -236,7 +266,7 @@ function RequestPlan({ plan, requested, pending, onRequest }: { plan: Plan; requ
   const [message, setMessage] = useState("");
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
-      <DialogTrigger render={<Button variant="outline" className="mt-auto" disabled={requested || pending} aria-describedby={requested ? "plan-requested" : undefined} data-testid="choose-plan" />}>
+      <DialogTrigger render={<Button variant="outline" disabled={requested || pending} aria-describedby={requested ? "plan-requested" : undefined} data-testid="choose-plan" />}>
         {requested ? t("requestSent") : t("request")}
       </DialogTrigger>
       <DialogContent data-testid="request-plan-dialog">

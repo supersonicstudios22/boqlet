@@ -164,6 +164,7 @@
     "passEnds": "Plan ističe {date}; zatim {plan}",
     "manage": "Upravljaj naplatom",
     "limits": "Ograničenja",
+    "features": "Mogućnosti",
     "limitNames": {
       "seats": "Mesta",
       "activeProjects": "Aktivni projekti",

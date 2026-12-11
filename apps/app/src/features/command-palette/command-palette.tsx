@@ -137,7 +137,7 @@ export function CommandPalette() {
         type="button"
         onClick={() => setOpen(true)}
         aria-keyshortcuts="Control+K Meta+K"
-        className="flex h-control min-w-0 items-center justify-center gap-2 rounded-[var(--radius)] border border-border bg-control px-2 text-muted-foreground hover:border-border-strong hover:text-foreground sm:min-w-control sm:shrink-0 md:w-60 md:min-w-24 md:shrink md:justify-start"
+        className="flex h-control min-w-0 items-center justify-center gap-2 rounded-[var(--radius)] border border-border bg-control px-2 text-muted-foreground hover:border-border-strong hover:text-foreground sm:min-w-control sm:shrink-0 md:w-44 md:min-w-24 md:shrink md:justify-start lg:w-52"
         data-testid="palette-open"
       >
         <Search aria-hidden className="size-3.5 shrink-0" />

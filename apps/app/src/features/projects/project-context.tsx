@@ -5,7 +5,7 @@ import type { Schemas } from "@ifc-boq/api";
 import { useProject } from "@/api/hooks/projects";
 import { can, readOnly } from "@/lib/permissions";
 import { InlineError } from "@/components/errors/inline-error";
-import { LoadingLines } from "@/components/loading";
+import { PageLoading } from "@/components/page-loading";
 import { useOrgScope } from "@/features/orgs/org-context";
 import { NotFoundView } from "@/components/errors/not-found-view";
 
@@ -40,7 +40,8 @@ export function ProjectProvider({ projectId, children }: { projectId: string; ch
   const org = useOrgScope()?.org;
   // A 404 goes to the not-found page (the query client reports it to the NotFoundGate); any other failure offers a retry (TF-019).
   if (project.isError && !project.data) return <InlineError error={project.error} onRetry={() => project.refetch()} />;
-  if (!project.data) return <LoadingLines />;
+  // P69: the whole project page waits, so the logo's loading mark, centred in the page body.
+  if (!project.data) return <PageLoading className="min-h-[40vh]" />;
   // A project of another org, opened under this org's URL: not found here, never inside the wrong org's
   // navigation (F01-AC6, TF-116).
   if (org && project.data.orgId !== org.id) return <NotFoundView />;

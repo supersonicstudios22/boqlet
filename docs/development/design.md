@@ -78,7 +78,7 @@ signed-in page uses it (`components/shell/`).
 | Region | Size | Holds |
 |---|---|---|
 | Side rail (`nav`) | 52 px collapsed, 232 px expanded | Logo (the "bq" mark collapsed, the wordmark expanded), org switcher, Dashboard, Projects, Library, Team, Settings, module items; at the bottom Help, the theme toggle, the account, the collapse toggle |
-| Top bar | 40 px | Breadcrumb (org / project / section / object; the last segment is the page's `h1`, 13 px), the state chip, then search (Ctrl+K), notifications and the page's actions: at most one primary, the rest secondary or in a ⋯ menu |
+| Top bar | 40 px | Breadcrumb (org / project / section / object; the last segment is the page's `h1`, 13 px), the state chip, then the page's actions (at most one primary, the rest secondary or in a ⋯ menu), and at the right end search (Ctrl+K, 176–208 px, giving way to 96 px) and notifications, pinned there and set off from the actions by a hairline, so they never move as a page's actions come and go (P69) |
 | Tab row | 32 px | The tabs of the object you are in (project tabs, or inside a BoQ the BoQ tabs instead), plus one short notice at the right end |
 | Page body (`main`) | the rest, scrolls | Panels: outline, content, model and inspector |
 | Status bar | 24 px | Counts and totals for the view and the selection, mono 11.5 px |
@@ -127,7 +127,8 @@ signed-in page uses it (`components/shell/`).
 
 **States** every interactive component has: rest, hover, focus-visible (2 px accent ring), active or selected,
 disabled (50 % opacity, no hover; its reason as below), and loading where it fetches (`Button`'s `loading`: the
-logo's loading mark, `aria-busy`).
+logo's loading mark, `aria-busy`). A screen's or panel's data loading shows grey skeleton lines led by the turning
+loading mark (`LoadingLines`); a whole project page waiting for its project shows the mark centred (P69).
 
 - Other primitives: Alert dialog, Breadcrumb, Dialog, Hint mark, Label, Separator, Skeleton, Toasts (Sonner),
   Tooltip. Selects are native; checkboxes and radios are native, in the text colour (`accent-color`).
@@ -311,7 +312,7 @@ shows now:
 | Sign-in, sign-up, password reset, invitations, the takeover question | **No poster** since P66: one card under the wordmark on `#F6F6F7` (`AuthCard`) |
 | The public landing page (`/`, P58, P66) | **No poster shapes** since P66. "The running dimension" stays, in hairlines: one 1 px rail down the left; each section is a station with a slashed tick and its mono number, **the section in view has the purple tick**, and at the foot of the last section the rail turns into the purple line under the action. The hero has an ink line drawing of a floor plate measured by two dimension lines; section 03 is a grey band with a static rebuild of the BoQ sheet and its inspector; the footer is a drawing's title block in hairlines |
 | Public share page (F18) | **No colour block** since P66: the wordmark, the firm and project, the BoQ name in display type; below it the calm sheet |
-| Dashboard and project cards | The empty dashboard has **no poster** since P67 (a title, one line, the first actions). Each project card has a **plan drawing** (P68): a small floor plate in hairlines, with its bays and an overall dimension, on a fading drafting grid; the shape, its hand and the bay spacing come from the project id, so a project keeps its drawing |
+| Dashboard and project cards | The empty dashboard has **no poster** since P67 (a title, one line, the first actions). Each project card has a **plan drawing** (P68, redrawn in P69): a small rectangular floor plan with cut (solid) outer walls, a corridor, rooms with door swings, a stair and one room in the accent tint, and an overall dimension, on a fading drafting grid; the plate's width, the corridor, the rooms, the stair and the picked room come from the project id, so a project keeps its drawing |
 
 **Not** in the working screens: the BoQ sheet, line detail, viewer, Library editors, settings and the admin
 console stay plain. Their empty states use a short line of text and, where useful, a dimension line, but no
@@ -350,9 +351,9 @@ the result line and the closing line under the action.
   is navigation and doesn't count. Never redraw the paths or set the name in live text instead.
 - **Motion** is one movement, the **fold** (wordmark to mark, 1.2 s: "let" fades, "b" and "q" slide into
   the "o"), played forwards or in reverse (**unfold**), plus the mark's **half-turn** for loading (0.84 s
-  turn, 0.56 s rest, looping). The splash folds; the landing hero unfolds once per load; the rail folds when
-  it collapses and unfolds when it expands, only when the person toggles it (`frame="fit"` narrows the logo's
-  box with the fold); a page load (the auth gate), a button's own request, a run's progress, "Generating…" and
+  turn, 0.56 s rest, looping). The splash folds; the landing hero unfolds once per load; the rail unfolds when
+  the person expands it (`frame="fit"` narrows the logo's box with the fold) and shows the mark at once when they
+  collapse it (P69: the fold holds the wordmark for 300 ms, wider than the 52 px rail); a page load (the auth gate, a project), a screen's data loading (beside its skeleton lines), a button's own request, a run's progress, "Generating…" and
   a loading toast show the half-turn. Not decoratively: loading, and at most one half-turn to confirm a save.
   A moving logo has an accessible name (the product, or "Loading…" where nothing beside it says so).
 - **The favicon** is the mark (`apps/app/app/icon.svg`, the spec's `favicon.svg` as it is: the lighter

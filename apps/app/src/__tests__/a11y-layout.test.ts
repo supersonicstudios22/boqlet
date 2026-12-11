@@ -93,7 +93,7 @@ describe("BUG-109 the top bar between 640 and 1024 px", () => {
     expect(src("src/components/shell/user-menu.tsx")).toContain('<RailLabel data-testid="user-name">{name}</RailLabel>');
     expect(src("src/components/shell/rail.tsx")).toContain('"min-w-0 flex-1 truncate"');
     const trigger = src("src/features/command-palette/command-palette.tsx").split(/\r?\n/).find((l) => l.includes("md:min-w-24"))!;
-    expect(trigger).toContain("sm:min-w-control sm:shrink-0 md:w-60 md:min-w-24 md:shrink");
+    expect(trigger).toContain("sm:min-w-control sm:shrink-0 md:w-44 md:min-w-24 md:shrink");
     // Below 640 px it gives way, so the bar fits 320 px (review G-102, e2e-java a11y-layout @c12b).
     expect(trigger).toMatch(/"flex h-control min-w-0 /);
     expect(trigger).not.toContain(" shrink-0 ");

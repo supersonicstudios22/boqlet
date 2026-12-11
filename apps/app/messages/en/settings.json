@@ -164,6 +164,7 @@
     "passEnds": "The plan ends on {date}; then {plan}",
     "manage": "Manage billing",
     "limits": "Limits",
+    "features": "Features",
     "limitNames": {
       "seats": "Seats",
       "activeProjects": "Active projects",
