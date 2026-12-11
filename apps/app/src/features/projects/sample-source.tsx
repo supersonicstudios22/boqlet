@@ -45,11 +45,11 @@ export function SampleSourcePanel({ projectId }: { projectId: string }) {
         <p className="max-w-prose">{t("aboutBody", { name: source.name })}</p>
         <p className="text-muted-foreground">
           {t("credit", { credit: source.credit })}{" "}
-          <a href={source.licenceUrl} target="_blank" rel="noreferrer" className="text-link hover:underline">
+          <a href={source.licenceUrl} target="_blank" rel="noreferrer" className="text-link underline underline-offset-2">
             {source.licence}
           </a>
           {" · "}
-          <a href={source.sourceUrl} target="_blank" rel="noreferrer" className="text-link hover:underline">
+          <a href={source.sourceUrl} target="_blank" rel="noreferrer" className="text-link underline underline-offset-2">
             {t("source")}
           </a>
         </p>

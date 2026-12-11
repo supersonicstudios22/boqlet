@@ -155,7 +155,7 @@ export function BillingSettings() {
                     return (
                       <div key={key} className="flex items-baseline justify-between gap-4 border-b border-border py-1.5 last:border-b-0" data-testid={`plan-limit-${key}`}>
                         <dt className="min-w-0 text-muted-foreground">{t(`limitNames.${key}`)}</dt>
-                        <dd className={cn("font-mono text-data whitespace-nowrap text-right", off ? "text-faint" : "text-foreground-strong")}>{value(key, e[key])}</dd>
+                        <dd className={cn("font-mono text-data whitespace-nowrap text-right", off ? "text-muted-foreground" : "text-foreground-strong")}>{value(key, e[key])}</dd>
                       </div>
                     );
                   })}

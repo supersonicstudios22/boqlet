@@ -100,11 +100,11 @@ function SampleRow({ entry, busy, disabled, onImport }: { entry: SampleEntry; bu
         </p>
         <p className="text-muted-foreground" data-testid="sample-credit">
           {t("credit", { credit: entry.credit })}{" "}
-          <a href={entry.licenceUrl} target="_blank" rel="noreferrer" className="text-link hover:underline">
+          <a href={entry.licenceUrl} target="_blank" rel="noreferrer" className="text-link underline underline-offset-2">
             {entry.licence}
           </a>
           {" · "}
-          <a href={entry.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-link hover:underline">
+          <a href={entry.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-link underline underline-offset-2">
             {t("source")}
             <ExternalLink aria-hidden className="size-3" />
           </a>

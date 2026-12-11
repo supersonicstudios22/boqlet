@@ -25,7 +25,7 @@ test("FL-1 step 5 (P70): a new org starts empty; Import a sample project lists t
   await expect(dialog.getByTestId("sample-entry")).toHaveCount(6);
   await expect(dialog.locator('[data-sample="fzk_haus"]').getByTestId("sample-credit")).toContainText("Karlsruhe Institute of Technology");
   await expect(dialog.locator('[data-sample="clinic"]')).toContainText("CC BY 4.0");
-  await dialog.getByRole("button", { name: "Close" }).click();
+  await dialog.getByRole("button", { name: "Close" }).first().click();
   // The catalogue's models come from their sources (not fetched in CI); the bundled Duplex is imported through the API.
   const sample = await apiAs<{ id: string }>(owner, "POST", `/orgs/${org.id}/projects`, { name: "Duplex (sample)", sample: "duplex" });
   await page.goto(`/${org.slug}/projects/${sample.id}`);
