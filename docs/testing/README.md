@@ -164,8 +164,9 @@ engine/.venv/Scripts/python tests/regression/tools/make-edge-cases.py   # bin/py
 **Samples.** S01–S04 are buildingSMART Sample-Test-Files (CC BY 4.0): a wall with an opening and a window, a
 tessellated column, the Simple-Scene house in IFC2x3 and IFC4.3. S05–S09 are youshengCode/IfcSampleFiles: the
 Duplex architecture (identical to `fixtures/ifc/Ifc2x3_Duplex_Architecture.ifc`) and MEP, Revit 2021 architecture and
-structure (they federate), an IFC4 sample house. S10 is Schependomlaan (65 MB, a real Dutch project; its archive states
-no licence). S11–S12 are IfcOpenShell/files edge cases (wrong wall geometry, failing opening subtractions). S13 (the
+structure (they federate), an IFC4 sample house. S10 is Schependomlaan (65 MB, a real Dutch project; its archive's LICENSE.MD says CC BY 4.0, but the
+dataset's README limits it to scientific and academic use: test use only, never offered in the app, see
+[sample projects](../product/sample-projects.md)). S11–S12 are IfcOpenShell/files edge cases (wrong wall geometry, failing opening subtractions). S13 (the
 Duplex cut at 1,000,000 bytes) and S14 (plain text named `.ifc`) are derived locally. S15–S20 came with the QA run:
 Cyrillic names from Renga (PilotTeam, MIT), an Allplan unit-scale error (IfcOpenShell/files), S07 re-exported as a
 second version, an ArchiCAD revision pair (opensourceBIM TestFiles, GPL-3.0), and a 395 MB file

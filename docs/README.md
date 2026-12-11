@@ -28,6 +28,7 @@ docs/
     screens.md                 every route and screen (S-ids)
     known-limitations.md       what isn't built or is approximate (kept current)
     roadmap.md                 the backlog: now, next, later, open questions (Q-ids), dropped
+    sample-projects.md         proposal: public IFC models we may offer as sample projects, their licences and sources
   domain/
     primer.md                  BoQ, IFC, measurement and classification for newcomers; platform terms
     business-rules.md          the invariants BR-01… every component keeps

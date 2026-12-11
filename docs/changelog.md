@@ -11,6 +11,7 @@ per-task rows are kept in an offline git bundle.
 
 | Dates | What |
 |---|---|
+| 2026-12-11 | **Sample projects proposal** ([sample-projects.md](product/sample-projects.md)): six public IFC models cleared for in-app samples (KIT FZK Haus, Office, Smiley West; Gymzaal; Medical-Dental Clinic; Esplanades) with licences, credits and pinned sources; Schependomlaan's licence note corrected (academic use only). |
 | 2026-12-11 | **Library and decisions layout** (P69, DEC-404–406): decision rows use icon buttons with a ⋯ menu; formula tools move under the formula; library editor fields go two-up only when their section is wide enough, with more spacing. |
 | 2026-12-11 | **UI review fixes** (P69, DEC-400–403): a layered floor plan in the landing hero; project cards draw small rectangular plans with rooms, doors and a stair; the loading mark leads skeleton lines and loads project pages; search and notifications pinned right in the top bar; the rail logo no longer overflows on collapse; billing plans in wide rows. |
 | 2026-12-10 | **Landing and cards polish** (P68, DEC-398–399): the landing page's sheet band is light grey instead of dark; a fading drafting grid with a soft glow behind the hero drawing and the sign-in card; project cards show a small plan drawing instead of the poster shapes; the rail's avatar lines up with the icons. |
