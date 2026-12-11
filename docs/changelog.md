@@ -11,6 +11,7 @@ per-task rows are kept in an offline git bundle.
 
 | Dates | What |
 |---|---|
+| 2026-12-11 | **Deploy builds from the Maven cache** (DEC-411): the API image reads the dependencies CI already caches, so a Maven Central rate limit (429) no longer stops a deploy; the rollback check builds the same way. |
 | 2026-12-11 | **Sample projects from public models** (P70, C131, DEC-407–410): new orgs start empty; "Import a sample project" offers six public IFC models with their credit and licence, fetched from their source (checksum-pinned, cached), parsed and given a sample BoQ; one of each per person. Checks: unit, build, bundle, contract, scenarios (projects, isolation, model-lifecycle), all six fetched live end to end; the full Java suite, browser specs and the stack baseline left to CI at the owner's call; CI then caught an ambiguous Close locator in FL-1, hover-only links in the sample panels and faint billing limit text (contrast), fixed. |
 | 2026-12-11 | **Sample projects proposal** ([sample-projects.md](product/sample-projects.md)): six public IFC models cleared for in-app samples (KIT FZK Haus, Office, Smiley West; Gymzaal; Medical-Dental Clinic; Esplanades) with licences, credits and pinned sources; Schependomlaan's licence note corrected (academic use only). |
 | 2026-12-11 | **Library and decisions layout** (P69, DEC-404–406): decision rows use icon buttons with a ⋯ menu; formula tools move under the formula; library editor fields go two-up only when their section is wide enough, with more spacing. |

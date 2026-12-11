@@ -20,7 +20,7 @@ port or joins a Narudzbe network. Boqlet data sits in its own Postgres and Seawe
 | `storage` | SeaweedFS (`chrislusf/seaweedfs`, S3 API) | 1 GB | Bucket `boqlet-pilot`; browsers upload and download through signed URLs at `files.booqlet.com` |
 | `storage-config` | the engine image, `configure-storage.py` | one-off | Profile `setup`, not started by `up`: sets the bucket's CORS and checks it is private. The only container besides `api` and `storage` that holds the storage key |
 | `boqlet-web` | Next.js (`apps/app`, standalone; `ops/pilot/web.Dockerfile`) | 768 MB | Stateless; no business logic |
-| `api` | Java (`services/api/Dockerfile`) | 2 CPU, 1.5 GB | Stateless; native sign-in; `BOQLET_ENGINE_TRANSPORT=postgres`; runs the scheduled tasks itself (advisory locks, no separate scheduler); runs Flyway at start |
+| `api` | Java (`services/api/Dockerfile`; CI builds it from its Maven cache, DEC-411) | 2 CPU, 1.5 GB | Stateless; native sign-in; `BOQLET_ENGINE_TRANSPORT=postgres`; runs the scheduled tasks itself (advisory locks, no separate scheduler); runs Flyway at start |
 | `engine` | `ops/pilot/engine.Dockerfile`, HTTP worker (`uvicorn ifc_boq.worker_http:app`) | `ENGINE_HTTP_CPUS` 1, `ENGINE_HTTP_MEMORY` 1.5 GB | Internal only: rpc (`/rpc/{op}`) and the share page's synchronous Excel |
 | `queue` | the engine image, `boqlet-worker` | `ENGINE_QUEUE_CPUS` 2, `ENGINE_QUEUE_MEMORY` 4 GB | Claims every job type from Postgres as `boqlet_queue`; not serverless (D61); scale by adding workers per pool |
 | `queue-interactive` | as `queue`, `ENGINE_QUEUE_TYPES=run,preview` | `ENGINE_INTERACTIVE_CPUS` 1, `ENGINE_INTERACTIVE_MEMORY` 2 GB | Runs and previews only (P54, Q61), so a run never waits behind a parse |
