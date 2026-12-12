@@ -50,12 +50,12 @@ export function TemplateTools({ preset, draft, editable }: { preset: Preset; dra
   if (!hasTemplate(preset.kind)) return null;
   return (
     <>
-      <Button variant="outline" onClick={() => download.mutate({ preset, source: "draft" })} disabled={download.isPending} data-testid="template-download">
+      <Button variant="outline" onClick={() => download.mutate({ preset, source: "draft" })} loading={download.isPending} data-testid="template-download">
         {t("download")}
       </Button>
       {editable && (
         <>
-          <Button variant="outline" onClick={() => file.current?.click()} disabled={read.isPending} data-testid="template-upload">
+          <Button variant="outline" onClick={() => file.current?.click()} loading={read.isPending} data-testid="template-upload">
             {read.isPending ? t("reading") : t("upload")}
           </Button>
           <input

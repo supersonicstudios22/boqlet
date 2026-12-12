@@ -65,7 +65,7 @@ export function ReopenBoqDialog({ boq, open, onOpenChange, forUpdate }: { boq: B
           </Field>
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
-            <Button type="submit" disabled={!reason.trim() || reopen.isPending} reason={!reason.trim() && tc("reasonNeeded")} reasonClassName="flex-row-reverse" data-testid="reopen-submit">
+            <Button type="submit" disabled={!reason.trim()} loading={reopen.isPending} reason={!reason.trim() && tc("reasonNeeded")} reasonClassName="flex-row-reverse" data-testid="reopen-submit">
               {t("submit")}
             </Button>
           </DialogFooter>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslations } from "next-intl";
+import { LoadingMark } from "@/components/shell/logo";
 import { cn } from "@/lib/utils";
 
 /**
@@ -67,7 +68,13 @@ export function VirtualRows<T>({ items, rowKey, header, renderRow, estimate = 32
       </div>
       <p className="text-muted-foreground tabular-nums" data-testid={testId ? `${testId}-count` : undefined}>
         {hasMore ? t("loadedSoFar", { n: items.length }) : t("all", { n: items.length })}
-        {loadingMore ? ` ${t("loadingMore")}` : ""}
+        {loadingMore && (
+          <>
+            {" "}
+            <LoadingMark decorative className="mr-1 inline size-3.5 align-[-2px]" />
+            {t("loadingMore")}
+          </>
+        )}
       </p>
     </div>
   );

@@ -125,7 +125,7 @@ export function InviteStep({ orgId, seatsLeft, onDone }: { orgId: string; seatsL
         )}
       </div>
       <div className="flex gap-3">
-        <Button type="submit" disabled={busy} data-testid="invite-step-send">
+        <Button type="submit" loading={busy} data-testid="invite-step-send">
           {any ? t("send") : t("continue")}
         </Button>
         <Button type="button" variant="outline" disabled={busy} onClick={onDone} data-testid="invite-step-skip">

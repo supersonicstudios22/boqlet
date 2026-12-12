@@ -10,6 +10,7 @@ import { API_BASE_URL, APP_NAME } from "@/config";
 import { useHydrated } from "@/components/hydration";
 import { useSignUpOpen } from "../sign-up-open";
 import { emailProblem, type EmailProblem } from "../email-check";
+import { PageLoading } from "@/components/page-loading";
 
 /**
  * Public sign-up and self-service password reset (P57): the person asks for a link by email, and
@@ -44,7 +45,7 @@ export function SignUpLink({ returnTo }: { returnTo: string }) {
 export function SignUpRequest() {
   const t = useTranslations("auth.native");
   const open = useSignUpOpen();
-  if (open === null) return <main className="min-h-48" aria-busy="true" />;
+  if (open === null) return <PageLoading className="min-h-48" />;
   // "Request access" on the landing page leads here (P58): say plainly that accounts are by invitation for now.
   if (!open)
     return (
@@ -173,7 +174,7 @@ function LinkRequest({ kind }: { kind: "sign-up" | "reset" }) {
             {error}
           </p>
         )}
-        <Button type="submit" className="self-start" disabled={busy || !hydrated} data-testid="link-submit">
+        <Button type="submit" className="self-start" disabled={!hydrated} loading={busy} data-testid="link-submit">
           {t("sendLink")}
         </Button>
       </form>

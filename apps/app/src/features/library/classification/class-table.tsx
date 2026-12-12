@@ -21,6 +21,7 @@ import { OutcomeWords, useClassWords } from "./class-story";
 import { LineSample } from "./item-text-box";
 import type { PreviewLine } from "./item-text";
 import { NavLink, useCodes } from "./nav";
+import { LoadingText } from "@/components/loading";
 
 export interface Term {
   id: string;
@@ -214,7 +215,7 @@ export function ClassTable({ codeList, map, onChange, ruleSets, rsId, setRsId, k
           {rsError}
         </p>
       )}
-      {!rs && !rsError && ruleSets.length > 0 && <p className="text-muted-foreground">{t("loading")}</p>}
+      {!rs && !rsError && ruleSets.length > 0 && <LoadingText>{t("loading")}</LoadingText>}
 
       {rs &&
         GROUPS.map((g) => {

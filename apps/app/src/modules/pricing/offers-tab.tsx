@@ -121,7 +121,8 @@ function RequestDetail({ id, boqId, runId }: { id: string; boqId: string; runId:
         <Badge variant="outline">{t(`requestStatus.${r.status}`)}</Badge>
         <div className="flex-1" />
         {manage && r.status === "open" && (
-          <Button size="sm" variant="outline" onClick={() => action.mutate({ kind: "close" })} disabled={action.isPending}>
+          <Button size="sm" variant="outline" onClick={() => action.mutate({ kind: "close" })} disabled={action.isPending}
+            loading={action.isPending && action.variables?.kind === "close"}>
             {t("closeRequest")}
           </Button>
         )}
@@ -129,6 +130,7 @@ function RequestDetail({ id, boqId, runId }: { id: string; boqId: string; runId:
           <span className="flex items-center gap-1">
             <Input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} aria-label={t("newDeadline")} className="w-56" />
             <Button size="sm" variant="outline" disabled={!deadline || action.isPending}
+              loading={action.isPending && action.variables?.kind === "extend"}
               onClick={() => action.mutate({ kind: "extend", deadline: new Date(deadline).toISOString() }, { onSuccess: () => setDeadline("") })}>
               {t("extend")}
             </Button>
@@ -136,6 +138,7 @@ function RequestDetail({ id, boqId, runId }: { id: string; boqId: string; runId:
         )}
         {manage && (
           <Button size="sm" variant={confirmCancel ? "destructive" : "ghost"} disabled={action.isPending}
+            loading={action.isPending && action.variables?.kind === "cancel"}
             onClick={() => (confirmCancel ? action.mutate({ kind: "cancel" }, { onSuccess: () => setConfirmCancel(false) }) : setConfirmCancel(true))}>
             {confirmCancel ? t("confirmCancel") : t("cancelRequest")}
           </Button>
@@ -146,11 +149,11 @@ function RequestDetail({ id, boqId, runId }: { id: string; boqId: string; runId:
         <div role="status" className="flex flex-wrap items-center gap-2 border-l-2 border-[var(--status-attention)] pl-3" data-testid="pricing-offer-changed">
           <span>{preview ? t("updatePreview", preview) : t("boqChanged")}</span>
           {preview ? (
-            <Button size="sm" onClick={() => update.mutate({}, { onSuccess: () => setPreview(null) })} disabled={update.isPending} data-testid="pricing-offer-send-update">
+            <Button size="sm" onClick={() => update.mutate({}, { onSuccess: () => setPreview(null) })} loading={update.isPending} data-testid="pricing-offer-send-update">
               {t("sendUpdate")}
             </Button>
           ) : (
-            <Button size="sm" variant="outline" disabled={update.isPending}
+            <Button size="sm" variant="outline" loading={update.isPending}
               onClick={() => update.mutate({ dryRun: true }, {
                 onSuccess: (res) => setPreview({ added: res.changes.added?.length ?? 0, removed: res.changes.removed?.length ?? 0, changed: res.changes.changed?.length ?? 0 }),
               })} data-testid="pricing-offer-preview-update">
@@ -202,12 +205,14 @@ function Invitations({ request, manage }: { request: OfferRequest; manage: boole
               <TableCell className="text-right tabular-nums">{i.total ? t("amountIn", { amount: money(i.total), currency: request.currency }) : ""}</TableCell>
               <TableCell className="whitespace-nowrap">
                 {manage && request.status === "open" && (i.status === "invited" || i.status === "viewed") && (
-                  <Button size="sm" variant="ghost" onClick={() => act.mutate({ invitationId: i.id, kind: "remind" })} disabled={act.isPending}>
+                  <Button size="sm" variant="ghost" onClick={() => act.mutate({ invitationId: i.id, kind: "remind" })} disabled={act.isPending}
+                    loading={act.isPending && act.variables?.invitationId === i.id && act.variables.kind === "remind"}>
                     {t("remind")}
                   </Button>
                 )}
                 {manage && (
-                  <Button size="sm" variant="ghost" onClick={() => act.mutate({ invitationId: i.id, kind: "revoke" })} disabled={act.isPending}>
+                  <Button size="sm" variant="ghost" onClick={() => act.mutate({ invitationId: i.id, kind: "revoke" })} disabled={act.isPending}
+                    loading={act.isPending && act.variables?.invitationId === i.id && act.variables.kind === "revoke"}>
                     {t("revoke")}
                   </Button>
                 )}
@@ -226,7 +231,7 @@ function Invitations({ request, manage }: { request: OfferRequest; manage: boole
               </option>
             ))}
           </NativeSelect>
-          <Button size="sm" variant="outline" disabled={!adding || add.isPending} onClick={() => add.mutate([{ vendorLinkId: adding }], { onSuccess: () => setAdding("") })}>
+          <Button size="sm" variant="outline" disabled={!adding} loading={add.isPending} onClick={() => add.mutate([{ vendorLinkId: adding }], { onSuccess: () => setAdding("") })}>
             {t("add")}
           </Button>
         </div>
@@ -256,14 +261,16 @@ export function ComparisonView({ request, boqId, runId }: { request: OfferReques
   const money = useMoney();
   const fmt = useBoqFormat();
   const [used, setUsed] = useState<string | null>(null);
+  const [clicked, setClicked] = useState<string | null>(null);
   if (comparison.isError && !comparison.data) return <InlineError error={comparison.error} onRetry={() => comparison.refetch()} />;
   if (!comparison.data) return <LoadingLines />;
   const c: Comparison = comparison.data;
   const inRun = new Map((estimate.data?.lines ?? []).map((l) => [l.lineKey, unitKey(l.unit)]));
   const usable = (lineKey: string, unit: string) => inRun.get(lineKey) === unitKey(unit);
   const canUse = estimate.data?.canEdit === true;
-  const use = (offerId: string, keys: string[], company: string) => {
+  const use = (offerId: string, keys: string[], company: string, from: string) => {
     if (keys.length === 0) return;
+    setClicked(from);
     setLines.mutate(keys.map((lineKey) => ({ lineKey, offerId })), { onSuccess: () => setUsed(t("used", { count: keys.length, vendor: company })) });
   };
   const vendors = c.vendors.filter((v) => v.offerId);
@@ -315,7 +322,8 @@ export function ComparisonView({ request, boqId, runId }: { request: OfferReques
                         {flags.includes("note") && <Badge variant="outline" className="ml-1">{t("note")}</Badge>}
                         {canUse && rate?.rate && !rate.filled && usable(row.line.lineKey, row.line.unit) && (
                           <Button size="sm" variant="ghost" className="ml-1" disabled={setLines.isPending}
-                            onClick={() => use(v.offerId!, [row.line.lineKey], v.companyName)}>
+                            loading={setLines.isPending && clicked === `${v.invitationId}:${row.line.lineKey}`}
+                            onClick={() => use(v.offerId!, [row.line.lineKey], v.companyName, `${v.invitationId}:${row.line.lineKey}`)}>
                             {t("useOne")}
                           </Button>
                         )}
@@ -351,7 +359,8 @@ export function ComparisonView({ request, boqId, runId }: { request: OfferReques
               .map((row) => row.line.lineKey);
             return (
               <Fragment key={v.invitationId}>
-                <Button size="sm" variant="outline" disabled={keys.length === 0 || setLines.isPending} onClick={() => use(v.offerId!, keys, v.companyName)}
+                <Button size="sm" variant="outline" disabled={keys.length === 0 || setLines.isPending}
+                  loading={setLines.isPending && clicked === v.invitationId} onClick={() => use(v.offerId!, keys, v.companyName, v.invitationId)}
                   data-testid={`pricing-use-rates-${v.companyName}`}>
                   {t("useAll", { vendor: v.companyName, count: keys.length })}
                 </Button>

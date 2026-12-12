@@ -86,9 +86,16 @@ export function AdminAnnouncementsView() {
   const save = useAdminSaveAnnouncement();
   const remove = useAdminDeleteAnnouncement();
   const [draft, setDraft] = useState<Draft | null>(null);
+  // Which announcement "End now" saves, so only that button shows the loading mark (the form shares `save`).
+  const [ending, setEnding] = useState<string | null>(null);
   const date = (d: string) => format.dateTime(new Date(d), { dateStyle: "medium", timeStyle: "short" });
   const endNow = async (a: AdminAnnouncement) => {
-    await save.mutateAsync({ id: a.id, text: a.text, link: a.link ?? null, level: a.level, startsAt: a.startsAt, endsAt: new Date().toISOString() });
+    setEnding(a.id);
+    try {
+      await save.mutateAsync({ id: a.id, text: a.text, link: a.link ?? null, level: a.level, startsAt: a.startsAt, endsAt: new Date().toISOString() });
+    } finally {
+      setEnding(null);
+    }
     toast.success(t("saved"));
   };
   return (
@@ -108,6 +115,7 @@ export function AdminAnnouncementsView() {
           key={draft.id ?? "new"}
           draft={draft}
           busy={save.isPending}
+          saving={save.isPending && ending === null}
           onCancel={() => setDraft(null)}
           onSave={async (input) => {
             await save.mutateAsync({ ...input, id: draft.id });
@@ -141,7 +149,7 @@ export function AdminAnnouncementsView() {
                   <span className="text-muted-foreground">{t("dismissals", { count: a.dismissals ?? 0 })}</span>
                   <div className="flex-1" />
                   {state === "running" && (
-                    <Button variant="outline" size="sm" disabled={save.isPending} onClick={() => void endNow(a)} data-testid="announcement-end">
+                    <Button variant="outline" size="sm" disabled={save.isPending} loading={ending === a.id} onClick={() => void endNow(a)} data-testid="announcement-end">
                       {t("endNow")}
                     </Button>
                   )}
@@ -185,11 +193,13 @@ export function AdminAnnouncementsView() {
 function AnnouncementForm({
   draft,
   busy,
+  saving,
   onCancel,
   onSave,
 }: {
   draft: Draft;
   busy: boolean;
+  saving: boolean;
   onCancel: () => void;
   onSave: (input: AnnouncementInput) => Promise<void>;
 }) {
@@ -246,7 +256,7 @@ function AnnouncementForm({
         </Field>
       </div>
       <div className="flex gap-2">
-        <Button type="submit" disabled={!ok} reason={!busy && t("saveNeeded")} data-testid="announcement-save">
+        <Button type="submit" disabled={!ok} loading={saving} reason={!busy && t("saveNeeded")} data-testid="announcement-save">
           {draft.id ? t("save") : t("create")}
         </Button>
         <Button type="button" variant="outline" onClick={onCancel}>

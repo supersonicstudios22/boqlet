@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { CircleHelp } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { RailButton, RailLabel, useRail } from "@/components/shell/rail";
+import { openShortcuts } from "@/components/shell/shortcuts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,9 +21,10 @@ export function useContactHref() {
   return pathname && pathname !== "/help/contact" ? `/help/contact?from=${encodeURIComponent(pathname)}` : "/help/contact";
 }
 
-/** Help in the side rail of every app page (review D-11, P64): the guide, how boqlet measures, and support (the form, D-57). */
+/** Help in the side rail of every app page (review D-11, P64): the guide, how boqlet measures, the keyboard shortcuts (P71), and support (the form, D-57). */
 export function HelpMenu() {
   const t = useTranslations("help");
+  const ts = useTranslations("shell.shortcuts");
   const contact = useContactHref();
   const { open } = useRail();
   return (
@@ -37,6 +39,7 @@ export function HelpMenu() {
       <DropdownMenuContent align="end" side="right" className="min-w-48">
         <DropdownMenuItem render={<Link href="/help" />} data-testid="help-guide">{t("guide")}</DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/help/measuring" />} data-testid="help-measuring">{t("measuring")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={openShortcuts} data-testid="help-shortcuts">{ts("open")}</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href={contact} />} data-testid="help-contact">{t("contact")}</DropdownMenuItem>
       </DropdownMenuContent>

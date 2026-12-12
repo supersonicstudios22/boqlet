@@ -93,7 +93,7 @@ export function ParentBehind({ preset: p, editable, draft }: { preset: Preset; e
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
             <Button
-              disabled={rebase.isPending}
+              loading={rebase.isPending}
               data-testid="parent-rebase-confirm"
               onClick={() =>
                 rebase.mutate(

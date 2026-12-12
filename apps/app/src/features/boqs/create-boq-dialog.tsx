@@ -20,6 +20,7 @@ import { LIMITS } from "@/lib/limits";
 import { useSubmitOnce } from "@/lib/submit-once";
 import { idempotencyHeaders } from "@/api/idempotency";
 import { hasExamples, pickable, ShowExamples } from "@/features/library/shared/examples";
+import { LoadingText } from "@/components/loading";
 
 /**
  * New BoQ (F04 §1): name, description, which models go in (latest ready versions ticked), and the
@@ -169,7 +170,7 @@ export function CreateBoqDialog({
           </Field>
           <fieldset className="flex flex-col gap-1.5">
             <legend className="label-caps mb-1.5 text-muted-foreground">{t("classifications")}</legend>
-            {presets.isPending && <p className="text-muted-foreground">{tc("loading")}</p>}
+            {presets.isPending && <LoadingText>{tc("loading")}</LoadingText>}
             {classifications.map((p) => {
               const id = p.latestPublishedVersion!.id;
               return (
@@ -190,7 +191,7 @@ export function CreateBoqDialog({
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
             {/* Review C-52: a disabled primary says why, beside it. */}
             {!name.trim() && <span id="create-boq-reason" className="self-center text-muted-foreground" data-testid="create-boq-reason">{t("nameNeeded")}</span>}
-            <Button type="submit" disabled={!name.trim() || create.isPending} aria-describedby={name.trim() ? undefined : "create-boq-reason"} data-testid="create-boq-submit">
+            <Button type="submit" disabled={!name.trim()} loading={create.isPending} aria-describedby={name.trim() ? undefined : "create-boq-reason"} data-testid="create-boq-submit">
               {fromModel ? t("createAndGenerate") : t("create")}
             </Button>
           </DialogFooter>

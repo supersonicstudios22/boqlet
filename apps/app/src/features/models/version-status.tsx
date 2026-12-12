@@ -86,7 +86,7 @@ export function VersionStatus({ version, detailed = false, tag = true }: { versi
         />
       )}
       {offerCancel && detailed && (
-        <Button variant="outline" className="self-start" onClick={() => cancel.mutate()} disabled={cancel.isPending} data-testid="version-cancel">
+        <Button variant="outline" className="self-start" onClick={() => cancel.mutate()} loading={cancel.isPending} data-testid="version-cancel">
           {t("cancel")}
         </Button>
       )}
@@ -102,7 +102,7 @@ export function VersionStatus({ version, detailed = false, tag = true }: { versi
             </p>
           )}
           {offerRetry && (
-            <Button variant="outline" className="self-start" onClick={() => retry.mutate()} disabled={retry.isPending} data-testid="version-retry">
+            <Button variant="outline" className="self-start" onClick={() => retry.mutate()} loading={retry.isPending} data-testid="version-retry">
               {t("retry")}
             </Button>
           )}

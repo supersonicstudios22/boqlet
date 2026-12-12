@@ -95,7 +95,7 @@ export function AdminUsersView() {
         </Panel>
       )}
       {users.hasNextPage && (
-        <Button variant="outline" className="self-start" onClick={() => users.fetchNextPage()} disabled={users.isFetchingNextPage}>
+        <Button variant="outline" className="self-start" onClick={() => users.fetchNextPage()} loading={users.isFetchingNextPage}>
           {t("more")}
         </Button>
       )}

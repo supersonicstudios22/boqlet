@@ -93,7 +93,7 @@ export function ReviewTab({ boq, runs, base }: { boq: Boq; runs: Run[] | undefin
               data-testid="review-comment-text"
             />
             {/* Secondary: the screen's one primary is the review's next step (P55, C-53; QA BUG-104). */}
-            <Button type="submit" variant="outline" className="self-start" disabled={!text.trim() || comment.isPending} reason={!text.trim() && t("commentNeeded")} data-testid="review-comment-post">
+            <Button type="submit" variant="outline" className="self-start" disabled={!text.trim()} loading={comment.isPending} reason={!text.trim() && t("commentNeeded")} data-testid="review-comment-post">
               {t("post")}
             </Button>
             {comment.error ? (

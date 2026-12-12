@@ -61,7 +61,7 @@ function ModuleSettingsForm({ orgId, settings }: { orgId: string; settings: Modu
         {t("savedVersionsOnly")}
       </label>
       <div className="flex items-center gap-3">
-        <Button onClick={() => save.mutate({ stalePriceMonths: Number(months), membersCanEditPricebooks: members, membersCanInviteVendors: invite, offersFromSavedVersionsOnly: savedOnly })} disabled={save.isPending}>
+        <Button onClick={() => save.mutate({ stalePriceMonths: Number(months), membersCanEditPricebooks: members, membersCanInviteVendors: invite, offersFromSavedVersionsOnly: savedOnly })} loading={save.isPending}>
           {t("save")}
         </Button>
         {save.isSuccess && <p role="status" className="text-muted-foreground">{t("saved")}</p>}

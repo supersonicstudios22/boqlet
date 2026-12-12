@@ -81,7 +81,7 @@ export function TwoStepSignIn() {
           </div>
         )}
         {status.data && !on && !setup && (
-          <Button className="self-start" variant="outline" onClick={() => start.mutate()} disabled={start.isPending} data-testid="two-step-start">
+          <Button className="self-start" variant="outline" onClick={() => start.mutate()} loading={start.isPending} data-testid="two-step-start">
             {t("start")}
           </Button>
         )}
@@ -102,7 +102,7 @@ export function TwoStepSignIn() {
               <span className="label-caps text-muted-foreground">{t("code")}</span>
               <Input className="w-40 font-mono" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} data-testid="two-step-code" />
             </label>
-            <Button type="submit" className="self-start" disabled={confirm.isPending || code.trim().length < 6} data-testid="two-step-confirm">
+            <Button type="submit" className="self-start" disabled={code.trim().length < 6} loading={confirm.isPending} data-testid="two-step-confirm">
               {t("confirm")}
             </Button>
           </form>
@@ -119,10 +119,10 @@ export function TwoStepSignIn() {
               <span className="label-caps text-muted-foreground">{t("codeOrRecovery")}</span>
               <Input className="w-48 font-mono" autoComplete="one-time-code" maxLength={64} value={code} onChange={(e) => setCode(e.target.value)} data-testid="two-step-current" />
             </label>
-            <Button type="submit" variant="outline" onClick={() => setAction("regenerate")} disabled={act.isPending || !code.trim()} data-testid="two-step-regenerate">
+            <Button type="submit" variant="outline" onClick={() => setAction("regenerate")} disabled={act.isPending || !code.trim()} loading={act.isPending && action === "regenerate"} data-testid="two-step-regenerate">
               {t("regenerate")}
             </Button>
-            <Button type="submit" variant="outline" onClick={() => setAction("disable")} disabled={act.isPending || !code.trim()} data-testid="two-step-disable">
+            <Button type="submit" variant="outline" onClick={() => setAction("disable")} disabled={act.isPending || !code.trim()} loading={act.isPending && action === "disable"} data-testid="two-step-disable">
               {t("disable")}
             </Button>
           </form>

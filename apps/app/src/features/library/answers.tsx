@@ -237,7 +237,8 @@ function DecideDialog({ proposal, accept, onClose }: { proposal: DecisionProposa
             {t("cancel")}
           </Button>
           <Button
-            disabled={decide.isPending || blocked}
+            disabled={blocked}
+            loading={decide.isPending}
             onClick={() =>
               decide.mutate(
                 accept ? { proposalId: proposal.id, accept: true, ...(name ? { dictionaryPresetId: target } : {}) } : { proposalId: proposal.id, accept: false, ...(reason.trim() ? { reason: reason.trim() } : {}) },

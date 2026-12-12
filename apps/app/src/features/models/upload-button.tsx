@@ -194,7 +194,7 @@ export function UploadButton({
         }}
         data-testid={`upload-input-${modelId}`}
       />
-      <Button variant={variant} size={size} onClick={() => input.current?.click()} disabled={upload.share !== null} data-testid={testId ?? `upload-${modelId}`}>
+      <Button variant={variant} size={size} onClick={() => input.current?.click()} loading={upload.share !== null} data-testid={testId ?? `upload-${modelId}`}>
         {label}
       </Button>
       {progress && <UploadProgress upload={upload} />}
@@ -256,7 +256,7 @@ export function ResumeUploadButton({ version, onUploaded }: { version: Schemas["
         }}
         data-testid={`resume-input-${version.id}`}
       />
-      <Button variant="outline" className="self-start" onClick={() => input.current?.click()} disabled={upload.share !== null} data-testid={`resume-upload-${version.id}`}>
+      <Button variant="outline" className="self-start" onClick={() => input.current?.click()} loading={upload.share !== null} data-testid={`resume-upload-${version.id}`}>
         {t("resumeChoose")}
       </Button>
       <UploadProgress upload={upload} />

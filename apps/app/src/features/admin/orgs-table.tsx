@@ -100,7 +100,7 @@ export function AdminOrgsTable() {
     <div className="flex flex-col gap-4" data-testid="admin-orgs">
       <PageTitle>{t("title")}</PageTitle>
       <PageActions>
-        <Button variant="outline" onClick={() => csv.mutate()} disabled={csv.isPending} data-testid="orgs-csv">
+        <Button variant="outline" onClick={() => csv.mutate()} loading={csv.isPending} data-testid="orgs-csv">
           <Download aria-hidden />
           {t("csv")}
         </Button>
@@ -228,7 +228,7 @@ export function AdminOrgsTable() {
         </Panel>
       )}
       {orgs.hasNextPage && (
-        <Button variant="outline" className="self-start" onClick={() => orgs.fetchNextPage()} disabled={orgs.isFetchingNextPage}>
+        <Button variant="outline" className="self-start" onClick={() => orgs.fetchNextPage()} loading={orgs.isFetchingNextPage}>
           {t("more")}
         </Button>
       )}

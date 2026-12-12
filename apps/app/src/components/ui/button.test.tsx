@@ -55,6 +55,15 @@ describe("Button's reason while disabled", () => {
     expect(b.hasAttribute("aria-describedby")).toBe(false);
   });
 
+  it("`loading` shows the loading mark, is busy and off, and hides a reason that waits for the person", () => {
+    const b = mount(<Button loading reason="Give the project a name">{CREATE}</Button>);
+    expect(b.disabled).toBe(true);
+    expect(b.getAttribute("aria-busy")).toBe("true");
+    expect(b.querySelector('[data-logo="loading"]')).not.toBeNull();
+    expect(b.hasAttribute("aria-describedby")).toBe(false);
+    expect(document.body.textContent).not.toContain("Give the project a name");
+  });
+
   it("a disabled secondary keeps the focus, does nothing when pressed, and has the reason as its hint and description", () => {
     const press = vi.fn();
     const b = mount(<Button variant="outline" disabled reason="Nothing to undo" onClick={press}>{UNDO}</Button>);

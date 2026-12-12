@@ -74,7 +74,7 @@ export function PublishDialog({ preset, draft }: { preset: Preset; draft: Draft<
             )}
             <DialogFooter>
               <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
-              <Button type="submit" disabled={blocked || !note.trim() || publish.isPending} aria-describedby={blocked ? "publish-blocked" : undefined} reason={!blocked && !note.trim() && t("noteNeeded")} reasonClassName="flex-row-reverse" data-testid="publish-confirm">
+              <Button type="submit" disabled={blocked || !note.trim()} loading={publish.isPending} aria-describedby={blocked ? "publish-blocked" : undefined} reason={!blocked && !note.trim() && t("noteNeeded")} reasonClassName="flex-row-reverse" data-testid="publish-confirm">
                 {approval ? t("submitConfirm") : t("confirm", { n: next })}
               </Button>
             </DialogFooter>

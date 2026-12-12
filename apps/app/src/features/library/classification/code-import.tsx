@@ -18,6 +18,7 @@ import { Panel } from "@/components/ui/panel";
 import { cn } from "@/lib/utils";
 import { Field, Select, inputClass } from "../shared/fields";
 import { mergeCodes } from "./model";
+import { LoadingText } from "@/components/loading";
 
 type Sheet = Schemas["TableReadResponse"]["sheets"][number];
 type Role = "code" | "title" | "parent" | "description" | "level" | "unit";
@@ -340,7 +341,7 @@ export function CodeImport({ list, onImport, onCancel }: { list: CodeList; onImp
         <Button type="button" variant="ghost" onClick={onCancel}>
           {t("cancel")}
         </Button>
-        {busy && <span className="text-muted-foreground">{t("working")}</span>}
+        {busy && <LoadingText as="span">{t("working")}</LoadingText>}
       </div>
     </Panel>
   );

@@ -66,7 +66,7 @@ export function BoqDetailsDialog({ boq, open, onOpenChange }: { boq: Boq; open: 
           </Field>
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
-            <Button type="submit" disabled={!name.trim() || save.isPending} reason={!name.trim() && tc("nameNeeded")} reasonClassName="flex-row-reverse" data-testid="boq-details-save">
+            <Button type="submit" disabled={!name.trim()} loading={save.isPending} reason={!name.trim() && tc("nameNeeded")} reasonClassName="flex-row-reverse" data-testid="boq-details-save">
               {t("save")}
             </Button>
           </DialogFooter>

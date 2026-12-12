@@ -149,7 +149,7 @@ function RequestPage({ invitationId, detail, lines, offer }: { invitationId: str
       </div>
       <div className="flex flex-wrap gap-2">
         {editable && (
-          <Button variant="outline" onClick={() => fill.mutate(undefined)} disabled={fill.isPending} data-testid="vendor-offer-fill">
+          <Button variant="outline" onClick={() => fill.mutate(undefined)} loading={fill.isPending} data-testid="vendor-offer-fill">
             {t("fill")}
           </Button>
         )}
@@ -158,7 +158,7 @@ function RequestPage({ invitationId, detail, lines, offer }: { invitationId: str
         </Button>
         {editable && (
           <>
-            <Button variant="outline" onClick={() => upload.current?.click()} disabled={importFile.isPending}>
+            <Button variant="outline" onClick={() => upload.current?.click()} loading={importFile.isPending}>
               {t("upload")}
             </Button>
             <input ref={upload} type="file" accept=".xlsx,.csv" hidden aria-label={t("upload")}
@@ -167,11 +167,11 @@ function RequestPage({ invitationId, detail, lines, offer }: { invitationId: str
                 if (file) importFile.mutate(file);
                 e.target.value = "";
               }} />
-            <Button onClick={() => submit.mutate("submit")} disabled={submit.isPending} data-testid="vendor-offer-submit">
+            <Button onClick={() => submit.mutate("submit")} disabled={submit.isPending} loading={submit.isPending && submit.variables === "submit"} data-testid="vendor-offer-submit">
               {offer.status === "submitted" ? t("resubmit") : t("submit")}
             </Button>
             {offer.status === "submitted" && (
-              <Button variant="outline" onClick={() => submit.mutate("withdraw")} disabled={submit.isPending} data-testid="vendor-offer-withdraw">
+              <Button variant="outline" onClick={() => submit.mutate("withdraw")} disabled={submit.isPending} loading={submit.isPending && submit.variables === "withdraw"} data-testid="vendor-offer-withdraw">
                 {t("withdraw")}
               </Button>
             )}
@@ -200,7 +200,7 @@ function RequestPage({ invitationId, detail, lines, offer }: { invitationId: str
             decline.mutate(reason.trim(), { onSuccess: () => setDeclining(false) });
           }}>
           <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("declineReason")} aria-label={t("declineReason")} className="w-80" />
-          <Button type="submit" variant="destructive" disabled={decline.isPending}>
+          <Button type="submit" variant="destructive" loading={decline.isPending}>
             {t("confirmDecline")}
           </Button>
           <Button type="button" variant="ghost" onClick={() => setDeclining(false)}>
@@ -301,7 +301,7 @@ function RequestPage({ invitationId, detail, lines, offer }: { invitationId: str
               <Input value={terms.exchangeRate} onChange={(e) => setTerms({ ...terms, exchangeRate: e.target.value })} inputMode="decimal" className="w-32" />
             </label>
           </div>
-          <Button type="submit" className="self-start" variant="outline" disabled={save.isPending}>
+          <Button type="submit" className="self-start" variant="outline" disabled={save.isPending} loading={save.isPending && !save.variables?.lines}>
             {t("saveTerms")}
           </Button>
         </form>
@@ -319,6 +319,7 @@ function PickOwnPrice({ line, busy, onPick, onClose }: { line: OfferRequestLine;
   const t = useTranslations("pricing.pick");
   const [q, setQ] = useState("");
   const [allUnits, setAllUnits] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
   const results = useVendorPriceSearch(q.trim(), allUnits ? null : line.unit);
   const money = useMoney();
   return (
@@ -357,7 +358,7 @@ function PickOwnPrice({ line, busy, onPick, onClose }: { line: OfferRequestLine;
                       {money(r.item.rate)} {r.currency}
                     </TableCell>
                     <TableCell>
-                      <Button size="sm" onClick={() => onPick(r.item.id)} disabled={busy} data-testid="vendor-pick-use">
+                      <Button size="sm" onClick={() => { setPicked(r.item.id); onPick(r.item.id); }} disabled={busy} loading={busy && picked === r.item.id} data-testid="vendor-pick-use">
                         {t("use")}
                       </Button>
                     </TableCell>

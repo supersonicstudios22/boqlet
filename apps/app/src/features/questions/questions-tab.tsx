@@ -126,6 +126,8 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
       onToggle={() => toggle(q)}
       showIn3d={q.guids?.length && boq.currentRevision.currentRun ? showIn3dHref(`/${org.slug}/projects/${boq.projectId}/boqs/${boq.id}`, { guids: q.guids, question: q.id }) : undefined}
       busy={flow.busy}
+      answering={(answer) => flow.answering(q.id, answer)}
+      clearing={flow.clearing(q.id)}
       onAnswer={(answer) => save([q], answer)}
       onClear={() => q.decision && flow.remove(q.decision)}
       onPromote={canPromote && q.kind === "unknown_name" && typeof q.decision?.answer === "string" ? () => setPromoting([q.decision!.id]) : undefined}
@@ -137,7 +139,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
       g.length === 1 ? (
         row(g[0]!)
       ) : (
-        <AlikeGroup key={`alike:${g[0]!.id}`} questions={g} open={g.some((q) => q.id === focus)} context={context} canAnswer={canAnswer} busy={flow.busy} onAnswerAll={(answer) => save(g, answer)}>
+        <AlikeGroup key={`alike:${g[0]!.id}`} questions={g} open={g.some((q) => q.id === focus)} context={context} canAnswer={canAnswer} busy={flow.busy} answering={(answer) => flow.answering(g[0]!.id, answer)} onAnswerAll={(answer) => save(g, answer)}>
           {g.map(row)}
         </AlikeGroup>
       ),
@@ -162,6 +164,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
           selection={selection}
           context={context}
           busy={flow.busy}
+          answering={(answer) => !!selection[0] && flow.answering(selection[0].id, answer)}
           onApply={(answer) => save(selection, answer, () => setSelected(new Set()))}
           onClear={() => setSelected(new Set())}
           onPromote={canPromote && promotable.length === selection.length ? () => setPromoting(promotable.map((q) => q.decision!.id)) : undefined}
@@ -218,7 +221,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
           )}
           {canAnswer && nameQuestions && dictionaryToggle}
           {n.notApplied > 0 && revision.permissions.editBoqs && (
-            <Button className="ml-auto" onClick={() => generate.mutate()} disabled={generate.isPending} data-testid="questions-regenerate">
+            <Button className="ml-auto" onClick={() => generate.mutate()} loading={generate.isPending} data-testid="questions-regenerate">
               {t("regenerate", { count: n.notApplied })}
             </Button>
           )}
@@ -304,7 +307,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
  * Review E-08 (N-15): alike questions (F01's eight pile copies) under one heading with one answer for all of them;
  * each question keeps its own row (and id, rule 9) inside, collapsed.
  */
-function AlikeGroup({ questions, open, context, canAnswer, busy, onAnswerAll, children }: { questions: Question[]; open: boolean; context: AnswerContext; canAnswer: boolean; busy: boolean; onAnswerAll: (answer: Answer) => void; children: ReactNode }) {
+function AlikeGroup({ questions, open, context, canAnswer, busy, answering, onAnswerAll, children }: { questions: Question[]; open: boolean; context: AnswerContext; canAnswer: boolean; busy: boolean; answering: (answer: Answer | undefined) => boolean; onAnswerAll: (answer: Answer) => void; children: ReactNode }) {
   const t = useTranslations("questions.alike");
   const first = questions[0]!;
   const message = useEngineMessage()(first);
@@ -320,7 +323,7 @@ function AlikeGroup({ questions, open, context, canAnswer, busy, onAnswerAll, ch
       {canAnswer && (
         <div className="flex flex-wrap items-center gap-2">
           <AnswerControl type={first.answer} value={value} context={context} disabled={busy} label={t("answer", { count: questions.length })} testId="group-answer" onChange={(v) => setValue(v)} />
-          <Button disabled={busy || value === undefined} onClick={() => value !== undefined && onAnswerAll(value)} data-testid="group-apply">
+          <Button disabled={busy || value === undefined} loading={answering(value)} onClick={() => value !== undefined && onAnswerAll(value)} data-testid="group-apply">
             {t("apply", { count: questions.length })}
           </Button>
         </div>
@@ -347,6 +350,8 @@ function QuestionRow({
   onToggle,
   showIn3d,
   busy,
+  answering,
+  clearing,
   onAnswer,
   onClear,
   onPromote,
@@ -363,6 +368,9 @@ function QuestionRow({
   /** "Show in 3D" (F07 §7): the Viewer tab on the question's elements. */
   showIn3d?: string;
   busy: boolean;
+  /** The request in flight gives this question this answer: its button shows the loading mark. */
+  answering: (answer: Answer) => boolean;
+  clearing: boolean;
   onAnswer: (answer: Answer) => void;
   onClear: () => void;
   onPromote?: () => void;
@@ -465,7 +473,7 @@ function QuestionRow({
             <span className="flex max-w-full min-w-0 flex-wrap items-center gap-1" role="group" aria-label={t("candidates")} data-testid="question-candidates">
               {offered.map((id) => (
                 // BUG-099: a long term wraps inside its button instead of running past the page's edge.
-                <Tooltip key={id} content={termPath(id, byId, locale).join(" › ")}><Button variant="outline" size="sm" className="h-auto min-h-6 max-w-full shrink text-left whitespace-normal" disabled={busy} onClick={() => onAnswer(id)} data-testid="question-candidate" data-term={id}>
+                <Tooltip key={id} content={termPath(id, byId, locale).join(" › ")}><Button variant="outline" size="sm" className="h-auto min-h-6 max-w-full shrink text-left whitespace-normal" disabled={busy} loading={answering(id)} onClick={() => onAnswer(id)} data-testid="question-candidate" data-term={id}>
                   {termPath(id, byId, locale).at(-1)}
                 </Button></Tooltip>
               ))}
@@ -474,17 +482,17 @@ function QuestionRow({
           {/* reviews D-06b, D-07: bSDD and the name suggester, where the org opted in; a proposal is a click like a candidate */}
           {!answered && q.kind === "unknown_name" && <NameProposalsControl projectId={projectId} field={q.field} raw={q.raw} terms={byId} locale={locale} busy={busy} onAnswer={onAnswer} />}
           {!answered && q.kind === "unknown_name" && q.suggestion !== NOT_RELEVANT && (
-            <Button variant="ghost" disabled={busy} onClick={() => onAnswer(NOT_RELEVANT)} data-testid="not-relevant">
+            <Button variant="ghost" disabled={busy} loading={answering(NOT_RELEVANT)} onClick={() => onAnswer(NOT_RELEVANT)} data-testid="not-relevant">
               {t("notRelevant")}
             </Button>
           )}
           {!answered && !q.blocking && (
-            <Button variant="ghost" disabled={busy} onClick={() => onAnswer(null)} data-testid="dismiss">
+            <Button variant="ghost" disabled={busy} loading={answering(null)} onClick={() => onAnswer(null)} data-testid="dismiss">
               {t("dismiss")}
             </Button>
           )}
           {answered && (
-            <Button variant="ghost" disabled={busy} onClick={onClear} data-testid="clear-answer">
+            <Button variant="ghost" disabled={busy} loading={clearing} onClick={onClear} data-testid="clear-answer">
               {t("clear")}
             </Button>
           )}
@@ -502,7 +510,7 @@ function QuestionRow({
   );
 }
 
-function BulkBar({ selection, context, busy, onApply, onClear, onPromote, children }: { selection: Question[]; context: AnswerContext; busy: boolean; onApply: (answer: Answer) => void; onClear: () => void; onPromote?: () => void; children?: ReactNode }) {
+function BulkBar({ selection, context, busy, answering, onApply, onClear, onPromote, children }: { selection: Question[]; context: AnswerContext; busy: boolean; answering: (answer: Answer | undefined) => boolean; onApply: (answer: Answer) => void; onClear: () => void; onPromote?: () => void; children?: ReactNode }) {
   const t = useTranslations("questions.bulk");
   const [value, setValue] = useState<Answer | undefined>(undefined);
   const first = selection[0]!;
@@ -510,7 +518,7 @@ function BulkBar({ selection, context, busy, onApply, onClear, onPromote, childr
     <div className="flex min-h-control flex-wrap items-center gap-3 border border-border bg-accent-tint px-3 py-1" role="region" aria-label={t("label")} data-testid="bulk-bar">
       <span className="font-medium text-accent-text tabular-nums">{t("selected", { count: selection.length })}</span>
       <AnswerControl key={first.answer.kind} type={first.answer} value={value} context={context} disabled={busy} label={t("answer")} testId="bulk-answer" onChange={(v) => setValue(v)} />
-      <Button disabled={busy || value === undefined} onClick={() => value !== undefined && onApply(value)} data-testid="bulk-apply">
+      <Button disabled={busy || value === undefined} loading={answering(value)} onClick={() => value !== undefined && onApply(value)} data-testid="bulk-apply">
         {t("apply")}
       </Button>
       {onPromote && (

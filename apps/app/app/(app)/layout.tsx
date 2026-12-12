@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { AuthGate } from "@/auth/auth-gate";
 import { AppProviders } from "@/components/providers";
+import { PageLoading } from "@/components/page-loading";
 import { NotFoundGate } from "@/components/errors/not-found-gate";
 import { TermsGate } from "@/features/legal/terms-gate";
 import { LocaleSync } from "@/i18n/locale-sync";
@@ -10,7 +11,8 @@ import { RealtimeProvider } from "@/realtime/realtime-provider";
 export default function SignedInLayout({ children }: { children: ReactNode }) {
   return (
     <AppProviders>
-      <Suspense>
+      {/* A wait before the gate shows the page loader, never a blank page (P71). */}
+      <Suspense fallback={<PageLoading />}>
         <AuthGate>
           <RealtimeProvider>
             <NotFoundGate framed>{children}</NotFoundGate>

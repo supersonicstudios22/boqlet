@@ -101,7 +101,7 @@ export function JoinForm({ token, onSignIn }: { token: string; onSignIn: () => v
         </p>
       )}
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" disabled={busy || !hydrated} data-testid="join-submit">
+        <Button type="submit" disabled={!hydrated} loading={busy} data-testid="join-submit">
           {t("createAndJoin")}
         </Button>
         <button type="button" className="text-link hover:underline" onClick={onSignIn} data-testid="invite-sign-in">

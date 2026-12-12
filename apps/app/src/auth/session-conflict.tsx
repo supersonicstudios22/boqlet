@@ -11,6 +11,7 @@ import { usePageTitle } from "@/lib/page-title";
 import { authAdapter, useSession } from "./index";
 import { openAppSession, type AppSession } from "./app-session";
 import { sessionDevice } from "./session-device";
+import { PageLoading } from "@/components/page-loading";
 
 /**
  * S31 (F01 §10): "You're signed in on Chrome on Windows, last active 3 minutes ago.
@@ -73,7 +74,7 @@ export function SessionConflict() {
           </p>
           <p className="text-muted-foreground">{t("explain")}</p>
           <div className="flex gap-3">
-            <Button onClick={takeOver} disabled={busy} data-testid="session-continue">
+            <Button onClick={takeOver} loading={busy} data-testid="session-continue">
               {t("continue")}
             </Button>
             <Button variant="outline" onClick={() => void authAdapter.signOut({ returnTo })} disabled={busy} data-testid="session-cancel">
@@ -82,7 +83,7 @@ export function SessionConflict() {
           </div>
         </div>
       )}
-      {!active && !error && <div className="h-24" aria-busy="true" />}
+      {!active && !error && <PageLoading className="min-h-24" />}
       {error ? (
         <p role="alert" className="text-error">
           {message(error)}

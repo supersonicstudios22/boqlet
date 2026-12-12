@@ -48,7 +48,7 @@ export function UsageSettings() {
     <div className="flex max-w-3xl flex-col gap-4" data-testid="usage-settings" data-month={u.month}>
       {/* P64: the month is a filter of the page (a toolbar row); the CSV an action in the top bar. */}
       <PageActions>
-        <Button variant="outline" onClick={() => csv.mutate(u.month)} disabled={csv.isPending} data-testid="usage-csv">
+        <Button variant="outline" onClick={() => csv.mutate(u.month)} loading={csv.isPending} data-testid="usage-csv">
           {t("csv")}
         </Button>
       </PageActions>

@@ -26,7 +26,7 @@ import { candidates, DEFAULT_THRESHOLD, diffQuery, lineKeysOf, elementLineChange
 import { useUnit } from "@/i18n/units";
 import { useBoqFormat, type BoqFormatter } from "@/i18n/boq-format";
 import { InlineError } from "@/components/errors/inline-error";
-import { LoadingLines } from "@/components/loading";
+import { LoadingLines, LoadingText } from "@/components/loading";
 import { HintMark } from "@/components/ui/hint-mark";
 
 const CHANGE_CLASS: Record<string, string> = {
@@ -163,9 +163,9 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
   if (diff.isError) return <InlineError error={diff.error} onRetry={() => diff.refetch()} />;
   if (!diff.data)
     return (
-      <p className="px-3 text-muted-foreground" aria-busy="true" data-testid="changes-loading">
+      <LoadingText className="px-3" data-testid="changes-loading">
         {t("comparing")}
-      </p>
+      </LoadingText>
     );
   const s = diff.data.summary;
   const n = (v: number | undefined) => format.number(v ?? 0);
@@ -180,7 +180,7 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
       <Panel
         title={t("summary.title")}
         end={
-          <Button variant="outline" size="sm" onClick={exportExcel} disabled={exporting.isPending} data-testid="changes-export">
+          <Button variant="outline" size="sm" onClick={exportExcel} loading={exporting.isPending} data-testid="changes-export">
             <Download aria-hidden />
             {t("export")}
           </Button>
@@ -323,7 +323,7 @@ function Report({ boq, toRunId, fromRunId, runs, message, base }: { boq: Boq; to
         )}
         {paged && pages.hasNextPage && (
           <div className="border-t border-border px-3 py-2">
-            <Button variant="outline" size="sm" disabled={pages.isFetchingNextPage} onClick={() => pages.fetchNextPage()} data-testid="changes-more-lines">
+            <Button variant="outline" size="sm" loading={pages.isFetchingNextPage} onClick={() => pages.fetchNextPage()} data-testid="changes-more-lines">
               {t("lines.more", { count: (pages.data?.pages[0]?.total ?? 0) - all.length })}
             </Button>
           </div>

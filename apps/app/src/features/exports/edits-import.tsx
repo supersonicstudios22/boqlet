@@ -240,7 +240,7 @@ export function EditsImport({ boq }: { boq: Boq }) {
             </div>
           )}
           <div className="flex gap-2">
-            <Button onClick={() => apply.mutate()} disabled={apply.isPending || ticked.size === 0 || missingReason} data-testid="edits-import-apply">
+            <Button onClick={() => apply.mutate()} disabled={ticked.size === 0 || missingReason} loading={apply.isPending} data-testid="edits-import-apply">
               {t("applyTicked", { count: ticked.size })}
             </Button>
             <Button variant="ghost" onClick={() => setReport(null)}>

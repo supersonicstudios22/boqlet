@@ -47,6 +47,8 @@ export function NewModelVersions({ boq, base }: { boq: Boq; base: string }) {
   });
   const update = useUpdateInputs(revision.id, boq.id);
   const [reopening, setReopening] = useState(false);
+  // Which models the pending update swaps, so only the clicked button shows the loading mark.
+  const [using, setUsing] = useState<string[]>([]);
   if (!show) return null;
 
   const names = new Map((models.data ?? []).map((m) => [m.id, m.name]));
@@ -56,13 +58,15 @@ export function NewModelVersions({ boq, base }: { boq: Boq; base: string }) {
   const canSwap = !confirmed && revision.permissions.editBoqs === true;
   const canReopen = confirmed && revision.permissions.reopen === true;
 
-  const use = (modelIds: string[]) =>
+  const use = (modelIds: string[]) => {
+    setUsing(modelIds);
     update.mutate({
       models: revision.inputs.models.map((m) => {
         const row = rows.find((r) => r.modelId === m.modelId && modelIds.includes(m.modelId));
         return { modelId: m.modelId, modelVersionId: row?.newerId ?? m.modelVersionId, discipline: m.discipline, ...(m.scope ? { scope: m.scope } : {}) };
       }),
     });
+  };
 
   return (
     <div className={noticeRowClass("warning")} role="status" data-testid="new-model-version" data-confirmed={confirmed}>
@@ -75,7 +79,7 @@ export function NewModelVersions({ boq, base }: { boq: Boq; base: string }) {
         )}
         {confirmed && !canReopen && <span className="text-muted-foreground">{t("confirmedAskLead")}</span>}
         {canSwap && rows.length > 1 && rows.every((r) => r.newerId) && (
-          <Button variant="outline" size="sm" onClick={() => use(rows.map((r) => r.modelId))} disabled={update.isPending} data-testid="use-all-newer">
+          <Button variant="outline" size="sm" onClick={() => use(rows.map((r) => r.modelId))} disabled={update.isPending} loading={update.isPending && using.length > 1} data-testid="use-all-newer">
             {t("useAll")}
           </Button>
         )}
@@ -88,7 +92,7 @@ export function NewModelVersions({ boq, base }: { boq: Boq; base: string }) {
           <li key={r.modelId} className="flex flex-wrap items-center gap-x-3" data-testid={`newer-${r.name}`}>
             <span>{r.current ? t("model", { model: r.name, newer: r.newer, current: r.current }) : t("modelNoCurrent", { model: r.name, newer: r.newer })}</span>
             {canSwap && (
-              <Button size="sm" onClick={() => use([r.modelId])} disabled={update.isPending || !r.newerId} data-testid={`use-newer-version-${r.name}`}>
+              <Button size="sm" onClick={() => use([r.modelId])} disabled={update.isPending || !r.newerId} loading={update.isPending && using.length === 1 && using[0] === r.modelId} data-testid={`use-newer-version-${r.name}`}>
                 {t("use", { number: r.newer })}
               </Button>
             )}

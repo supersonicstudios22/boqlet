@@ -303,16 +303,10 @@
     "exportExcelLong": "Izvezi u Excel"
   },
   "shortcuts": {
-    "title": "Prečice na tastaturi",
-    "intro": "U radnom prostoru predmera. Slova ne deluju dok kucate u polju.",
     "keys": {
       "search": {
         "key": "/",
         "does": "Pretraži stavke"
-      },
-      "palette": {
-        "key": "Ctrl+K ili ⌘K",
-        "does": "Pronađi projekat, predmer, model ili stranicu, ili pokreni radnju (bilo gde u aplikaciji)"
       },
       "lines": {
         "key": "↑ ↓",
@@ -350,9 +344,13 @@
         "key": "g pa q",
         "does": "Idi na pitanja"
       },
-      "help": {
-        "key": "?",
-        "does": "Prikaži ovu listu"
+      "goViewer": {
+        "key": "g pa v",
+        "does": "Idi na 3D prikaz"
+      },
+      "goExports": {
+        "key": "g pa e",
+        "does": "Idi na izvoze"
       }
     }
   },

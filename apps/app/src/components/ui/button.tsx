@@ -104,7 +104,8 @@ function Button({
   if (reason === undefined) {
     return <ButtonPrimitive data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />
   }
-  const shown = props.disabled && reason !== null && reason !== false && reason !== "" ? reason : null
+  // Busy: the loading mark says why the button is off, never a reason that waits for the person (design.md).
+  const shown = props.disabled && !loading && reason !== null && reason !== false && reason !== "" ? reason : null
   const describedBy = [props["aria-describedby"], shown ? reasonId : ""].filter(Boolean).join(" ") || undefined
   if ((reasonAs ?? (variant === "default" ? "beside" : "hint")) === "beside") {
     return (

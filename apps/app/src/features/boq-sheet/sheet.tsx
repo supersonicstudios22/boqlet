@@ -72,7 +72,7 @@ import { useBoqFormat } from "@/i18n/boq-format";
 import { useNumberProblem } from "@/i18n/use-number-problem";
 import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
-import { LoadingLines } from "@/components/loading";
+import { LoadingLines, LoadingText } from "@/components/loading";
 import { rememberUndo, takeKeptEdits, useKeptEditLines, useKeptSaveManualItem, type KeptEdit } from "./kept-edits";
 import { keepFocusIn, useRefocusWhenLost } from "@/lib/focus";
 import { useCutPaste } from "@/lib/cut-paste";
@@ -884,7 +884,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   useRegisterCommands("sheet", [{ id: "export", label: t("exportExcel"), disabledReason: exporting.isPending || regenerating ? t("exporting") : undefined, run: exportExcel }]);
 
   if (lines.isError) return <InlineError error={lines.error} onRetry={() => lines.refetch()} />;
-  if (!lines.data) return <p className="text-muted-foreground" aria-busy="true">{t("loading")}</p>;
+  if (!lines.data) return <LoadingText>{t("loading")}</LoadingText>;
 
   const selectedLine = selected ? byKey.get(selected) : undefined;
   const renderDetail = (detailClass: string | undefined) =>
@@ -1077,7 +1077,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
             {hasUnsaved && (
               <div role="alert" className={noticeRowClass("error", "flex-row flex-wrap items-center gap-x-3")} data-testid="edit-unsaved" data-count={unsaved.length}>
                 <span>{unsavedSignedOut ? te("notSavedSignedOut", { count: unsaved.length }) : te("notSaved", { count: unsaved.length })}</span>
-                <Button variant="outline" size="sm" onClick={() => void sendUnsaved()} disabled={editLines.isPending} data-testid="edit-unsaved-retry">
+                <Button variant="outline" size="sm" onClick={() => void sendUnsaved()} loading={editLines.isPending} data-testid="edit-unsaved-retry">
                   {te("retry")}
                 </Button>
                 <Button

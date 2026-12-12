@@ -158,7 +158,7 @@ export function BoqHeader({
       menu: { label: t("actions.cancel"), run: () => cancel.mutate(), disabled: cancel.isPending },
       step: null,
       node: (
-        <Button ref={runButton} variant="outline" onClick={() => cancel.mutate()} disabled={cancel.isPending} data-testid="cancel-run">
+        <Button ref={runButton} variant="outline" onClick={() => cancel.mutate()} loading={cancel.isPending} data-testid="cancel-run">
           {t("actions.cancel")}
         </Button>
       ),
@@ -169,7 +169,7 @@ export function BoqHeader({
       menu: { label: t("actions.retry"), run: () => generate.mutate(), disabled: generate.isPending },
       step: "retry",
       node: (
-        <Button ref={runButton} variant={variant("retry")} onClick={() => generate.mutate()} disabled={generate.isPending} data-testid="retry-run">
+        <Button ref={runButton} variant={variant("retry")} onClick={() => generate.mutate()} loading={generate.isPending} data-testid="retry-run">
           {t("actions.retry")}
         </Button>
       ),
@@ -180,7 +180,7 @@ export function BoqHeader({
       menu: { label: state.kind === "none" ? t("actions.generate") : t("actions.regenerate"), run: () => generate.mutate(), disabled: generate.isPending },
       step: "generate",
       node: (
-        <Button ref={runButton} variant={variant("generate")} onClick={() => generate.mutate()} disabled={generate.isPending} data-testid="generate">
+        <Button ref={runButton} variant={variant("generate")} onClick={() => generate.mutate()} loading={generate.isPending} data-testid="generate">
           {state.kind === "none" ? t("actions.generate") : t("actions.regenerate")}
         </Button>
       ),

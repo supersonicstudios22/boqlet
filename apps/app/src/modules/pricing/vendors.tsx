@@ -91,6 +91,12 @@ export function Vendors({ orgId, canInvite, canRemove }: { orgId: string; canInv
               canRemove={canRemove}
               confirmRemove={confirmRemove === v.id}
               busy={update.isPending || remove.isPending || resend.isPending}
+              pending={
+                update.isPending && update.variables?.id === v.id ? "save"
+                  : resend.isPending && resend.variables === v.id ? "resend"
+                    : remove.isPending && remove.variables === v.id ? "remove"
+                      : null
+              }
               onEdit={() => setEditing({ id: v.id, contactName: v.contactName ?? "", trades: (v.trades ?? []).join(", ") })}
               onEditChange={(next) => setEditing(next)}
               onSave={() => editing && update.mutate({ id: v.id, contactName: editing.contactName, trades: tradesOf(editing.trades) }, { onSuccess: () => setEditing(null) })}
@@ -133,7 +139,7 @@ export function Vendors({ orgId, canInvite, canRemove }: { orgId: string; canInv
           <Input value={form.companyName} onChange={(e) => setForm({ ...form, companyName: e.target.value })} placeholder={t("company")} aria-label={t("company")} className="w-48" data-testid="pricing-vendor-company" />
           <Input value={form.contactName} onChange={(e) => setForm({ ...form, contactName: e.target.value })} placeholder={t("contact")} aria-label={t("contact")} className="w-40" />
           <Input value={form.trades} onChange={(e) => setForm({ ...form, trades: e.target.value })} placeholder={t("tradesHint")} aria-label={t("trades")} className="w-48" />
-          <Button type="submit" disabled={!form.email.trim() || !form.companyName.trim() || invite.isPending} data-testid="pricing-vendor-invite-submit">
+          <Button type="submit" disabled={!form.email.trim() || !form.companyName.trim()} loading={invite.isPending} data-testid="pricing-vendor-invite-submit">
             {t("invite")}
           </Button>
           {invite.isSuccess && (
@@ -154,6 +160,7 @@ function VendorRow({
   canRemove,
   confirmRemove,
   busy,
+  pending,
   onEdit,
   onEditChange,
   onSave,
@@ -170,6 +177,8 @@ function VendorRow({
   canRemove: boolean;
   confirmRemove: boolean;
   busy: boolean;
+  /** Which of this row's own requests runs, for its button's loading mark. */
+  pending: "save" | "resend" | "remove" | null;
   onEdit: () => void;
   onEditChange: (next: { id: string; contactName: string; trades: string }) => void;
   onSave: () => void;
@@ -223,7 +232,7 @@ function VendorRow({
       <TableCell className="whitespace-nowrap">
         {editing ? (
           <>
-            <Button size="sm" onClick={onSave} disabled={busy}>
+            <Button size="sm" onClick={onSave} disabled={busy} loading={pending === "save"}>
               {t("save")}
             </Button>
             <Button size="sm" variant="ghost" onClick={onCancel}>
@@ -238,12 +247,12 @@ function VendorRow({
               </Button>
             )}
             {canInvite && v.status === "invited" && (
-              <Button size="sm" variant="ghost" onClick={onResend} disabled={busy}>
+              <Button size="sm" variant="ghost" onClick={onResend} disabled={busy} loading={pending === "resend"}>
                 {t("resend")}
               </Button>
             )}
             {canRemove && (
-              <Button size="sm" variant={confirmRemove ? "destructive" : "ghost"} onClick={onRemove} disabled={busy} data-testid="pricing-vendor-remove">
+              <Button size="sm" variant={confirmRemove ? "destructive" : "ghost"} onClick={onRemove} disabled={busy} loading={pending === "remove"} data-testid="pricing-vendor-remove">
                 {confirmRemove ? t("confirmRemove") : t("remove")}
               </Button>
             )}

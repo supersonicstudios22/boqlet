@@ -79,7 +79,7 @@ export function ProfileForm({ user }: { user: { name: string; email: string; loc
           </p>
         )}
         <div>
-          <Button type="submit" disabled={!name.trim() || save.isPending} data-testid="account-save">
+          <Button type="submit" disabled={!name.trim()} loading={save.isPending} data-testid="account-save">
             {t("save")}
           </Button>
         </div>

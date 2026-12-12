@@ -121,6 +121,7 @@ function MessageDetail({ message: m }: { message: SupportMessage }) {
           <Button
             variant={handled ? "outline" : "default"}
             disabled={handle.isPending}
+            loading={handle.isPending && handle.variables?.messageId === m.id}
             onClick={() => handle.mutate({ messageId: m.id, handled: !handled })}
             data-testid="support-toggle"
           >

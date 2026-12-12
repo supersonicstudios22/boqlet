@@ -53,7 +53,7 @@ export function ReviewStrip({ boq, base, compact }: { boq: Boq; base: string; co
       <div className="flex flex-wrap items-center gap-2">
         {p.approve && (
           <>
-            <Button onClick={() => approve.mutate(undefined)} disabled={approve.isPending} data-testid="approve">
+            <Button onClick={() => approve.mutate(undefined)} loading={approve.isPending} data-testid="approve">
               {t("approve")}
             </Button>
             <Button variant="outline" onClick={() => setRequesting(true)} data-testid="request-changes">

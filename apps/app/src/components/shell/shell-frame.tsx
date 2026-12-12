@@ -9,6 +9,7 @@ import { NotificationBell } from "@/features/notifications/notification-bell";
 import { OrgSwitcher } from "@/features/orgs/org-switcher";
 import { useOrg } from "@/features/orgs/org-context";
 import { CommandPalette } from "@/features/command-palette/command-palette";
+import { Shortcuts } from "./shortcuts";
 import { HelpMenu } from "@/features/help/help-menu";
 import { Announcements } from "@/features/announcements/announcements";
 import { useLeadsProjects } from "@/features/team/leads";
@@ -194,6 +195,7 @@ export function ShellFrame({ org, notices, children }: { org: string; notices?: 
       tools={
         <>
           <CommandPalette />
+          <Shortcuts org={org} />
           <NotificationBell />
         </>
       }

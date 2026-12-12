@@ -8,6 +8,7 @@ import { NotFoundView } from "@/components/errors/not-found-view";
 import { ORG_READ_ACTIONS, orgCan, type OrgAction, type OrgRole } from "@/lib/permissions";
 import { InlineError } from "@/components/errors/inline-error";
 import { usePageTitle } from "@/lib/page-title";
+import { PageLoading } from "@/components/page-loading";
 
 export interface OrgScope {
   org: Schemas["Org"];
@@ -48,7 +49,7 @@ export function OrgProvider({ slug, children }: { slug: string; children: ReactN
     if (membership) rememberOrg(slug);
   }, [membership, slug]);
 
-  if (me.isPending) return <div className="min-h-dvh" aria-busy="true" />;
+  if (me.isPending) return <PageLoading />;
   // `/me` failed (TF-019): not "not found", which is only for an org the person isn't in.
   if (me.isError && !me.data) {
     return (

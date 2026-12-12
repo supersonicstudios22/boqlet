@@ -220,7 +220,7 @@ function ArchivedNotice({ preset: p }: { preset: Preset }) {
       {p.permissions?.unarchive && (
         <Button
           variant="outline"
-          disabled={unarchive.isPending}
+          loading={unarchive.isPending}
           // `mutate`, not an awaited `mutateAsync`: a refusal (402 at the plan's company-preset limit, QA BUG-044,
           // which opens the limit dialog) must not leave a rejected promise nothing catches.
           onClick={() => unarchive.mutate(undefined, { onSuccess: () => toast(t("preset.unarchivedToast", { name: p.name })) })}
@@ -335,7 +335,7 @@ function Confirm({ open, onOpenChange, title, body, confirm, onConfirm, testId, 
           <AlertDialogCancel disabled={busy}>{tc("cancel")}</AlertDialogCancel>
           <Button
             variant={destructive ? "destructive" : "default"}
-            disabled={busy}
+            loading={busy}
             data-testid={testId}
             onClick={async () => {
               setBusy(true);
@@ -394,7 +394,7 @@ function DetailsDialog({ preset: p, onClose }: { preset: Preset; onClose: () => 
             </Field>
             <DialogFooter>
               <DialogClose render={<Button variant="outline" type="button" />}>{t("create.cancel")}</DialogClose>
-              <Button type="submit" disabled={!name.trim() || update.isPending} reason={!name.trim() && tc("nameNeeded")} reasonClassName="flex-row-reverse" data-testid="details-save">
+              <Button type="submit" disabled={!name.trim()} loading={update.isPending} reason={!name.trim() && tc("nameNeeded")} reasonClassName="flex-row-reverse" data-testid="details-save">
                 {t("preset.save")}
               </Button>
             </DialogFooter>
@@ -495,12 +495,12 @@ function SubmittedDraft({ preset: p, editable }: { preset: Preset; editable: boo
       {editable && (
         <div className="flex flex-wrap items-center gap-2">
           {p.permissions?.approve && (
-            <Button onClick={() => review.mutate({ approve: true })} disabled={review.isPending} data-testid="preset-approve">
+            <Button onClick={() => review.mutate({ approve: true })} disabled={review.isPending} loading={review.isPending && review.variables?.approve === true} data-testid="preset-approve">
               {t("approve", { n: (p.latestPublishedVersion?.number ?? 0) + 1 })}
             </Button>
           )}
           {!own && <Input className="max-w-sm" maxLength={LIMITS.text} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t("comment")} aria-label={t("comment")} data-testid="preset-return-comment" />}
-          <Button variant="outline" onClick={() => review.mutate({ approve: false, ...(comment.trim() ? { comment: comment.trim() } : {}) })} disabled={review.isPending} data-testid="preset-return">
+          <Button variant="outline" onClick={() => review.mutate({ approve: false, ...(comment.trim() ? { comment: comment.trim() } : {}) })} disabled={review.isPending} loading={review.isPending && review.variables?.approve === false} data-testid="preset-return">
             {own ? t("withdraw") : t("sendBack")}
           </Button>
         </div>
@@ -537,7 +537,7 @@ function DraftBehind({ preset: p, editable, draft }: { preset: Preset; editable:
       {editable && dictionary && <DictionaryRebase preset={p} draft={draft} />}
       {editable && !dictionary && (
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => void run("mine")} disabled={rebase.isPending} data-testid="draft-keep-mine">
+          <Button variant="outline" onClick={() => void run("mine")} disabled={rebase.isPending} loading={rebase.isPending && rebase.variables?.keep === "mine"} data-testid="draft-keep-mine">
             {t("edit.keepMine")}
           </Button>
           <ConfirmDialog

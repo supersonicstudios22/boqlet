@@ -309,7 +309,7 @@ export function ManualLineDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={!valid || saving || checking} reason={!valid && t("saveNeeded")} reasonClassName="flex-row-reverse" data-testid="manual-save">
+            <Button type="submit" disabled={!valid} loading={saving || checking} reason={!valid && t("saveNeeded")} reasonClassName="flex-row-reverse" data-testid="manual-save">
               {t("save")}
             </Button>
           </DialogFooter>

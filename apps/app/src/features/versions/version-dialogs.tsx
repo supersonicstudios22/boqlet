@@ -112,7 +112,7 @@ export function SaveVersionDialog({ boq, mode, open, onOpenChange, base, approva
           ) : null}
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
-            <Button type="submit" disabled={(needsTick && !ticked) || action.isPending} reason={needsTick && !ticked && t("tickNeeded")} reasonClassName="flex-row-reverse" data-testid="save-version-submit">
+            <Button type="submit" disabled={needsTick && !ticked} loading={action.isPending} reason={needsTick && !ticked && t("tickNeeded")} reasonClassName="flex-row-reverse" data-testid="save-version-submit">
               {mode === "confirm" ? t("confirm") : t("save")}
             </Button>
           </DialogFooter>
@@ -181,7 +181,7 @@ export function SubmitDialog({ boq, open, onOpenChange, base }: { boq: Boq; open
           ) : null}
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
-            <Button type="submit" disabled={!ticked || reviewers.length === 0 || submit.isPending} reason={reviewers.length === 0 ? t("reviewerNeeded") : !ticked && t("tickNeeded")} reasonClassName="flex-row-reverse" data-testid="submit-review">
+            <Button type="submit" disabled={!ticked || reviewers.length === 0} loading={submit.isPending} reason={reviewers.length === 0 ? t("reviewerNeeded") : !ticked && t("tickNeeded")} reasonClassName="flex-row-reverse" data-testid="submit-review">
               {t("submit")}
             </Button>
           </DialogFooter>
@@ -222,7 +222,7 @@ export function RequestChangesDialog({ boq, open, onOpenChange }: { boq: Boq; op
           ) : null}
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
-            <Button type="submit" disabled={!comment.trim() || send.isPending} reason={!comment.trim() && t("commentNeeded")} reasonClassName="flex-row-reverse" data-testid="request-changes-submit">
+            <Button type="submit" disabled={!comment.trim()} loading={send.isPending} reason={!comment.trim() && t("commentNeeded")} reasonClassName="flex-row-reverse" data-testid="request-changes-submit">
               {t("requestChanges")}
             </Button>
           </DialogFooter>

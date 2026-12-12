@@ -107,7 +107,7 @@ function DomainsSection({ manage }: { manage: boolean }) {
                 {d.verified ? t("verified") : t("unverified")}
               </span>
               {manage && !d.verified && (
-                <Button type="button" variant="outline" size="sm" disabled={verifyDomain.isPending}
+                <Button type="button" variant="outline" size="sm" disabled={verifyDomain.isPending} loading={verifyDomain.isPending && verifyDomain.variables === d.domain}
                   onClick={() => verifyDomain.mutate(d.domain)} data-testid={`verify-${d.domain}`}>
                   {t("verify")}
                 </Button>
@@ -141,7 +141,7 @@ function DomainsSection({ manage }: { manage: boolean }) {
             <Input id="sso-domain" value={domain} maxLength={253} placeholder={t("placeholder")}
               onChange={(e) => setDomain(e.target.value)} data-testid="sso-domain-input" />
           </Field>
-          <Button type="submit" variant="outline" disabled={!domain.trim() || addDomain.isPending} reason={!domain.trim() && t("domainNeeded")} data-testid="sso-domain-add">
+          <Button type="submit" variant="outline" disabled={!domain.trim()} loading={addDomain.isPending} reason={!domain.trim() && t("domainNeeded")} data-testid="sso-domain-add">
             {t("addButton")}
           </Button>
         </form>
@@ -259,7 +259,7 @@ function ConnectionForm({
       </label>
       {error && <p role="alert" className="text-error">{error}</p>}
       {manage && (
-        <Button type="submit" disabled={!ready || busy} reason={!ready && t("saveNeeded")} reasonClassName="self-start" data-testid="sso-save">
+        <Button type="submit" disabled={!ready} loading={busy} reason={!ready && t("saveNeeded")} reasonClassName="self-start" data-testid="sso-save">
           {t("save")}
         </Button>
       )}
@@ -308,7 +308,7 @@ function ScimSection({ manage }: { manage: boolean }) {
               onConfirm={create}
             />
           ) : (
-            <Button type="button" variant="outline" disabled={createScimToken.isPending} onClick={() => void create().catch(() => {})}
+            <Button type="button" variant="outline" loading={createScimToken.isPending} onClick={() => void create().catch(() => {})}
               data-testid="scim-create">
               {t("create")}
             </Button>

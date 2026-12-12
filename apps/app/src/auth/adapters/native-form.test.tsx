@@ -23,8 +23,10 @@ vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(s
 vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a> }));
 vi.mock("@/components/shell/logo", async (original) => ({ ...(await original<typeof import("@/components/shell/logo")>()), Wordmark: () => null }));
 vi.mock("@/components/ui/button", () => ({
-  // variant and size are styling only
-  Button: (props: Record<string, unknown>) => <button {...Object.fromEntries(Object.entries(props).filter(([k]) => k !== "variant" && k !== "size"))} />,
+  // variant and size are styling only; `loading` turns the button off, as the real one does (P71)
+  Button: ({ loading, ...props }: Record<string, unknown>) => (
+    <button {...Object.fromEntries(Object.entries(props).filter(([k]) => k !== "variant" && k !== "size"))} disabled={!!props.disabled || !!loading} />
+  ),
 }));
 vi.mock("@/components/ui/input", () => ({ Input: (props: Record<string, unknown>) => <input {...props} /> }));
 

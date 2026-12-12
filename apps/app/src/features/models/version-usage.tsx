@@ -77,7 +77,7 @@ export function VersionNote({ version, modelId }: { version: Version; modelId: s
         />
       </Field>
       <div>
-        <Button type="submit" variant="outline" disabled={!dirty || save.isPending} reason={!dirty && tc("noChanges")} data-testid="version-note-save">
+        <Button type="submit" variant="outline" disabled={!dirty} loading={save.isPending} reason={!dirty && tc("noChanges")} data-testid="version-note-save">
           {t("saveNote")}
         </Button>
       </div>
@@ -111,7 +111,7 @@ export function ArchiveVersion({ version, modelId, latest, variant = "outline" }
       <Button
         variant={variant}
         size="sm"
-        disabled={toggle.isPending}
+        loading={toggle.isPending}
         onClick={() => toggle.mutate(!version.archived)}
         data-testid={`version-archive-${version.number}`}
         aria-label={t(version.archived ? "unarchiveVersion" : "archiveVersion", { number: version.number })}

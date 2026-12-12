@@ -97,13 +97,13 @@ function EstimateEditor({ estimate, picker }: { estimate: Estimate; picker: Reac
             <span className="label-caps text-muted-foreground">{t("taxPct")}</span>
             <Input value={tax} onChange={(ev) => setTax(ev.target.value)} className="w-20 text-right" aria-label={t("taxPct")} data-testid="pricing-tax-input" />
           </label>
-          <Button variant="outline" onClick={applyTax} disabled={settings.isPending}>
+          <Button variant="outline" onClick={applyTax} loading={settings.isPending}>
             {t("applyTax")}
           </Button>
-          <Button variant="outline" onClick={() => fill.mutate()} disabled={fill.isPending} data-testid="pricing-fill">
+          <Button variant="outline" onClick={() => fill.mutate()} loading={fill.isPending} data-testid="pricing-fill">
             {t("fill")}
           </Button>
-          <Button onClick={() => exported.mutate()} disabled={exported.isPending} data-testid="pricing-export">
+          <Button onClick={() => exported.mutate()} loading={exported.isPending} data-testid="pricing-export">
             {t("export")}
           </Button>
         </div>
@@ -125,7 +125,8 @@ function EstimateEditor({ estimate, picker }: { estimate: Estimate; picker: Reac
               {t("pick")}
             </Button>
             {line.rate != null && (
-              <Button size="sm" variant="ghost" onClick={() => lines.mutate([{ lineKey: line.lineKey, rate: null }])} disabled={lines.isPending}>
+              <Button size="sm" variant="ghost" onClick={() => lines.mutate([{ lineKey: line.lineKey, rate: null }])} disabled={lines.isPending}
+                loading={lines.isPending && lines.variables?.length === 1 && lines.variables[0]?.lineKey === line.lineKey && lines.variables[0]?.rate === null}>
                 {t("clear")}
               </Button>
             )}

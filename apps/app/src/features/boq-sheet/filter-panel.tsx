@@ -7,6 +7,7 @@ import { NativeSelect } from "@/components/native-select";
 import { UNCLASSIFIED, type SheetFilters, type SourceFilter } from "./model";
 import { sinceOptions } from "./shared-filter";
 import type { FilterOptions, SetFilter } from "./filter-bar";
+import { LoadingText } from "@/components/loading";
 
 const SOURCES: SourceFilter[] = ["measured", "derived", "manual", "flagged", "edited", "excluded"];
 
@@ -48,9 +49,9 @@ export function FilterPanel({ filters, setFilter, options, modelNames, since }: 
       {options.types.length > 0 && select(t("typeName"), "filter-type", filters.typeName ?? "", (v) => setFilter("typeName", v), plain(options.types))}
       {options.materials.length > 0 && select(t("material"), "filter-material", filters.material ?? "", (v) => setFilter("material", v), plain(options.materials), t("materialHint"))}
       {options.loadingFacts && (
-        <p className="text-muted-foreground" aria-busy="true" data-testid="filter-facts-loading">
+        <LoadingText data-testid="filter-facts-loading">
           {t("filterFactsLoading")}
-        </p>
+        </LoadingText>
       )}
       {since &&
         (saved.length > 0 || filters.changedSince) &&

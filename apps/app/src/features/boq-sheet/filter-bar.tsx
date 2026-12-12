@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { UNCLASSIFIED, type FilterContext, type SheetFilters } from "./model";
 import { changedKeys, lineFacts, type ElementInfo, type FactLine } from "./shared-filter";
+import { LoadingText } from "@/components/loading";
 
 // The popover's fields load when it first opens (the BoQ page's bundle budget, DEC-197).
 const FilterPanel = dynamic(() => import("./filter-panel").then((m) => m.FilterPanel), { ssr: false });
@@ -135,9 +136,9 @@ export function FilterBar({
         </Button>
       ))}
       {comparing && filters.changedSince && (
-        <span className="text-muted-foreground" role="status" aria-busy="true" data-testid="filter-comparing">
+        <LoadingText as="span" data-testid="filter-comparing">
           {t("comparing", { label: filters.changedSince.label })}
-        </span>
+        </LoadingText>
       )}
       {compareFailed && filters.changedSince && (
         <span className="text-error" role="alert" data-testid="filter-compare-failed">

@@ -135,7 +135,7 @@ function VendorInvitation({ token }: { token: string }) {
       <h1 className="display text-display-sm">{t("title", { org: inv.orgName })}</h1>
       <p>{t("body", { org: inv.orgName, company: inv.companyName ?? "", email: inv.email })}</p>
       {open ? (
-        <Button className="self-start" onClick={() => accept.mutate(undefined, { onSuccess: () => router.push("/vendor/firms") })} disabled={accept.isPending}
+        <Button className="self-start" onClick={() => accept.mutate(undefined, { onSuccess: () => router.push("/vendor/firms") })} loading={accept.isPending}
           data-testid="vendor-invitation-accept">
           {t("accept")}
         </Button>
@@ -230,6 +230,7 @@ function VendorFirms() {
               <TableCell className="text-right tabular-nums">{f.requestsReceived ?? 0}</TableCell>
               <TableCell>
                 <Button size="sm" variant={confirmLeave === f.vendorLinkId ? "destructive" : "ghost"} disabled={leave.isPending}
+                  loading={leave.isPending && leave.variables === f.vendorLinkId}
                   onClick={() => (confirmLeave === f.vendorLinkId ? leave.mutate(f.vendorLinkId, { onSuccess: () => setConfirmLeave(null) }) : setConfirmLeave(f.vendorLinkId))}>
                   {confirmLeave === f.vendorLinkId ? t("confirmLeave") : t("leave")}
                 </Button>
@@ -287,7 +288,7 @@ function ProfileForm(initial: { company: string; trades: string; phone: string }
         <Input id="vendor-phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} maxLength={64} />
       </Field>
       <div className="flex items-center gap-3">
-        <Button type="submit" disabled={!form.company.trim() || save.isPending}>
+        <Button type="submit" disabled={!form.company.trim()} loading={save.isPending}>
           {t("save")}
         </Button>
         {save.isSuccess && <p role="status" className="text-muted-foreground">{t("saved")}</p>}

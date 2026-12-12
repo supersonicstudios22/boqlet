@@ -35,6 +35,7 @@ import { LAYER_RANK, assignNames, commonPrefix, forgetName, rowOrder, rowsOf, su
 import { InlineError } from "@/components/errors/inline-error";
 import { segmentClass } from "@/components/nav-styles";
 import { pickable } from "../shared/examples";
+import { LoadingText } from "@/components/loading";
 
 /** The system dictionary every other dictionary builds on. */
 export const GLOBAL_SEED_SLUG = "global-seed";
@@ -283,9 +284,9 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
             </select>
             <input type="search" className={cn(inputClass, "w-48")} placeholder={t("filter")} aria-label={t("filter")} value={q} onChange={(e) => setQ(e.target.value)} />
             {names.isFetching && (
-              <span className="text-muted-foreground" role="status">
+              <LoadingText as="span">
                 {t("resolving")}
-              </span>
+              </LoadingText>
             )}
           </div>
 
@@ -473,7 +474,7 @@ function VersionPicker({ choice, pick, onPick }: { choice: ReturnType<typeof use
           </select>
         </Field>
       </div>
-      {loading && <p className="text-muted-foreground">{t("loading")}</p>}
+      {loading && <LoadingText>{t("loading")}</LoadingText>}
       {empty && <p className="text-muted-foreground">{empty}</p>}
     </div>
   );

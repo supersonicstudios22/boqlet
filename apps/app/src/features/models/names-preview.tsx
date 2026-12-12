@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { InlineError } from "@/components/errors/inline-error";
 import { Panel } from "@/components/ui/panel";
 import { StatusTag } from "@/components/ui/status-tag";
+import { LoadingText } from "@/components/loading";
 
 /**
  * The names preview (F03 §5): distinct material and type names in the model and whether the
@@ -36,7 +37,7 @@ export function NamesPreview({ versionId }: { versionId: string }) {
     >
       <p className="max-w-prose px-3 py-2 text-muted-foreground">{t("intro")}</p>
       {names.isError && <InlineError error={names.error} onRetry={() => names.refetch()} />}
-      {names.isFetching && <p className="px-3 pb-2 text-muted-foreground">{t("loading")}</p>}
+      {names.isFetching && <LoadingText className="px-3 pb-2">{t("loading")}</LoadingText>}
       {names.data && (
         <>
           <p className="px-3 pb-2 text-foreground-strong" data-testid="names-summary">

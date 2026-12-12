@@ -20,6 +20,7 @@ import { viewerPalette } from "./palette";
 import { useViewerPalette } from "./use-viewer-palette";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { materialsOf, type ElementFilter } from "@/features/boq-sheet/shared-filter";
+import { LoadingText } from "@/components/loading";
 
 /** The filters the 3D view can set on the shared filter bar (review D-54): from a picked element. */
 export interface ViewerFilter {
@@ -348,9 +349,9 @@ export function ModelViewer({
         <div ref={host} className="absolute inset-0" data-testid="viewer-canvas" />
         {noWebgl && <NoWebgl elements={elements} onPick={(g) => setPicked(new Set([g]))} picked={picked} />}
         {!allLoaded && !noWebgl && (
-          <p className="absolute left-3 top-3 text-muted-foreground" aria-busy="true">
+          <LoadingText className="absolute left-3 top-3">
             {models.filter((m) => !loaded.has(m.versionId)).map((m) => t("loading", { name: m.label })).join(" ")}
-          </p>
+          </LoadingText>
         )}
         <div className="absolute right-2 top-2 flex gap-0.5 rounded-[var(--radius)] border border-border bg-panel p-0.5 text-foreground" data-testid="viewer-toolbar">
           <Tooltip content={t("fit")}><Button variant="ghost" size="icon" aria-label={t("fit")} onClick={() => view.current?.fit(selection.size ? selection : undefined)} data-testid="viewer-fit">

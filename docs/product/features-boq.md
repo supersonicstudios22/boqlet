@@ -355,7 +355,7 @@ command palette (⌘K / Ctrl+K) lists the BoQ's actions and finds projects, BoQs
 9. **Log tab:** `GET /runs/{runId}/log`, paged, filtered by stage, level, rule, line key, GlobalId.
 10. **Keyboard:** arrows move the selection; the selected line has an active cell (Left/Right), F2 or Enter edits
     it (TF-159); `/` focuses search; the grid is one Tab stop (TF-161). No focus jump on load; "Skip to the
-    sheet"; each toolbar is one Tab stop with arrows inside; `g s`, `g q`, `?` (C-04). Selection is shared with
+    sheet"; each toolbar is one Tab stop with arrows inside; `g s`, `g q`, `g v`, `g e` for the tabs shown, `?` lists every key (C-04, P71). Selection is shared with
     the viewer.
 11. **Read-only modes:** saved versions and confirmed BoQs are read-only for everyone; people without edit
     rights see no edit actions.

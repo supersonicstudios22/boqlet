@@ -48,7 +48,7 @@ export function NameProposalsControl({
   return (
     <span className="flex flex-wrap items-center gap-1" data-testid="question-proposals">
       {shown.length === 0 && (
-        <Button variant="outline" size="sm" disabled={busy || propose.isPending} onClick={() => propose.mutate({ field, raw })} data-testid="question-suggest">
+        <Button variant="outline" size="sm" disabled={busy} loading={propose.isPending} onClick={() => propose.mutate({ field, raw })} data-testid="question-suggest">
           {propose.isPending ? t("looking") : t("suggest")}
         </Button>
       )}

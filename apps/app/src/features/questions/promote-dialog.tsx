@@ -55,7 +55,8 @@ export function PromoteDialog({ orgId, projectId, decisionIds, open, onOpenChang
             {t("cancel")}
           </Button>
           <Button
-            disabled={!target || promote.isPending}
+            disabled={!target}
+            loading={promote.isPending}
             reason={!target && t("targetNeeded")}
             reasonClassName="flex-row-reverse"
             onClick={() => promote.mutate({ decisionIds, dictionaryPresetId: target }, { onSuccess: () => onOpenChange(false) })}

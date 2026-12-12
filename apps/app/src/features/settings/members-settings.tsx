@@ -142,7 +142,7 @@ export function MembersSettings() {
                 ))}
               </NativeSelect>
             </Field>
-            <Button type="submit" disabled={invite.isPending || blocked} aria-describedby={blocked ? "invite-quota" : undefined} data-testid="invite-submit">
+            <Button type="submit" disabled={blocked} loading={invite.isPending} aria-describedby={blocked ? "invite-quota" : undefined} data-testid="invite-submit">
               {t("invite")}
             </Button>
           </form>
@@ -315,11 +315,11 @@ export function MembersSettings() {
                       {(inv.status === "pending" || inv.status === "expired") && (
                         <>
                           {inv.status === "pending" && (
-                            <Button variant="ghost" size="sm" onClick={() => resend.mutate(inv.id)}>
+                            <Button variant="ghost" size="sm" loading={resend.isPending && resend.variables === inv.id} onClick={() => resend.mutate(inv.id)}>
                               {t("resend")}
                             </Button>
                           )}
-                          <Button variant="ghost" size="sm" onClick={() => revoke.mutate(inv.id)}>
+                          <Button variant="ghost" size="sm" loading={revoke.isPending && revoke.variables === inv.id} onClick={() => revoke.mutate(inv.id)}>
                             {t("revoke")}
                           </Button>
                         </>

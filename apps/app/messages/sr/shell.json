@@ -91,5 +91,38 @@
     "expand": "Proširi bočnu traku",
     "collapse": "Skupi"
   },
-  "closeNav": "Zatvori meni"
+  "closeNav": "Zatvori meni",
+  "shortcuts": {
+    "title": "Prečice na tastaturi",
+    "intro": "Slova ne deluju dok kucate u polju.",
+    "open": "Prečice na tastaturi",
+    "everywhere": "Svuda",
+    "workspace": "U radnom prostoru predmera",
+    "keys": {
+      "palette": {
+        "key": "Ctrl+K ili ⌘K",
+        "does": "Pronađi projekat, predmer, model ili stranicu, ili pokreni radnju"
+      },
+      "rail": {
+        "key": "[",
+        "does": "Skupi ili proširi bočnu traku"
+      },
+      "goDashboard": {
+        "key": "g pa d",
+        "does": "Idi na početnu stranu"
+      },
+      "goProjects": {
+        "key": "g pa p",
+        "does": "Idi na projekte"
+      },
+      "goLibrary": {
+        "key": "g pa l",
+        "does": "Idi u biblioteku"
+      },
+      "help": {
+        "key": "?",
+        "does": "Prikaži ovu listu"
+      }
+    }
+  }
 }

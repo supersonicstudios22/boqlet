@@ -15,6 +15,7 @@ import { PreviewResultContext } from "@/features/library/preview/preview-context
 import type { Draft } from "@/features/library/shared/use-draft";
 import { useOrg } from "@/features/orgs/org-context";
 import { termPath } from "@/features/questions/model";
+import { LoadingText } from "@/components/loading";
 
 type Name = Schemas["PreviewName"];
 
@@ -58,7 +59,7 @@ export function NamesStep({ draft, hasModel, href, onNext }: { draft: Draft<unkn
         <h3 className="text-title">{t("title")}</h3>
         <p className="prose-text text-muted-foreground">{hasModel ? t("worthIntro") : t("noModel")}</p>
       </div>
-      {hasModel && !preview && <p className="text-muted-foreground">{t("loading")}</p>}
+      {hasModel && !preview && <LoadingText>{t("loading")}</LoadingText>}
       {hasModel && preview && names.length === 0 && (
         <p className="rounded-[var(--radius)] border border-border p-3" data-testid="setup-names-none">
           {taught ? t("allTaught", { n: taught }) : t("noneWorth")}

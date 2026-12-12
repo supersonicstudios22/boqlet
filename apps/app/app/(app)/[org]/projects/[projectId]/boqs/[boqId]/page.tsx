@@ -109,8 +109,8 @@ export default function BoqWorkspacePage({ params }: { params: Promise<{ boqId: 
     <BoqPresenceProvider boqId={boqId}>
     {/* On the sheet the workspace fills the screen and the grid takes the rest of it (review C-01). */}
     <div className="flex flex-col gap-4 has-[[data-workspace-fill]]:min-h-0 has-[[data-workspace-fill]]:flex-1 has-[[data-workspace-fill]]:gap-0" data-testid="boq-workspace">
-      {/* `g s`, `g q` and `?` (review C-04). */}
-      <WorkspaceShortcuts hrefOf={href} sheetOpen={tab === "sheet"} />
+      {/* `g s`, `g q`, `g v`, `g e` for the tabs shown (review C-04, P71); `?` lists them. */}
+      <WorkspaceShortcuts hrefOf={href} sheetOpen={tab === "sheet"} tabs={tabs} />
       <BoqHeader
         boq={boq.data}
         runs={runs.data}

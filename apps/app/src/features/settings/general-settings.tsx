@@ -215,7 +215,7 @@ export function GeneralSettings() {
           )}
           {editable && (
             <div>
-              <Button type="submit" disabled={!SLUG_PATTERN.test(slug) || !name.trim()} reason={t("saveNeeded")} data-testid="settings-save">
+              <Button type="submit" disabled={!SLUG_PATTERN.test(slug) || !name.trim()} loading={save.isPending} reason={t("saveNeeded")} data-testid="settings-save">
                 {t("save")}
               </Button>
             </div>
@@ -277,7 +277,7 @@ function DeleteOrg() {
           )}
           <AlertDialogFooter>
             <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" disabled={confirm !== org.name} onClick={() => remove.mutate()}>
+            <AlertDialogAction variant="destructive" disabled={confirm !== org.name} loading={remove.isPending} onClick={() => remove.mutate()}>
               {t("confirm")}
             </AlertDialogAction>
           </AlertDialogFooter>

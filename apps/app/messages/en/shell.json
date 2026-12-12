@@ -91,5 +91,38 @@
     "expand": "Expand the sidebar",
     "collapse": "Collapse"
   },
-  "closeNav": "Close the menu"
+  "closeNav": "Close the menu",
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "intro": "Letters don’t act while you type in a field.",
+    "open": "Keyboard shortcuts",
+    "everywhere": "Everywhere",
+    "workspace": "In the BoQ workspace",
+    "keys": {
+      "palette": {
+        "key": "Ctrl+K or ⌘K",
+        "does": "Find a project, BoQ, model or page, or run an action"
+      },
+      "rail": {
+        "key": "[",
+        "does": "Collapse or expand the sidebar"
+      },
+      "goDashboard": {
+        "key": "g then d",
+        "does": "Go to the dashboard"
+      },
+      "goProjects": {
+        "key": "g then p",
+        "does": "Go to the projects"
+      },
+      "goLibrary": {
+        "key": "g then l",
+        "does": "Go to the library"
+      },
+      "help": {
+        "key": "?",
+        "does": "Show this list"
+      }
+    }
+  }
 }

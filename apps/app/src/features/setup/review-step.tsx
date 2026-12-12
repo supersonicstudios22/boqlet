@@ -166,7 +166,7 @@ export function ReviewStep({ rules, items, names, modelProjectId, onEdit }: { ru
         </label>
       )}
       <div className="flex gap-2">
-        <Button onClick={publishAll} disabled={blocked || busy} data-testid="setup-publish-all">
+        <Button onClick={publishAll} disabled={blocked} loading={busy} data-testid="setup-publish-all">
           {busy ? t("publishing") : t("publishAll")}
         </Button>
       </div>

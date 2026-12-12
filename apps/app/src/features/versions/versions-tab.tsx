@@ -14,7 +14,7 @@ import { StatusTag } from "@/components/ui/status-tag";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RunHistory } from "@/features/boqs/run-history";
 import { InlineError } from "@/components/errors/inline-error";
-import { LoadingLines } from "@/components/loading";
+import { LoadingLines, LoadingText } from "@/components/loading";
 import { VersionExcel } from "./version-excel";
 
 /**
@@ -84,9 +84,9 @@ export function VersionsTab({ boq, runs, base, canCompare }: { boq: Boq; runs: R
                       </Link>
                       {exportId ? (
                         // "Writing the Excel…" until the export's job has written the file (QA BUG-118).
-                        <VersionExcel exportId={exportId} issuedAt={r.issuedAt} busy={download.isPending} onDownload={(id) => download.mutate(id)} />
+                        <VersionExcel exportId={exportId} issuedAt={r.issuedAt} busy={download.isPending} downloading={download.isPending && download.variables === exportId} onDownload={(id) => download.mutate(id)} />
                       ) : (
-                        <span className="text-muted-foreground">{t("noExcel")}</span>
+                        <LoadingText as="span">{t("noExcel")}</LoadingText>
                       )}
                       {canCompare && r.frozen?.runId && current && r.frozen.runId !== current && (
                         <Link href={`${base}?${new URLSearchParams({ tab: "changes", from: r.frozen.runId }).toString()}`} className="text-link hover:underline" data-testid="compare-version">

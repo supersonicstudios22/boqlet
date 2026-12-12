@@ -186,7 +186,7 @@ export function PublicSharePage({ token }: { token: string }) {
           )}
         </div>
         {shown && s.include.excel && (
-          <Button variant="outline" className="self-end" onClick={() => excel.mutate()} disabled={excel.isPending} data-testid="share-excel">
+          <Button variant="outline" className="self-end" onClick={() => excel.mutate()} loading={excel.isPending} data-testid="share-excel">
             <Download aria-hidden />
             {t("excel")}
           </Button>

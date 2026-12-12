@@ -12,6 +12,7 @@ import { API_BASE_URL } from "@/config";
 import { useRelativeTime } from "@/i18n/use-relative-time";
 import { safeReturnTo } from "./AuthAdapter";
 import { sessionDevice } from "./session-device";
+import { LoadingText } from "@/components/loading";
 
 type ActiveSession = { deviceLabel: string; place?: string; browser?: string; os?: string; lastSeenAt: string };
 type Outcome =
@@ -155,7 +156,7 @@ export function SsoCallback() {
           <Button type="submit" className="self-start" data-testid="auth-submit">{tn("signIn")}</Button>
         </form>
       ) : (
-        <p role="status" className="text-muted-foreground">{t("working")}</p>
+        <LoadingText>{t("working")}</LoadingText>
       )}
       {failed && <Link className="text-link hover:underline" href="/sign-in">{t("back")}</Link>}
     </main>

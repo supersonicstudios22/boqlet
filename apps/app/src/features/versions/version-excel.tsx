@@ -8,6 +8,7 @@ import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
 import { Button } from "@/components/ui/button";
+import { LoadingText } from "@/components/loading";
 
 type JobStatus = Schemas["JobStatus"];
 
@@ -35,7 +36,7 @@ export function excelState(status: JobStatus | undefined): ExcelState {
  * runs, QA BUG-047) until the export's job has succeeded, then the download (QA BUG-118, contract note C116: before that the download answers
  * `409 export_not_ready`).
  */
-export function VersionExcel({ exportId, issuedAt, busy, onDownload }: { exportId: string; issuedAt: string | undefined; busy: boolean; onDownload: (exportId: string) => void }) {
+export function VersionExcel({ exportId, issuedAt, busy, downloading = false, onDownload }: { exportId: string; issuedAt: string | undefined; busy: boolean; downloading?: boolean; onDownload: (exportId: string) => void }) {
   const t = useTranslations("boqs.versions");
   const format = useFormatter();
   const [openedAt] = useState(() => Date.now());
@@ -61,15 +62,15 @@ export function VersionExcel({ exportId, issuedAt, busy, onDownload }: { exportI
   return (
     <span className="inline-flex items-center" data-testid="version-excel-state" data-state={reading ? "reading" : state}>
       {state === "writing" ? (
-        <span className="text-muted-foreground" role="status" data-testid="version-excel-writing">
+        <LoadingText as="span" data-testid="version-excel-writing">
           {typeof pct === "number" && pct > 0 ? t("noExcelProgress", { percent: format.number(pct / 100, { style: "percent", maximumFractionDigits: 0 }) }) : t("noExcel")}
-        </span>
+        </LoadingText>
       ) : state === "failed" ? (
         <span className="text-muted-foreground" data-testid="version-excel-failed">
           {t("excelFailed")}
         </span>
       ) : (
-        <Button variant="ghost" size="sm" onClick={() => onDownload(exportId)} disabled={busy || reading} data-testid="version-excel">
+        <Button variant="ghost" size="sm" onClick={() => onDownload(exportId)} disabled={busy || reading} loading={downloading} data-testid="version-excel">
           <Download aria-hidden />
           {t("download")}
         </Button>

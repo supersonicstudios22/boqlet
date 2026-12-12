@@ -114,7 +114,7 @@ export function ExportsTab({ boq }: { boq: Boq }) {
               </NativeSelect>
             </label>
             )}
-            <Button onClick={exportExcel} disabled={!run || exporting.isPending} data-testid="exports-new">
+            <Button onClick={exportExcel} disabled={!run || exporting.isPending} loading={exporting.isPending && exporting.variables?.revision === undefined} data-testid="exports-new">
               <Download aria-hidden />
               {format === "xlsx" ? t("excel") : t("exportFormat")}
             </Button>
@@ -139,7 +139,7 @@ export function ExportsTab({ boq }: { boq: Boq }) {
             end={
               r.status === "issued" &&
               r.currentRun && (
-                <Button variant="ghost" size="sm" onClick={() => exportSaved(r.id, r.currentRun!)} disabled={exporting.isPending} data-testid="exports-saved-working">
+                <Button variant="ghost" size="sm" onClick={() => exportSaved(r.id, r.currentRun!)} disabled={exporting.isPending} loading={exporting.isPending && exporting.variables?.revision === r.id} data-testid="exports-saved-working">
                   <Download aria-hidden />
                   {t("savedWorking")}
                 </Button>
@@ -172,7 +172,7 @@ export function ExportsTab({ boq }: { boq: Boq }) {
                       <TableCell>{e.createdBy?.name}</TableCell>
                       <TableCell className="tabular-nums">{boqFormat.dateTime(new Date(e.createdAt), { dateStyle: "medium", timeStyle: "short" })}</TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="sm" onClick={() => download.mutate(e)} disabled={download.isPending} data-testid="export-download">
+                        <Button variant="ghost" size="sm" onClick={() => download.mutate(e)} disabled={download.isPending} loading={download.isPending && download.variables?.id === e.id} data-testid="export-download">
                           <Download aria-hidden />
                           {t("download")}
                         </Button>

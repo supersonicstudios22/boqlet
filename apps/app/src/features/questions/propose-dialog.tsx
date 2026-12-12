@@ -38,7 +38,7 @@ export function ProposeDialog({ projectId, decision, onClose }: { projectId: str
           <Button variant="outline" onClick={onClose}>
             {t("cancel")}
           </Button>
-          <Button disabled={propose.isPending} onClick={() => propose.mutate({ decisionId: decision.id, note: note.trim() || undefined }, { onSuccess: onClose })} data-testid="propose-confirm">
+          <Button loading={propose.isPending} onClick={() => propose.mutate({ decisionId: decision.id, note: note.trim() || undefined }, { onSuccess: onClose })} data-testid="propose-confirm">
             {t("confirm")}
           </Button>
         </DialogFooter>

@@ -26,7 +26,7 @@ import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useLineParam } from "./line-param";
 import { toast } from "sonner";
-import { LoadingLines } from "@/components/loading";
+import { LoadingLines, LoadingText } from "@/components/loading";
 import { useFormatter, useTranslations } from "next-intl";
 import { fetchLineKeys, useLineGroups, useLinePages, usePresetVersion, type LineFilterQuery, type LineGroup, type RunLine } from "@/api/hooks/sheet";
 import type { Boq, Run } from "@/api/hooks/boqs";
@@ -359,7 +359,7 @@ export function LargeSheet({
         {kept.length > 0 && (
           <div role="alert" className="flex flex-wrap items-center gap-3 border-l-2 border-[var(--status-error)] pl-3" data-testid="edit-unsaved" data-count={kept.length}>
             <span>{te("notSavedSignedOut", { count: kept.length })}</span>
-            <Button variant="outline" onClick={() => void sendKept()} disabled={editLines.isPending} data-testid="edit-unsaved-retry">
+            <Button variant="outline" onClick={() => void sendKept()} loading={editLines.isPending} data-testid="edit-unsaved-retry">
               {te("retry")}
             </Button>
             <Button variant="ghost" onClick={() => setKept([])} data-testid="edit-unsaved-discard">
@@ -525,7 +525,7 @@ function Groups({
   // A group dropped onto moves the line to its code (the grouping's classification only: a storey is no code).
   const droppable = (g: LineGroup) => editing.editable && !isBuiltInGrouping(grouping) && g.path !== "";
   if (groups.isError) return <InlineError error={groups.error} onRetry={() => groups.refetch()} />;
-  if (!groups.data) return <p className="text-muted-foreground" aria-busy="true">{t("loading")}</p>;
+  if (!groups.data) return <LoadingText>{t("loading")}</LoadingText>;
   // A section's name (review E-30): a code and its title, a storey, a rule's label, or a built-in section.
   const heading = (g: LineGroup): { code: string; title: string } => {
     if (grouping === GROUP_STOREY) return { code: "", title: g.path === "" ? t("noStorey") : g.path === SEVERAL_STOREYS ? t("severalStoreys") : g.path };
@@ -623,12 +623,12 @@ function Lines({
   // The edits by line key over the loaded lines: a saved edit (anyone's) shows here at once (review E-30).
   const lines = useMemo(() => effectiveLines(raw, editing.overrides, [], editing.lists), [raw, editing.overrides, editing.lists]);
   if (pages.isError && !pages.data) return <InlineError error={pages.error} onRetry={() => pages.refetch()} />;
-  if (!pages.data) return <p className="py-2 text-muted-foreground" aria-busy="true">{t("loading")}</p>;
+  if (!pages.data) return <LoadingText className="py-2">{t("loading")}</LoadingText>;
   return (
     <div className="flex flex-col gap-2 pb-3">
       <LineTable lines={lines} codeSystem={codeSystem} selected={selected} onSelect={onSelect} editing={editing} onCheckAll={onCheckAll} allChecked={allChecked} checkAllLabel={path === null ? t("large.selectFiltered") : undefined} />
       {pages.hasNextPage && (
-        <Button variant="outline" className="self-start" disabled={pages.isFetchingNextPage} onClick={() => pages.fetchNextPage()} data-testid="sheet-more-lines">
+        <Button variant="outline" className="self-start" loading={pages.isFetchingNextPage} onClick={() => pages.fetchNextPage()} data-testid="sheet-more-lines">
           {t("large.more")}
         </Button>
       )}

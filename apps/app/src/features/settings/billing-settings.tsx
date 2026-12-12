@@ -81,7 +81,7 @@ export function BillingSettings() {
       {/* Review C-44, D-15: only a payment provider with a customer portal has one to open; in the top bar (P64). */}
       {billing.data.portal && (
         <PageActions>
-          <Button variant="outline" onClick={() => portal.mutate(here())} disabled={portal.isPending} data-testid="billing-portal">
+          <Button variant="outline" onClick={() => portal.mutate(here())} loading={portal.isPending} data-testid="billing-portal">
             {t("manage")}
           </Button>
         </PageActions>
@@ -193,7 +193,7 @@ export function BillingSettings() {
                         {t("current")}
                       </StatusTag>
                     ) : billing.data.checkout ? (
-                      <Button variant="outline" disabled={checkout.isPending} onClick={() => checkout.mutate({ planId: p.id, returnUrl: here() })} data-testid="choose-plan">
+                      <Button variant="outline" disabled={checkout.isPending} loading={checkout.isPending && checkout.variables?.planId === p.id} onClick={() => checkout.mutate({ planId: p.id, returnUrl: here() })} data-testid="choose-plan">
                         {t("choose")}
                       </Button>
                     ) : (
@@ -302,7 +302,7 @@ function RequestPlan({ plan, requested, pending, onRequest }: { plan: Plan; requ
             <Button type="button" variant="outline" disabled={pending} onClick={() => setOpen(false)}>
               {tc("cancel")}
             </Button>
-            <Button type="submit" disabled={pending} data-testid="request-plan-submit">
+            <Button type="submit" loading={pending} data-testid="request-plan-submit">
               {t("requestSend")}
             </Button>
           </DialogFooter>

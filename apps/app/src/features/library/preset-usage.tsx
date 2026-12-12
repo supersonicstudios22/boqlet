@@ -93,7 +93,7 @@ function MoveToLatest({ preset, n }: { preset: Preset; n: number }) {
         {t("moveDefaults")}
       </label>
       <div>
-        <Button variant="outline" onClick={() => move.mutate(defaults)} disabled={move.isPending} data-testid="move-to-latest-run">
+        <Button variant="outline" onClick={() => move.mutate(defaults)} loading={move.isPending} data-testid="move-to-latest-run">
           {t("move", { n })}
         </Button>
       </div>

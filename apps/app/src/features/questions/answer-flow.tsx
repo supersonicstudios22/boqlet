@@ -56,6 +56,8 @@ export function useAnswerFlow(projectId: string) {
   const [pending, setPending] = useState<Pending | null>(null);
   const [checkError, setCheckError] = useState<unknown>(null);
   const [checking, setChecking] = useState(false);
+  // What the request in flight is for, so only the button that asked shows the loading mark (P71, DEC-412).
+  const [doing, setDoing] = useState<{ ids: readonly string[]; answer?: string; clear?: boolean } | null>(null);
   const atRisk = (boqs.data ?? []).some((b) => !b.archived && (b.currentRevision.status === "in_review" || b.currentRevision.status === "approved"));
 
   async function guarded(request: AnswerRequest, current: readonly (Decision | undefined)[], go: () => void, warn: (impact: AnswerImpact) => void) {
@@ -74,25 +76,29 @@ export function useAnswerFlow(projectId: string) {
   }
 
   /** `current`: the decisions the request may replace (the questions' answers as the page shows them). */
-  const submit = (request: AnswerRequest, done?: () => void, current: readonly (Decision | undefined)[] = []) =>
-    guarded(
+  const submit = (request: AnswerRequest, done?: () => void, current: readonly (Decision | undefined)[] = []) => {
+    setDoing({ ids: request.decisions.map((d) => d.questionId), answer: JSON.stringify(request.decisions[0]?.answer ?? null) });
+    return guarded(
       request,
       current,
       () => answer.mutate(request, { onSuccess: () => done?.() }),
       (impact) => setPending({ kind: "answer", request, impact, done }),
     );
+  };
 
   /**
    * Clearing changes the run like any other answer would; the dry run (which has no "clear") asks
    * with a different, valid answer: `null`, or for a dismissed question one its control accepts.
    */
-  const remove = (decision: Decision, done?: () => void) =>
-    guarded(
+  const remove = (decision: Decision, done?: () => void) => {
+    setDoing({ ids: [decision.questionId], clear: true });
+    return guarded(
       { decisions: [{ questionId: decision.questionId, kind: decision.kind, answer: decision.answer === null ? otherAnswer(decision) : null }] },
       [decision],
       () => clear.mutate(decision.id, { onSuccess: () => done?.() }),
       (impact) => setPending({ kind: "clear", decision, impact, done }),
     );
+  };
 
   const confirm = () => {
     if (!pending) return;
@@ -158,11 +164,16 @@ export function useAnswerFlow(projectId: string) {
   );
 
   const error = checkError ?? answer.error ?? clear.error;
+  const busy = checking || answer.isPending || clear.isPending;
   return {
     submit,
     remove,
     dialog,
-    busy: checking || answer.isPending || clear.isPending,
+    busy,
+    /** The request in flight answers this question with this answer (its button shows the loading mark). */
+    answering: (questionId: string, value: unknown) => busy && !!doing && !doing.clear && doing.ids.includes(questionId) && doing.answer === JSON.stringify(value ?? null),
+    /** The request in flight clears this question’s answer. */
+    clearing: (questionId: string) => busy && !!doing?.clear && doing.ids.includes(questionId),
     error: error ? message(error) : null,
   };
 }

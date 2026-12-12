@@ -80,7 +80,7 @@ export function CloneDialog({ preset, orgId, orgSlug }: { preset: Preset; orgId:
             )}
             <DialogFooter>
               <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
-              <Button type="submit" disabled={!name.trim() || create.isPending} reason={!name.trim() && tc("nameNeeded")} reasonClassName="flex-row-reverse" data-testid="clone-confirm">
+              <Button type="submit" disabled={!name.trim()} loading={create.isPending} reason={!name.trim() && tc("nameNeeded")} reasonClassName="flex-row-reverse" data-testid="clone-confirm">
                 {t("confirm")}
               </Button>
             </DialogFooter>

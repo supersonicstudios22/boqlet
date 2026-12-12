@@ -62,7 +62,7 @@ export function TermsGate() {
         {error && <p role="alert" className="text-error">{error}</p>}
         <AlertDialogFooter>
           <Button variant="outline" disabled={busy} onClick={() => void authAdapter.signOut()}>{t("signOut")}</Button>
-          <Button disabled={busy} onClick={() => void accept()} data-testid="terms-accept">{t("acceptUpdated")}</Button>
+          <Button loading={busy} onClick={() => void accept()} data-testid="terms-accept">{t("acceptUpdated")}</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

@@ -33,6 +33,7 @@ export function PickPrice({ orgId, line, currency, busy, onPick, onClose }: {
   const [q, setQ] = useState("");
   const [allUnits, setAllUnits] = useState(false);
   const [confirm, setConfirm] = useState<PriceSearchResult | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
   const results = usePriceSearch(orgId, q.trim(), allUnits ? null : line.unit);
   const books = usePricebooks(orgId);
   const money = useMoney();
@@ -42,6 +43,7 @@ export function PickPrice({ orgId, line, currency, busy, onPick, onClose }: {
       setConfirm(r);
       return;
     }
+    setPicked(r.item.id);
     onPick({ pricebookItemId: r.item.id, confirmUnitMismatch: unitKey(r.item.unit) !== unitKey(line.unit) });
   };
   return (
@@ -107,7 +109,7 @@ export function PickPrice({ orgId, line, currency, busy, onPick, onClose }: {
                         {otherCurrency ? (
                           <span className="text-muted-foreground">{t("otherCurrency")}</span>
                         ) : (
-                          <Button size="sm" onClick={() => pick(r)} disabled={busy} data-testid="pricing-pick-use">
+                          <Button size="sm" onClick={() => pick(r)} disabled={busy} loading={busy && picked === r.item.id} data-testid="pricing-pick-use">
                             {confirm?.item.id === r.item.id ? t("useAnyway") : t("use")}
                           </Button>
                         )}

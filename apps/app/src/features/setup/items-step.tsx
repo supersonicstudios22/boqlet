@@ -14,6 +14,7 @@ import { CodesContext } from "@/features/library/classification/nav";
 import { PreviewResultContext } from "@/features/library/preview/preview-context";
 import type { ClassificationDoc } from "@/features/library/shared/doc";
 import type { Draft } from "@/features/library/shared/use-draft";
+import { LoadingText } from "@/components/loading";
 
 /**
  * The BoQ items a rule set switches on (F16 §2): items, calculated items and by-hand items whose `enabled` is
@@ -156,7 +157,7 @@ export function ItemsStep({ draft, rules, href, onNext }: { draft: Draft<unknown
                 </Button>
               )}
             </div>
-            {!kinds && <p className="text-muted-foreground">{t("loading")}</p>}
+            {!kinds && <LoadingText>{t("loading")}</LoadingText>}
             <datalist id={listId}>
               {codeList.codes.map((c) => (
                 <option key={c.code} value={c.code}>

@@ -109,10 +109,10 @@ export function RateList({ orgId, canEdit }: { orgId: string; canEdit: boolean }
           </TableRow>
         </TableHeader>
         <TableBody>
-          {draft && !draft.id && <DraftRow draft={draft} onChange={setDraft} onSave={submit} onCancel={() => setDraft(null)} busy={save.isPending} />}
+          {draft && !draft.id && <DraftRow draft={draft} onChange={setDraft} onSave={submit} onCancel={() => setDraft(null)} busy={save.isPending} saving={save.isPending && !!save.variables?.upsert} />}
           {shown.map((r) =>
             draft && draft.id === r.id ? (
-              <DraftRow key={r.id} draft={draft} onChange={setDraft} onSave={submit} onCancel={() => setDraft(null)} busy={save.isPending} />
+              <DraftRow key={r.id} draft={draft} onChange={setDraft} onSave={submit} onCancel={() => setDraft(null)} busy={save.isPending} saving={save.isPending && !!save.variables?.upsert} />
             ) : (
               <TableRow key={r.id} data-testid={`pricing-rate-${r.code}`}>
                 <TableCell className="tabular-nums">{r.code}</TableCell>
@@ -126,7 +126,8 @@ export function RateList({ orgId, canEdit }: { orgId: string; canEdit: boolean }
                     <Button size="sm" variant="ghost" onClick={() => setDraft({ ...fromEntry(r), rate: typed.shown(r.rate) })} disabled={!!draft}>
                       {t("edit")}
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => save.mutate({ delete: [r.id] })} disabled={save.isPending}>
+                    <Button size="sm" variant="ghost" onClick={() => save.mutate({ delete: [r.id] })} disabled={save.isPending}
+                      loading={save.isPending && save.variables?.delete?.[0] === r.id}>
                       {t("delete")}
                     </Button>
                   </TableCell>
@@ -147,12 +148,13 @@ export function RateList({ orgId, canEdit }: { orgId: string; canEdit: boolean }
   );
 }
 
-function DraftRow({ draft, onChange, onSave, onCancel, busy }: {
+function DraftRow({ draft, onChange, onSave, onCancel, busy, saving }: {
   draft: RateDraft;
   onChange: (d: RateDraft) => void;
   onSave: () => void;
   onCancel: () => void;
   busy: boolean;
+  saving: boolean;
 }) {
   const t = useTranslations("pricing.rates");
   const field = (key: keyof RateDraft, label: string, extra?: { type?: string; className?: string }) => (
@@ -174,7 +176,7 @@ function DraftRow({ draft, onChange, onSave, onCancel, busy }: {
       <TableCell>{field("currency", t("currency"), { className: "w-20" })}</TableCell>
       <TableCell>{field("validFrom", t("validFrom"), { type: "date" })}</TableCell>
       <TableCell className="flex gap-1">
-        <Button size="sm" onClick={onSave} disabled={busy || !draft.code.trim() || !draft.unit.trim() || !draft.rate.trim()} data-testid="pricing-rate-save">
+        <Button size="sm" onClick={onSave} disabled={busy || !draft.code.trim() || !draft.unit.trim() || !draft.rate.trim()} loading={saving} data-testid="pricing-rate-save">
           {t("save")}
         </Button>
         <Button size="sm" variant="ghost" onClick={onCancel}>

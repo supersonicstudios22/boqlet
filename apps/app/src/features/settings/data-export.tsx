@@ -54,7 +54,7 @@ export function DataExport() {
     <Panel title={t("title")} bodyClassName="flex flex-col gap-3" data-testid="org-data-export">
       <p className="max-w-prose text-muted-foreground">{t("body")}</p>
       <div>
-        <Button variant="outline" disabled={busy || start.isPending} onClick={() => start.mutate()} data-testid="org-data-export-start">
+        <Button variant="outline" loading={busy || start.isPending} onClick={() => start.mutate()} data-testid="org-data-export-start">
           {busy ? t("writing") : t("start")}
         </Button>
       </div>
@@ -77,7 +77,7 @@ export function DataExport() {
                 {e.status === "succeeded" && e.sizeBytes != null ? t("readySize", { size: fileSize(e.sizeBytes) }) : t(`status.${e.status}`)}
               </span>
               {e.status === "succeeded" && (
-                <Button variant="ghost" size="sm" disabled={download.isPending} onClick={() => download.mutate(e.id)} data-testid="org-data-export-download">
+                <Button variant="ghost" size="sm" disabled={download.isPending} loading={download.isPending && download.variables === e.id} onClick={() => download.mutate(e.id)} data-testid="org-data-export-download">
                   {t("download")}
                 </Button>
               )}

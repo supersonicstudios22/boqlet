@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useLineTotal } from "@/api/hooks/sheet";
 import { InlineError } from "@/components/errors/inline-error";
+import { LoadingText } from "@/components/loading";
 
 /**
  * The sheet's first request, how many lines the run has, decides which sheet is shown (`Sheet`). While it loads:
@@ -15,5 +16,5 @@ export function LineTotalGate({ runId, children }: { runId: string; children: (t
   const total = useLineTotal(runId);
   if (total.data !== undefined) return children(total.data);
   if (total.isError) return <InlineError error={total.error} onRetry={() => total.refetch()} />;
-  return <p className="text-muted-foreground" aria-busy="true">{t("loading")}</p>;
+  return <LoadingText>{t("loading")}</LoadingText>;
 }

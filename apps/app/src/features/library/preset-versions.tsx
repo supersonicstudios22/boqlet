@@ -132,7 +132,7 @@ function VersionView({ preset, versionId, editable, etag }: { preset: Preset; ve
               onConfirm={doRestore}
             />
           ) : (
-            <Button variant="outline" onClick={() => void doRestore().catch(() => {})} disabled={restore.isPending} data-testid="restore-version">
+            <Button variant="outline" onClick={() => void doRestore().catch(() => {})} loading={restore.isPending} data-testid="restore-version">
               {t("versions.restore")}
             </Button>
           ))}

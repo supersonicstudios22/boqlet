@@ -453,7 +453,7 @@ function NativeForm({ setup }: { setup: boolean }) {
             </div>
           )}
           <div className="flex gap-3">
-            <Button type="submit" className="self-start" disabled={busy || redirecting || !hydrated} data-testid="auth-submit">
+            <Button type="submit" className="self-start" disabled={!hydrated} loading={busy || redirecting} data-testid="auth-submit">
               {t(setup ? "setPassword" : conflict ? "takeover" : "signIn")}
             </Button>
             {conflict && (

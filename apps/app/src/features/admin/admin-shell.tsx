@@ -13,6 +13,7 @@ import { ThemeSwitch } from "@/components/shell/theme-switch";
 import { UserMenu } from "@/components/shell/user-menu";
 import { usePageTitle } from "@/lib/page-title";
 import { extensions } from "@/extensions";
+import { PageLoading } from "@/components/page-loading";
 
 const SECTIONS = ["overview", "funnel", "orgs", "users", "support", "announcements", "plans", "settings", "health"] as const;
 const ICONS = { overview: Gauge, funnel: Filter, orgs: Building2, users: Users, support: Inbox, announcements: Megaphone, plans: Tags, settings: Settings, health: Activity } as const;
@@ -33,7 +34,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   // BUG-103: each section names itself ("Organisations · Platform admin · boqlet"); a module's section keeps the console's title.
   usePageTitle(1, adminSectionOf(pathname) ? t(`nav.${adminSectionOf(pathname)!}`) : null, t("title"));
-  if (me.isPending) return <div className="min-h-dvh" aria-busy="true" />;
+  if (me.isPending) return <PageLoading />;
   if (me.data?.user.platformRole !== "admin")
     return (
       <main className="mx-auto max-w-3xl px-8">

@@ -128,7 +128,7 @@ export function RequestOffersDialog({ boqId, selection, lineCount, onClose, onSe
             {send.isSuccess ? t("done") : t("cancel")}
           </Button>
           {!send.isSuccess && (
-            <Button type="submit" form="pricing-send-offers-form" disabled={chosen.size === 0 || send.isPending} data-testid="pricing-send-offers-submit">
+            <Button type="submit" form="pricing-send-offers-form" disabled={chosen.size === 0} loading={send.isPending} data-testid="pricing-send-offers-submit">
               {t("send")}
             </Button>
           )}

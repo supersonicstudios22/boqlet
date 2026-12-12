@@ -53,7 +53,7 @@ attention or carries meaning, and the poster language at moments of arrival.
    without a hint.
 7. **Nothing hidden.** Flagged and unclassified lines are visible by default (BR-03); filters show what they
    hide; actions that move into menus stay reachable (and in the command palette).
-8. **Keyboard friendly** (P23). Everything is reachable and usable from the keyboard.
+8. **Keyboard friendly** (P23). Everything is reachable and usable from the keyboard. A few letter keys for what people do most (P71, `components/shell/shortcuts.tsx`): `[` folds the rail, Ctrl+K opens the palette, `g` then `d`/`p`/`l` goes to the dashboard, projects or library, the BoQ workspace adds `g s`/`q`/`v`/`e` for its tabs, and `?` (or Help › Keyboard shortcuts) lists them. Letters never act while typing or in a dialog or menu, and no key changes data (DEC-413).
 9. **Purple means "you are here" or "do this".** The one primary action, the current tab, rail item and
    selected row, the selection sum, links, the logo's "boq", the state chip of the version you are in. Never
    decoration, headings, a second primary, or a status (derived is blue, not purple; P64).
@@ -128,7 +128,7 @@ signed-in page uses it (`components/shell/`).
 **States** every interactive component has: rest, hover, focus-visible (2 px accent ring), active or selected,
 disabled (50 % opacity, no hover; its reason as below), and loading where it fetches (`Button`'s `loading`: the
 logo's loading mark, `aria-busy`). A screen's or panel's data loading shows grey skeleton lines led by the turning
-loading mark (`LoadingLines`); a whole project page waiting for its project shows the mark centred (P69).
+loading mark (`LoadingLines`); a whole project page waiting for its project shows the mark centred (P69). A wait told in words ("Loading lines…", "Reading names…") shows the mark before the text (`LoadingText`); a page loading after a click in the nav shows it in the page’s place (route `loading.tsx`); no wait is a blank page (P71). Only the button that started a request shows the mark (DEC-412).
 A table row's actions are icon buttons (`IconButton`, named in the tooltip) for the frequent ones and a ⋯ menu for
 the rest, never a wrapping stack of text buttons. A form that sits in a column of varying width (the Library
 editors beside their outline and preview) splits into columns by its own width (`@container`, `@xl:`), not the

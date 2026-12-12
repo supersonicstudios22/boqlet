@@ -184,7 +184,7 @@ function TeamDialog({ team }: { team?: Team }) {
           </fieldset>
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
-            <Button type="submit" disabled={!name.trim() || save.isPending} reason={!name.trim() && tc("nameNeeded")} reasonClassName="flex-row-reverse" data-testid="team-save">
+            <Button type="submit" disabled={!name.trim()} loading={save.isPending} reason={!name.trim() && tc("nameNeeded")} reasonClassName="flex-row-reverse" data-testid="team-save">
               {t("save")}
             </Button>
           </DialogFooter>

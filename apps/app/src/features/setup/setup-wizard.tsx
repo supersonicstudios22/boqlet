@@ -178,7 +178,7 @@ function InProgressBy({ setup, onOpen, onSeparate }: {
         <Button onClick={onOpen} disabled={busy} data-testid="setup-in-progress-open">
           {t("open")}
         </Button>
-        <Button variant="outline" onClick={separate} disabled={busy || !rules.data || !items.data || !names.data} data-testid="setup-in-progress-separate">
+        <Button variant="outline" onClick={separate} disabled={!rules.data || !items.data || !names.data} loading={busy} data-testid="setup-in-progress-separate">
           {busy ? t("starting") : t("separate")}
         </Button>
       </div>
@@ -416,7 +416,7 @@ function StartStep({ onStarted, onSuggested }: {
             </ul>
             <p className="prose-text text-muted-foreground">{t("suggestedLater")}</p>
             <div className="mt-auto">
-              <Button onClick={suggest} disabled={busy} data-testid="setup-suggested-go">
+              <Button onClick={suggest} loading={busy} data-testid="setup-suggested-go">
                 {busy ? t("starting") : t("suggestedGo")}
               </Button>
             </div>
@@ -495,7 +495,7 @@ function StartStep({ onStarted, onSuggested }: {
         </p>
       )}
       <div className="flex gap-2">
-        <Button onClick={start} disabled={!ready || busy} data-testid="setup-start-go">
+        <Button onClick={start} disabled={!ready} loading={busy} data-testid="setup-start-go">
           {busy ? t("starting") : t("go")}
         </Button>
         <Button variant="ghost" onClick={() => setOurs(false)} disabled={busy} data-testid="setup-start-back">

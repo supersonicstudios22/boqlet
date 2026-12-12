@@ -212,7 +212,7 @@ export function DecisionsTable() {
                     {canAnswer && (
                       <>
                         <IconButton label={t("edit")} icon={<Pencil aria-hidden />} onClick={() => setEditing(d)} data-testid="decision-edit" />
-                        <IconButton label={tq("clear")} icon={<Eraser aria-hidden />} disabled={flow.busy} onClick={() => flow.remove(d)} data-testid="decision-clear" />
+                        <IconButton label={tq("clear")} icon={<Eraser aria-hidden />} disabled={flow.busy} loading={flow.clearing(d.questionId)} onClick={() => flow.remove(d)} data-testid="decision-clear" />
                       </>
                     )}
                     {(promotable || proposable) && (
@@ -318,7 +318,7 @@ function EditDialog({ decision, terms, busy, onSave, onClose }: { decision: Deci
           <Button variant="outline" onClick={onClose}>
             {t("cancel")}
           </Button>
-          <Button disabled={busy || value === undefined} onClick={() => value !== undefined && onSave(value, note.trim())} data-testid="decision-save">
+          <Button disabled={value === undefined} loading={busy} onClick={() => value !== undefined && onSave(value, note.trim())} data-testid="decision-save">
             {t("save")}
           </Button>
         </DialogFooter>

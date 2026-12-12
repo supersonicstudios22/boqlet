@@ -468,7 +468,7 @@ function Notes({ orgId }: { orgId: string }) {
           className="rounded-[var(--radius)] border border-input bg-control px-2 py-1 text-ui outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
           data-testid="admin-note-text"
         />
-        <Button type="submit" variant="outline" className="self-start" disabled={!text.trim() || add.isPending} reason={!text.trim() && t("noteNeeded")} data-testid="admin-note-add">
+        <Button type="submit" variant="outline" className="self-start" disabled={!text.trim()} loading={add.isPending} reason={!text.trim() && t("noteNeeded")} data-testid="admin-note-add">
           {t("addNote")}
         </Button>
       </form>

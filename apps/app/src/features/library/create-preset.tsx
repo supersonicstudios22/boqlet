@@ -20,6 +20,7 @@ import { presetHref } from "./kinds";
 import { hasTemplate, useDownloadTemplate } from "./template-tools";
 import { LIMITS } from "@/lib/limits";
 import { hasExamples, pickable, ShowExamples } from "./shared/examples";
+import { LoadingLines } from "@/components/loading";
 
 type Mode = "empty" | "copy" | "patch";
 
@@ -73,7 +74,7 @@ export function CreatePreset({ kind }: { kind: PresetKind }) {
 
   // P64: the title in the top bar ("Library / New rule set"); the form in one panel with its own primary.
   const title = <PageTitle>{t(`create.title.${kind}`)}</PageTitle>;
-  if (projectId && project.isPending) return <div aria-busy="true" />;
+  if (projectId && project.isPending) return <LoadingLines />;
   if (!allowed)
     return (
       <>
@@ -169,7 +170,7 @@ export function CreatePreset({ kind }: { kind: PresetKind }) {
           {t("create.cancel")}
         </Button>
         {hasTemplate(kind) && templateOf && (
-          <Button type="button" variant="ghost" onClick={() => download.mutate({ preset: templateOf, source: "empty" })} disabled={download.isPending} data-testid="empty-template">
+          <Button type="button" variant="ghost" onClick={() => download.mutate({ preset: templateOf, source: "empty" })} loading={download.isPending} data-testid="empty-template">
             {t("template.emptyTemplate")}
           </Button>
         )}

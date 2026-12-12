@@ -10,6 +10,7 @@ import { LogicTree, linkButton } from "@/features/library/shared/fields";
 import { ClassPicker, SelectorLeaf } from "@/features/library/rule-set/rule-parts";
 import { useScopePreview } from "@/api/hooks/models";
 import { ruleView, type RulePreview } from "./scope-count";
+import { LoadingText } from "@/components/loading";
 
 const NO_SLOTS = {};
 const BLANK: Selector = { field: "material", op: "under", value: "" };
@@ -24,9 +25,9 @@ function RulePreviewLine({ rules, index, current }: { rules: readonly RulePrevie
   const base = "pl-1 text-muted-foreground";
   if (view.kind === "counting")
     return (
-      <p className={base} aria-busy="true" data-testid="scope-preview" data-state="counting">
+      <LoadingText className="pl-1" data-testid="scope-preview" data-state="counting">
         {t("counting")}
-      </p>
+      </LoadingText>
     );
   if (view.kind === "incomplete")
     return (
@@ -183,7 +184,7 @@ export function ScopeDialog({
           ) : null}
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
-            <Button type="submit" disabled={saving} data-testid="scope-save">
+            <Button type="submit" loading={saving} data-testid="scope-save">
               {t("save")}
             </Button>
           </DialogFooter>

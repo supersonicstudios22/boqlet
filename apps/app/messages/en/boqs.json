@@ -303,16 +303,10 @@
     "exportExcelLong": "Export to Excel"
   },
   "shortcuts": {
-    "title": "Keyboard shortcuts",
-    "intro": "In the BoQ workspace. Letters don't act while you type in a field.",
     "keys": {
       "search": {
         "key": "/",
         "does": "Search the lines"
-      },
-      "palette": {
-        "key": "Ctrl+K or ⌘K",
-        "does": "Find a project, BoQ, model or page, or run an action (anywhere in the app)"
       },
       "lines": {
         "key": "↑ ↓",
@@ -350,9 +344,13 @@
         "key": "g then q",
         "does": "Go to the questions"
       },
-      "help": {
-        "key": "?",
-        "does": "Show this list"
+      "goViewer": {
+        "key": "g then v",
+        "does": "Go to the 3D view"
+      },
+      "goExports": {
+        "key": "g then e",
+        "does": "Go to the exports"
       }
     }
   },

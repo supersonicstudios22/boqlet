@@ -166,7 +166,7 @@ export function ShareDialog({ boq, open, onOpenChange }: { boq: Boq; open: boole
             </p>
           ) : null}
           <div className="sm:col-span-2">
-            <Button type="submit" disabled={create.isPending} data-testid="share-create">
+            <Button type="submit" loading={create.isPending} data-testid="share-create">
               {t("create")}
             </Button>
           </div>
@@ -281,7 +281,7 @@ export function LinkRow({ link, systems = [], showBoq, className }: { link: Shar
             </NativeSelect>
           </Field>
           <div className="sm:col-span-2">
-            <Button type="submit" size="sm" disabled={update.isPending} data-testid="share-save">
+            <Button type="submit" size="sm" loading={update.isPending} data-testid="share-save">
               {t("save")}
             </Button>
           </div>

@@ -142,7 +142,7 @@ export function ModelDropZone({
     >
       <PageActions>
         {more}
-        <Button onClick={() => input.current?.click()} disabled={busy} data-testid="model-drop-choose">
+        <Button onClick={() => input.current?.click()} loading={busy} data-testid="model-drop-choose">
           {tl("upload")}
         </Button>
       </PageActions>

@@ -130,7 +130,7 @@ export function Pricebooks({ orgId, vendor, canEdit }: { orgId?: string; vendor?
         >
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("newName")} aria-label={t("newName")} className="w-64" data-testid="pricing-pricebook-name" />
           <Input value={currency} onChange={(e) => setCurrency(e.target.value)} placeholder={t("newCurrency")} aria-label={t("newCurrency")} className="w-40" />
-          <Button type="submit" disabled={!name.trim() || create.isPending} data-testid="pricing-pricebook-create">
+          <Button type="submit" disabled={!name.trim()} loading={create.isPending} data-testid="pricing-pricebook-create">
             {t("create")}
           </Button>
           {create.isError && (
@@ -184,11 +184,11 @@ export function PricebookEditor({ book, canEdit: mayEdit, onGone }: { book: Pric
             <Button size="sm" variant="outline" onClick={() => setDraft(emptyItem())} disabled={!!draft} data-testid="pricing-item-add">
               {t("addItem")}
             </Button>
-            <Button size="sm" variant="outline" onClick={() => copy.mutate(book.id)} disabled={copy.isPending}>
+            <Button size="sm" variant="outline" onClick={() => copy.mutate(book.id)} loading={copy.isPending}>
               {t("copy")}
             </Button>
             {confirmDelete ? (
-              <Button size="sm" variant="destructive" onClick={() => remove.mutate(book.id, { onSuccess: onGone })} disabled={remove.isPending}>
+              <Button size="sm" variant="destructive" onClick={() => remove.mutate(book.id, { onSuccess: onGone })} loading={remove.isPending}>
                 {t("confirmDelete")}
               </Button>
             ) : (
@@ -222,10 +222,10 @@ export function PricebookEditor({ book, canEdit: mayEdit, onGone }: { book: Pric
             </TableRow>
           </TableHeader>
           <TableBody>
-            {draft && !draft.id && <ItemRow draft={draft} onChange={setDraft} onCancel={() => setDraft(null)} busy={save.isPending} onSave={() => saveDraft(draft)} />}
+            {draft && !draft.id && <ItemRow draft={draft} onChange={setDraft} onCancel={() => setDraft(null)} busy={save.isPending} saving={save.isPending && !!save.variables?.upsert} onSave={() => saveDraft(draft)} />}
             {items.data.map((item) =>
               draft && draft.id === item.id ? (
-                <ItemRow key={item.id} draft={draft} onChange={setDraft} onCancel={() => setDraft(null)} busy={save.isPending} onSave={() => saveDraft(draft)} />
+                <ItemRow key={item.id} draft={draft} onChange={setDraft} onCancel={() => setDraft(null)} busy={save.isPending} saving={save.isPending && !!save.variables?.upsert} onSave={() => saveDraft(draft)} />
               ) : (
                 <TableRow key={item.id} data-testid={`pricing-item-${item.ref || item.description}`}>
                   <TableCell className="tabular-nums">{item.ref}</TableCell>
@@ -242,7 +242,8 @@ export function PricebookEditor({ book, canEdit: mayEdit, onGone }: { book: Pric
                       <Button size="sm" variant="ghost" onClick={() => setDraft({ ...fromItem(item), rate: typed.shown(item.rate) })} disabled={!!draft}>
                         {t("edit")}
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => save.mutate({ delete: [item.id] })} disabled={save.isPending}>
+                      <Button size="sm" variant="ghost" onClick={() => save.mutate({ delete: [item.id] })} disabled={save.isPending}
+                        loading={save.isPending && save.variables?.delete?.[0] === item.id}>
                         {t("deleteItem")}
                       </Button>
                     </TableCell>
@@ -281,7 +282,7 @@ const fromItem = (item: PricebookItem): ItemDraft => ({
   notes: item.notes ?? "",
 });
 
-function ItemRow({ draft, onChange, onSave, onCancel, busy }: { draft: ItemDraft; onChange: (d: ItemDraft) => void; onSave: () => void; onCancel: () => void; busy: boolean }) {
+function ItemRow({ draft, onChange, onSave, onCancel, busy, saving }: { draft: ItemDraft; onChange: (d: ItemDraft) => void; onSave: () => void; onCancel: () => void; busy: boolean; saving: boolean }) {
   const t = useTranslations("pricing.pricebooks");
   const field = (key: keyof ItemDraft, label: string, extra?: { type?: string; className?: string }) => (
     <Input value={draft[key] ?? ""} type={extra?.type} className={extra?.className} aria-label={label} data-testid={`pricing-item-draft-${key}`} onChange={(e) => onChange({ ...draft, [key]: e.target.value })} />
@@ -296,7 +297,7 @@ function ItemRow({ draft, onChange, onSave, onCancel, busy }: { draft: ItemDraft
       <TableCell>{field("priceDate", t("priceDate"), { type: "date" })}</TableCell>
       <TableCell>{field("notes", t("notes"))}</TableCell>
       <TableCell className="flex gap-1">
-        <Button size="sm" onClick={onSave} disabled={busy || !draft.description.trim() || !draft.unit.trim() || !draft.rate.trim()} data-testid="pricing-item-save">
+        <Button size="sm" onClick={onSave} disabled={busy || !draft.description.trim() || !draft.unit.trim() || !draft.rate.trim()} loading={saving} data-testid="pricing-item-save">
           {t("save")}
         </Button>
         <Button size="sm" variant="ghost" onClick={onCancel}>
@@ -331,7 +332,7 @@ function ImportPanel({ book }: { book: Pricebook }) {
             e.target.value = "";
           }}
         />
-        <Button size="sm" variant="outline" onClick={() => input.current?.click()} disabled={read.isPending}>
+        <Button size="sm" variant="outline" onClick={() => input.current?.click()} loading={read.isPending}>
           {t("upload")}
         </Button>
         <span className="text-muted-foreground">{t("hint")}</span>
@@ -367,7 +368,7 @@ function ImportPanel({ book }: { book: Pricebook }) {
             </label>
           )}
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => save.mutate(importBatch(result, removeMissing))} disabled={save.isPending || (result.upsert.length === 0 && !(removeMissing && result.delete.length))} data-testid="pricing-import-apply">
+            <Button size="sm" onClick={() => save.mutate(importBatch(result, removeMissing))} disabled={result.upsert.length === 0 && !(removeMissing && result.delete.length)} loading={save.isPending} data-testid="pricing-import-apply">
               {t("apply")}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => read.reset()}>
@@ -412,7 +413,8 @@ function Matches({ orgId, canEdit }: { orgId: string; canEdit: boolean }) {
               <TableCell>{m.pointsNowhere ? <span className="text-[var(--status-warning)]">{t("nowhere")}</span> : t("points", { pricebook: m.pricebookName ?? "", ref: m.itemRef ?? "", description: m.itemDescription ?? "" })}</TableCell>
               {canEdit && (
                 <TableCell>
-                  <Button size="sm" variant="ghost" onClick={() => remove.mutate(m.id)} disabled={remove.isPending}>
+                  <Button size="sm" variant="ghost" onClick={() => remove.mutate(m.id)} disabled={remove.isPending}
+                    loading={remove.isPending && remove.variables === m.id}>
                     {t("remove")}
                   </Button>
                 </TableCell>

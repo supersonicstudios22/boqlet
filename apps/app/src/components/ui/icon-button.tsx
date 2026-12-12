@@ -22,7 +22,8 @@ export function IconButton({
   return (
     <Tooltip content={label} side={side} off={reasonShown}>
       <Button variant={variant} size="icon" aria-label={label} {...props}>
-        {icon}
+        {/* Busy: the Button draws the loading mark in the icon’s place (P71). */}
+        {props.loading ? null : icon}
       </Button>
     </Tooltip>
   )

@@ -50,7 +50,7 @@ export function ConfirmDialog({
           <AlertDialogCancel disabled={busy}>{t("cancel")}</AlertDialogCancel>
           <Button
             variant={destructive ? "destructive" : "default"}
-            disabled={busy}
+            loading={busy}
             data-testid={testId}
             onClick={async () => {
               setBusy(true);

@@ -130,7 +130,7 @@ export function AuditView({ scope, fileName, projectHref }: { scope: AuditScope;
             {t("clear")}
           </Button>
         )}
-        <Button variant="outline" className="ml-auto" onClick={() => csv.mutate()} disabled={csv.isPending} data-testid="audit-csv">
+        <Button variant="outline" className="ml-auto" onClick={() => csv.mutate()} loading={csv.isPending} data-testid="audit-csv">
           <Download aria-hidden />
           {t("csv")}
         </Button>

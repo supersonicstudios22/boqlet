@@ -79,7 +79,7 @@ export function DictionaryRebase({ preset: p, draft }: { preset: Preset; draft: 
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
             <Button
-              disabled={rebase.isPending}
+              loading={rebase.isPending}
               data-testid="draft-rebase-confirm"
               onClick={() =>
                 rebase.mutate(

@@ -1,3 +1,4 @@
+import type { HTMLAttributes, ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LoadingMark } from "@/components/shell/logo";
 import { cn } from "@/lib/utils";
@@ -16,5 +17,29 @@ export function LoadingLines({ lines = 3, className }: { lines?: number; classNa
         </div>
       ))}
     </div>
+  );
+}
+
+/**
+ * A wait that is told in words ("Loading lines…", "Reading names…"): the loading mark before the text, muted, as a
+ * live status (P71). Every wait shows the mark; a bare "Loading…" line does not. `as="span"` for a wait inside a
+ * line of text or a toolbar. Other attributes (`data-testid`, `data-state`) pass through.
+ */
+export function LoadingText({
+  as: Tag = "p",
+  children,
+  className,
+  ...rest
+}: { as?: "p" | "span"; children: ReactNode; className?: string } & Omit<HTMLAttributes<HTMLElement>, "children" | "className">) {
+  return (
+    <Tag
+      role="status"
+      aria-busy="true"
+      {...rest}
+      className={cn(Tag === "p" ? "flex" : "inline-flex", "items-center gap-2 text-muted-foreground", className)}
+    >
+      <LoadingMark decorative className="size-4" />
+      <span>{children}</span>
+    </Tag>
   );
 }
