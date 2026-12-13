@@ -23,8 +23,9 @@ export function useSampleCatalogue(enabled = true) {
 /**
  * P70: imports a sample from the catalogue as a project and opens it. The project is there at once; its model is
  * fetched from the source in the background. A sample the person already has opens instead (`409 sample_exists`).
+ * With `stay`, the person stays on the page (the setup wizard, whose gate would send a project page back to it).
  */
-export function useImportSample(org: { id: string; slug: string }) {
+export function useImportSample(org: { id: string; slug: string }, { stay = false }: { stay?: boolean } = {}) {
   const t = useTranslations("projects.samples");
   const router = useRouter();
   const client = useQueryClient();
@@ -44,7 +45,7 @@ export function useImportSample(org: { id: string; slug: string }) {
     },
     onSuccess: async (projectId) => {
       await client.invalidateQueries({ queryKey: keys.projects(org.id) });
-      router.push(`/${org.slug}/projects/${projectId}`);
+      if (!stay) router.push(`/${org.slug}/projects/${projectId}`);
     },
   });
 }

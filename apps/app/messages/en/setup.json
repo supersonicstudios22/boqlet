@@ -46,7 +46,8 @@
     "oursBody": "Answer a few questions about how your firm measures, on your own model or a sample project. About fifteen minutes; each answer has a suggestion.",
     "oursGo": "Make it ours",
     "back": "Back",
-    "modelSample": "Your sample project's model: the preview shows its BoQ lines under your answers. Pick another model if you have one."
+    "modelSample": "Your sample project's model: the preview shows its BoQ lines under your answers. Pick another model if you have one.",
+    "modelSampleReading": "Your sample project's model is being read. It becomes the preview model when it is ready; you can go on meanwhile."
   },
   "measure": {
     "checklistTitle": "What your BoQ includes",

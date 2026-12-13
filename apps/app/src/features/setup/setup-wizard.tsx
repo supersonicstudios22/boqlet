@@ -24,7 +24,7 @@ import { PreviewPanel } from "@/features/library/preview/preview-panel";
 import { useDraft, type Draft } from "@/features/library/shared/use-draft";
 import { useOrg } from "@/features/orgs/org-context";
 import { pickable } from "@/features/library/shared/examples";
-import { useSampleModel } from "@/features/projects/sample";
+import { useSampleModel, useSampleProject } from "@/features/projects/sample";
 import { ImportSampleButton } from "@/features/projects/import-sample";
 import type { PreviewResult } from "@/api/hooks/library";
 import { MeasureStep } from "./measure-step";
@@ -346,6 +346,7 @@ function StartStep({ onStarted, onSuggested }: {
   const [ours, setOurs] = useState(false);
   // The preview model: the person's sample project, if they imported one, unless they pick another (C-34, P70).
   const sample = useSampleModel(org.id);
+  const sampleProject = useSampleProject(org.id);
   const [picked, setPicked] = useState<PickedModelVersion | null | undefined>(undefined);
   const model = picked === undefined ? sample : picked;
   const [from, setFrom] = useState<string | null>(null);
@@ -448,9 +449,13 @@ function StartStep({ onStarted, onSuggested }: {
       <div className="flex flex-col gap-1.5">
         <span className="label-caps text-muted-foreground">{t("model")}</span>
         <ModelVersionPicker value={model} onChange={setPicked} />
-        <span className="text-muted-foreground">{model && sample && model.versionId === sample.versionId ? t("modelSample") : t("modelHint")}</span>
-        {/* P70: a new org has no model and no sample; a sample is one import away. */}
-        {!model && <ImportSampleButton org={org} variant="ghost" className="self-start" />}
+        <span className="text-muted-foreground">
+          {model && sample && model.versionId === sample.versionId ? t("modelSample") : !model && sampleProject.project ? t("modelSampleReading") : t("modelHint")}
+        </span>
+        {/* P70: a new org has no model and no sample; a sample is one import away. The import keeps the person here
+            (the setup gate would send a project page back to the wizard's start); once its model is read, the live
+            updates bring it in as the preview model. */}
+        {!model && !sampleProject.project && !sampleProject.isPending && <ImportSampleButton org={org} variant="ghost" className="self-start" stay />}
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="label-caps mb-1.5 text-muted-foreground">{t("startFrom")}</legend>

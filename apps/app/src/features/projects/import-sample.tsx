@@ -17,7 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
  */
 
 /** "Import a sample project": the button that opens the catalogue. */
-export function ImportSampleButton({ org, variant = "outline", className }: { org: { id: string; slug: string }; variant?: "outline" | "ghost"; className?: string }) {
+export function ImportSampleButton({ org, variant = "outline", className, stay }: { org: { id: string; slug: string }; variant?: "outline" | "ghost"; className?: string; stay?: boolean }) {
   const t = useTranslations("projects.samples");
   const [open, setOpen] = useState(false);
   return (
@@ -25,17 +25,20 @@ export function ImportSampleButton({ org, variant = "outline", className }: { or
       <Button variant={variant} className={className} onClick={() => setOpen(true)} data-testid="import-sample">
         {t("open")}
       </Button>
-      <ImportSampleDialog org={org} open={open} onOpenChange={setOpen} />
+      <ImportSampleDialog org={org} open={open} onOpenChange={setOpen} stay={stay} />
     </>
   );
 }
 
-/** The catalogue: a row per model, with its facts, its credit and licence, and Import. */
-export function ImportSampleDialog({ org, open, onOpenChange }: { org: { id: string; slug: string }; open: boolean; onOpenChange: (open: boolean) => void }) {
+/**
+ * The catalogue: a row per model, with its facts, its credit and licence, and Import. Importing opens the new project,
+ * or with `stay` closes the dialog and leaves the person where they are.
+ */
+export function ImportSampleDialog({ org, open, onOpenChange, stay = false }: { org: { id: string; slug: string }; open: boolean; onOpenChange: (open: boolean) => void; stay?: boolean }) {
   const t = useTranslations("projects.samples");
   const message = useErrorMessage();
   const catalogue = useSampleCatalogue(open);
-  const importing = useImportSample(org);
+  const importing = useImportSample(org, { stay });
   const [chosen, setChosen] = useState<string | null>(null);
   return (
     <Dialog open={open} onOpenChange={(next) => !importing.isPending && onOpenChange(next)}>
@@ -59,7 +62,7 @@ export function ImportSampleDialog({ org, open, onOpenChange }: { org: { id: str
                   disabled={importing.isPending}
                   onImport={() => {
                     setChosen(entry.id);
-                    importing.mutate(entry);
+                    importing.mutate(entry, { onSuccess: () => stay && onOpenChange(false) });
                   }}
                 />
               ))}
