@@ -11,6 +11,7 @@ per-task rows are kept in an offline git bundle.
 
 | Dates | What |
 |---|---|
+| 2026-12-13 | **P72 CI fixes**: the rail stays collapsed by default (open on a first visit took 180 px from the sheet; TF-171, C-02, C-03); the rail hint in muted text (axe contrast); the first-run tips load after the page; budgets for the Library, setup, share and How do I… routes raised for what P72 added there; the engine's problem codes type-check (mypy) |
 | 2026-12-13 | **Ease of use, Library first** (P72, DEC-414–421, [plan](product/ease-of-use-plan.md)): one on-screen vocabulary; the firm's-standard strip and rule sets built on As modelled; readable line and item texts, label pickers, regex last; check problems in words with links; "Where this line comes from" and Rename with three scopes; Inputs tab, create-and-generate, plain questions; the first-run checklist, tips and How do I… help |
 | 2026-12-13 | **Ease-of-use plan, and the wizard keeps a sample import** ([plan](product/ease-of-use-plan.md)): a review of every screen for new users, focused on the Library (one vocabulary, deep links from a line, no ids, regexes or formulas on the everyday path, a first-run guide); importing a sample from the setup wizard no longer bounces to its first screen |
 | 2026-12-12 | **The loading mark on every wait, and a few more keys** (P71, DEC-412–413): text-only "Loading…" lines, blank waits and page-to-page moves show the mark, and every button running its own request does; `g d`/`g p`/`g l` everywhere, `g v`/`g e` in the BoQ workspace, `?` and Help list all keys. |

@@ -11,9 +11,9 @@ import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 
 /*
- * The side rail (P64, design.md "The app shell"): 52 px of icons, or 232 px with labels. Open on a first visit (plan
- * §5.1: the labels and their hints teach the places), then as the person left it; the choice is kept per browser; `[`
- * toggles it outside text fields. Below 768 px it is a drawer opened from the top bar's menu button, over the page.
+ * The side rail (P64, design.md "The app shell"): 52 px of icons, or 232 px with labels. Collapsed by default, so the
+ * sheet keeps its width (collapsed, each item's tooltip gives its label and hint, plan §5.1); the choice is kept per
+ * browser; `[` toggles it outside text fields. Below 768 px it is a drawer opened from the top bar's menu button, over the page.
  */
 
 const KEY = "boqlet-rail";
@@ -23,9 +23,7 @@ const EVENT = "boqlet-rail";
 
 function readOpen(): boolean {
   try {
-    const stored = localStorage.getItem(KEY);
-    // No choice made yet: a first visit opens it.
-    return stored === null ? true : stored === "open";
+    return localStorage.getItem(KEY) === "open";
   } catch {
     return false;
   }
@@ -131,7 +129,7 @@ export function RailLink({ href, icon, label, active, "data-testid": testId }: {
         {open && hint ? (
           <span className="flex min-w-0 flex-col">
             <span className="truncate">{label}</span>
-            <span aria-hidden className="truncate text-[11px] leading-tight font-normal text-faint">
+            <span aria-hidden className="truncate text-[11px] leading-tight font-normal text-muted-foreground">
               {hint}
             </span>
           </span>

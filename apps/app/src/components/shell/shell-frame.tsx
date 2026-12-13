@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { GuideHost } from "@/features/guide/guide-tips";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Menu } from "lucide-react";
@@ -20,6 +20,9 @@ import { Crumb, PageChromeProvider, SlotOutlet } from "./page-chrome";
 import { ModuleIcon, ORG_ITEMS, RailLink, RailProvider, SideRail, useRail } from "./rail";
 import { ThemeSwitch } from "./theme-switch";
 import { UserMenu } from "./user-menu";
+
+// The first-run tips (DEC-419) load after the page: no route pays for them before it is interactive (FE-045).
+const GuideHost = dynamic(() => import("@/features/guide/guide-tips").then((m) => m.GuideHost), { ssr: false });
 
 /**
  * The frame of every signed-in page (P64, design.md "The app shell"): the side rail, and a column of a 40 px top bar,
