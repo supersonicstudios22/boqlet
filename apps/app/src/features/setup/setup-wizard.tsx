@@ -40,6 +40,9 @@ import { usePageTitle } from "@/lib/page-title";
 
 type Step = OrgSetup["step"];
 
+/** The start form's name fields and the kind of preset each names. */
+const KIND_OF = { rules: "rule_set", items: "classification", dict: "dictionary" } as const satisfies Record<string, Preset["kind"]>;
+
 const loading = () => <LoadingLines />;
 
 /**
@@ -360,6 +363,18 @@ function StartStep({ onStarted, onSuggested }: {
   const ruleSets = pickable(presets.data ?? [], false).filter((p) => p.latestPublishedVersion);
   const startFrom = from ?? ruleSets.find((p) => p.slug === "as-modelled" && p.layer === "system")?.latestPublishedVersion?.id ?? ruleSets[0]?.latestPublishedVersion?.id ?? "";
   const existing = (kind: Preset["kind"]) => (own.data ?? []).find((p) => p.kind === kind && !p.archived);
+  const recommended = ruleSets.find((p) => p.slug === "as-modelled" && p.layer === "system");
+  const others = ruleSets.filter((p) => p !== recommended);
+  const fromOption = (p: Preset, isRecommended: boolean) => (
+    <label key={p.id} className="flex items-start gap-2">
+      <input type="radio" name="setup-from" className="mt-1" checked={!fromBoq && startFrom === p.latestPublishedVersion!.id} onChange={() => { setFrom(p.latestPublishedVersion!.id); setFromBoq(null); }} data-testid="setup-from" data-slug={p.slug} />
+      <span className="flex flex-col">
+        <span>{p.name}</span>
+        {isRecommended && <span className="text-muted-foreground">{t("recommended")}</span>}
+        {p.basedOn && <span className="text-muted-foreground">{t("basedOn", { text: p.basedOn })}</span>}
+      </span>
+    </label>
+  );
 
   const start = async () => {
     setBusy(true);
@@ -432,6 +447,10 @@ function StartStep({ onStarted, onSuggested }: {
             </div>
           </section>
         </div>
+        {/* DEC-416: the gate stays; both ways lead to tailoring later on the firm's own model. */}
+        <p className="prose-text text-muted-foreground" data-testid="setup-later-line">
+          {t("laterLine")}
+        </p>
         {!!error && (
           <p role="alert" className="text-error">
             {message(error)}
@@ -459,15 +478,14 @@ function StartStep({ onStarted, onSuggested }: {
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="label-caps mb-1.5 text-muted-foreground">{t("startFrom")}</legend>
-        {ruleSets.map((p) => (
-          <label key={p.id} className="flex items-start gap-2">
-            <input type="radio" name="setup-from" className="mt-1" checked={!fromBoq && startFrom === p.latestPublishedVersion!.id} onChange={() => { setFrom(p.latestPublishedVersion!.id); setFromBoq(null); }} data-testid="setup-from" data-slug={p.slug} />
-            <span className="flex flex-col">
-              <span>{p.name}</span>
-              {p.basedOn && <span className="text-muted-foreground">{t("basedOn", { text: p.basedOn })}</span>}
-            </span>
-          </label>
-        ))}
+        {/* Plan §5.7: As modelled first, as recommended; the other starting points folded. */}
+        {recommended && fromOption(recommended, true)}
+        {others.length > 0 && (
+          <details open={(!!recommended && !fromBoq && startFrom !== recommended.latestPublishedVersion!.id) || undefined} data-testid="setup-from-others">
+            <summary className="cursor-pointer text-muted-foreground">{t("otherStarts", { n: others.length })}</summary>
+            <div className="flex flex-col gap-2 pt-2">{others.map((p) => fromOption(p, false))}</div>
+          </details>
+        )}
       </fieldset>
       {(boqs.data?.length ?? 0) > 0 && (
         <fieldset className="flex flex-col gap-2" data-testid="setup-from-boqs">
@@ -481,26 +499,36 @@ function StartStep({ onStarted, onSuggested }: {
           <span className="text-muted-foreground">{t("fromBoqHint")}</span>
         </fieldset>
       )}
+      {/* Plan §5.7: the names of the three drafts are prefilled and folded; what is continued is said in the open. */}
       {(["rules", "items", "dict"] as const).map((k) => {
-        const kind = k === "rules" ? "rule_set" : k === "items" ? "classification" : "dictionary";
-        const found = existing(kind);
+        const found = existing(KIND_OF[k]);
         return found ? (
-          <p key={k} className="text-muted-foreground" data-testid={`setup-continue-${kind}`}>
+          <p key={k} className="text-muted-foreground" data-testid={`setup-continue-${KIND_OF[k]}`}>
             {t("continue", { name: found.name })}
           </p>
-        ) : (
-          <Field key={k} id={`setup-name-${k}`} label={t(`names.${k}`)}>
-            <Input id={`setup-name-${k}`} maxLength={LIMITS.name} value={names[k]} onChange={(e) => setNames({ ...names, [k]: e.target.value })} data-testid={`setup-name-${k}`} />
-          </Field>
-        );
+        ) : null;
       })}
+      {(["rules", "items", "dict"] as const).some((k) => !existing(KIND_OF[k])) && (
+        <details open={!ready || undefined} data-testid="setup-names-fold">
+          <summary className="cursor-pointer text-muted-foreground">{t("namesFold")}</summary>
+          <div className="flex flex-col gap-3 pt-3">
+            {(["rules", "items", "dict"] as const).map((k) =>
+              existing(KIND_OF[k]) ? null : (
+                <Field key={k} id={`setup-name-${k}`} label={t(`names.${k}`)}>
+                  <Input id={`setup-name-${k}`} maxLength={LIMITS.name} value={names[k]} onChange={(e) => setNames({ ...names, [k]: e.target.value })} data-testid={`setup-name-${k}`} />
+                </Field>
+              ),
+            )}
+          </div>
+        </details>
+      )}
       {!!error && (
         <p role="alert" className="text-error">
           {message(error)}
         </p>
       )}
       <div className="flex gap-2">
-        <Button onClick={start} disabled={!ready} loading={busy} data-testid="setup-start-go">
+        <Button onClick={start} disabled={!ready} reason={!ready && !busy ? (startFrom ? t("needNames") : t("needStart")) : undefined} loading={busy} data-testid="setup-start-go">
           {busy ? t("starting") : t("go")}
         </Button>
         <Button variant="ghost" onClick={() => setOurs(false)} disabled={busy} data-testid="setup-start-back">

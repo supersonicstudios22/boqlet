@@ -9,7 +9,10 @@ import { tabClass } from "@/components/nav-styles";
 import { Crumb, PageTitle, ShellTabs, TabNotice } from "@/components/shell/page-chrome";
 import { Notice } from "@/components/ui/notice";
 
-/** The project's sections (screens.md), in the shell's tab row. */
+/**
+ * The project's sections (screens.md), in the shell's tab row. The keys stay; the labels say "Answers" (decisions)
+ * and "Project changes" (the project's own Library presets), ease-of-use plan §5.1 and §6.
+ */
 const SECTIONS = [
   { key: "overview", path: "" },
   { key: "models", path: "/models" },

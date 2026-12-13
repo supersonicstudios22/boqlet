@@ -26,8 +26,8 @@
   "palette": {
     "open": "Search or jump to…",
     "title": "Search and commands",
-    "description": "Find a project, BoQ, model, preset or page, a line by its text or code, an element by its GlobalId, or run an action here. {key} opens this from anywhere.",
-    "placeholder": "Projects, BoQs, lines, codes, GlobalIds, models, presets, pages…",
+    "description": "Find a project, BoQ, model, Library item or page, a line by its text or code, an element by its GlobalId, or run an action here. {key} opens this from anywhere.",
+    "placeholder": "Projects, BoQs, lines, codes, GlobalIds, models, Library items, pages…",
     "results": "Results",
     "inProject": "in {project}",
     "inBoq": "in {boq} · {project}",
@@ -46,9 +46,9 @@
       "pages": "Pages"
     },
     "presetKinds": {
-      "rule_set": "Rule set",
-      "classification": "Classification",
-      "dictionary": "Dictionary",
+      "rule_set": "Measuring rules",
+      "classification": "Item list",
+      "dictionary": "Names",
       "federation": "Federation settings",
       "resolution": "Resolution settings"
     },
@@ -124,5 +124,8 @@
         "does": "Show this list"
       }
     }
+  },
+  "navHints": {
+    "library": "Measuring rules, item lists, names"
   }
 }

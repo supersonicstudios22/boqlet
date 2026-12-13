@@ -115,22 +115,28 @@ function NewProjectForm() {
         <Field id="project-name" label={t("name")}>
           <Input id="project-name" maxLength={LIMITS.name} value={form.name} onChange={set("name")} required autoFocus data-testid="project-name" />
         </Field>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field id="project-code" label={t("code")} hint={t("optional")}>
-            <Input id="project-code" maxLength={LIMITS.name} value={form.code} onChange={set("code")} />
-          </Field>
-          <Field id="project-client" label={t("client")} hint={t("optional")}>
-            <Input id="project-client" maxLength={LIMITS.name} value={form.client} onChange={set("client")} />
-          </Field>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr]">
-          <Field id="project-address" label={t("address")} hint={t("optional")}>
-            <Input id="project-address" maxLength={LIMITS.text} value={form.address} onChange={set("address")} />
-          </Field>
-          <Field id="project-country" label={t("country")} hint={t("optional")}>
-            <CountryPicker id="project-country" value={form.country} onChange={(country) => setForm((f) => ({ ...f, country }))} optional />
-          </Field>
-        </div>
+        {/* Ease-of-use plan §6: code, client and place are optional; folded under "More details". */}
+        <details className="group flex flex-col" data-testid="project-more-details">
+          <summary className="cursor-pointer self-start text-link hover:underline">{t("moreDetails")}</summary>
+          <div className="mt-4 flex flex-col gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field id="project-code" label={t("code")} hint={t("optional")}>
+              <Input id="project-code" maxLength={LIMITS.name} value={form.code} onChange={set("code")} />
+            </Field>
+            <Field id="project-client" label={t("client")} hint={t("optional")}>
+              <Input id="project-client" maxLength={LIMITS.name} value={form.client} onChange={set("client")} />
+            </Field>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr]">
+            <Field id="project-address" label={t("address")} hint={t("optional")}>
+              <Input id="project-address" maxLength={LIMITS.text} value={form.address} onChange={set("address")} />
+            </Field>
+            <Field id="project-country" label={t("country")} hint={t("optional")}>
+              <CountryPicker id="project-country" value={form.country} onChange={(country) => setForm((f) => ({ ...f, country }))} optional />
+            </Field>
+          </div>
+          </div>
+        </details>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id="project-currency" label={t("currency")}>
             <CurrencyPicker id="project-currency" value={form.currency} onChange={(currency) => setForm((f) => ({ ...f, currency }))} />

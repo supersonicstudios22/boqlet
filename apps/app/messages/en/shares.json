@@ -32,7 +32,7 @@
   },
   "groupBy": "Grouped by",
   "groupStorey": "Storey",
-  "groupRule": "Measured as",
+  "groupRule": "By BoQ item",
   "expires": "Expires",
   "expiry": {
     "never": "Never",

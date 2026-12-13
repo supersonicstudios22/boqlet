@@ -7,13 +7,14 @@ import { PageTitle } from "@/components/shell/page-chrome";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useOrg } from "@/features/orgs/org-context";
-import { LibraryList } from "@/features/library/library-list";
+import { FirmStandard, LibraryList } from "@/features/library/library-list";
 import { usePageTitle } from "@/lib/page-title";
 
 /**
  * S19: the org's Library (F10 §1). Members view and pick; library editors create and edit. P64: the title and the
  * actions in the top bar ("Answers across projects" and "Guided setup" secondary, "New <kind>" the primary), the
- * kinds in the tab row, the intro one muted line. Below 1024 px the two secondaries fold into ⋯ (as the BoQ's do).
+ * kinds in the tab row, the intro one muted line, then "Your firm's standard" (plan §5.1) over the table. Below 1024 px
+ * the two secondaries fold into ⋯ (as the BoQ's do).
  */
 export default function LibraryPage() {
   const t = useTranslations("library.home");
@@ -64,7 +65,9 @@ export default function LibraryPage() {
     <div className="flex flex-col gap-3">
       <PageTitle>{t("title")}</PageTitle>
       <p className="max-w-prose text-muted-foreground">{t("intro")}</p>
-      <LibraryList canCreate={can("editLibrary")} actions={actions} />
+      {/* Plan §5.1: the firm's standard in three rows, each with its next step; the table as before below it. */}
+      <FirmStandard canCreate={can("editLibrary")} canSetUp={setup} />
+      <LibraryList canCreate={can("editLibrary")} canSetUp={setup} actions={actions} />
     </div>
   );
 }

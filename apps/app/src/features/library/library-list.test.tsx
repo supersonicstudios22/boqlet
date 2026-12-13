@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Preset } from "@/api/hooks/library";
 import library from "../../../messages/en/library.json";
 import { LIBRARY_KINDS } from "./kinds";
-import { LibraryList } from "./library-list";
+import { LibraryList, standardState } from "./library-list";
 
 // As in rule-set-editor.test.tsx: the app's React with use-intl's core translator, plain controls.
 vi.mock("next-intl", async () => {
@@ -47,7 +47,8 @@ const presets: Partial<Preset>[] = [
   { id: "p1", kind: "rule_set", layer: "org", name: "House rules", starred: true, defaultForNewProjects: true, usedByCount: 2 },
   { id: "p2", kind: "rule_set", layer: "org", name: "Plain rules", usedByCount: 0 },
 ];
-vi.mock("@/api/hooks/library", () => ({ useLibraryPresets: () => ({ data: presets, isPending: false, isError: false }) }));
+vi.mock("@/api/hooks/library", () => ({ useLibraryPresets: () => ({ data: presets, isPending: false, isError: false }), useParentRebase: () => ({ data: undefined }) }));
+vi.mock("@/components/ui/dropdown-menu", () => ({ DropdownMenu: () => null, DropdownMenuContent: () => null, DropdownMenuItem: () => null, DropdownMenuTrigger: () => null }));
 
 let root: Root | null = null;
 afterEach(() => {
@@ -91,5 +92,32 @@ describe("the Library's hints (review C-52, C-58b, G-018)", () => {
     // The hint is each mark's accessible description too.
     for (const mark of marks) expect(document.getElementById(mark.getAttribute("aria-describedby")!)?.textContent).toBe(mark.dataset.tip);
     expect(row.querySelector("[title]")).toBeNull();
+  });
+});
+
+describe("Your firm's standard (plan §5.1)", () => {
+  const p = (over: Partial<Preset>): Preset => ({ id: "x", kind: "rule_set", layer: "org", slug: "x", name: "X", archived: false, ...over }) as Preset;
+
+  it("is none yet without a firm preset of the kind; built-in, archived and example ones don't count", () => {
+    expect(standardState([p({ layer: "system" }), p({ archived: true }), p({ example: true })], "rule_set")).toEqual({ state: "none" });
+    expect(standardState([p({ kind: "dictionary" })], "classification")).toEqual({ state: "none" });
+  });
+
+  it("speaks for the default for new projects, then a starred one, then the last edited", () => {
+    const old = p({ id: "old", updatedAt: "2026-01-01T00:00:00Z", latestPublishedVersion: { id: "v", status: "published", number: 2 } });
+    const recent = p({ id: "recent", updatedAt: "2026-06-01T00:00:00Z", latestPublishedVersion: { id: "v", status: "published", number: 1 } });
+    const starred = p({ id: "starred", starred: true, latestPublishedVersion: { id: "v", status: "published", number: 1 } });
+    const fallback = standardState([old, recent], "rule_set");
+    expect(fallback.state !== "none" && fallback.preset.id).toBe("recent");
+    const star = standardState([old, recent, starred], "rule_set");
+    expect(star.state !== "none" && star.preset.id).toBe("starred");
+    expect(standardState([old, starred, p({ id: "d", defaultForNewProjects: true, latestPublishedVersion: { id: "v", status: "published", number: 4 } })], "rule_set")).toMatchObject({ state: "published", number: 4, isDefault: true });
+  });
+
+  it("a draft's problems come before publishing it, and publishing names the next version", () => {
+    const published = { id: "v", status: "published" as const, number: 3 };
+    expect(standardState([p({ latestPublishedVersion: published, draft: { id: "d", status: "draft", problemCount: 2 } })], "rule_set")).toMatchObject({ state: "problems", problems: 2 });
+    expect(standardState([p({ latestPublishedVersion: published, draft: { id: "d", status: "draft", problemCount: 0 } })], "rule_set")).toMatchObject({ state: "draft", next: 4 });
+    expect(standardState([p({ draft: { id: "d", status: "draft" } })], "rule_set")).toMatchObject({ state: "draft", next: 1 });
   });
 });

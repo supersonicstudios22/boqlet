@@ -95,7 +95,8 @@ export function entryFor(doc: Dictionary, fields: DictField[], match: Dictionary
     term,
     source: "user",
   };
-  if (classes?.length) e.when = classes.map((c) => `ifc_class = "${c}"`).join(" OR ");
+  const when = classesWhen(classes);
+  if (when) e.when = when;
   return e;
 }
 
@@ -133,3 +134,65 @@ export function assignNames(doc: Dictionary, list: Row[], term: string, opts: { 
 
 /** Take a name out of this dictionary's exact entries again. */
 export const forgetName = (doc: Dictionary, r: Row): Dictionary => ({ ...doc, entries: withoutExact(doc, r.raw, fieldsOf(r)) });
+
+/* ---------------------------------------------------------------- "only when" as kinds of element */
+
+/** The condition an entry stores for "only on these kinds of element" (undefined for none). */
+export const classesWhen = (classes?: string[]): string | undefined => (classes?.length ? classes.map((c) => `ifc_class = "${c}"`).join(" OR ") : undefined);
+
+/**
+ * The kinds of element a stored condition names, when it is only "ifc_class = … OR ifc_class = …" (what
+ * `classesWhen` writes); null when it says anything else, so the person sees it as the formula it is.
+ */
+export function whenClasses(when: string | undefined): string[] | null {
+  if (!when?.trim()) return [];
+  const parts = when.split(/\s+OR\s+/i);
+  const out: string[] = [];
+  for (const p of parts) {
+    const m = /^\s*\(?\s*ifc_class\s*=\s*"(Ifc\w+)"\s*\)?\s*$/.exec(p);
+    if (!m) return null;
+    if (!out.includes(m[1]!)) out.push(m[1]!);
+  }
+  return out;
+}
+
+/* ---------------------------------------------------------------- meanings by their labels */
+
+/**
+ * A new meaning's id, made from its label (plan §5.6): lower case, words joined by "_", under its broader
+ * meaning's id ("door.door_t2"), unique among the known ids.
+ */
+export function termIdFor(label: string, broader: string | undefined, taken: Iterable<string>): string {
+  const base =
+    label
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_|_$/g, "") || "meaning";
+  return uniqueId(broader ? `${broader}.${base}` : base, taken);
+}
+
+/** How a meaning reads in a picker: "Door T2 · kind of element"; the id is added only when two read the same. */
+export interface MeaningChoice {
+  id: string;
+  text: string;
+}
+
+export function meaningChoices(terms: KnownTerm[], category: (c: string) => string): MeaningChoice[] {
+  const plain = terms.map((t) => ({ id: t.id, text: `${t.label} · ${category(t.category)}` }));
+  const count = new Map<string, number>();
+  for (const c of plain) count.set(c.text, (count.get(c.text) ?? 0) + 1);
+  return plain.map((c) => ((count.get(c.text) ?? 0) > 1 ? { id: c.id, text: `${c.text} (${c.id})` } : c)).sort((a, b) => a.text.localeCompare(b.text));
+}
+
+/** The meaning a picker's text stands for: its shown text, a label alone when only one meaning has it, or an id. */
+export function resolveMeaning(text: string, choices: MeaningChoice[], terms: KnownTerm[]): string | undefined {
+  const x = text.trim();
+  if (!x) return undefined;
+  const shown = choices.find((c) => c.text === x);
+  if (shown) return shown.id;
+  const byLabel = terms.filter((t) => t.label.toLowerCase() === x.toLowerCase());
+  if (byLabel.length === 1) return byLabel[0]!.id;
+  return terms.some((t) => t.id === x) ? x : undefined;
+}

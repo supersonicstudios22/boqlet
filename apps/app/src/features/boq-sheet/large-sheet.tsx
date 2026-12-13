@@ -300,6 +300,7 @@ export function LargeSheet({
       removeManual.mutate(line.manual.id);
       setSelected(null);
     },
+    commitCell: (line, column, value) => editCell(line, column, value),
   };
 
   // ───────── ticks by line key (review E-30b) ─────────
@@ -457,6 +458,10 @@ export function LargeSheet({
           onSelect={setSelected}
           onClose={() => setSelected(null)}
           describe={(key) => seen.get(key)?.description}
+          sheetLine={selectedLine}
+          boq={boq}
+          actions={actions}
+          editable={editable}
         >
           {selectedLine && (editable || selectedLine.edit || selectedLine.excluded) && <LineEdits line={selectedLine} editable={editable} systemNames={systemNames} actions={actions} />}
         </LineDetailPanel>

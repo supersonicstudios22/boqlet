@@ -8,17 +8,16 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { PanelHeading } from "@/components/ui/panel";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ModelVersionPicker, type PickedModelVersion } from "./model-version-picker";
+import { ModelVersionPicker, useDefaultPick, type PickedModelVersion } from "./model-version-picker";
 
 type Line = PreviewResult["lines"][number];
 type Change = PreviewResult["changes"][number];
 
-const PICK_KEY = "boqlet-preview-model";
-
 /**
  * The preview beside the editor (F10 §6, EN-005 fake): the draft's BoQ lines on a chosen model
  * version, and what changed against the published version. It runs again after each save of the
- * draft when "Follow my changes" is on. No run is stored; previews count as processing (BR-62).
+ * draft when "Follow my changes" is on (the default). No run is stored; previews count as processing (BR-62).
+ * Plan §5.2: until the person picks, the model is the one they last previewed on, else their sample project's.
  */
 export function PreviewPanel({ preset, saves, onResult, fixed, otherInputs }: {
   preset: Preset;
@@ -33,17 +32,11 @@ export function PreviewPanel({ preset, saves, onResult, fixed, otherInputs }: {
   const message = useErrorMessage();
   // Quantities in the firm's number format (TF-021).
   const boqFormat = useBoqFormat();
-  const [chosen, setPicked] = useState<PickedModelVersion | null>(() => {
-    try {
-      const raw = window.localStorage.getItem(PICK_KEY);
-      const v = raw ? (JSON.parse(raw) as PickedModelVersion) : null;
-      return v && (!preset.projectId || v.projectId === preset.projectId) ? v : null;
-    } catch {
-      return null;
-    }
-  });
+  // `undefined` until the person picks (or clears) a model here: then the remembered or sample model stands in.
+  const [chosen, setPicked] = useState<PickedModelVersion | null | undefined>(undefined);
+  const fallback = useDefaultPick(preset.projectId);
   // A model given by the caller (the setup wizard's) wins over the one picked here.
-  const picked = fixed !== undefined ? fixed : chosen;
+  const picked = fixed !== undefined ? fixed : chosen === undefined ? fallback.pick : chosen;
   const [follow, setFollow] = useState(true);
   const [onlyChanged, setOnlyChanged] = useState(false);
   const preview = usePreview(preset.id, onResult);
@@ -78,12 +71,10 @@ export function PreviewPanel({ preset, saves, onResult, fixed, otherInputs }: {
 
   const choose = (v: PickedModelVersion | null) => {
     setPicked(v);
-    try {
-      if (v) window.localStorage.setItem(PICK_KEY, JSON.stringify(v));
-    } catch {
-      /* storage blocked */
+    if (v) {
+      fallback.remember(v);
+      run(v);
     }
-    if (v) run(v);
   };
 
   const data = preview.data?.result;
@@ -118,7 +109,6 @@ export function PreviewPanel({ preset, saves, onResult, fixed, otherInputs }: {
           {message(preview.error)}
         </p>
       )}
-      {!picked && <p className="text-muted-foreground">{t("hint")}</p>}
       {data && (
         <>
           <p data-testid="preview-summary">

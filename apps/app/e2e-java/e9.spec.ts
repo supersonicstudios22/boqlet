@@ -34,6 +34,8 @@ test("E-36: a project created with a preset other than the defaults uses it @e9-
   // Prefilled with what the project would get; the person adds the Dutch seed.
   const presets = page.getByTestId("new-project-presets");
   await expect(presets).toBeVisible({ timeout: 60_000 });
+  // Folded into one line until "Change…" (ease-of-use plan §6).
+  await presets.getByTestId("new-project-presets-change").click();
   await expect(presets.getByTestId("chosen-dictionary").first()).toBeVisible();
   await presets.getByTestId("add-dictionary").selectOption(dutch.id);
   await expect(presets.getByTestId("chosen-dictionary").filter({ hasText: dutch.name })).toHaveCount(1);

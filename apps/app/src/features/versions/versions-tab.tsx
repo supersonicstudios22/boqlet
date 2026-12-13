@@ -42,6 +42,8 @@ export function VersionsTab({ boq, runs, base, canCompare }: { boq: Boq; runs: R
   return (
     // P64: the saved versions and the runs as two table panels.
     <div className="flex flex-col gap-3">
+      {/* The three verbs in one sentence (ease-of-use plan §6). */}
+      <p className="max-w-prose text-muted-foreground" data-testid="versions-intro">{t("intro")}</p>
       <Panel flush title={t("saved")} data-testid="saved-versions">
         {revisions.isError && <InlineError error={revisions.error} onRetry={() => revisions.refetch()} />}
         {revisions.isPending && <LoadingLines />}

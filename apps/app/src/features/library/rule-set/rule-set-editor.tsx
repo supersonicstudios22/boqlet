@@ -16,15 +16,17 @@ import dynamic from "next/dynamic";
  * marked inherited, changed here, new here or removed here. Saving (autosave with ETag) and the
  * draft's problems are the host's (preset-editor.tsx); this only edits the document.
  */
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { DerivedRule, ItemRule, ManualItem, OurRuleType, RuleSet, RuleSetPatch } from "@ifc-boq/types";
 import type { EditorProps } from "../preset-editor";
 import { isPatch, put } from "../shared/doc";
 import { JsonTab } from "../shared/json-tab";
+import { QuestionLinkContext } from "../shared/fields";
+import { useLibraryFocus, type ItemPart } from "../links";
 import { cap } from "../shared/story";
 import { DerivedForm, ItemForm, ManualForm } from "./item-forms";
-import { useLexicon, useStoryText } from "./item-story";
+import { useLexicon, useStoryText, type Part } from "./item-story";
 import { ItemsTab, group, type Group, type GroupKey } from "./items-tab";
 import { effectiveSlots, rowsFor, scopeOf, slotUsage, type Entry, type Row } from "./model";
 import { TabBar } from "./nav";
@@ -38,26 +40,45 @@ const RenameIdDialog = dynamic(() => import("../rename-id-dialog").then((m) => m
 type Tab = "settings" | "items" | "advanced";
 type AdvancedTab = "about" | "setup" | "json";
 
+/** A link's step (DEC-418) as the form's part. */
+const PART_STEP: Record<ItemPart, Part> = { what: "what", how: "how", split: "lines", text: "text" };
+
 const live = <T,>(rows: Row<T>[]) => rows.filter((r) => r.status !== "removed").map((r) => r.entry);
 
 export function RuleSetEditor({ preset, doc, onChange, parent, parentVersionId, question, draft }: EditorProps<OurRuleType>) {
   const t = useTranslations("ruleSetEditor");
   const story = useStoryText();
-  /** How many of each kind the model has; there is no model in the Library until preview (FE-025). */
+  /**
+   * How many of each kind the model has. Not wired yet (plan §11): the preview result (PreviewResultContext) carries
+   * lines, not the preview model's element counts per class; they need the picked model version's summary
+   * (`ModelSummary.byClass`, `classCounts` in shared/vocab.ts) passed down by the preset page.
+   */
   const counts: Record<string, number> | undefined = undefined;
   const patch = isPatch(doc);
-  const [tab, setTab] = useState<Tab>(question || patch || (doc as RuleSet).sections?.length ? "settings" : "items");
+  // DEC-418: `?item=` opens BoQ items on that item, `&part=` its step; `?question=` the Settings question.
+  const link = useLibraryFocus();
+  const [tab, setTab] = useState<Tab>(question ? "settings" : link.item ? "items" : patch || (doc as RuleSet).sections?.length ? "settings" : "items");
   const [advanced, setAdvanced] = useState<AdvancedTab>("about");
+  /** The question to show: the link's, or one opened from a "Follows …" link in a form. */
+  const [asked, setAsked] = useState<string | null>(null);
   // A new `?question=` (a link followed while the page is open) brings the Settings tab back.
   const [seenQuestion, setSeenQuestion] = useState(question);
   if (question !== seenQuestion) {
     setSeenQuestion(question);
+    setAsked(null);
     if (question) setTab("settings");
   }
   /** The item whose id is being renamed everywhere (review D-35b). */
   const [renaming, setRenaming] = useState<string | null>(null);
-  /** Item to select when the items tab opens (from "Used by" links in the questionnaire). */
+  /** Item to select when the items tab opens (from "Used by" links in the questionnaire, or `?item=`). */
   const [focus, setFocus] = useState<string | null>(null);
+  /** The step of the linked item to scroll to (`&part=`), once. */
+  const [linkPart, setLinkPart] = useState<{ id: string; part: Part } | null>(null);
+  const [seenItem, setSeenItem] = useState<string | null>(null);
+  const openQuestion = useCallback((slot: string) => {
+    setAsked(slot);
+    setTab("settings");
+  }, []);
   const slots = useMemo(() => effectiveSlots(doc, parent), [doc, parent]);
   const lex = useLexicon(slots);
   const removed = useMemo(() => (patch && (doc as RuleSetPatch).remove) || [], [patch, doc]);
@@ -70,6 +91,16 @@ export function RuleSetEditor({ preset, doc, onChange, parent, parentVersionId, 
     return { items, derived, manual, entries };
   }, [parent, doc, removed, patch]);
   const usage = useMemo(() => slotUsage(entries, slots), [entries, slots]);
+  const groupOfId = (id: string): GroupKey | null => (items.some((r) => r.id === id) ? "model" : derived.some((r) => r.id === id) ? "calculated" : manual.some((r) => r.id === id) ? "manual" : null);
+  // `?item=` once the item is known (a patch's inherited items come with the parent).
+  const linked = link.item && groupOfId(link.item) ? link.item : null;
+  if (linked && linked !== seenItem) {
+    setSeenItem(linked);
+    setFocus(`${groupOfId(linked)}:${linked}`);
+    setLinkPart(link.part ? { id: linked, part: PART_STEP[link.part] } : null);
+    if (!question) setTab("items");
+  }
+  const jumpTo = (id: string) => (linkPart?.id === id ? linkPart.part : undefined);
   const scope = useMemo(() => scopeOf(entries, slots), [entries, slots]);
 
   const setList = (key: "items" | "derived" | "manual", list: unknown[]) =>
@@ -117,7 +148,7 @@ export function RuleSetEditor({ preset, doc, onChange, parent, parentVersionId, 
           how: e.quantity.kind === "choose" ? t("items.howChoose") : e.quantity.kind === "when" ? t("items.howWhen") : e.quantity.kind === "formula" ? t("items.howFormula") : story.qtyShort(e.quantity, slots, lex),
         }),
       }),
-      form: (e, set) => <ItemForm item={e} onChange={set} slots={slots} counts={counts} />,
+      form: (e, set) => <ItemForm item={e} onChange={set} slots={slots} counts={counts} jumpTo={jumpTo(e.id)} />,
     }),
     group<DerivedRule>({
       key: "calculated",
@@ -127,7 +158,7 @@ export function RuleSetEditor({ preset, doc, onChange, parent, parentVersionId, 
       setOwn: (l) => setList("derived", l),
       make: (id) => ({ id, label: t("items.newCalculated"), from: itemIds.slice(0, 1), scope: "line", quantity: "qty", unit: "m2", description: t("items.newCalculatedText") }),
       summary: (e) => ({ title: e.label || e.id, sub: t("items.derivedSub", { from: e.from.map(ruleLabel).join(", ") || "—", unit: e.unit }) }),
-      form: (e, set) => <DerivedForm rule={e} onChange={set} slots={slots} itemIds={itemIds} ruleLabel={ruleLabel} />,
+      form: (e, set) => <DerivedForm rule={e} onChange={set} slots={slots} itemIds={itemIds} ruleLabel={ruleLabel} jumpTo={jumpTo(e.id)} />,
     }),
     group<ManualItem>({
       key: "manual",
@@ -137,21 +168,17 @@ export function RuleSetEditor({ preset, doc, onChange, parent, parentVersionId, 
       setOwn: (l) => setList("manual", l),
       make: (id) => ({ id, kind: "preliminary", description: t("items.newManual"), unit: "item" }),
       summary: (e) => ({ title: typeof e.description === "string" ? e.description : e.id, sub: t("items.manualSub", { kind: t(`story.manualKind.${e.kind}`), unit: e.unit }) }),
-      form: (e, set) => <ManualForm item={e} onChange={set} slots={slots} />,
+      form: (e, set) => <ManualForm item={e} onChange={set} slots={slots} jumpTo={jumpTo(e.id)} />,
     }),
   ];
 
   return (
+    <QuestionLinkContext.Provider value={openQuestion}>
     <div className="flex min-w-0 flex-col gap-4" data-testid="rule-set-editor">
       {patch && (
+        // Plan §5.6: the parent by its name, never its id; while it loads, only that it is loading.
         <p className="text-muted-foreground" data-testid="patch-note">
-          {t.rich(parent?.name ? "patchNoteNamed" : "patchNote", { id: doc.extends, name: parent?.name ?? "", b: (c) => <b className="text-foreground">{c}</b> })}
-          {!parent && (
-            <>
-              {" "}
-              {t("loadingParent")}
-            </>
-          )}
+          {parent ? t.rich("patchNoteNamed", { name: parent.name || t("parentUnnamed"), b: (c) => <b className="text-foreground">{c}</b> }) : t("loadingParent")}
         </p>
       )}
       <TabBar<Tab>
@@ -179,7 +206,7 @@ export function RuleSetEditor({ preset, doc, onChange, parent, parentVersionId, 
               setTab("advanced");
               setAdvanced("setup");
             }}
-            focus={question}
+            focus={asked ?? question}
           />
         )}
         {tab === "items" && <ItemsTab key={focus ?? ""} groups={groups} initial={focus} patch={patch} removed={removed} setRemoved={setRemoved} counts={counts} onRename={draft ? setRenaming : undefined} />}
@@ -204,5 +231,6 @@ export function RuleSetEditor({ preset, doc, onChange, parent, parentVersionId, 
       </div>
       {renaming && <RenameIdDialog preset={preset} what="rule" from={renaming} draft={draft} onClose={() => setRenaming(null)} />}
     </div>
+    </QuestionLinkContext.Provider>
   );
 }

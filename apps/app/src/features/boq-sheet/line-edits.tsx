@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { EditField, SheetLine } from "./edits";
+import type { EditableCell, EditField, SheetLine } from "./edits";
 import { useUnit } from "@/i18n/units";
 import { shownInOtherUnit } from "./model";
 
@@ -17,6 +17,10 @@ export interface LineActions {
   addBelow: (line: SheetLine) => void;
   editManual: (line: SheetLine) => void;
   removeManual: (line: SheetLine) => void;
+  /** A cell's edit from the line detail (Rename…, Move to another item, the unit): as typed in the cell; answers why when refused. */
+  commitCell?: (line: SheetLine, column: EditableCell, value: string) => string | undefined;
+  /** Opens the cell's editor in the sheet (the quantity, from the line detail). */
+  editCell?: (line: SheetLine, column: EditableCell) => void;
 }
 
 /**

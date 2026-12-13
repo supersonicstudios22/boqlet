@@ -19,7 +19,7 @@ vi.mock("@/components/ui/button", () => ({
   Button: (props: Record<string, unknown>) => <button {...Object.fromEntries(Object.entries(props).filter(([k]) => k !== "variant" && k !== "size"))} />,
 }));
 vi.mock("@/components/errors/use-error-message", () => ({ useErrorMessage: () => () => "" }));
-vi.mock("./model-version-picker", () => ({ ModelVersionPicker: () => null }));
+vi.mock("./model-version-picker", () => ({ ModelVersionPicker: () => null, useDefaultPick: () => ({ pick: null, remember: () => {} }) }));
 const preview = vi.hoisted(() => ({ mutate: vi.fn(), isPending: false }));
 vi.mock("@/api/hooks/library", () => ({
   usePreview: () => ({ mutate: preview.mutate, isPending: preview.isPending, isError: false, data: undefined }),

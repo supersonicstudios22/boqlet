@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { GuideHost } from "@/features/guide/guide-tips";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Menu } from "lucide-react";
@@ -197,6 +198,7 @@ export function ShellFrame({ org, notices, children }: { org: string; notices?: 
           <CommandPalette />
           <Shortcuts org={org} />
           <NotificationBell />
+          <GuideHost />
         </>
       }
       notices={notices}

@@ -56,7 +56,27 @@ export default function BoqsPage() {
       {boqs.isError && <InlineError error={boqs.error} onRetry={() => boqs.refetch()} />}
       <Panel title={t("list.title")} end={boqs.data ? <span className="data tabular-nums">{shown.length}</span> : undefined} flush>
         {boqs.isPending && <LoadingLines />}
-        {boqs.data && shown.length === 0 && <EmptyState>{hasReadyModel || all.length ? t("list.empty") : t("list.emptyNoModels")}</EmptyState>}
+        {/* An empty list says what comes first and offers it (ease-of-use plan §6). */}
+        {boqs.data && shown.length === 0 && (
+          <EmptyState
+            data-testid="boqs-empty"
+            action={
+              hasReadyModel || all.length ? (
+                can("editBoqs") && !all.length ? (
+                  <Button variant="outline" size="sm" onClick={() => setCreating(true)} data-testid="boqs-empty-new">
+                    {t("list.new")}
+                  </Button>
+                ) : null
+              ) : (
+                <Button variant="outline" size="sm" render={<Link href={`/${org.slug}/projects/${project.id}/models`} />} nativeButton={false} data-testid="boqs-empty-models">
+                  {t("list.goToModels")}
+                </Button>
+              )
+            }
+          >
+            {hasReadyModel || all.length ? t("list.empty") : t("list.emptyNoModels")}
+          </EmptyState>
+        )}
         {shown.length > 0 && (
           <Table data-testid="boqs-table">
             <TableHeader>

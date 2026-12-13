@@ -38,6 +38,18 @@ describe("choice answers", () => {
     expect(onChange).toHaveBeenCalledWith("measured", true);
     host.remove();
   });
+
+  it("plan F9: each option says its result in the question's words; the value stays the engine's", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    const describe = (o: { value: string; label: string }, i: number) => ({ label: `#${i} ${o.value}`, ...(o.value === "stated" ? { result: "The lines take the stated value." } : {}) });
+    act(() => root!.render(<AnswerControl type={choice as never} value={undefined} onChange={vi.fn()} context={{ terms: [] }} label="Answer" describe={describe} />));
+    const labels = [...host.querySelectorAll("label")].map((l) => l.textContent);
+    expect(labels).toEqual(["#0 statedrecommendedThe lines take the stated value.", "#1 measured"]);
+    expect([...host.querySelectorAll<HTMLInputElement>("input[type=radio]")].map((r) => r.value)).toEqual(["stated", "measured"]);
+    host.remove();
+  });
 });
 
 /** QA BUG-052: the keyboard accepts the preselected suggestion, and an arrow key moves the choice without answering. */

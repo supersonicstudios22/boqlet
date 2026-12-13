@@ -217,7 +217,7 @@ test("review C-52, C-58b (G-018): a tooltip shows on hover and on keyboard focus
   await page.goto(`/${org.slug}/library`);
   const tab = page.getByTestId("library-kind-classification");
   await expect(tab).toBeVisible();
-  const hint = "Codes, grouping and item texts. Never changes a number.";
+  const hint = "Item numbers, groups and item texts for every line. Never changes a number.";
   // The one open tooltip (a tooltip that is closing stays mounted, `data-closed`, until its fade-out ends), and this
   // tab's own tooltip, open or closing.
   const open = page.locator('[data-slot="tooltip"][data-open]');
@@ -228,7 +228,7 @@ test("review C-52, C-58b (G-018): a tooltip shows on hover and on keyboard focus
   await page.mouse.move(5, 800);
   await expect(tip).toBeHidden();
   await expect(open).toHaveCount(0);
-  // Keyboard focus (Tab from the tab before it): the same hint, and only it open (the Rule sets tab's tip, shown on
+  // Keyboard focus (Tab from the tab before it): the same hint, and only it open (the Measuring rules tab's tip, shown on
   // its focus, closes as focus leaves); Esc dismisses it while focus stays.
   await page.getByTestId("library-kind-rule_set").focus();
   await page.keyboard.press("Tab");

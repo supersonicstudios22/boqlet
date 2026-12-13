@@ -2,6 +2,8 @@
   "menu": "Pomoć",
   "guide": "Vodič",
   "measuring": "Kako boqlet meri",
+  "howTo": "Kako da…",
+  "gettingStarted": "Prvi koraci",
   "contact": "Kontaktirajte podršku",
   "outline": "Na ovoj stranici",
   "supportLine": "Potrebna vam je pomoć? Pišite na <link>{email}</link>.",
@@ -13,10 +15,24 @@
   "guideIntro": "Kratak vodič za izradu predmera pomoću alata boqlet, od modela do Excel datoteke koju šaljete.",
   "measuringTitle": "Kako boqlet meri",
   "measuringIntro": "Odakle potiče svaki broj u predmeru i šta boqlet radi kada model to ne kaže.",
+  "howToTitle": "Kako da…",
+  "howToIntro": "Kratka uputstva za ono što novi korisnici najčešće pitaju, uz to gde treba kliknuti.",
   "sections": {
+    "gettingStarted": {
+      "title": "Prvi koraci",
+      "body": "Spisak **Prvi koraci** na kontrolnoj tabli i pregledu projekta vodi vas od modela do Excela koji možete da pošaljete: dodajte model, generišite predmer, odgovorite na blokirajuća pitanja, otvorite stavku, neka stavka glasi po vašem, sačuvajte verziju ili izvezite. Svaki korak se sam označi kada je urađen.\n\nKratki **saveti** pokazuju kontrolu koju treba koristiti kada prvi put otvorite ekran. Svaki se prikazuje jednom; **Ne prikazuj savete** ih isključuje."
+    },
     "start": {
       "title": "Početak: modeli i projekat",
       "body": "**Projekat** sadrži modele jedne zgrade: arhitekturu, konstrukciju, instalacije. Otpremite IFC datoteku svake discipline kao **model**; novi izvoz iste datoteke je nova **verzija** tog modela, a boqlet umesto vas upoređuje verzije.\n\nPrilikom prvog korišćenja, **početno podešavanje** pita kako vaša firma meri, kojim šiframa označava i kako naziva stvari. Predloženo podešavanje je jedan klik: meri ono što model sadrži, sa neutralnim odgovorima koje kasnije možete promeniti u **Biblioteci**."
+    },
+    "line": {
+      "title": "Kako nastaje stavka",
+      "body": "Svaka stavka predmera nastaje u četiri koraka, uvek ovim redom:\n\n1. **Nazivi** (rečnik): šta znači naziv iz modela. „Beton C25“ je beton; „Door CI30 double“ može da znači vaš tip vrata „Vrata T2“.\n2. **Pravila merenja** (skup pravila): koji elementi postaju koja stavka, kako se mere i odbijaju, kako se dele na stavke i šta svaka stavka kaže.\n3. **Lista stavki** (klasifikacija): koju šifru dobija svaka stavka i opis stavke koji štampate. Nikada ne menja količinu.\n4. **Vaše izmene** u ovom predmeru: promenjen tekst, jedinica mere ili količina, koje ostaju kada se model promeni.\n\nOtvorite stavku i pogledajte **Odakle dolazi ova stavka**: tekst, šifra, jedinica mere i količina govore koji ih je korak odredio, sa vezom do mesta gde se menjaju. **Preimenuj…** pita da li je novi tekst samo za ovaj predmer, za svaki predmer sa ovim tipom iz modela ili za svaku stavku sa ovom šifrom."
+    },
+    "library": {
+      "title": "Standard vaše firme: Biblioteka",
+      "body": "**Biblioteka** čuva standard vaše firme jednom, za sve projekte, u tri dela:\n\n- **Pravila merenja** određuju brojeve. Počnite od **Kako je modelovano** i odgovorite samo na pitanja na koja vaš pravilnik odgovara drugačije (zidovi u m³, odbijanje otvora većih od 0,5 m²…). Gotovi odgovori su prvi; formulu retko kucate.\n- **Lista stavki** daje šifre i opise. Uvezite svoju listu iz Excela, pa neka **Predloži šifre** predloži koju stavku dobija svaka stavka pravila.\n- **Nazivi** govore šta znače nazivi iz vaših modela. Otvorite **Nazivi u modelu**, izaberite model i dajte značenje nazivima koji su važni.\n\nSvaki deo je nacrt dok ga ne **objavite**; predmeri zadržavaju verziju koju su koristili dok ih ne prebacite na novu. **Vođeno podešavanje** prolazi kroz sva tri; svaki deo se preuzima i kao Excel radna sveska koju popunite i ponovo otpremite."
     },
     "questions": {
       "title": "Pitanja",
@@ -57,6 +73,38 @@
     "limits": {
       "title": "Šta boqlet ne može da zna",
       "body": "boqlet meri ono što je modelovano. Radovi kojih nema u modelu (privremeni radovi, pripremni radovi, stavke ispod nivoa detalja modela) dodaju se kao vaše sopstvene stavke. Pogrešan model daje predmer koji je pogrešan na isti način: proverite pitanja i upozorenja o verodostojnosti pre nego što ga pošaljete."
+    },
+    "rename": {
+      "title": "Neka stavka glasi drugačije",
+      "body": "Otvorite stavku u tabeli i izaberite **Preimenuj…** pod **Odakle dolazi ova stavka**:\n\n- **Samo u ovom predmeru**: najbrže; ostaje kada se model promeni, ali samo ovde.\n- **Svaki predmer: ovaj tip**: naziv tipa iz modela dobija vaš naziv u **Nazivima** firme, i stavka ga od tada štampa (urednici biblioteke).\n- **Svaka stavka sa ovom šifrom**: menja opis stavke u vašoj **Listi stavki**.\n\nZatim ponovo generišite."
+    },
+    "wallsVolume": {
+      "title": "Merite zidove u m³",
+      "body": "**Biblioteka › Pravila merenja** › pravila vaše firme › **Vaši odgovori** › Zidovi: postavite *Jedinica mere zida* na m³. Pratite pretpregled, pa **Objavi**. U predmeru koji koristi starija pravila, **Ulazi** nude prelazak na novu verziju; ponovo generišite."
+    },
+    "openings": {
+      "title": "Odbijte otvore veće od 0,5 m²",
+      "body": "U pravilima merenja, **Vaši odgovori** › Otvori i odbijanja: za odbijanje otvora u zidu izaberite odbijanje otvora većih od zadate veličine i unesite granicu od 0,5 m². Svaki odgovor kaže koje stavke menja."
+    },
+    "itemList": {
+      "title": "Unesite listu stavki iz Excela",
+      "body": "**Biblioteka › Liste stavki** › vaša lista › **Stavke** › **Uvezi iz Excela ili CSV-a**: izaberite list i kolone šifre, naziva i opisa. Radi i predmer klijenta u Excelu."
+    },
+    "itemNumbers": {
+      "title": "Dodelite šifre stavkama",
+      "body": "U listi stavki, **Koju stavku dobija svaka stavka** navodi sve stavke pravila. Pritisnite **Predloži šifre** i prihvatite predloge jedan po jedan ili sve odjednom, ili izaberite stavku za red. Redovi bez šifre se prikazuju pod „Bez šifre“."
+    },
+    "teachName": {
+      "title": "Naučite boqlet naziv",
+      "body": "Odgovorite na pitanje o nazivu u **Pitanjima** predmera; **Koristi u svim projektima…** stavlja odgovor u Nazive firme. Ili otvorite **Biblioteka › Nazivi › Nazivi u modelu**, izaberite model i značenje za svaki naziv; označite više njih da im date jedno značenje ili jedno pravilo za sve nazive koji počinju istim rečima."
+    },
+    "notModelled": {
+      "title": "Dodajte radove kojih nema u modelu",
+      "body": "boqlet meri ono što modeli sadrže. Ostalo (pripremni radovi, nepredviđeni iznosi, stavke ispod nivoa detalja modela) dodajte sa **+ Stavka** u tabeli: broj ili deo druge stavke."
+    },
+    "share": {
+      "title": "Pošaljite predmer",
+      "body": "**Sačuvaj verziju** zamrzava predmer kakav jeste; **Izvozi** daju Excel za slanje (*Za slanje*) ili radnu svesku; **Podeli** pravi vezu samo za čitanje za klijenta, bez naloga."
     }
   },
   "contactPage": {

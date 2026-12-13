@@ -9,6 +9,7 @@ import { saveFile } from "@/api/hooks/exports";
 import type { Preset } from "@/api/hooks/library";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Draft } from "./shared/use-draft";
 
@@ -29,7 +30,8 @@ export function useDownloadTemplate() {
 /**
  * F10 §14 in the editor: "Download as Excel" and "Upload from Excel". An upload shows the changes it
  * would make and the problems by sheet, row and column; nothing is saved until "Apply", which puts the
- * proposed document into the draft (autosaved like any edit).
+ * proposed document into the draft (autosaved like any edit). Plan §5.2: the workbook is a first-class route; each
+ * button's hint says the round trip ("Prefer Excel? Download the questions as a workbook… bring it back here").
  */
 export function TemplateTools({ preset, draft, editable }: { preset: Preset; draft: Draft<unknown>; editable: boolean }) {
   const t = useTranslations("library.template");
@@ -50,14 +52,18 @@ export function TemplateTools({ preset, draft, editable }: { preset: Preset; dra
   if (!hasTemplate(preset.kind)) return null;
   return (
     <>
-      <Button variant="outline" onClick={() => download.mutate({ preset, source: "draft" })} loading={download.isPending} data-testid="template-download">
-        {t("download")}
-      </Button>
+      <Tooltip content={t(preset.kind === "rule_set" ? "downloadHintRuleSet" : "downloadHint")}>
+        <Button variant="outline" onClick={() => download.mutate({ preset, source: "draft" })} loading={download.isPending} data-testid="template-download">
+          {t("download")}
+        </Button>
+      </Tooltip>
       {editable && (
         <>
-          <Button variant="outline" onClick={() => file.current?.click()} loading={read.isPending} data-testid="template-upload">
-            {read.isPending ? t("reading") : t("upload")}
-          </Button>
+          <Tooltip content={t("uploadHint")}>
+            <Button variant="outline" onClick={() => file.current?.click()} loading={read.isPending} data-testid="template-upload">
+              {read.isPending ? t("reading") : t("upload")}
+            </Button>
+          </Tooltip>
           <input
             ref={file}
             type="file"

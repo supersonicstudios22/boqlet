@@ -13,6 +13,7 @@ vi.mock("next-intl", async () => {
   const { createTranslator } = await import("use-intl/core");
   return { useTranslations: (namespace: string) => createTranslator({ locale: "en", messages: { boqs } as never, namespace: namespace as never }), useLocale: () => "en" };
 });
+vi.mock("@/features/guide/use-guide", () => ({ useGuide: () => ({ markSeen: vi.fn(), markLineOpened: vi.fn() }) }));
 vi.mock("@tanstack/react-query", () => ({ useMutation: () => ({ mutate: () => {}, isPending: false, error: null }), useQueries: ({ queries }: { queries: unknown[] }) => queries.map(() => ({ data: [] })) }));
 vi.mock("lucide-react", () => ({ Download: () => <span /> }));
 vi.mock("sonner", () => ({ toast: { loading: () => 1, success: () => {}, error: () => {} } }));
@@ -63,7 +64,7 @@ describe("the Exports tab's grouping", () => {
     const host = await tab([]);
     expect([...grouping(host).options].map((o) => [o.value, o.text])).toEqual([
       ["~storey", "Storey"],
-      ["~rule", "Measured as"],
+      ["~rule", "By BoQ item"],
       ["", "No grouping"],
     ]);
     expect(grouping(host).value).toBe("~storey");

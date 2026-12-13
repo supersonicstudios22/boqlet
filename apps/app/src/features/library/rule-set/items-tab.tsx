@@ -81,6 +81,14 @@ export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts, 
     setSel(`${g.key}:${e.id}`);
   };
   const editable = row && (row.status === "own" || row.status === "new" || row.status === "changed");
+  /** An item's name in the list, never its id where it has one. */
+  const titleOf = (id: string) => {
+    for (const x of groups) {
+      const r = x.rows.find((y) => y.id === id);
+      if (r) return x.summary(r.entry).title;
+    }
+    return id;
+  };
 
   const rowInfos: RowInfo[] = groups.flatMap((x) =>
     x.rows
@@ -128,12 +136,18 @@ export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts, 
                 {row.status === "inherited" && (
                   <>
                     <span className="text-muted-foreground">{t("inheritedNote")}</span>
-                    <Button type="button" variant="outline" onClick={() => g.setOwn([...g.own, structuredClone(row.entry)])} data-testid="change-here">
-                      {t("changeHere")}
-                    </Button>
-                    <Button type="button" variant="outline" onClick={() => setRemoved([...removed, row.id])} data-testid="leave-out">
-                      {t("leaveOut")}
-                    </Button>
+                    <span className="flex flex-col gap-0.5">
+                      <Button type="button" variant="outline" onClick={() => g.setOwn([...g.own, structuredClone(row.entry)])} data-testid="change-here">
+                        {t("changeHere")}
+                      </Button>
+                      <span className="max-w-60 text-muted-foreground">{t("changeHereNote")}</span>
+                    </span>
+                    <span className="flex flex-col gap-0.5">
+                      <Button type="button" variant="outline" onClick={() => setRemoved([...removed, row.id])} data-testid="leave-out">
+                        {t("leaveOut")}
+                      </Button>
+                      <span className="max-w-60 text-muted-foreground">{t("leaveOutNote")}</span>
+                    </span>
                   </>
                 )}
                 {row.status === "removed" && (
@@ -210,7 +224,7 @@ export function ItemsTab({ groups, initial, patch, removed, setRemoved, counts, 
           {removed.map((id, i) => (
             <span key={id}>
               {i > 0 && t("listSeparator")}
-              {keys.some((k) => k.endsWith(`:${id}`)) ? <NavLink onClick={() => select(keys.find((k) => k.endsWith(`:${id}`))!)}>{id}</NavLink> : id}
+              {keys.some((k) => k.endsWith(`:${id}`)) ? <NavLink onClick={() => select(keys.find((k) => k.endsWith(`:${id}`))!)}>{titleOf(id)}</NavLink> : titleOf(id)}
             </span>
           ))}
         </p>

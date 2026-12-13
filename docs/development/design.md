@@ -443,6 +443,12 @@ besides its colour; the 3D viewer has a non-3D alternative list.
   English: the same keys, ICU arguments, rich-text tags and `select` options; a `plural` keeps `other` and
   may add its language's categories. The unit test `src/__tests__/locale-catalogues.test.ts` runs it too.
 - Examples and defaults stay international (CLAUDE.md, rule 10).
+- **One vocabulary** (DEC-414, [ease-of-use plan §4](../product/ease-of-use-plan.md#4-one-vocabulary)): on screen,
+  *Measuring rules* (rule set), *Item list* (classification), *Names* (dictionary), *Meaning* (term), *Name rule*
+  (entry), *Question / your answer* (slot), *Owner: built in / your firm / this project* (layer), *Built on* (patch),
+  *Reference* (free-text `basedOn`), *Update to version n* (rebase), *BoQ version* (revision). The technical word at
+  most once in brackets, and in Advanced. Outside Advanced no term id, `{expr: …}`, `p.` name, regex or JSON on screen
+  (DEC-417).
 
 ### Serbian (sr)
 
@@ -483,11 +489,11 @@ reference for that review.
 | subtotal / total | međuzbir / ukupno |
 | group (by) | grupa / grupiši po |
 | code, code list | šifra, šifarnik |
-| classification | klasifikacija |
-| rule set | skup pravila |
+| classification | klasifikacija; on screen *Item list* → „Lista stavki“ |
+| rule set | skup pravila; on screen *Measuring rules* → „Pravila merenja“ (DEC-414) |
 | rule | pravilo |
-| dictionary | rečnik |
-| term (dictionary term) | termin |
+| dictionary | rečnik; on screen *Names* → „Nazivi“ |
+| term (dictionary term) | termin; on screen *Meaning* → „Značenje“ |
 | name (unknown name) | naziv (nepoznat naziv) |
 | preset (a Library document) | šablon |
 | Library | Biblioteka |

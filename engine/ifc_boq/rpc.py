@@ -57,8 +57,9 @@ def call(op: str, request: dict[str, Any], storage: Storage) -> dict[str, Any]:
             return templates.read(request, content)
     if op == "check":
         kind, doc, library = request["kind"], request["doc"], request.get("library")
-        problems = presets.check(kind, doc, library)
-        result = {"ok": not problems, "problems": problems}
+        details = presets.check_details(kind, doc, library)
+        problems = [d["message"] for d in details]
+        result = {"ok": not problems, "problems": problems, "problemDetails": details}
         if kind == "rules":
             flat = presets.flattened(doc, library)
             if flat is not None:

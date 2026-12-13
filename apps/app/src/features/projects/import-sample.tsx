@@ -9,6 +9,10 @@ import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { StatusTag } from "@/components/ui/status-tag";
+
+/** The sample to start with (plan §6): small enough to check by hand; marked "Recommended first", its Import the primary. */
+export const RECOMMENDED_SAMPLE = "fzk_haus";
 
 /*
  * P70 (docs/product/sample-projects.md): a few public IFC models, distinct buildings, offered as sample projects.
@@ -58,6 +62,7 @@ export function ImportSampleDialog({ org, open, onOpenChange, stay = false }: { 
                 <SampleRow
                   key={entry.id}
                   entry={entry}
+                  recommended={entry.id === RECOMMENDED_SAMPLE}
                   busy={importing.isPending && chosen === entry.id}
                   disabled={importing.isPending}
                   onImport={() => {
@@ -84,7 +89,7 @@ export function ImportSampleDialog({ org, open, onOpenChange, stay = false }: { 
   );
 }
 
-function SampleRow({ entry, busy, disabled, onImport }: { entry: SampleEntry; busy: boolean; disabled: boolean; onImport: () => void }) {
+function SampleRow({ entry, recommended, busy, disabled, onImport }: { entry: SampleEntry; recommended: boolean; busy: boolean; disabled: boolean; onImport: () => void }) {
   const t = useTranslations("projects.samples");
   const format = useFormatter();
   const described = t.has(`entries.${entry.id}.description`);
@@ -96,6 +101,11 @@ function SampleRow({ entry, busy, disabled, onImport }: { entry: SampleEntry; bu
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <h3 className="font-semibold text-foreground-strong">{entry.name}</h3>
           {described && <span className="text-muted-foreground">{t(`entries.${entry.id}.kind`)}</span>}
+          {recommended && (
+            <StatusTag kind="working" data-testid="sample-recommended">
+              {t("recommended")}
+            </StatusTag>
+          )}
         </div>
         {described && <p className="max-w-prose">{t(`entries.${entry.id}.description`)}</p>}
         <p className="font-mono text-data text-muted-foreground">
@@ -114,7 +124,7 @@ function SampleRow({ entry, busy, disabled, onImport }: { entry: SampleEntry; bu
         </p>
       </div>
       <div className="flex items-start sm:justify-end">
-        <Button variant="outline" onClick={onImport} disabled={disabled && !busy} loading={busy} data-testid="sample-import">
+        <Button variant={recommended ? "default" : "outline"} onClick={onImport} disabled={disabled && !busy} loading={busy} data-testid="sample-import">
           {t("import")}
         </Button>
       </div>

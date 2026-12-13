@@ -182,7 +182,7 @@ def test_check_validates_the_shipped_presets_once_not_on_every_call(monkeypatch)
 def test_a_model_scope_is_checked_against_its_schema():
     """TF-074: a typo in a model's scope (`exlude`) was stored and ignored; the furniture was measured."""
     from ifc_boq import rpc
-    assert rpc.call("check", {"kind": "model-scope", "doc": {"exclude": [{"ifcClass": "IfcFurnishingElement"}]}}, None) == {"ok": True, "problems": []}
+    assert rpc.call("check", {"kind": "model-scope", "doc": {"exclude": [{"ifcClass": "IfcFurnishingElement"}]}}, None) == {"ok": True, "problems": [], "problemDetails": []}
     bad = rpc.call("check", {"kind": "model-scope", "doc": {"exlude": [{"ifcClass": "IfcFurnishingElement"}]}}, None)
     assert not bad["ok"] and any("exlude" in p for p in bad["problems"]), bad
 
@@ -192,7 +192,8 @@ def test_a_model_scope_whose_expression_cannot_be_read_is_a_problem():
     run on the model then failed. The check reads each expression with the engine's parser, nested ones too."""
     from ifc_boq import rpc
     bad = rpc.call("check", {"kind": "model-scope", "doc": {"exclude": [{"ifcClass": "IfcWall"}, {"expr": "length >"}]}}, None)
-    assert bad == {"ok": False, "problems": ["exclude/1/expr: The expression ends too early, at 8 in 'length >'"]}
+    assert {k: bad[k] for k in ("ok", "problems")} == {"ok": False, "problems": ["exclude/1/expr: The expression ends too early, at 8 in 'length >'"]}
+    assert bad["problemDetails"][0]["code"] == "formula_syntax" and bad["problemDetails"][0]["params"]["side"] == "exclude"
     nested = presets.check("model-scope", {"include": [{"all": [{"not": {"expr": "1 +* 2"}}]}]})
     assert nested == ["include/0/all/0/not/expr: Unexpected '*' at 3 in '1 +* 2'"]
     assert presets.check("model-scope", {"exclude": [{"field": "name", "op": "matches", "value": "("}]})[0].startswith("exclude/0/value: regex:")
@@ -216,7 +217,7 @@ def test_the_federation_check_accepts_and_refuses_drafts(change, problem):
     from ifc_boq import rpc
     result = rpc.call("check", {"kind": "federation", "doc": {**presets.federation(), **change}}, None)
     if problem is None:
-        assert result == {"ok": True, "problems": []}
+        assert result == {"ok": True, "problems": [], "problemDetails": []}
     else:
         assert not result["ok"] and any(problem in p for p in result["problems"]), result["problems"]
 
@@ -246,3 +247,27 @@ def test_shipped_rule_sets_write_unit_symbols_in_their_texts():
     for file in sorted((PRESETS / "rules").glob("*.json")):
         walk(json.loads(file.read_text(encoding="utf-8")), [file.name])
     assert found == []
+
+
+def test_check_details_give_each_problem_a_code_and_params():
+    """DEC-420: every problem of a draft carries a stable code and the ids it concerns; the message stays the same."""
+    import copy
+    doc = copy.deepcopy(presets.rule_sets()["as-modelled"])
+    name, slot = next((k, v) for k, v in doc["params"].items() if v.get("type") == "number")
+    doc["params"][name] = {**slot, "value": 5, "min": 0, "max": 1, "section": "nowhere"}
+    doc["sections"] = doc.get("sections") or [{"id": "s1", "label": "S"}]
+    details = presets.check_details("rules", doc)
+    assert [d["message"] for d in details] == presets.check("rules", doc)
+    by_code = {d["code"]: d["params"] for d in details}
+    assert by_code["answer_out_of_range"] == {"question": name, "value": 5, "min": 0, "max": 1}
+    assert by_code["section_unknown"] == {"question": name, "section": "nowhere"}
+    loop = presets.check_details("rules", {**doc, "id": "x", "extends": "nope"})
+    assert [(d["code"], d["params"]) for d in loop if d["code"] == "extends_unknown"] == [("extends_unknown", {"ruleSet": "x", "parent": "nope"})]
+    cl, m = copy.deepcopy(presets.load_classification("acme-cost-codes"))
+    first = cl["codes"][0]["code"]
+    cl["codes"] += [{**cl["codes"][0], "title": " "}, {**cl["codes"][0], "code": "ZZ", "parent": "nowhere"}]
+    m["onUnmapped"] = {"code": "missing"}
+    got = [(d["code"], d["params"]) for d in presets.check_details("classifications", {"codeList": cl, "map": m})]
+    assert ("code_no_title", {"code": first}) in got and ("code_duplicate", {"code": first}) in got
+    assert ("code_parent_missing", {"code": "ZZ", "parent": "nowhere"}) in got
+    assert ("unmapped_code_missing", {"code": "missing"}) in got

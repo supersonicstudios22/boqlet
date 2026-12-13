@@ -121,7 +121,7 @@ export function BoqHeader({
   const blocked = saveBlockedReason(boq);
   const error = generate.error ?? cancel.error ?? archive.error;
   const stage = progress.data?.stage;
-  // F05 §3: answers wait for a regenerate; the count comes from the current run's questions.
+  // F05 §3: answers wait until the BoQ is generated again; the count comes from the current run's questions.
   const answersPending = revision.pendingChanges.includes("decisions");
   const questions = useQuestions(answersPending ? revision.currentRun?.id : undefined);
   const notApplied = answersPending ? counts(questions.data ?? []).notApplied : 0;
@@ -203,6 +203,8 @@ export function BoqHeader({
       step: saveStep,
       node: (
         // The reason is the button's hint at every level: beside a primary it would crowd the header's actions (D318).
+        // Enabled, the hint says what a saved version is (ease-of-use plan §6).
+        <Tooltip content={blocked === null && saveStep !== "submit" ? t("actions.saveVersionHint") : null}>
         <Button
           variant={variant(saveStep)}
           onClick={() => setDialog(saveStep)}
@@ -213,6 +215,7 @@ export function BoqHeader({
         >
           {saveStep === "submit" ? t("actions.submit") : t("actions.saveVersion")}
         </Button>
+        </Tooltip>
       ),
     });
   if (can("saveApproved"))
@@ -255,9 +258,11 @@ export function BoqHeader({
       menu: { label: t("actions.confirm"), run: () => setDialog("confirm") },
       step: "confirm",
       node: (
-        <Button onClick={() => setDialog("confirm")} data-testid="confirm-boq">
-          {t("actions.confirm")}
-        </Button>
+        <Tooltip content={t("actions.confirmHint")}>
+          <Button onClick={() => setDialog("confirm")} data-testid="confirm-boq">
+            {t("actions.confirm")}
+          </Button>
+        </Tooltip>
       ),
     });
 

@@ -22,6 +22,7 @@ import { LineSample } from "./item-text-box";
 import type { PreviewLine } from "./item-text";
 import { NavLink, useCodes } from "./nav";
 import { LoadingText } from "@/components/loading";
+import { useDictWords } from "../dictionary/dict-story";
 
 export interface Term {
   id: string;
@@ -151,7 +152,7 @@ export function ClassTable({ codeList, map, onChange, ruleSets, rsId, setRsId, k
         onChange={(c) => setRow(k.id, c)}
         termOptions={termOptions}
         termLabel={termLabel}
-        via={k.orphan ? [] : viaAdvanced(advanced, k.id)}
+        via={k.orphan ? [] : viaAdvanced(advanced, k.id).map(([id, code]) => [advanced.find((r) => r.id === id)?.note ?? "", code] as [string, string | null])}
         suggestion={suggested[k.id]}
         onAccept={() => setRow(k.id, { ...cfgOf(k.id), code: suggested[k.id]! })}
         outcome={outcome && <OutcomeWords outcome={outcome} titles={titles} kind={k} kinds={kinds} map={map} table={used} onOpenRule={onOpenRule} />}
@@ -197,9 +198,6 @@ export function ClassTable({ codeList, map, onChange, ruleSets, rsId, setRsId, k
                 {t.rich("anyRule", {
                   what: cap(w.match(r.match, label)),
                   code: w.code(r.code, titles),
-                  id: r.id,
-                  hasPriority: r.priority ? "yes" : "no",
-                  priority: r.priority ?? 0,
                   b: (c) => <b>{c}</b>,
                   muted: (c) => <span className="text-muted-foreground">{c}</span>,
                   link: (c) => <NavLink onClick={() => onOpenRule(i)}>{c}</NavLink>,
@@ -263,6 +261,7 @@ function Row({ kind, sub, cfg, onChange, termOptions, termLabel, via, suggestion
   onChange: (c: RowConfig) => void;
   termOptions: (k: SplitKind) => Term[];
   termLabel: (id: string) => string;
+  /** Rules under Advanced aimed at this item: their note (may be empty) and code. */
   via: [string, string | null][];
   suggestion?: string;
   onAccept?: () => void;
@@ -270,6 +269,7 @@ function Row({ kind, sub, cfg, onChange, termOptions, termLabel, via, suggestion
   line?: PreviewLine;
 }) {
   const t = useTranslations("classificationEditor.table");
+  const words = useDictWords();
   const { titles } = useCodes();
   const derived = kind.group === "derived";
   const empty = !cfg.code && !cfg.values.some((v) => v.code);
@@ -314,7 +314,7 @@ function Row({ kind, sub, cfg, onChange, termOptions, termLabel, via, suggestion
             <option value="">{t("addValue", { kind: cfg.split })}</option>
             {opts.map((x) => (
               <option key={x.id} value={x.id}>
-                {t("termOption", { label: x.label, id: x.id })}
+                {t("termOption", { label: x.label, category: words.categoryShort(x.category) })}
               </option>
             ))}
           </select>
@@ -332,7 +332,7 @@ function Row({ kind, sub, cfg, onChange, termOptions, termLabel, via, suggestion
           </span>
         )}
         {outcome ??
-          (empty && via.length > 0 && <span className="text-muted-foreground">{t("viaAdvanced", { list: via.map(([id, code]) => t("viaRule", { id, code: code ?? "…" })).join("; ") })}</span>)}
+          (empty && via.length > 0 && <span className="text-muted-foreground">{t("viaAdvanced", { list: via.map(([note, code]) => t("viaRule", { code: code ?? "…", hasNote: note ? "yes" : "no", note })).join("; ") })}</span>)}
       </span>
     </div>
   );

@@ -9,6 +9,7 @@ import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { JsonTab } from "./shared/json-tab";
+import { ProblemItems } from "./problem-list";
 import type { DraftActions } from "./rename-id-dialog";
 import type { Draft, SaveStatus } from "./shared/use-draft";
 import { InlineError } from "@/components/errors/inline-error";
@@ -74,9 +75,7 @@ export function PresetEditor({ preset, draft, editable, question }: { preset: Pr
         <div className="flex flex-col gap-1 border border-border bg-panel px-3 py-2 shadow-[inset_2px_0_0_var(--status-error)]" role="status" data-testid="draft-problems">
           <p className="font-medium text-error">{t("problems", { n: draft.problems.length })}</p>
           <ul className="list-disc pl-5">
-            {draft.problems.map((problem, i) => (
-              <li key={i}>{problem}</li>
-            ))}
+            <ProblemItems problems={draft.problems} details={draft.problemDetails} presetId={preset.id} source={{ kind: preset.kind, doc: draft.doc, parent: draft.parent }} />
           </ul>
           <p className="text-muted-foreground">{t("problemsHint")}</p>
         </div>

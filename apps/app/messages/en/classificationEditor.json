@@ -1,7 +1,7 @@
 {
   "tabs": {
-    "lines": "Codes per line",
-    "codes": "Code list ({n})",
+    "lines": "Which item each line gets",
+    "codes": "Items ({n})",
     "advanced": "Advanced"
   },
   "advancedTabs": {
@@ -46,7 +46,7 @@
     "base": "{after, select, yes {Otherwise} other {All lines}}: <code></code> <by></by>.",
     "sourceCode": "the code of its source line{has, select, yes { (now {code} {title})} other {}}",
     "byTable": "(this table)",
-    "byRule": "(<link>rule “{id}”</link>)",
+    "byRule": "(<link>set under Advanced</link>)",
     "rulesForAny": "{after, select, yes {Otherwise the} other {The}} rules for any line (above the table) decide, by the line's values.",
     "noRule": "{after, select, yes {Otherwise no} other {No}} rule gives these lines a code."
   },
@@ -60,10 +60,12 @@
     "stepMap": "this classification's rules: <table>the table, one code per kind of BoQ line</table>{byCondition, plural, =0 {} one {, and <rules># rule by condition</rules>} other {, and <rules># rules by condition</rules>}}; when several apply, the higher priority wins{ask, select, yes { and a tie is asked about} other {}};",
     "stepUnmapped": "otherwise the line <settings>{mode, select, flag {stays without a code} ask {is asked about (it does not block the BoQ)} other {gets {code} {title}}}</settings>.",
     "coverage": "With the items of {ruleSet}: {sure} of {total} kinds of line always get a code, {some} only in some cases, {none} none.",
-    "chosenRuleSet": "the chosen rule set"
+    "chosenRuleSet": "the chosen rule set",
+    "lead": "Gives every line an item number and the text you print. Never changes a quantity.",
+    "how": "How it decides"
   },
   "table": {
-    "hint": "One row per BoQ item: every line that item makes gets the code picked here. Split a row when its lines need different codes, e.g. external and internal walls. Under a row: what else decides its code (rules by condition, which win when they have a higher priority).",
+    "hint": "One row per BoQ item: every line it makes gets the item picked here (its number and item text). Split a row when its lines need different items, e.g. external and internal walls. Under a row: what else decides its item.",
     "itemsOf": "BoQ items of",
     "itemsOfHint": "Rule sets built on As modelled share its items, so one table serves all of them.",
     "coded": "{coded} of {total} rows coded in the table",
@@ -71,7 +73,7 @@
     "acceptAll": "Accept {n, plural, one {# suggestion} other {# suggestions}}",
     "anyTitle": "Rules for any line",
     "anyHint": "These look at a line's values (material, element type…), not at which BoQ item made it, so they can apply to any row below that has no code of its own, or one with a lower priority. Highest priority first.",
-    "anyRule": "{what}: <b>{code}</b> <muted>(<link>rule “{id}”</link>{hasPriority, select, yes {, priority {priority}} other {}})</muted>",
+    "anyRule": "{what}: <b>{code}</b> <muted>(<link>set under Advanced</link>)</muted>",
     "noRuleSets": "No rule sets to take BoQ items from.",
     "noPublished": "This rule set has no published version yet: pick another one, or publish it first.",
     "cannotResolve": "This rule set cannot be resolved; check it in the Library.",
@@ -85,12 +87,12 @@
     "orphansHint": "Kept for other rule sets that do have them.",
     "headKind": "Line kind",
     "headSplit": "Split by",
-    "headCode": "Code",
+    "headCode": "Item",
     "split": {
       "none": "not split",
       "external": "inside / outside",
       "material": "material",
-      "element_type": "element type"
+      "element_type": "kind of element"
     },
     "splitFor": "Split {what} by",
     "codeFor": "Code for {what}",
@@ -99,13 +101,13 @@
     "inside": "Inside (internal)",
     "notKnown": "Not known",
     "everythingElse": "Everything else",
-    "addValue": "+ own code for a {kind, select, material {material} other {element type}}…",
-    "termOption": "{label} ({id})",
+    "addValue": "+ own item for {kind, select, material {a material} other {a kind of element}}…",
+    "termOption": "{label} · {category}",
     "uncoded": "Nothing gives these lines a code",
     "suggestion": "Suggestion: <b>{code}</b> {title}",
     "use": "use",
-    "viaAdvanced": "Coded by advanced rule {list}",
-    "viaRule": "{id} → {code}",
+    "viaAdvanced": "Coded under Advanced: {list}",
+    "viaRule": "{code}{hasNote, select, yes { ({note})} other {}}",
     "targetCode": "a code",
     "targetSource": "same as its source line",
     "codePlaceholder": "code",
@@ -133,7 +135,10 @@
     "pageOf": "Codes {from}–{to} of {total}",
     "headUnit": "Unit",
     "noUnit": "—",
-    "unitLabel": "Unit of {code}"
+    "unitLabel": "Unit of {code}",
+    "showTexts": "Show item texts (as printed)",
+    "withoutText": "Only codes without an item text",
+    "allHaveText": "Every code has an item text."
   },
   "itemText": {
     "label": "Item text of {code}",
@@ -252,21 +257,20 @@
     "keepOtherHint": "Every column not chosen above stays with each code under its heading (a cost code, a unit), to read and to export. Nothing measures with them."
   },
   "rules": {
-    "hint": "Rules for what one code per BoQ item cannot say: lines of items with a tag, lines whose material or element type is something, hand-entered lines of a kind. When several rules give a line a code, the higher priority wins (table rows have 5, split rows 6); between equal priorities the one higher in this list wins{ask, select, yes {, or the line is asked about} other {}}.",
+    "hint": "Rules for what one item per BoQ item cannot say: lines of items with a tag, lines entered by hand of a kind, or lines that meet a condition (a formula). When a rule and the table both give a line an item, you choose which wins; between rules that win alike, the one higher in this list wins{ask, select, yes {, or the line is asked about} other {}}.",
     "add": "+ New rule",
     "empty": "No rules yet.",
     "select": "Select a rule, or add one.",
     "sectionOwn": "Rules by condition",
-    "sectionTable": "Written by the Codes per line table",
-    "rowSubPriority": "{what} · priority {priority}",
+    "sectionTable": "Written by the table “Which item each line gets”",
     "unknownCode": "unknown code",
-    "fromTable": "Written by the Codes per line table; change it there.",
+    "fromTable": "Written by the table “Which item each line gets”; change it there.",
     "openTable": "Open the table",
     "moveUp": "Move up",
     "moveDown": "Move down",
     "delete": "Delete",
     "sentence": "{what} get <b>{code}</b>.",
-    "prioritySentence": "Priority {priority}: {wins, select, yes {wins over the table's rows} other {the table's rows (priority 5 and 6) win over it}}{hasNote, select, yes {. {note}} other {.}}",
+    "prioritySentence": "{wins, select, yes {This rule wins over the table.} other {The table wins over this rule.}}{hasNote, select, yes { {note}} other {}}",
     "whichLines": "1 · Which lines",
     "whichCode": "2 · Which code",
     "severalApply": "3 · When several rules apply",
@@ -276,7 +280,7 @@
       "ruleId": "Lines of BoQ items",
       "tag": "Lines of items tagged",
       "manualKind": "Lines entered by hand, of kind",
-      "where": "Lines where (a condition)"
+      "where": "Lines where… (formula)"
     },
     "tagsPlaceholder": "wall, finish, formwork…",
     "removeItem": "Remove {item}",
@@ -298,8 +302,8 @@
     "codeForValue": "Code for {value}",
     "removeValue": "Remove {value}",
     "addRow": "+ Row",
-    "priority": "Priority",
-    "priorityHint": "Higher wins. Table rows have 5, split rows 6; give 7 or more to win over the table.",
+    "priority": "When the table also gives an item",
+    "priorityHint": "Higher wins. Table rows have 5, split rows 6; “This rule wins” writes 7, “The table wins” 4.",
     "check": "Check the code against the model",
     "expect": "Every line this rule codes should meet",
     "expectHint": "Optional. A line that doesn't keeps the code and gets a warning that the code contradicts the model.",
@@ -307,7 +311,17 @@
     "moreOptions": "More options",
     "labels": "Labels",
     "note": "Note",
-    "id": "Id"
+    "id": "Id",
+    "rowSubWins": "{what} · wins over the table",
+    "wins": {
+      "rule": "This rule wins over the table",
+      "table": "The table wins"
+    },
+    "priorityNumber": "Priority (number)",
+    "moreSummary": "· note",
+    "technical": "Technical names",
+    "technicalSummary": "· id, priority",
+    "technicalPriority": "· id, priority {priority}"
   },
   "settings": {
     "lastSource": "At least one source stays in use.",

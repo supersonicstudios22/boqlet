@@ -34,7 +34,7 @@ vi.mock("@/components/ui/button", () => ({
 }));
 // lucide sits in the workspace root with its own React (rule-set-editor.test.tsx); the icons aren't under test.
 vi.mock("lucide-react", () => ({ ArrowUp: () => null, ArrowDown: () => null }));
-vi.mock("@/features/orgs/org-context", () => ({ useOrg: () => ({ org: { id: "o1" } }) }));
+vi.mock("@/features/orgs/org-context", () => ({ useOrg: () => ({ org: { id: "o1" } }), useOrgScope: () => null }));
 vi.mock("@/features/projects/use-refresh-project", () => ({ useRefreshProject: () => async () => undefined }));
 
 type Version = { id: string; number: number; status: "published" };
@@ -105,6 +105,8 @@ const unchanged = { ruleSetVersionId: "rs-v2", classificationVersionIds: ["cl-v1
 describe("review A-44 project default pickers", () => {
   it("an older rule-set version sends that version's id", () => {
     render();
+    // The version pin waits under "Details" (ease-of-use plan §5.1).
+    act(() => el<HTMLButtonElement>("setup-rule-set-details").click());
     expect(el<HTMLSelectElement>("rule-set-version").value).toBe("rs-v2");
     pick("rule-set-version", "rs-v1");
     expect(sent()).toEqual({ ...unchanged, ruleSetVersionId: "rs-v1" });
@@ -132,6 +134,7 @@ describe("review A-44 project default pickers", () => {
     scope.canEdit = false;
     render();
     expect(el<HTMLSelectElement>("rule-set-select").disabled).toBe(true);
+    act(() => el<HTMLButtonElement>("setup-rule-set-details").click());
     expect(el<HTMLSelectElement>("rule-set-version").disabled).toBe(true);
     expect(host.querySelector('[data-testid="add-classification"]')).toBeNull();
     expect(host.querySelector('[data-testid="project-default-newer-use"]')).toBeNull();

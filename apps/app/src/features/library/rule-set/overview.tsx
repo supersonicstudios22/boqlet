@@ -12,7 +12,7 @@ import { useTranslations } from "next-intl";
 import type { OurRuleType, RuleSet, Selector } from "@ifc-boq/types";
 import { cn } from "@/lib/utils";
 import { isPatch, put, removeAt, replaceAt } from "../shared/doc";
-import { Field, Section, Select, Text, TextArea, linkButton } from "../shared/fields";
+import { Field, Section, Select, TechnicalNames, Text, TextArea, linkButton } from "../shared/fields";
 import { useVocab } from "../shared/use-vocab";
 import { BREAKDOWNS } from "../shared/vocab";
 import type { Slots } from "./model";
@@ -81,20 +81,26 @@ export function Overview({ doc, onChange, slots, parent }: { doc: OurRuleType; o
         <Field label={t("name")}>
           <Text value={doc.name} onChange={(v) => onChange({ ...doc, name: v ?? "" })} optional={false} />
         </Field>
-        <Field label={t("id")} hint={t("idHint")}>
-          <Text mono value={doc.id} onChange={(v) => onChange({ ...doc, id: v ?? "" })} optional={false} />
-        </Field>
         <Field label={t("version")}>
           <Text value={doc.version} onChange={(v) => onChange({ ...doc, version: v ?? "" })} optional={false} />
         </Field>
         {patch && (
           <Field label={t("extends")} group hint={t("extendsHint")}>
             <span className="flex h-8 items-center gap-2" data-testid="extends">
-              <code>{doc.extends}</code>
-              {parent?.name && <span className="text-muted-foreground">{parent.name}</span>}
+              {parent?.name ?? <code>{doc.extends}</code>}
             </span>
           </Field>
         )}
+        <TechnicalNames>
+          <Field label={t("id")} hint={t("idHint")}>
+            <Text mono value={doc.id} onChange={(v) => onChange({ ...doc, id: v ?? "" })} optional={false} />
+          </Field>
+          {patch && (
+            <Field label={t("extendsId")} group>
+              <code className="flex h-8 items-center">{doc.extends}</code>
+            </Field>
+          )}
+        </TechnicalNames>
       </Section>
       <Section title={t("about")} hint={patch ? t("aboutPatchHint") : undefined}>
         <Field label={t("description")} wide>

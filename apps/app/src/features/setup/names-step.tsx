@@ -43,6 +43,12 @@ export function NamesStep({ draft, hasModel, href, onNext }: { draft: Draft<unkn
     queryFn: async () => (await api.GET("/orgs/{orgId}/terms", { params: { path: { orgId: org.id } } })).data!,
   });
   const byId = useMemo(() => new Map((terms.data ?? []).map((x) => [x.id, x])), [terms.data]);
+  // DEC-417: the list offers meanings by their words ("Concrete › In situ"), never their ids; the words map back.
+  const options = useMemo(() => (terms.data ?? []).map((x) => ({ id: x.id, text: termPath(x.id, byId, locale).join(" › ") })), [terms.data, byId, locale]);
+  const resolve = (typed: string) => {
+    const text = typed.trim();
+    return options.find((o) => o.text === text)?.id ?? options.find((o) => o.text.toLowerCase() === text.toLowerCase())?.id ?? (byId.has(text) ? text : undefined);
+  };
   const doc = draft.doc as Dictionary;
   // Answered here and waiting for the next preview: not offered again meanwhile.
   const [answered, setAnswered] = useState<string[]>([]);
@@ -58,6 +64,7 @@ export function NamesStep({ draft, hasModel, href, onNext }: { draft: Draft<unkn
       <div className="flex flex-col gap-1">
         <h3 className="text-title">{t("title")}</h3>
         <p className="prose-text text-muted-foreground">{hasModel ? t("worthIntro") : t("noModel")}</p>
+        {hasModel && <p className="prose-text text-muted-foreground" data-testid="setup-names-example">{t("example")}</p>}
       </div>
       {hasModel && !preview && <LoadingText>{t("loading")}</LoadingText>}
       {hasModel && preview && names.length === 0 && (
@@ -68,15 +75,13 @@ export function NamesStep({ draft, hasModel, href, onNext }: { draft: Draft<unkn
       {names.length > 0 && (
         <ul className="flex flex-col divide-y divide-border border-y border-border" data-testid="setup-names-list">
           {names.map((n) => (
-            <NameRow key={`${n.field}|${n.raw}`} name={n} listId={listId} label={(id) => termPath(id, byId, locale).at(-1) ?? id} onAnswer={(term) => answer(n, term)} />
+            <NameRow key={`${n.field}|${n.raw}`} name={n} listId={listId} label={(id) => termPath(id, byId, locale).at(-1) ?? id} resolve={resolve} onAnswer={(term) => answer(n, term)} />
           ))}
         </ul>
       )}
       <datalist id={listId}>
-        {(terms.data ?? []).map((x) => (
-          <option key={x.id} value={x.id}>
-            {termPath(x.id, byId, locale).join(" › ")}
-          </option>
+        {options.map((o) => (
+          <option key={o.id} value={o.text} />
         ))}
       </datalist>
       <div className="flex flex-wrap gap-2 border-t border-border pt-4">
@@ -91,7 +96,7 @@ export function NamesStep({ draft, hasModel, href, onNext }: { draft: Draft<unkn
   );
 }
 
-function NameRow({ name: n, listId, label, onAnswer }: { name: Name; listId: string; label: (id: string) => string; onAnswer: (term: string) => void }) {
+function NameRow({ name: n, listId, label, resolve, onAnswer }: { name: Name; listId: string; label: (id: string) => string; resolve: (typed: string) => string | undefined; onAnswer: (term: string) => void }) {
   const t = useTranslations("setup.names");
   const [other, setOther] = useState("");
   return (
@@ -111,11 +116,12 @@ function NameRow({ name: n, listId, label, onAnswer }: { name: Name; listId: str
           className="flex items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            if (other.trim()) onAnswer(other.trim());
+            const id = resolve(other);
+            if (id) onAnswer(id);
           }}
         >
           <Input list={listId} className="w-56" value={other} onChange={(e) => setOther(e.target.value)} placeholder={t("otherTerm")} aria-label={t("otherTermFor", { name: n.raw })} />
-          <Button type="submit" variant="ghost" size="sm" disabled={!other.trim()}>
+          <Button type="submit" variant="ghost" size="sm" disabled={!resolve(other)}>
             {t("assign")}
           </Button>
         </form>

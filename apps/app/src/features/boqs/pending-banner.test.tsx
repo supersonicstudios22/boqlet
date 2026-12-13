@@ -52,7 +52,7 @@ describe("the pending banner (review C-08)", () => {
       { key: "c", description: "Floor slab", kind: "restored" as const },
     ];
     const { host, onApply } = render({ edits, answers: 1, editsChanged: true, inputs: ["inputs.ruleSet"], saveWaits: true });
-    expect(q(host, "pending-summary")!.textContent).toBe("3 edits, 1 answer, and rule set not applied yet.");
+    expect(q(host, "pending-summary")!.textContent).toBe("3 edits, 1 answer, and measuring rules not applied yet.");
     expect(q(host, "pending-save-waits")!.textContent).toBe("Save version waits until they are applied.");
     act(() => q(host, "pending-apply")!.click());
     expect(onApply).toHaveBeenCalledOnce();
@@ -63,7 +63,7 @@ describe("the pending banner (review C-08)", () => {
       "Added: Skip hire",
       "Edit undone: Floor slab",
       "1 answer to questions",
-      "Changed inputs: rule set",
+      "Changed inputs: measuring rules",
     ]);
   });
 

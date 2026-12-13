@@ -117,7 +117,7 @@ describe("name proposals on a name question (reviews D-06b, D-07)", () => {
     });
     const { host, onAnswer } = render();
     const suggest = q(host, "question-suggest")!;
-    expect(suggest.textContent).toBe("Suggest terms");
+    expect(suggest.textContent).toBe("Suggest meanings");
     act(() => suggest.click());
     expect(post).toHaveBeenCalledWith("/projects/{projectId}/name-proposals", { params: { path: { projectId: "p-1" } }, body: { field: "type_name", raw: "STB-Wand 24" } });
     await settle();
@@ -161,7 +161,7 @@ describe("name proposals on a name question (reviews D-06b, D-07)", () => {
     const { host } = render();
     act(() => q(host, "question-suggest")!.click());
     await settle();
-    expect(q(host, "question-proposals-none")!.textContent).toBe("bSDD lookup isn't allowed on this platform yet.The suggester proposed no term.");
+    expect(q(host, "question-proposals-none")!.textContent).toBe("bSDD lookup isn't allowed on this platform yet.The suggester proposed no meaning.");
   });
 
   it("a failed lookup is said through the error catalogue", async () => {

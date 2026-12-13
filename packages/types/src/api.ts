@@ -53,9 +53,22 @@ export interface CheckPresetRequest {
   library?: unknown[];
 }
 
+/**
+ * One problem of a draft preset (DEC-420): a stable `code` and its `params` (the question, item, code, entry or
+ * meaning it concerns, values, limits), which the app writes in words; `message` is the engine's English, shown
+ * when the app doesn't know the code.
+ */
+export interface PresetProblem {
+  code: string;
+  params: Record<string, unknown>;
+  message: string;
+}
+
 export interface CheckPresetResponse {
   ok: boolean;
   problems: string[];
+  /** The same problems, in the same order, with their codes (DEC-420). */
+  problemDetails?: PresetProblem[];
   /** Rule sets only: the draft with its extends chain resolved (what the engine would run), or null. */
   flattened?: RuleSet | null;
 }

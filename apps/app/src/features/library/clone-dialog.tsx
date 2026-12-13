@@ -9,6 +9,7 @@ import { Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useOrg } from "@/features/orgs/org-context";
 import { presetHref } from "./kinds";
 import { LIMITS } from "@/lib/limits";
 
@@ -16,11 +17,14 @@ import { LIMITS } from "@/lib/limits";
  * Clone (F10 §2, P19): every preset can be cloned into the org's Library. A rule set is cloned as an
  * independent copy (unaffected by later changes to the original) or "based on it" (a patch that stores
  * only the differences and follows the original's future versions); classifications and dictionaries
- * are copied. The clone opens as a draft named "{name} (copy)".
+ * are copied. The clone opens as a draft named "{name} (copy)". DEC-421: for a rule set the action reads "Start your
+ * rules from this", built on it (recommended) first; built on a built-in set, it is named after the firm.
  */
 export function CloneDialog({ preset, orgId, orgSlug }: { preset: Preset; orgId: string; orgSlug: string }) {
   const t = useTranslations("library.clone");
+  const tl = useTranslations("library.create");
   const tc = useTranslations("common");
+  const { org } = useOrg();
   const message = useErrorMessage();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -35,14 +39,14 @@ export function CloneDialog({ preset, orgId, orgSlug }: { preset: Preset; orgId:
       <Button
         variant="outline"
         onClick={() => {
-          setName(t("copyName", { name: preset.name }));
+          setName(isRuleSet && preset.layer === "system" ? tl("patchName", { org: org.name }) : t("copyName", { name: preset.name }));
           setMode(isRuleSet ? "patch" : "copy");
           create.reset();
           setOpen(true);
         }}
         data-testid="preset-clone"
       >
-        {t("open")}
+        {t(isRuleSet ? "openRuleSet" : "open")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent data-testid="clone-dialog">
@@ -58,7 +62,7 @@ export function CloneDialog({ preset, orgId, orgSlug }: { preset: Preset; orgId:
             }}
           >
             <DialogHeader>
-              <DialogTitle>{t("title", { name: preset.name })}</DialogTitle>
+              <DialogTitle>{t(isRuleSet ? "titleRuleSet" : "title", { name: preset.name })}</DialogTitle>
               <DialogDescription>{t(isRuleSet ? "bodyRuleSet" : "body")}</DialogDescription>
             </DialogHeader>
             <Field id="clone-name" label={t("name")} error={create.error ? message(create.error) : undefined}>
@@ -81,7 +85,7 @@ export function CloneDialog({ preset, orgId, orgSlug }: { preset: Preset; orgId:
             <DialogFooter>
               <DialogClose render={<Button variant="outline" type="button" />}>{t("cancel")}</DialogClose>
               <Button type="submit" disabled={!name.trim()} loading={create.isPending} reason={!name.trim() && tc("nameNeeded")} reasonClassName="flex-row-reverse" data-testid="clone-confirm">
-                {t("confirm")}
+                {t(isRuleSet ? "confirmRuleSet" : "confirm")}
               </Button>
             </DialogFooter>
           </form>

@@ -5,6 +5,15 @@ can't decide → edit the sheet → save, approve and confirm versions → expor
 F-id; code and tests cite `F06 §6` (item 6 of the feature's Behaviour list) and `F06-AC3` (its 3rd acceptance
 criterion). What is not built or differs is only in [known limitations](known-limitations.md).
 
+> **Ease of use (P72, [plan](ease-of-use-plan.md)).** The BoQ tabs read Sheet · Questions · Inputs (`?tab=setup`) ·
+> Viewer · Exports, then Changes · Versions · Log. **Create and generate** is the create dialog's primary (the name
+> prefilled, the presets folded under "Measuring setup"). The line detail opens with **Where this line comes from**
+> (text, item, unit, quantity: where each is decided, with links into the Library, DEC-418) and **Rename…** with
+> three scopes: only in this BoQ (a description edit), every BoQ for this model type (a meaning in the firm's Names
+> and a line text that prints it, DEC-415), every line of this item number (the item text). Questions lead with the
+> decision in plain words and each answer says what it does. The first-run checklist and tips (DEC-419) sit on the
+> dashboard, the project overview and the screens they point at.
+
 ## The main loop (FL-2)
 
 ```mermaid
@@ -287,10 +296,11 @@ command palette (⌘K / Ctrl+K) lists the BoQ's actions and finds projects, BoQs
    as" (per rule in rule-set order, then "Added by hand"), `~storey` / `~rule`; a view only, no number changes
    (rule 6). Under them Item, item texts and position numbers stay the first classification's, and lines can't be
    dragged onto a section. A BoQ with no classification opens by storey; the sheet's Excel uses the same grouping.
-2. **Columns:** No. (§13), the status gutter, Item (code in the Group-by system), Description, Unit, Quantity,
-   Storey, Family, Tags, Notes and one toggleable column per extra classification. The **status gutter** (18 px,
-   always shown; C-02, D112) marks derived "D", manual "M" and to confirm "!" (with the reason, e.g. "2 of 3
-   elements measured"); measured lines have no mark; each mark is named for screen readers. When room is short,
+2. **Columns:** No. (§13), Item (code in the Group-by system), Description, Unit, Quantity, Source, Storey,
+   Quantity type, Tags, Notes and one toggleable column per extra classification. **Source** (`status-mark.tsx`)
+   names derived, manual and to confirm (with the reason, e.g. "2 of 3 elements measured") in short words, with a
+   legend on its header (P72); each mark is named for screen readers. A Description that is an item text carries a
+   small mark with its hint; an edited one its edit dot. When room is short,
    Storey hides first, below 1280 px Item too; a column the person toggled keeps their choice. Units show as
    m² m³; numbers follow the org's format (TF-021) and the rule set's rounding. A flagged quantity shows "—" with
    the reason. **Description** is the line's item text in the Group-by system (`codes[system].text`, P14), else

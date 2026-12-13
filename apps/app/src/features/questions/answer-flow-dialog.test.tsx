@@ -66,7 +66,7 @@ async function open(act1: () => unknown) {
   await act(async () => void (await act1()));
   return host;
 }
-const SENTENCE = "The name’s entry in the project dictionary is removed with the answer, and the next run asks about this name again.";
+const SENTENCE = "The name rule in this project's Names is removed with the answer, and the next run asks about this name again.";
 const note = (host: HTMLElement) => host.querySelector("[data-testid=clears-dictionary-entry]");
 
 /** QA BUG-114: since BUG-008 clearing a name answer removes its project-dictionary entry; the confirmation says so. */

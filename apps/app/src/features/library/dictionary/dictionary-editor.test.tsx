@@ -9,6 +9,7 @@ import type { Preset } from "@/api/hooks/library";
 import library from "../../../../messages/en/library.json";
 import dictionaryEditor from "../../../../messages/en/dictionaryEditor.json";
 import common from "../../../../messages/en/common.json";
+import ruleSetEditor from "../../../../messages/en/ruleSetEditor.json";
 import { DictionaryEditor } from "./dictionary-editor";
 
 /** Review E-23 (N-17): the engine never read a regex's `flags`, so the editor no longer offers the field. */
@@ -38,12 +39,15 @@ vi.mock("@/features/orgs/org-context", () => ({ useOrg: () => ({ org: { id: "org
 vi.mock("@/api/client", () => ({ api: {} }));
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
 vi.mock("./names-tab", () => ({ NamesTab: () => null }));
+let search = new URLSearchParams();
+vi.mock("next/navigation", () => ({ useSearchParams: () => search }));
 
 let root: Root | null = null;
 afterEach(() => {
   act(() => root?.unmount());
   root = null;
   document.body.innerHTML = "";
+  search = new URLSearchParams();
 });
 
 /** A stored dictionary that still has `flags` on an entry and an extractor (it validates: the field is deprecated). */
@@ -79,7 +83,7 @@ function mount(start: Dictionary) {
   root = createRoot(el);
   act(() =>
     root!.render(
-      <NextIntlClientProvider locale="en" messages={{ library, dictionaryEditor, common }} onError={(e) => { throw e; }}>
+      <NextIntlClientProvider locale="en" messages={{ library, dictionaryEditor, common, ruleSetEditor }} onError={(e) => { throw e; }}>
         <Host />
       </NextIntlClientProvider>,
     ),
@@ -108,5 +112,42 @@ describe("dictionary editor without the unused flags field (review E-23)", () =>
     expect(pattern.value).toBe("^Z-?25\\b");
     act(() => fireEvent.change(pattern, { target: { value: "^Z-?30\\b" } }));
     expect(seen.at(-1)!.entries[0]!.match).toEqual({ regex: "^Z-?30\\b" });
+  });
+});
+
+describe("meanings by their labels (plan §5.6, DEC-418)", () => {
+  const withTerms = {
+    ...stored,
+    terms: [
+      { id: "mat.concrete_c25", label: "Concrete", category: "material" },
+      { id: "door", label: "Door", category: "element_type" },
+    ],
+  } as Dictionary;
+
+  it("opens Meanings on ?meaning=, showing label and category but no id outside Technical names", () => {
+    search = new URLSearchParams("meaning=door");
+    const { el } = mount(withTerms);
+    expect(el.querySelector('[data-testid="dict-tab-terms"]')!.getAttribute("aria-selected")).toBe("true");
+    expect(el.querySelector('[data-testid="term-sentence"]')!.textContent).toContain("Door is a kind of element");
+    const visible = [...el.querySelectorAll("*")].filter((n) => !n.closest("details") && n.children.length === 0).map((n) => n.textContent ?? "");
+    expect(el.textContent).toContain("Concrete");
+    expect(visible.join(" ")).not.toContain("mat.concrete_c25");
+  });
+
+  it("a new meaning's id follows its label until someone types an id", () => {
+    const { el, seen } = mount(withTerms);
+    act(() => fireEvent.click(el.querySelector('[data-testid="dict-tab-terms"]')!));
+    act(() => fireEvent.click([...el.querySelectorAll("button")].find((b) => b.textContent === dictionaryEditor.terms.add)!));
+    expect(seen.at(-1)!.terms!.at(-1)).toMatchObject({ id: "new_meaning", label: "New meaning", category: "material" });
+    const label = el.querySelector<HTMLInputElement>('[data-testid="term-label"]')!;
+    act(() => fireEvent.change(label, { target: { value: "Door T2" } }));
+    expect(seen.at(-1)!.terms!.at(-1)).toMatchObject({ id: "door_t2", label: "Door T2" });
+  });
+
+  it("opens the name rule of ?name=", () => {
+    search = new URLSearchParams("name=Z-25");
+    const { el } = mount({ ...stored, entries: [...stored.entries, { id: "z", field: "material", match: { exact: "z-25" }, term: "concrete", source: "user" }] } as Dictionary);
+    expect(el.querySelector('[data-testid="dict-tab-entries"]')!.getAttribute("aria-selected")).toBe("true");
+    expect(el.querySelector<HTMLInputElement>('[data-testid="entry-term"]')!.value).toBe("Concrete · material");
   });
 });

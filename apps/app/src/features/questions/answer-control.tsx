@@ -22,6 +22,9 @@ export interface AnswerContext {
   codes?: ReadonlyMap<string, readonly { code: string; title: string }[]>;
 }
 
+/** A choice's option in words (plan F9): what it chooses, and what it does to the lines. */
+export type DescribeOption = (option: { value: string; label: string }, index: number) => { label: string; result?: string };
+
 /**
  * One answer control per `AnswerType` (F05 table): a term picker, a number with its unit or "flag
  * the line", a rule picker or "exclude", a code picker, a choice with the recommended option
@@ -36,6 +39,7 @@ export function AnswerControl({
   disabled,
   label,
   testId,
+  describe,
 }: {
   type: AnswerType;
   value: Answer | undefined;
@@ -45,6 +49,8 @@ export function AnswerControl({
   /** Accessible name: what is being answered. */
   label: string;
   testId?: string;
+  /** A choice's options in the question's words, each with its result; else the engine's labels. */
+  describe?: DescribeOption;
 }) {
   const t = useTranslations("questions.answer");
   switch (type.kind) {
@@ -53,7 +59,7 @@ export function AnswerControl({
     case "number":
       return <NumberAnswer unit={type.unit} value={value} onChange={onChange} disabled={disabled} label={label} testId={testId} />;
     case "choice":
-      return <ChoiceAnswer options={type.options} value={typeof value === "string" ? value : undefined} onChange={onChange} disabled={disabled} label={label} testId={testId} />;
+      return <ChoiceAnswer options={type.options} value={typeof value === "string" ? value : undefined} onChange={onChange} disabled={disabled} label={label} testId={testId} describe={describe} />;
     case "rule": {
       const items: PickItem[] = [{ value: "exclude", label: t("exclude") }, ...(context.rules ?? []).map((r) => ({ value: r.id, label: r.label, hint: r.id }))];
       return <ListAnswer items={items} known={!!context.rules} value={value} onChange={onChange} disabled={disabled} label={label} placeholder={t("pickRule")} testId={testId} />;
@@ -152,7 +158,7 @@ function NumberAnswer({ unit, value, onChange, disabled, label, testId }: { unit
  * moves the choice without answering (`commit` false), and the option moved to becomes the answer with Space or Enter,
  * or when focus leaves the group on another option than the one it started from.
  */
-function ChoiceAnswer({ options, value, onChange, disabled, label, testId }: { options: { value: string; label: string; recommended?: boolean }[]; value: string | undefined; onChange: (v: Answer, commit: boolean) => void; disabled?: boolean; label: string; testId?: string }) {
+function ChoiceAnswer({ options, value, onChange, disabled, label, testId, describe }: { options: { value: string; label: string; recommended?: boolean }[]; value: string | undefined; onChange: (v: Answer, commit: boolean) => void; disabled?: boolean; label: string; testId?: string; describe?: DescribeOption }) {
   const t = useTranslations("questions.answer");
   const name = useId();
   /** An arrow key is down: the change that follows is a move, not an answer. */
@@ -165,11 +171,14 @@ function ChoiceAnswer({ options, value, onChange, disabled, label, testId }: { o
     movedFrom.current = null;
     onChange(v, true);
   };
+  const described = options.map((o, i) => describe?.(o, i) ?? { label: o.label });
+  // options that say their result stand one under another
+  const stacked = described.some((d) => d.result);
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex flex-wrap gap-x-4 gap-y-1"
+      className={cn("flex gap-x-4 gap-y-1", stacked ? "flex-col" : "flex-wrap")}
       data-testid={testId}
       onPointerDownCapture={() => {
         arrow.current = false;
@@ -182,8 +191,8 @@ function ChoiceAnswer({ options, value, onChange, disabled, label, testId }: { o
         if (from && value !== undefined && value !== from.value) onChange(value, true);
       }}
     >
-      {options.map((o) => (
-        <label key={o.value} className={cn("flex min-h-6 items-center gap-1.5", disabled ? "opacity-60" : "cursor-pointer")}>
+      {options.map((o, i) => (
+        <label key={o.value} className={cn("flex min-h-6 gap-1.5", stacked ? "items-start" : "items-center", disabled ? "opacity-60" : "cursor-pointer")}>
           <input
             type="radio"
             name={name}
@@ -212,9 +221,19 @@ function ChoiceAnswer({ options, value, onChange, disabled, label, testId }: { o
             onKeyUp={() => {
               arrow.current = false;
             }}
+            className={stacked ? "mt-1" : undefined}
           />
-          <span>{o.label}</span>
-          {o.recommended && <span className="label-caps text-muted-foreground">{t("recommended")}</span>}
+          <span className="flex min-w-0 flex-col">
+            <span>
+              {described[i]!.label}
+              {o.recommended && <span className="label-caps ml-1.5 text-muted-foreground">{t("recommended")}</span>}
+            </span>
+            {described[i]!.result && (
+              <span className="text-muted-foreground" data-testid="answer-option-result">
+                {described[i]!.result}
+              </span>
+            )}
+          </span>
         </label>
       ))}
     </div>

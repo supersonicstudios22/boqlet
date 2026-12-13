@@ -5,11 +5,12 @@
  * codes) and the map that gives BoQ lines their codes. Classification only labels lines; nothing
  * here changes a number (BR-02).
  *
- * Three tabs, like the rule-set editor:
- *   Codes per line  one code per BoQ item (class-table.tsx), with what else decides each row's code
- *   Code list       the codes, about the list (publisher, licence, levels), import (code-import.tsx)
- *   Advanced        rules by condition, where codes come from and what happens when none fits, JSON
- * Above them, the classification in a few sentences (class-story.tsx).
+ * Three tabs, like the rule-set editor (on screen, DEC-414):
+ *   Which item each line gets  one code per BoQ item (class-table.tsx), with what else decides each row's code
+ *   Items                      the codes and their item texts, about the list, import (code-import.tsx)
+ *   Advanced                   rules by condition, where codes come from and what happens when none fits, JSON
+ * Above them, one sentence and "How it decides" (class-story.tsx). `?code=` opens Items on that code's item text
+ * (DEC-418).
  */
 import { useId, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -34,6 +35,7 @@ import { MapTab } from "./map-rules";
 import { codeUsage, lineKinds, readTable } from "./model";
 import { CodesContext, Tabs } from "./nav";
 import { pickable } from "../shared/examples";
+import { useLibraryFocus } from "../links";
 
 type Tab = "table" | "codes" | "advanced";
 type AdvancedTab = "rules" | "settings" | "json";
@@ -58,8 +60,11 @@ export function ClassificationEditor({ preset, doc, onChange }: EditorProps<Clas
   const t = useTranslations("classificationEditor");
   const message = useErrorMessage();
   const { org } = useOrg();
+  const link = useLibraryFocus();
   // an empty code list has nothing to map yet: start where the codes come in
-  const [tab, setTab] = useState<Tab>(doc.codeList.codes.length ? "table" : "codes");
+  const [tab, setTab] = useState<Tab>(() =>
+    link.code ? "codes" : link.tab === "table" || link.tab === "codes" || link.tab === "advanced" ? link.tab : doc.codeList.codes.length ? "table" : "codes",
+  );
   const [advanced, setAdvanced] = useState<AdvancedTab>("rules");
   /** Map rule to select when the rules list opens (from a "rule …" link under a table row). */
   const [focus, setFocus] = useState<number | null>(null);
@@ -151,6 +156,7 @@ export function ClassificationEditor({ preset, doc, onChange }: EditorProps<Clas
               usage={usage}
               samples={samples}
               itemLabel={itemLabel}
+              focusCode={link.code}
               onRenameId={(v) => onChange({ codeList: { ...codeList, id: v }, map: { ...map, codeList: v } })} />
           )}
           {tab === "advanced" && (

@@ -39,7 +39,7 @@ describe("SheetPlaceholder", () => {
   it("shows the skeleton and says lines come when the run finishes while the first run works", () => {
     const host = render(true);
     expect(host.querySelector("[data-testid=sheet-skeleton]")!.getAttribute("aria-busy")).toBe("true");
-    expect(host.textContent).toContain("Generating… lines appear when the run finishes.");
+    expect(host.textContent).toContain("Generating… lines appear as soon as the BoQ is measured.");
     expect(host.textContent).not.toContain(boqs.sheet.empty);
     expect(host.querySelectorAll("[data-slot=skeleton]").length).toBeGreaterThan(10);
   });

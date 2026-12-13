@@ -22,7 +22,7 @@ export function conflictParts(key: string): { kind: (typeof KINDS)[number]; id: 
 }
 
 /**
- * Review D-35b, "Rebase on version n": a "Based on it" rule set extends an older version of its original (a system
+ * Review D-35b, "Update to {name} version n" (DEC-414; the rebase): a rule set built on another extends an older version of its original (a system
  * preset updated since, or a clone made from an older version). The rebase makes a draft that extends the latest
  * version: what this rule set changes and the original did not stays; each change the original made too is shown
  * first, to keep or to take the original's (A-43's merge per entry).
@@ -55,7 +55,7 @@ export function ParentBehind({ preset: p, editable, draft }: { preset: Preset; e
             }}
             data-testid="parent-rebase-open"
           >
-            {t("open", { n })}
+            {t("open", { n, name: data.originalName ?? "" })}
           </Button>
         </div>
       )}
@@ -122,10 +122,12 @@ export function ConflictRow({ conflict, n, side, onSide }: { conflict: ParentReb
   const t = useTranslations("library.parentRebase");
   const { kind, id } = conflictParts(conflict.key);
   const name = `conflict-${conflict.key}`;
+  // DEC-417: the thing by its own words (an item's or a question's label), its id only in the details below.
+  const label = labelOf(conflict.mine) ?? labelOf(conflict.theirs);
   return (
     <li className="flex flex-col gap-1 rounded-[var(--radius)] border border-border p-2" data-testid="parent-rebase-conflict" data-key={conflict.key}>
       <p>
-        {t(`keys.${kind}`)} <code>{id}</code>
+        {t(`keys.${kind}`)} {label ? <span className="font-medium text-foreground-strong">{label}</span> : <code>{id}</code>}
       </p>
       <div className="flex flex-wrap gap-4">
         <label className="flex items-center gap-2">
@@ -146,6 +148,12 @@ export function ConflictRow({ conflict, n, side, onSide }: { conflict: ParentReb
       </details>
     </li>
   );
+}
+
+function labelOf(value: unknown): string | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const v = value as { label?: unknown; name?: unknown };
+  return typeof v.label === "string" && v.label ? v.label : typeof v.name === "string" && v.name ? v.name : undefined;
 }
 
 function Value({ label, value }: { label: string; value: unknown }) {

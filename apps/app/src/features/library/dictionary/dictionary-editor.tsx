@@ -6,10 +6,11 @@ import dynamic from "next/dynamic";
  * Dictionary editor (input 4, F10 §3): what names in a model mean. Ported from the PoC's
  * DictionaryEditor.tsx. Tabs, like the other editors:
  *   Names in the model  every name a model version uses, what it means, answer the open ones (names-tab.tsx)
- *   Names it explains   the entries (raw text -> term), one sentence each
- *   Meanings            the terms this dictionary defines (the vocabulary, as a tree)
+ *   Name rules          the entries (raw text -> term), one sentence each
+ *   Meanings            the terms this dictionary defines (the vocabulary, as a tree), by label: ids are technical names
  *   Advanced            values read from names (extractors), about this dictionary, JSON
- * Above them, the dictionary in a few sentences (dict-story.tsx).
+ * Above them, one sentence and "How it decides" (dict-story.tsx). Deep links (DEC-418): `?name=` opens the name's
+ * rule, or Names in the model filtered to it; `?meaning=` opens Meanings on it.
  */
 import { useId, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
@@ -24,11 +25,17 @@ import { Panel } from "@/components/ui/panel";
 import { useOrg } from "@/features/orgs/org-context";
 import type { EditorProps } from "../preset-editor";
 import { put, removeAt, replaceAt, uniqueId } from "../shared/doc";
-import { Check, ExprInput, Field, KeyValue, LazyText, Num, Options, RowList, Section, Select, StringList, Text, TextArea, ToggleChips, inputClass, matches, type RowInfo } from "../shared/fields";
+import { Check, ExprInput, Field, KeyValue, LazyText, Num, Options, RowList, Section, Select, StringList, Text, TextArea, ToggleChips, inputClass, linkButton, matches, type RowInfo } from "../shared/fields";
 import { JsonTab } from "../shared/json-tab";
 import { DICT_FIELDS, EXTRACT_TARGETS, TERM_CATEGORIES, UNITS } from "../shared/vocab";
 import { DictStory, useDictWords, type DictPart } from "./dict-story";
-import type { KnownTerm } from "./names";
+import { classesWhen, meaningChoices, termIdFor, whenClasses, type KnownTerm, type MeaningChoice } from "./names";
+import { MeaningOptions, MeaningPicker } from "./meaning-picker";
+import { useLibraryFocus } from "../links";
+import { ClassPicker } from "../rule-set/rule-parts";
+import { useVocab } from "../shared/use-vocab";
+import { cap } from "../shared/story";
+import { Tooltip } from "@/components/ui/tooltip";
 import { NamesTab, type NamesPick } from "./names-tab";
 import { segmentClass, tabClass, tabRowClass } from "@/components/nav-styles";
 import { Fold } from "../classification/fold";
@@ -41,6 +48,7 @@ type AdvancedTab = "extractors" | "about" | "json";
 
 /* Examples shown in inputs: document syntax, not language. */
 const TERM_EXAMPLE = "concrete.in_situ";
+const TABS = ["names", "entries", "terms", "advanced"] as const;
 const REGEX_EXAMPLE = "^Z-?25\\b";
 const WHEN_EXAMPLE = 'ifc_class = "IfcCovering"';
 const GROUP_SYNTAX = "(?<name>…)";
@@ -106,13 +114,20 @@ function useKnownTerms(projectId: string | null | undefined, own: Term[]): Known
 
 export function DictionaryEditor({ preset, doc, onChange, draft }: EditorProps<Dictionary>) {
   const t = useTranslations("dictionaryEditor");
-  const [tab, setTab] = useState<Tab>("names");
+  const focus = useLibraryFocus();
+  /** `?name=`: the name rule that already says what it means, if this dictionary has one (DEC-418). */
+  const [nameEntry] = useState(() => (focus.name ? doc.entries.findIndex((e) => matchValues(e.match).some((v) => v.toLowerCase() === focus.name!.toLowerCase())) : -1));
+  const [tab, setTab] = useState<Tab>(() =>
+    focus.meaning ? "terms" : focus.name ? (nameEntry >= 0 ? "entries" : "names") : (TABS as readonly string[]).includes(focus.tab ?? "") ? (focus.tab as Tab) : "names",
+  );
   const [advanced, setAdvanced] = useState<AdvancedTab>("extractors");
   const [pick, setPick] = useState<NamesPick>({});
   /** The term whose id is being renamed everywhere (review D-35b). */
   const [renaming, setRenaming] = useState<string | null>(null);
   const terms = useMemo(() => doc.terms ?? [], [doc.terms]);
   const known = useKnownTerms(preset.projectId, terms);
+  const words = useDictWords();
+  const choices = useMemo(() => meaningChoices(known, words.categoryShort), [known, words]);
 
   const label = (id: string) => known.find((k) => k.id === id)?.label;
   const jump = (p: DictPart) => {
@@ -138,9 +153,19 @@ export function DictionaryEditor({ preset, doc, onChange, draft }: EditorProps<D
       <DictStory doc={doc} label={label} onJump={jump} />
       <Tabs tabs={tabs} value={tab} onChange={setTab} label={t("tabs.label")} testId={(id) => `dict-tab-${id}`} />
       <div className="min-w-0">
-        {tab === "names" && <NamesTab preset={preset} doc={doc} onChange={onChange} known={known} pick={pick} onPick={setPick} />}
-        {tab === "terms" && <TermsTab doc={doc} onChange={onChange} known={known} onRename={draft ? setRenaming : undefined} />}
-        {tab === "entries" && <EntriesTab doc={doc} onChange={onChange} known={known} />}
+        {tab === "names" && <NamesTab preset={preset} doc={doc} onChange={onChange} known={known} choices={choices} pick={pick} onPick={setPick} focusName={focus.name} />}
+        {tab === "terms" && (
+          <TermsTab
+            doc={doc}
+            onChange={onChange}
+            known={known}
+            choices={choices}
+            initial={focus.meaning}
+            category={pick.group === "types" ? "element_type" : "material"}
+            onRename={draft ? setRenaming : undefined}
+          />
+        )}
+        {tab === "entries" && <EntriesTab doc={doc} onChange={onChange} known={known} choices={choices} initial={nameEntry >= 0 ? nameEntry : undefined} />}
         {tab === "advanced" && (
           <div className="flex flex-col gap-4">
             <Tabs tabs={advancedTabs} value={advanced} onChange={setAdvanced} label={t("advancedTabs.label")} testId={(id) => `dict-advanced-${id}`} variant="sub" />
@@ -189,11 +214,23 @@ function Overview({ doc, onChange }: { doc: Dictionary; onChange: (d: Dictionary
 
 /* ================================================================ terms */
 
-function TermsTab({ doc, onChange, known, onRename }: { doc: Dictionary; onChange: (d: Dictionary) => void; known: KnownTerm[]; onRename?: (id: string) => void }) {
+function TermsTab({ doc, onChange, known, choices, initial, category, onRename }: {
+  doc: Dictionary;
+  onChange: (d: Dictionary) => void;
+  known: KnownTerm[];
+  choices: MeaningChoice[];
+  /** The meaning a link asked for (`?meaning=`). */
+  initial?: string;
+  /** A new meaning's category, from where the person is (Names in the model's kind of name). */
+  category: Term["category"];
+  onRename?: (id: string) => void;
+}) {
   const t = useTranslations("dictionaryEditor.terms");
   const words = useDictWords();
   const terms = doc.terms ?? [];
-  const [sel, setSel] = useState<string | null>(terms[0]?.id ?? null);
+  const [sel, setSel] = useState<string | null>(initial && terms.some((x) => x.id === initial) ? initial : (terms[0]?.id ?? null));
+  /** Meanings made here whose id nobody typed: their id follows their label (plan §5.6). */
+  const [auto, setAuto] = useState<string[]>([]);
   const [q, setQ] = useState("");
   const listId = useId();
   const setTerms = (list: Term[]) => onChange(put(doc, "terms", list));
@@ -216,7 +253,7 @@ function TermsTab({ doc, onChange, known, onRename }: { doc: Dictionary; onChang
         rows.push({
           key: x.id,
           title: `${INDENT.repeat(depth)}${x.label}`,
-          sub: `${INDENT.repeat(depth)}${t("rowSub", { id: x.id, category: words.categoryShort(x.category), hasBroader: outside ? "yes" : "no", broader: x.broader ?? "" })}`,
+          sub: `${INDENT.repeat(depth)}${t("rowSub", { category: words.categoryShort(x.category), hasBroader: outside ? "yes" : "no", broader: (x.broader && termLabel(x.broader)) ?? x.broader ?? "" })}`,
         });
       }
       walk(children(x.id), depth + 1);
@@ -225,10 +262,19 @@ function TermsTab({ doc, onChange, known, onRename }: { doc: Dictionary; onChang
   walk(children(undefined), 0);
 
   const add = (broader?: string) => {
-    const id = uniqueId(broader ? `${broader}.new` : "new_term", known.map((k) => k.id));
+    const id = termIdFor(t("newLabel"), broader, known.map((k) => k.id));
     const parent = broader ? terms.find((x) => x.id === broader) : undefined;
-    setTerms([...terms, put({ id, category: parent?.category ?? "material", label: t("newLabel") } as Term, "broader", broader)]);
+    setTerms([...terms, put({ id, category: parent?.category ?? category, label: t("newLabel") } as Term, "broader", broader)]);
+    setAuto([...auto, id]);
     setSel(id);
+  };
+  /** A new label; a meaning whose id nobody typed gets its id from the label. */
+  const relabel = (label: string) => {
+    if (!term) return;
+    if (!auto.includes(term.id) || !label.trim()) return update({ ...term, label });
+    const id = termIdFor(label, term.broader, known.map((k) => k.id).filter((k) => k !== term.id));
+    setAuto([...auto.filter((x) => x !== term.id), id]);
+    update({ ...term, label, id });
   };
   const update = (next: Term) => {
     // Renaming a term carries its entries and children along.
@@ -247,7 +293,7 @@ function TermsTab({ doc, onChange, known, onRename }: { doc: Dictionary; onChang
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="max-w-prose text-muted-foreground">{t("hint", { example: TERM_EXAMPLE })}</p>
+      <p className="max-w-prose text-muted-foreground">{t("hint")}</p>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(14rem,1fr)_2fr]">
         <RowList rows={rows} selected={sel} onSelect={setSel} onAdd={() => add()} addLabel={t("add")} filter={q} onFilter={setQ} empty={t("empty")} />
         <div className="flex min-w-0 flex-col gap-4">
@@ -281,19 +327,41 @@ function TermsTab({ doc, onChange, known, onRename }: { doc: Dictionary; onChang
               </Panel>
               <Section title={t("section")}>
                 <Field label={t("name")}>
-                  <Text value={term.label} onChange={(v) => update({ ...term, label: v ?? "" })} optional={false} />
+                  <Text value={term.label} onChange={(v) => relabel(v ?? "")} optional={false} data-testid="term-label" />
                 </Field>
                 <Field label={t("category")}>
                   <Select value={term.category} options={TERM_CATEGORIES} labels={(c) => words.category(c)} onChange={(v) => update({ ...term, category: v ?? "material" })} />
                 </Field>
                 <Field label={t("broader")} hint={t("broaderHint")}>
-                  <Text mono list={listId} value={term.broader} onChange={(v) => update(put(term, "broader", v))} placeholder={t("broaderPlaceholder")} />
-                  <Options id={listId} values={known.filter((k) => k.id !== term.id).map((k) => k.id)} labels={Object.fromEntries(known.map((k) => [k.id, k.label]))} />
-                </Field>
-                <Field label={t("id")} hint={t("idHint", { example: TERM_EXAMPLE })}>
-                  <LazyText mono value={term.id} onCommit={(v) => v.trim() && update({ ...term, id: v.trim() })} />
+                  <MeaningPicker
+                    clearable
+                    value={term.broader}
+                    terms={known.filter((k) => k.id !== term.id)}
+                    choices={choices.filter((c) => c.id !== term.id)}
+                    listId={listId}
+                    label={t("broader")}
+                    placeholder={t("broaderPlaceholder")}
+                    onPick={(v) => update(put(term, "broader", v))}
+                    inputTestId="term-broader"
+                  />
+                  <MeaningOptions id={listId} choices={choices.filter((c) => c.id !== term.id)} />
                 </Field>
               </Section>
+              <Fold summary={t("technical")} extra={t("technicalSummary")} data-testid="term-technical">
+                <Section title={t("technical")}>
+                  <Field label={t("id")} hint={t("idHint", { example: TERM_EXAMPLE })}>
+                    <LazyText
+                      mono
+                      value={term.id}
+                      onCommit={(v) => {
+                        if (!v.trim()) return;
+                        setAuto(auto.filter((x) => x !== term.id));
+                        update({ ...term, id: v.trim() });
+                      }}
+                    />
+                  </Field>
+                </Section>
+              </Fold>
               <Fold summary={t("more")} extra={moreParts.length ? t("moreSummary", { parts: moreParts.join(", ") }) : t("moreDefault")}>
                   <Section title={t("retired")}>
                     <Field label={t("retired")} group>
@@ -347,11 +415,18 @@ export const matchValues = (m: TextMatch): string[] => {
 const fieldList = (f: DictionaryEntry["field"]) => (Array.isArray(f) ? f : [f]);
 type PlainField = (typeof DICT_FIELDS)[number];
 
-function EntriesTab({ doc, onChange, known }: { doc: Dictionary; onChange: (d: Dictionary) => void; known: KnownTerm[] }) {
+function EntriesTab({ doc, onChange, known, choices, initial }: {
+  doc: Dictionary;
+  onChange: (d: Dictionary) => void;
+  known: KnownTerm[];
+  choices: MeaningChoice[];
+  /** The rule a link asked for (`?name=`). */
+  initial?: number;
+}) {
   const t = useTranslations("dictionaryEditor.entries");
   const tw = useTranslations("dictionaryEditor.words");
   const words = useDictWords();
-  const [sel, setSel] = useState<number | null>(doc.entries.length ? 0 : null);
+  const [sel, setSel] = useState<number | null>(initial ?? (doc.entries.length ? 0 : null));
   const [q, setQ] = useState("");
   const termListId = useId();
   const label = (id: string) => known.find((k) => k.id === id)?.label;
@@ -442,7 +517,7 @@ function EntriesTab({ doc, onChange, known }: { doc: Dictionary; onChange: (d: D
                 <Field label={t("text")}>
                   <Select value={matchKind(entry.match)} options={MATCH_KINDS} labels={(k) => t(`matchKinds.${k}`)} onChange={(k) => setMatch(k ?? "exact", matchValues(entry.match))} />
                 </Field>
-                <Field label={matchKind(entry.match) === "regex" ? t("regex") : t("values")} group wide>
+                <Field label={matchKind(entry.match) === "regex" ? t("regex") : t("values")} group wide hint={matchKind(entry.match) === "regex" ? t("regexHint", { example: REGEX_EXAMPLE }) : undefined}>
                   {matchKind(entry.match) === "regex" ? (
                     <Text mono value={matchValues(entry.match)[0]} onChange={(v) => setMatch("regex", [v ?? ""])} placeholder={REGEX_EXAMPLE} optional={false} aria-label={t("regex")} />
                   ) : (
@@ -453,14 +528,21 @@ function EntriesTab({ doc, onChange, known }: { doc: Dictionary; onChange: (d: D
                   <Check checked={!!entry.caseSensitive} onChange={(v) => set(put(entry, "caseSensitive", v || undefined))} label={t("caseSensitive")} />
                   <Check checked={entry.ignoreAccents !== false} onChange={(v) => set(put(entry, "ignoreAccents", v ? undefined : false))} label={t("ignoreAccents")} />
                 </Field>
-                <Field label={t("onlyWhen")} wide hint={t("onlyWhenHint", { example: WHEN_EXAMPLE })}>
-                  <ExprInput value={entry.when} onChange={(v) => set(put(entry, "when", v))} placeholder={WHEN_EXAMPLE} />
-                </Field>
+                <OnlyWhen key={sel} value={entry.when} onChange={(v) => set(put(entry, "when", v))} />
               </Section>
               <Section title={t("section2")}>
-                <Field label={t("meaning")} hint={label(entry.term) ?? (entry.term ? t("meaningUnknown") : t("meaningSearch"))}>
-                  <Text mono list={termListId} value={entry.term} onChange={(v) => set({ ...entry, term: v ?? "" })} optional={false} placeholder={TERM_EXAMPLE} data-testid="entry-term" />
-                  <Options id={termListId} values={known.map((k) => k.id)} labels={Object.fromEntries(known.map((k) => [k.id, t("termOption", { label: k.label, category: words.categoryShort(k.category) })]))} />
+                <Field label={t("meaning")} hint={label(entry.term) ? undefined : entry.term ? t("meaningUnknown") : t("meaningSearch")}>
+                  <MeaningPicker
+                    value={entry.term}
+                    terms={known}
+                    choices={choices}
+                    listId={termListId}
+                    label={t("meaning")}
+                    placeholder={t("meaningPlaceholder")}
+                    onPick={(v) => v && set({ ...entry, term: v })}
+                    inputTestId="entry-term"
+                  />
+                  <MeaningOptions id={termListId} choices={choices} />
                 </Field>
               </Section>
               <Fold summary={t("more")} extra={t("moreSummary")}>
@@ -487,6 +569,46 @@ function EntriesTab({ doc, onChange, known }: { doc: Dictionary; onChange: (d: D
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * "Only when" (plan §5.4): kinds of element as chips, like Names in the model's "only on"; the formula behind
+ * "Write a condition". A stored condition that is not a list of kinds opens as the formula it is.
+ */
+function OnlyWhen({ value, onChange }: { value: string | undefined; onChange: (v: string | undefined) => void }) {
+  const t = useTranslations("dictionaryEditor.entries");
+  const vocab = useVocab();
+  const classes = whenClasses(value);
+  const [formula, setFormula] = useState(classes === null);
+  if (formula || classes === null)
+    return (
+      <Field label={t("onlyWhen")} wide hint={t("onlyWhenHint", { example: WHEN_EXAMPLE })}>
+        <ExprInput value={value} onChange={onChange} placeholder={WHEN_EXAMPLE} />
+        {classes !== null && (
+          <button type="button" className={linkButton} onClick={() => setFormula(false)} data-testid="entry-when-kinds">
+            {t("useKinds")}
+          </button>
+        )}
+      </Field>
+    );
+  return (
+    <Field label={t("onlyWhen")} group wide hint={t("onlyOnHint")}>
+      <div className="flex flex-wrap items-center gap-1" data-testid="entry-when-chips">
+        {classes.map((c) => (
+          <span key={c} className="inline-flex h-control items-center gap-0.5 rounded-[var(--radius)] border border-border-strong bg-control pl-2">
+            <Tooltip content={c}>
+              <span>{cap(vocab.classWords(c))}</span>
+            </Tooltip>
+            <IconButton label={t("removeKind", { kind: vocab.classWords(c) })} icon={<X />} className="size-6" onClick={() => onChange(classesWhen(classes.filter((x) => x !== c)))} />
+          </span>
+        ))}
+        <ClassPicker exclude={classes} prompt={classes.length ? t("anotherKind") : t("anyKind")} onPick={(c) => onChange(classesWhen([...classes, c]))} />
+        <button type="button" className={linkButton} onClick={() => setFormula(true)} data-testid="entry-when-formula">
+          {t("writeCondition")}
+        </button>
+      </div>
+    </Field>
   );
 }
 
@@ -547,6 +669,7 @@ function ExtractorsTab({ doc, onChange }: { doc: Dictionary; onChange: (d: Dicti
                 <p>{words.extractor(x)}</p>
               </Panel>
               <Section title={t("section1")}>
+                <p className="col-span-full max-w-prose text-muted-foreground">{t("example")}</p>
                 <Field label={t("reads")} group wide>
                   <ToggleChips options={DICT_FIELDS} labels={(f) => words.field(f)} selected={fieldList(x.field) as PlainField[]} onChange={(l) => set({ ...x, field: l.length === 1 ? l[0]! : l })} />
                 </Field>

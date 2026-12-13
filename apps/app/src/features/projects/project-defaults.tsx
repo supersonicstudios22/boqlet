@@ -69,6 +69,7 @@ export function ProjectDefaults() {
           kind="classification"
           title={ts("classifications")}
           hint={ts("classificationsHint")}
+          detailsHint={ts("classificationsOrder")}
           chosen={ids.classificationVersionIds}
           catalogue={catalogue}
           editable={editable}
@@ -78,6 +79,7 @@ export function ProjectDefaults() {
           kind="dictionary"
           title={ts("dictionaries")}
           hint={ts("dictionariesHint")}
+          detailsHint={ts("dictionariesOrder")}
           chosen={ids.dictionaryVersionIds}
           catalogue={catalogue}
           editable={editable}

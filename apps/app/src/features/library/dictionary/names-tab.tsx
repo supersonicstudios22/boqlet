@@ -15,7 +15,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { useId, useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import type { Dictionary, NameUse } from "@ifc-boq/types";
+import type { Dictionary, NameUse, Term } from "@ifc-boq/types";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
 import { useLibraryPresets, type Preset } from "@/api/hooks/library";
@@ -27,11 +27,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useOrg } from "@/features/orgs/org-context";
 import { useDebounced } from "@/lib/use-debounced";
 import { cn } from "@/lib/utils";
-import { Field, Options, inputClass, linkButton, matches } from "../shared/fields";
+import { Field, inputClass, linkButton, matches } from "../shared/fields";
 import { useStoryWords } from "../shared/story";
 import { useVocab } from "../shared/use-vocab";
 import { useDictWords } from "./dict-story";
-import { LAYER_RANK, assignNames, commonPrefix, forgetName, rowOrder, rowsOf, suggestTerm, type Group, type KnownTerm, type Row, type Status } from "./names";
+import { LAYER_RANK, assignNames, commonPrefix, forgetName, rowOrder, rowsOf, suggestTerm, termIdFor, type Group, type KnownTerm, type MeaningChoice, type Row, type Status } from "./names";
+import { MeaningOptions, MeaningPicker } from "./meaning-picker";
 import { InlineError } from "@/components/errors/inline-error";
 import { segmentClass } from "@/components/nav-styles";
 import { pickable } from "../shared/examples";
@@ -48,6 +49,8 @@ export interface NamesPick {
   versionId?: string;
   /** Dictionary presets to resolve with besides the draft; undefined = the global seed. */
   withIds?: string[];
+  /** The kind of name shown (materials or type names): a new meaning takes its category from it. */
+  group?: Group;
 }
 
 /* ---------------------------------------------------------------- model version picker */
@@ -56,7 +59,9 @@ function useVersionChoice(preset: Preset, pick: NamesPick) {
   const { org } = useOrg();
   const projects = useProjects(org.id);
   const projectList = (projects.data ?? []).filter((p) => !preset.projectId || p.id === preset.projectId);
-  const projectId = preset.projectId ?? (pick.projectId && projectList.some((p) => p.id === pick.projectId) ? pick.projectId : projectList.find((p) => (p.counts?.models ?? 0) > 0)?.id);
+  // Plan §5.4: without a pick, the most recently changed project with a model (the sample, for a new firm).
+  const recent = projectList.filter((p) => (p.counts?.models ?? 0) > 0).sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""))[0];
+  const projectId = preset.projectId ?? (pick.projectId && projectList.some((p) => p.id === pick.projectId) ? pick.projectId : recent?.id);
   const models = useQuery({
     queryKey: keys.models(projectId ?? "none"),
     enabled: !!projectId,
@@ -75,67 +80,52 @@ function useVersionChoice(preset: Preset, pick: NamesPick) {
   return { projects, projectList, projectId, models, modelList, modelId, versions, ready, version };
 }
 
-/* ---------------------------------------------------------------- term picker */
+/* ---------------------------------------------------------------- name it */
 
 /**
- * A term by id (a datalist of the known terms). Picking from the list applies it; typed text is
- * applied with Enter or the button. Text that is not a known term goes back to the current value.
+ * "Name it…" (plan §5.3/§5.6): a new meaning with the typed label, its category from the kind of name (a type name
+ * is a kind of element, a material a material), and the name assigned to it, in one step. The same writes as
+ * Meanings' "+ New meaning" and picking it here.
  */
-function TermPicker({ value, terms, listId, onPick, placeholder, label, inputTestId, buttonTestId }: {
-  value?: string | null;
-  terms: KnownTerm[];
-  /** The datalist of the known terms (one per tab, not one per row). */
-  listId: string;
-  onPick: (id: string) => void;
-  placeholder?: string;
-  label: string;
-  inputTestId?: string;
-  buttonTestId?: string;
-}) {
+function NameIt({ row, onName }: { row: Row; onName: (label: string) => void }) {
   const t = useTranslations("dictionaryEditor.names");
-  const [draft, setDraft] = useState(value ?? "");
-  const [seen, setSeen] = useState(value);
-  if (seen !== value) {
-    setSeen(value);
-    setDraft(value ?? "");
-  }
-  const byLabel = new Map(terms.map((x) => [`${x.label} (${x.id})`, x.id]));
-  const resolve = (s: string) => {
-    const x = s.trim();
-    return terms.some((k) => k.id === x) ? x : byLabel.get(x);
-  };
-  const target = resolve(draft);
-  const commit = (s: string) => {
-    const termId = resolve(s);
-    if (termId && termId !== value) onPick(termId);
-    else if (!termId) setDraft(value ?? "");
+  const [open, setOpen] = useState(false);
+  const [label, setLabel] = useState("");
+  if (!open)
+    return (
+      <button type="button" className={linkButton} data-testid="name-it" onClick={() => setOpen(true)}>
+        {t("nameIt")}
+      </button>
+    );
+  const done = () => {
+    if (!label.trim()) return;
+    onName(label.trim());
+    setOpen(false);
+    setLabel("");
   };
   return (
-    <div className="flex min-w-0 items-center gap-1">
+    <div className="flex min-w-0 items-center gap-1" data-testid="name-it-form">
       <input
         type="text"
-        className={cn(inputClass, "font-mono")}
-        list={listId}
-        value={draft}
-        placeholder={placeholder ?? t("pickTerm")}
-        aria-label={label}
-        data-testid={inputTestId}
-        onChange={(e) => {
-          setDraft(e.target.value);
-          // A choice from the datalist arrives without typing: apply it right away (as the PoC did).
-          const native = e.nativeEvent;
-          const picked = typeof InputEvent === "undefined" || !(native instanceof InputEvent) || native.inputType === "insertReplacementText";
-          if (picked && resolve(e.target.value)) commit(e.target.value);
-        }}
+        autoFocus
+        className={inputClass}
+        value={label}
+        placeholder={t("nameItPlaceholder")}
+        aria-label={t("nameItLabel", { name: row.raw })}
+        data-testid="name-it-label"
+        onChange={(e) => setLabel(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             e.preventDefault();
-            commit(draft);
-          }
+            done();
+          } else if (e.key === "Escape") setOpen(false);
         }}
       />
-      <Button type="button" variant="outline" disabled={!target || target === value} reason={t("assignNeeded")} onClick={() => commit(draft)} data-testid={buttonTestId}>
-        {t("assign")}
+      <Button type="button" variant="outline" disabled={!label.trim()} reason={t("nameItNeeded")} onClick={done} data-testid="name-it-apply">
+        {t("nameItApply")}
+      </Button>
+      <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+        {t("nameItCancel")}
       </Button>
     </div>
   );
@@ -143,13 +133,17 @@ function TermPicker({ value, terms, listId, onPick, placeholder, label, inputTes
 
 /* ---------------------------------------------------------------- the tab */
 
-export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
+export function NamesTab({ preset, doc, onChange, known, choices, pick, onPick, focusName }: {
   preset: Preset;
   doc: Dictionary;
   onChange: (d: Dictionary) => void;
   known: KnownTerm[];
+  /** The known meanings as a picker shows them. */
+  choices: MeaningChoice[];
   pick: NamesPick;
   onPick: (p: NamesPick) => void;
+  /** A name a link asked for (`?name=`, DEC-418): the table opens filtered to it. */
+  focusName?: string;
 }) {
   const t = useTranslations("dictionaryEditor.names");
   const format = useFormatter();
@@ -170,9 +164,10 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
   const withIds = pick.withIds ?? others.filter((p) => p.slug === GLOBAL_SEED_SLUG && p.layer === "system").map((p) => p.id);
   const layerVersionIds = others.filter((p) => withIds.includes(p.id)).map((p) => p.latestPublishedVersion!.id);
 
-  const [group, setGroup] = useState<Group>("materials");
+  const group: Group = pick.group ?? "materials";
+  const setGroup = (g: Group) => onPick({ ...pick, group: g });
   const [status, setStatus] = useState<Status>("all");
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(focusName ?? "");
   const [selected, setSelected] = useState<string[]>([]);
   const [bulkPrefix, setBulkPrefix] = useState(false);
   const [bulkOnly, setBulkOnly] = useState(false);
@@ -218,6 +213,11 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
     onChange(assignNames(doc, list, term, opts));
     setSelected([]);
   };
+  /** "Name it…": a new meaning of this dictionary, labelled as typed, and the name assigned to it. */
+  const nameIt = (r: Row, labelText: string) => {
+    const term: Term = { id: termIdFor(labelText, undefined, known.map((k) => k.id)), label: labelText, category: r.group === "types" ? "element_type" : "material" };
+    onChange(assignNames({ ...doc, terms: [...(doc.terms ?? []), term] }, [r], term.id));
+  };
 
   const sel = shown.filter((r) => selected.includes(r.key));
   const prefix = commonPrefix(sel.map((r) => r.raw));
@@ -226,7 +226,7 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
   return (
     <div className="flex min-w-0 flex-col gap-4" data-testid="names-tab">
       <VersionPicker choice={choice} pick={pick} onPick={onPick} />
-      <Options id={termListId} values={known.map((x) => x.id)} labels={Object.fromEntries(known.map((x) => [x.id, t("termOption", { label: x.label, category: words.categoryShort(x.category) })]))} />
+      <MeaningOptions id={termListId} choices={choices} />
 
       {versionId && choice.version && (
         <>
@@ -293,6 +293,7 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
           {names.isError && (
             <InlineError error={names.error} onRetry={() => names.refetch()} />
           )}
+          <p className="max-w-prose text-muted-foreground" data-testid="names-many">{t("manyHint")}</p>
           {names.data && inGroup.some((r) => !r.term) && <p className="max-w-prose text-muted-foreground">{inGroup.some((r) => !r.term && r.worthAsking) ? t("worthHint") : t("notWorthHint")}</p>}
 
           {sel.length > 0 && (
@@ -300,13 +301,15 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
               <b className="font-semibold text-accent-text">{t("selected", { n: sel.length })}</b>
               <span>{t("mean")}</span>
               <div className="w-72">
-                <TermPicker
+                <MeaningPicker
+                  apply
                   terms={known}
+                  choices={choices}
                   listId={termListId}
                   label={t("bulkTerm")}
                   inputTestId="names-bulk-term"
                   buttonTestId="names-bulk-assign"
-                  onPick={(term) => assign(sel, term, { prefix: bulkPrefix && prefix ? prefix : undefined, classes: bulkOnly ? selClasses : undefined })}
+                  onPick={(term) => term && assign(sel, term, { prefix: bulkPrefix && prefix ? prefix : undefined, classes: bulkOnly ? selClasses : undefined })}
                 />
               </div>
               {prefix && (
@@ -379,17 +382,19 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
                         <TableCell className="text-right font-mono text-data tabular-nums">{format.number(r.count)}</TableCell>
                         <TableCell className="whitespace-normal text-muted-foreground">{classes(r.classes)}</TableCell>
                         <TableCell className="min-w-64 whitespace-normal">
-                          <TermPicker
+                          <MeaningPicker
+                            apply
                             value={r.term}
                             terms={known}
+                            choices={choices}
                             listId={termListId}
                             label={t("termOf", { name: r.raw })}
                             placeholder={r.term ? undefined : t("notUnderstood")}
                             inputTestId="name-term"
                             buttonTestId="name-assign"
-                            onPick={(term) => assign([r], term)}
+                            onPick={(term) => term && assign([r], term)}
                           />
-                          {r.term && <div className="text-muted-foreground">{label(r.term)}</div>}
+                          {!r.term && canEdit && <NameIt row={r} onName={(text) => nameIt(r, text)} />}
                           {suggestion && (
                             <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
                               <span>{t.rich("suggestion", { b: (c) => <b className="text-foreground">{c}</b>, label: suggestion.label })}</span>
@@ -407,8 +412,6 @@ export function NamesTab({ preset, doc, onChange, known, pick, onPick }: {
                                 {t("how", {
                                   layer: words.layer(use.layer ?? "global"),
                                   method: t.has(`methods.${use.method}`) ? t(`methods.${use.method}`) : use.method,
-                                  hasEntry: use.entryId ? "yes" : "no",
-                                  entry: use.entryId ?? "",
                                 })}
                               </span>
                               {mine && use.method === "exact" && (

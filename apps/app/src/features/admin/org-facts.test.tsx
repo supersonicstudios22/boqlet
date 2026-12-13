@@ -76,7 +76,7 @@ describe("BUG-085 the org page's settings", () => {
     expect(cells(host, "admin-setting-numberFormat.thousands")).toEqual(["Thousands separator", '" "']);
     expect(cells(host, "admin-setting-defaultCurrency")).toEqual(["Currency", "EUR"]);
     expect(cells(host, "admin-setting-defaultLanguage")).toEqual(["Default language", "en"]);
-    expect(cells(host, "admin-setting-presetPolicy")).toEqual(["Presets BoQs may use", "Rule set: The firm's own presets only"]);
+    expect(cells(host, "admin-setting-presetPolicy")).toEqual(["Presets BoQs may use", "Measuring rules: The firm's own presets only"]);
     expect(host.textContent).not.toMatch(/fourEyes|numberFormat|defaultLanguage|\{/);
   });
 });

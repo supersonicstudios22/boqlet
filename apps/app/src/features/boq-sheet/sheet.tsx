@@ -1,10 +1,11 @@
 "use client";
 
+import { useGuide } from "@/features/guide/use-guide";
 import { Tooltip } from "@/components/ui/tooltip";
 import { memo, useCallback, useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { getCoreRowModel, useReactTable, type ColumnDef, type VisibilityState } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowDown, ArrowUp, Box, ChevronDown, ChevronRight, Columns3, Download, Ellipsis, FileUp, GripVertical, PanelRightClose, Plus, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Box, ChevronDown, ChevronRight, Columns3, Download, Ellipsis, FileUp, GripVertical, PanelRightClose, Pencil, Plus, Undo2 } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { PanelHeading } from "@/components/ui/panel";
 import { noticeRowClass } from "@/components/ui/notice";
@@ -57,7 +58,10 @@ import { LineEdits, PendingLineDetail, type LineActions } from "./line-edits";
 import { SystemRulesHint } from "@/features/setup/system-rules-hint";
 import { buildRows, codeSystemOf, facets, filterLines, GROUP_RULE, GROUP_STOREY, isBuiltInGrouping, linesInGroup, MANUAL_LINES, nextSort, SEVERAL_STOREYS, topGroups, UNCLASSIFIED, type GroupRow, type Row, type SheetFilters, type SheetSort, type SortColumn, shownDescription, shown, shownInOtherUnit, storeysOf } from "./model";
 import { columnTrack, DENSITIES, fitWidth, readColumnWidths, rowHeight, saveColumnWidths, clampWidth, selectedRowHeight, type ColumnWidths, type Density } from "./sheet-layout";
-import { SourceWord } from "./status-mark";
+import { SourceLegend, SourceWord } from "./status-mark";
+import { textOrigin } from "./line-origin";
+import { useRunPresets } from "./run-presets";
+import { libraryHref } from "@/features/library/links";
 import { FilterBar, useFilterContext } from "./filter-bar";
 import { useSharedFilters } from "./filter-store";
 import { factOptions } from "./shared-filter";
@@ -138,6 +142,10 @@ interface ColumnMeta {
   cellClass?: string;
   /** A header click sorts the lines by this (review C-06). */
   sort?: SortColumn;
+  /** What the header means, on hover (the Source marks' legend). */
+  headerHint?: React.ReactNode;
+  /** A small mark before the cell's text, with its hint (where a description comes from, ease-of-use plan §5.3). */
+  mark?: (line: SheetLine) => React.ReactNode;
 }
 
 interface GroupLabels {
@@ -234,6 +242,11 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   const me = useMe();
   const savePreferences = useUpdatePreferences();
   const exporting = useExportRun(run.id);
+  // The first-run checklist's "Save a version or export Excel" (DEC-419).
+  const { markSeen: markGuide } = useGuide();
+  useEffect(() => {
+    if (exporting.isSuccess) markGuide("done.export");
+  }, [exporting.isSuccess, markGuide]);
   // F12: the run's Excel, grouped as the sheet is; a toast while the job runs, then the download.
   const exportLastRun = () => {
     setStaleExport(null);
@@ -273,6 +286,8 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   const overrides = useOverrides(boq.id);
   const manual = useManualItems(boq.id);
   const lists = useCodeLists(run);
+  // The rule set and item lists the run used, for the warnings' links into the Library (ease-of-use plan §6).
+  const runPresets = useRunPresets(run);
   const editLines = useKeptEditLines(boq.id);
   const saveManual = useKeptSaveManualItem(boq.id);
   const removeManual = useRemoveManualItem(boq.id);
@@ -491,6 +506,19 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
   const columns = useMemo<ColumnDef<SheetLine>[]>(() => {
     const col = (id: string, header: string, meta: Omit<ColumnMeta, "id">): ColumnDef<SheetLine> => ({ id, header, meta: { id, ...meta }, enableHiding: !!meta.optional });
     const engine = (l: SheetLine, field: EditField, text: string) => (l.edit?.fields.includes(field) ? te("engineHover", { value: text }) : undefined);
+    // Where the description comes from (ease-of-use plan §5.3): an item text says so, which is why Group by changes it.
+    // An edited description has the edit mark already.
+    const itemTextMark = (l: SheetLine) => {
+      if (textOrigin(l, codeSystem) !== "itemText") return null;
+      const hint = t("textOrigin.itemText", { code: l.codes[codeSystem!]?.code ?? "" });
+      return (
+        <Tooltip content={hint}>
+          <span role="img" aria-label={hint} className="mr-1 inline-flex shrink-0 text-muted-foreground" data-testid="text-origin" data-origin="itemText">
+            <BookOpen aria-hidden className="size-3" />
+          </span>
+        </Tooltip>
+      );
+    };
     return [
       col("positionNo", t("col.positionNo"), { width: "5rem", cellClass: "font-mono text-data text-muted-foreground", cell: (l) => <span className="tabular-nums" data-testid="position-no">{positions.get(l.key) ?? ""}</span> }),
       // The Item (code) column only while grouping by a classification: empty otherwise, it took room
@@ -509,7 +537,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
         : []),
       // The item text of the Group-by system when its code has one (P14, F06 §2); an edited description wins.
       // Beside the model the description gives way first, so Quantity stays in view (TF-107).
-      col("description", t("col.description"), { width: split && hasModels ? "minmax(10rem, 1fr)" : "minmax(16rem, 1fr)", editable: "description", sort: "description", cell: (l) => (badges[l.key] ? <>{shownDescription(l, codeSystem)} {badges[l.key]}</> : shownDescription(l, codeSystem)), engine: (l) => engine(l, "description", l.edit?.engine.description ?? "") }),
+      col("description", t("col.description"), { width: split && hasModels ? "minmax(10rem, 1fr)" : "minmax(16rem, 1fr)", editable: "description", sort: "description", mark: (l) => itemTextMark(l), cell: (l) => (badges[l.key] ? <>{shownDescription(l, codeSystem)} {badges[l.key]}</> : shownDescription(l, codeSystem)), engine: (l) => engine(l, "description", l.edit?.engine.description ?? "") }),
       // Shown in the project's display units when the engine converted the line (review D-09); edited in the line's own.
       col("unit", t("col.unit"), { width: "4.5rem", cellClass: "font-mono text-data", editable: "unit", sort: "unit", cell: (l) => unitLabel(shown(l).unit), engine: (l) => engine(l, "unit", unitLabel(l.edit?.engine.unit ?? "")) }),
       col("quantity", t("col.quantity"), {
@@ -528,7 +556,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
       }),
       // The Source cell (P64; the status gutter of review C-02, DEC-47, as a word): always shown, right after Quantity,
       // so derived, manual and to-confirm lines stay marked beside the model and on narrow screens.
-      col("status", t("col.source"), { width: "4rem", cell: (l) => <SourceWord source={l.source} toConfirm={l.toConfirm} /> }),
+      col("status", t("col.source"), { width: "4rem", headerHint: <SourceLegend />, cell: (l) => <SourceWord source={l.source} toConfirm={l.toConfirm} /> }),
       col("storey", t("col.storey"), { width: "8rem", optional: true, sort: "storey", cell: (l) => { const s = storeysOf(l.location); return s.length ? (s.length === 1 ? s[0] : list(s)) : undefined; } }),
       col("family", t("col.family"), { width: "7rem", optional: true, sort: "family", cell: (l) => (l.family && t.has(`families.${l.family}`) ? t(`families.${l.family}`) : l.family) }),
       col("tags", t("col.tags"), { width: "8rem", optional: true, cell: (l) => list(l.tags) }),
@@ -774,6 +802,8 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
       removeManual.mutate(line.manual.id);
       setSelected(null);
     },
+    commitCell: (line, column, value) => commitCell(line.key, column, value),
+    editCell: (line, column) => editable && !line.pending && setEditing({ key: line.key, column }),
   };
 
   // The rows call the latest handlers through one stable object.
@@ -892,7 +922,7 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
           (selectedLine.pending ? (
             <PendingLineDetail line={selectedLine} editable={editable} systemNames={systemNames} actions={actions} onClose={() => setSelected(null)} className={detailClass} />
           ) : (
-            <LineDetailPanel run={run} lineKey={selectedLine.key} groupBy={codeSystem} showIn3dHref={(run.snapshotVersions?.models?.length ?? 0) > 0 ? showIn3dHref(base, { line: selectedLine.key }) : undefined} modelNames={modelNames} systemNames={systemNames} onSelect={setSelected} onClose={() => setSelected(null)} className={detailClass}>
+            <LineDetailPanel run={run} lineKey={selectedLine.key} groupBy={codeSystem} sheetLine={selectedLine} boq={boq} actions={actions} editable={editable} showIn3dHref={(run.snapshotVersions?.models?.length ?? 0) > 0 ? showIn3dHref(base, { line: selectedLine.key }) : undefined} modelNames={modelNames} systemNames={systemNames} onSelect={setSelected} onClose={() => setSelected(null)} className={detailClass}>
               {(editable || selectedLine.edit || selectedLine.excluded) && <LineEdits line={selectedLine} editable={editable} systemNames={systemNames} actions={actions} />}
             </LineDetailPanel>
           ));
@@ -1048,7 +1078,19 @@ function FullSheet({ run, boq, readOnly = false, frozen, asRun = false }: SheetP
         <div ref={splitBox} className="flex min-h-0 min-w-0 flex-1" data-testid={modelPane ? "sheet-split" : undefined}>
           <div className="flex min-h-0 min-w-0 flex-col" style={modelPane && roomy ? { width: `${sheetWidth}%`, flexShrink: 0 } : { flex: "1 1 0%" }}>
             <SystemRulesHint run={run} userId={me.data?.user.id} />
-            {warningsOpen && warningList.length > 0 && <WarningsList warnings={warningList} systemNames={systemNames} />}
+            {warningsOpen && warningList.length > 0 && (
+              <WarningsList
+                warnings={warningList}
+                systemNames={systemNames}
+                showIn3d={hasModels ? (guids) => showIn3dHref(base, { guids }) : undefined}
+                itemTextHref={(w) => {
+                  const p = (w.params ?? {}) as { system?: string; lineKey?: string };
+                  const code = p.system && p.lineKey ? byKey.get(p.lineKey)?.codes[p.system]?.code : undefined;
+                  const list = p.system ? runPresets.classifications.get(p.system) : undefined;
+                  return code && list ? libraryHref(org.slug, "classification", list.presetId, { code }) : undefined;
+                }}
+              />
+            )}
             {split && hasModels && modelSelection.elements.length > 0 && (
               <div className={noticeRowClass("info", "flex-row flex-wrap items-center gap-x-3")} role="status" data-testid="model-selection">
                 <span>{t("fromModel", { lines: modelSelection.lines.length, elements: modelSelection.elements.length })}</span>
@@ -1721,6 +1763,11 @@ function SheetGrid({
                   <span className="truncate">{name}</span>
                   {dir === "asc" ? <ArrowUp aria-hidden className="size-3 shrink-0" /> : dir === "desc" ? <ArrowDown aria-hidden className="size-3 shrink-0" /> : null}
                 </button></Tooltip>
+              ) : c.headerHint ? (
+                // The header's meaning on hover (the grid is one Tab stop, TF-161; the line detail says each line's source in words).
+                <Tooltip content={c.headerHint}>
+                  <span className="truncate underline decoration-dotted underline-offset-2" data-testid={`header-hint-${c.id}`}>{name}</span>
+                </Tooltip>
               ) : (
                 <span className="truncate">{name}</span>
               )}
@@ -2101,7 +2148,7 @@ const LineRowView = memo(function LineRowView({
           <div
             key={c.id}
             role="gridcell"
-            className={cn("relative flex items-center truncate px-2", c.align === "right" && "justify-end tabular-nums", c.cellClass, active && "outline-2 -outline-offset-2 outline-[var(--link)]", edited && "after:absolute after:top-1 after:right-1 after:size-1.5 after:rounded-full after:bg-change", stale && "after:bg-attention")}
+            className={cn("group/cell relative flex items-center truncate px-2", c.align === "right" && "justify-end tabular-nums", c.cellClass, active && "outline-2 -outline-offset-2 outline-[var(--link)]", edited && "after:absolute after:top-1 after:right-1 after:size-1.5 after:rounded-full after:bg-change", stale && "after:bg-attention")}
             style={c.id === "description" ? { paddingLeft: `${0.5 + depth}rem` } : undefined}
             title={stale ? staleTitle(line.stale!) : edited ? c.engine?.(line) : undefined}
             data-editable-column={canEdit ? c.editable : undefined}
@@ -2113,9 +2160,14 @@ const LineRowView = memo(function LineRowView({
           >
             {/* The selected line's description wraps to two lines, so it can be read without the detail (review C-03); with
                 "Wrap text" every description wraps to at most three (F06 §2, review C-06). */}
+            {c.mark?.(line)}
             <span className={c.id === "description" && wrap ? "line-clamp-3 whitespace-normal break-words py-1" : selected && c.id === "description" ? "line-clamp-2 whitespace-normal break-words" : "truncate"} title={c.id === "description" ? String(c.cell(line) ?? "") : undefined}>
               {c.cell(line)}
             </span>
+            {/* An edit pencil on hover over a cell that edits in place (ease-of-use plan §6): double-click or Enter edits it. */}
+            {canEdit && c.editable && !edited && (
+              <Pencil aria-hidden className={cn("pointer-events-none absolute top-1/2 size-3 -translate-y-1/2 text-muted-foreground opacity-0 group-hover/cell:opacity-100", c.align === "right" ? "left-1" : "right-1")} data-testid="edit-pencil" />
+            )}
             {c.id === "description" && line.pending && <span className="label-caps ml-2 shrink-0 not-italic text-muted-foreground">{pendingLabel}</span>}
           </div>
         );

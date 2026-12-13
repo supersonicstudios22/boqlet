@@ -38,7 +38,7 @@ describe("NewerPresets compact", () => {
     const box = host.querySelector<HTMLDetailsElement>("[data-testid=newer]")!;
     expect(box.tagName).toBe("DETAILS");
     expect(box.open).toBe(false);
-    expect(host.querySelector("[data-testid=newer-summary]")!.textContent).toBe("3 library presets have a newer version or are archived Review");
+    expect(host.querySelector("[data-testid=newer-summary]")!.textContent).toBe("3 Library items have a newer version or are archived Review");
     expect(box.querySelectorAll("[data-testid=newer-row]")).toHaveLength(3);
   });
 

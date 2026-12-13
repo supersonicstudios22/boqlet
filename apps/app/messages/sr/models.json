@@ -16,6 +16,8 @@
     "emptyViewer": "Još nema modela.",
     "latest": "v{number} · {file}",
     "noVersion": "Još nije otpremljena nijedna verzija.",
+    "ready": "{model} je spreman",
+    "generateBoq": "Obračunaj predmer →",
     "attemptFailed": "v{number} nije uspela — {reason}",
     "upload": "Otpremi IFC",
     "uploadNew": "Otpremi novu verziju",
@@ -28,7 +30,8 @@
     "addEmptyTitle": "Dodaj prazan model"
   },
   "drop": {
-    "hint": "Svaka datoteka postaje model nazvan po njoj, a sama datoteka njegova prva verzija; prevucite više datoteka za spojeni skup modela (.ifc ili .ifczip). Da biste dodali novu verziju modela, prevucite njegovu datoteku na red tog modela.",
+    "hintModels": "Svaka datoteka postaje model nazvan po njoj; prevucite više datoteka odjednom za spojeni skup modela (.ifc ili .ifczip).",
+    "hintVersion": "Nova verzija modela? Prevucite njegovu datoteku na red tog modela.",
     "uploading": "Otpremanje {pct} %",
     "uploaded": "Otpremljeno; obrada počinje.",
     "stopped": "Otpremanje je zaustavljeno na {pct} %.",
@@ -210,9 +213,9 @@
       "IfcShadingDevice": "Elementi za zasenčenje"
     },
     "what": "Šta",
-    "summary": "{n, plural, =0 {Upotrebljivo: nijedna provera ne utiče na količine.} one {Upotrebljivo: # provera može da utiče na količine.} few {Upotrebljivo: # provere mogu da utiču na količine.} other {Upotrebljivo: # provera može da utiče na količine.}}",
-    "summaryShow": "Prikaži",
-    "technicalChecks": "Tehničke provere",
+    "summary": "{n, plural, =0 {Spremno za merenje: nije nađeno ništa što utiče na količine.} one {Spremno za merenje, uz # problem koji može da utiče na količine: pogledajte ga pre nego što se oslonite na brojeve.} few {Spremno za merenje, uz # problema koja mogu da utiču na količine: pogledajte ih pre nego što se oslonite na brojeve.} other {Spremno za merenje, uz # problema koji mogu da utiču na količine: pogledajte ih pre nego što se oslonite na brojeve.}}",
+    "summaryShow": "Prikaži detalje",
+    "technicalChecks": "Detalji: tehničke provere",
     "mayAffect": "Može da utiče na količine",
     "infoOnly": "Informacije",
     "checkCount": "{code, select, overlap {{count, plural, one {# par} few {# para} other {# parova}}} other {{count, plural, one {# element} few {# elementa} other {# elemenata}}}}",
@@ -224,15 +227,15 @@
   "names": {
     "title": "Nazivi u modelu",
     "load": "Prikaži nazive",
-    "intro": "Nazivi materijala i tipova u ovom modelu i da li ih vaši rečnici razumeju. Nazivi koje niko ne razreši postaju pitanja kada obračunate predmer.",
+    "intro": "Nazivi materijala i tipova u ovom modelu i da li ih vaši Nazivi (rečnici) razumeju. Nazivi koji još nisu razumljivi postaju pitanja kada obračunate predmer.",
     "loading": "Čitanje naziva…",
-    "summary": "Naziva: {total}, nerazrešenih: {unresolved}",
+    "summary": "{total, plural, one {# naziv} few {# naziva} other {# naziva}}, {unresolved, plural, =0 {svi su razumljivi} one {# još nije razumljiv: pitaćemo vas posle obračuna} few {# još nisu razumljiva: pitaćemo vas posle obračuna} other {# još nije razumljivo: pitaćemo vas posle obračuna}}",
     "field": "Polje",
     "name": "Naziv u modelu",
     "term": "Značenje",
     "elements": "Elementi",
     "willAsk": "Postaće pitanje",
-    "unresolved": "Nerazrešeno"
+    "unresolved": "Nije razumljivo"
   },
   "failed": {
     "uploadOther": "Otpremi drugu datoteku",
@@ -290,7 +293,7 @@
     "cancel": "Otkaži",
     "save": "Sačuvaj obuhvat",
     "forNewBoqs": "Obuhvat za nove predmere",
-    "forNewBoqsHint": "Novi predmeri počinju sa ovim obuhvatom; obuhvat predmera menja se na njegovoj kartici Podešavanje. Promena ovde ne menja postojeće predmere.",
+    "forNewBoqsHint": "Novi predmeri počinju sa ovim obuhvatom; obuhvat predmera menja se u samom predmeru. Promena ovde ne menja postojeće predmere.",
     "rules": "{count, plural, one {# pravilo obuhvata} few {# pravila obuhvata} other {# pravila obuhvata}}",
     "wholeModel": "Ceo model",
     "edit": "Izmeni obuhvat",

@@ -7,7 +7,7 @@
  * Every string comes from `library.fields` (F15).
  */
 import { Tooltip } from "@/components/ui/tooltip";
-import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { Param, ParamRef, Value } from "@ifc-boq/types";
 import { Plus, X } from "lucide-react";
@@ -61,6 +61,25 @@ export function Section({ title, hint, children, actions, id }: { title: ReactNo
         <div className="grid grid-cols-1 gap-x-6 gap-y-4 @xl:grid-cols-2">{children}</div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Ids and stored names, folded (DEC-417 "Technical names"): what the document and formulas use. Made from the label
+ * by default, so most people never open it.
+ */
+export function TechnicalNames({ children, open }: { children: ReactNode; open?: boolean }) {
+  const t = useTranslations("library.fields");
+  return (
+    <details className="group col-span-full" open={open || undefined} data-testid="technical-names">
+      <summary className="cursor-pointer text-muted-foreground" data-testid="technical-names-toggle">
+        {t("technicalNames")}
+      </summary>
+      <div className="mt-2 flex flex-col gap-3 border-l-2 border-border pl-3">
+        <p className="max-w-prose text-muted-foreground">{t("technicalNamesHint")}</p>
+        <div className="grid grid-cols-1 gap-x-6 gap-y-4 @xl:grid-cols-2">{children}</div>
+      </div>
+    </details>
   );
 }
 
@@ -414,10 +433,10 @@ export function ExprInput({ value, onChange, placeholder, rows = 1, slots, ...re
         <Tooltip content={t("fields.namesTitle")}><Button type="button" variant="ghost" size="sm" aria-expanded={panel === "names"} onClick={() => toggle("names")} className="text-muted-foreground aria-expanded:bg-hover aria-expanded:text-foreground">
           {t("fields.names")}
         </Button></Tooltip>
-        <Tooltip content={t("fields.syntaxTitle")}><Button type="button" variant="ghost" size="sm" aria-expanded={panel === "help"} onClick={() => toggle("help")} className="font-mono text-muted-foreground aria-expanded:bg-hover aria-expanded:text-foreground">
+        <Tooltip content={t("fields.syntaxTitle")}><Button type="button" variant="ghost" size="sm" aria-expanded={panel === "help"} onClick={() => toggle("help")} className="text-muted-foreground aria-expanded:bg-hover aria-expanded:text-foreground">
           {t("fields.fx")}
         </Button></Tooltip>
-        <Tooltip content={t("fields.codeTitle")}><Button type="button" variant="ghost" size="sm" aria-pressed={code} onClick={() => setCode(!code)} className="font-mono text-muted-foreground aria-pressed:bg-hover aria-pressed:text-foreground">
+        <Tooltip content={t("fields.codeTitle")}><Button type="button" variant="ghost" size="sm" aria-pressed={code} onClick={() => setCode(!code)} className="text-muted-foreground aria-pressed:bg-hover aria-pressed:text-foreground">
           {t("fields.code")}
         </Button></Tooltip>
       </div>
@@ -436,6 +455,10 @@ export function ExprInput({ value, onChange, placeholder, rows = 1, slots, ...re
   );
 }
 
+/** The Names list's groups shown open, and those folded under "Advanced names" (lists and the fields a WHERE reads). */
+const EVERYDAY_GROUPS: NameGroup[] = ["measured", "describes", "line"];
+const ADVANCED_GROUPS: NameGroup[] = ["lists", "items"];
+
 /** Everything a formula can read, grouped, with what it means. A click inserts it at the cursor. */
 function NamesList({ lex, slots, onPick }: { lex: Lexicon; slots: Record<string, Param>; onPick: (readable: string, raw: string) => void }) {
   const t = useTranslations("library.fields");
@@ -443,9 +466,10 @@ function NamesList({ lex, slots, onPick }: { lex: Lexicon; slots: Record<string,
   const fmt = useFmtParam();
   const [q, setQ] = useState("");
   const settings = [...lex.slotLabels].filter(([k, l]) => matches(q, k, l));
-  const groups = (Object.keys(NAME_GROUPS) as NameGroup[])
-    .filter((g) => g !== "building")
-    .map((g) => [g, NAME_GROUPS[g].filter((n) => matches(q, n, vocab.nameLabel(n), vocab.nameHelp(n)))] as const);
+  const groupOf = (list: NameGroup[]) => list.map((g) => [g, NAME_GROUPS[g].filter((n) => matches(q, n, vocab.nameLabel(n), vocab.nameHelp(n)))] as const);
+  // Plan §5.5: answers and measured values first; lists and the fields a WHERE reads fold under "Advanced names".
+  const groups = groupOf(EVERYDAY_GROUPS);
+  const advanced = groupOf(ADVANCED_GROUPS);
   const building = BUILDING_FIELDS.map((f) => ({ raw: `building.${f}`, text: `${vocab.nameLabel("building")} › ${vocab.nameLabel(f)}`, name: f })).filter((b) => matches(q, b.raw, b.text));
   const item = (key: string, text: string, raw: string, meta: ReactNode) => (
     <li key={key}>
@@ -455,6 +479,25 @@ function NamesList({ lex, slots, onPick }: { lex: Lexicon; slots: Record<string,
       {meta}
     </li>
   );
+  const nameSection = (g: NameGroup, list: readonly string[]) =>
+    list.length === 0 ? null : (
+      <section key={g}>
+        <h4 className="label-caps text-muted-foreground">{vocab.words("nameGroups", g)}</h4>
+        <ul>
+          {list.map((n) =>
+            item(
+              n,
+              vocab.nameLabel(n),
+              n,
+              <>
+                {NAME_UNITS[n] && <span className="text-muted-foreground"> {NAME_UNITS[n]}</span>}
+                {vocab.nameHelp(n) && <span className="text-muted-foreground"> · {vocab.nameHelp(n)}</span>}
+              </>,
+            ),
+          )}
+        </ul>
+      </section>
+    );
   return (
     <div className="flex max-h-80 flex-col gap-2 overflow-auto border border-border bg-panel p-2" data-testid="names-list">
       <input type="search" className={inputClass} placeholder={t("findName")} value={q} onChange={(e) => setQ(e.target.value)} />
@@ -464,31 +507,19 @@ function NamesList({ lex, slots, onPick }: { lex: Lexicon; slots: Record<string,
           <ul>{settings.map(([k, label]) => item(k, label, `p.${k}`, <span className="text-muted-foreground"> {t("now", { value: fmt(slots[k]) })}</span>))}</ul>
         </section>
       )}
-      {groups.map(([g, list]) =>
-        list.length === 0 ? null : (
-          <section key={g}>
-            <h4 className="label-caps text-muted-foreground">{vocab.words("nameGroups", g)}</h4>
-            <ul>
-              {list.map((n) =>
-                item(
-                  n,
-                  vocab.nameLabel(n),
-                  n,
-                  <>
-                    {NAME_UNITS[n] && <span className="text-muted-foreground"> {NAME_UNITS[n]}</span>}
-                    {vocab.nameHelp(n) && <span className="text-muted-foreground"> · {vocab.nameHelp(n)}</span>}
-                  </>,
-                ),
-              )}
-            </ul>
-          </section>
-        ),
-      )}
+      {groups.map(([g, list]) => nameSection(g, list))}
       {building.length > 0 && (
         <section>
           <h4 className="label-caps text-muted-foreground">{vocab.words("nameGroups", "building")}</h4>
           <ul>{building.map((b) => item(b.raw, b.text, b.raw, NAME_UNITS[b.name] ? <span className="text-muted-foreground"> {NAME_UNITS[b.name]}</span> : null))}</ul>
         </section>
+      )}
+      {advanced.some(([, list]) => list.length > 0) && (
+        <details open={!!q || undefined} data-testid="advanced-names">
+          <summary className="cursor-pointer label-caps text-muted-foreground">{t("advancedNames")}</summary>
+          <p className="text-muted-foreground">{t("advancedNamesHint")}</p>
+          {advanced.map(([g, list]) => nameSection(g, list))}
+        </details>
       )}
       <p className="text-muted-foreground">{t("propertySets")}</p>
     </div>
@@ -533,39 +564,68 @@ export function ValueField<T>({ value, onChange, slots, slotType, children }: {
     if (ref) onChange(slots[ref.param]?.value as T | undefined);
     else if (candidates.length) onChange({ param: candidates[0]![0] });
   };
+  const open = useContext(QuestionLinkContext);
+  const slot = ref ? slots[ref.param] : undefined;
+  const question = slot ? slot.label || slot.question || ref!.param : ref?.param;
+  // Plan §5.5: "From a question" shows on hover or focus of the field, and always while the field follows one.
   return (
-    <div className="flex min-w-0 items-center gap-1">
-      {ref ? (
-        <>
+    <div className="group/vf flex min-w-0 flex-col gap-1">
+      <div className="flex min-w-0 items-center gap-1">
+        {ref ? (
           <select className={inputClass} value={ref.param} onChange={(e) => onChange({ param: e.target.value })} aria-label={t("slot")}>
             {!slots[ref.param] && <option value={ref.param}>{t("slotNotDefined", { name: ref.param })}</option>}
             {candidates.map(([k, p]) => (
               <option key={k} value={k}>
-                {p.label || k}
+                {p.label || p.question || k}
               </option>
             ))}
           </select>
-          <Tooltip content={ref.param}>
-            <span className="whitespace-nowrap text-muted-foreground">{t("now", { value: fmt(slots[ref.param]) })}</span>
+        ) : (
+          <div className="min-w-0 flex-1">{children(value as T | undefined, onChange as (v: T | undefined) => void)}</div>
+        )}
+        {(ref || candidates.length > 0) && (
+          <Tooltip content={ref ? t("useFixed") : t("useSlot")}>
+            <button
+              type="button"
+              className={segmentClass(!!ref, cn("h-control shrink-0 px-2 text-ui whitespace-nowrap", !ref && "opacity-0 group-hover/vf:opacity-100 group-focus-within/vf:opacity-100 focus-visible:opacity-100"))}
+              aria-pressed={!!ref}
+              onClick={toggle}
+              data-testid="from-question"
+            >
+              {t("slotToggle")}
+            </button>
           </Tooltip>
-        </>
-      ) : (
-        <div className="min-w-0 flex-1">{children(value as T | undefined, onChange as (v: T | undefined) => void)}</div>
-      )}
-      {(ref || candidates.length > 0) && (
-        <Tooltip content={ref ? t("useFixed") : t("useSlot")}><button
-          type="button"
-          className={segmentClass(!!ref, "h-control px-2 text-ui")}
-          aria-pressed={!!ref}
-          onClick={toggle}
-         
-        >
-          {t("slotToggle")}
-        </button></Tooltip>
+        )}
+      </div>
+      {ref && (
+        <span className="text-muted-foreground" data-testid="follows-question">
+          {t.rich("follows", {
+            value: fmt(slot),
+            question: question ?? "",
+            q: (c) =>
+              open && slot ? (
+                <a
+                  href={`?question=${encodeURIComponent(ref.param)}`}
+                  className="text-link hover:underline"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    open(ref.param);
+                  }}
+                >
+                  {c}
+                </a>
+              ) : (
+                <b className="font-medium text-foreground">{c}</b>
+              ),
+          })}
+        </span>
       )}
     </div>
   );
 }
+
+/** Opens a rule-set question (the Settings tab, marked): the rule-set editor provides it for "Follows …" links. */
+export const QuestionLinkContext = createContext<((slot: string) => void) | null>(null);
 
 /* ---------------------------------------------------------------- and / or / not trees */
 

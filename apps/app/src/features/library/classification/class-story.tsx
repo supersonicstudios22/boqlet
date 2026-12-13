@@ -18,6 +18,7 @@ import { useStoryWords } from "../shared/story";
 import { useVocab } from "../shared/use-vocab";
 import { asList, coverage as coverageOf, sourceCode, type Cond, type LineKind, type Outcome, type Step } from "./model";
 import { Jump, NavLink } from "./nav";
+import { Fold } from "./fold";
 
 export type JumpTarget = "table" | "codes" | "rules" | "settings";
 
@@ -106,7 +107,6 @@ export function OutcomeWords({ outcome, titles, kind, kinds, map, table, onOpenR
     ) : (
       <span className="text-muted-foreground">
         {t.rich("byRule", {
-          id: s.rule.id,
           link: (chunks) => (
             <NavLink onClick={() => onOpenRule(s.index)} data-testid="outcome-rule">
               {chunks}
@@ -160,37 +160,40 @@ export function ClassStory({ codeList, map, table, kinds, ruleSetName, onJump }:
   };
   const unmappedCode = typeof unm === "object" ? unm.code : "";
   return (
-    // P64: a compact panel without a heading, dense text
+    // Plan §5.2: one sentence; how a line gets its item (the sources, in order) in a closed fold.
     <Panel data-testid="class-story" bodyClassName="flex flex-col gap-1.5 text-ui">
-      <p>
-        {t.rich("intro", {
-          b: (c) => <b>{c}</b>,
-          codes: jump("codes"),
-          name: codeList.name || codeList.id,
-          n: codeList.codes.length,
-          hasLevels: codeList.levels?.length ? "yes" : "no",
-          levels: (codeList.levels ?? []).join(" › "),
-        })}
-      </p>
-      <p className="text-muted-foreground">{t("order")}</p>
-      <ol className="list-decimal pl-5">
-        {sources.map((s) => (
-          <li key={s}>{step[s]}</li>
-        ))}
-        <li>
-          {t.rich("stepUnmapped", {
-            settings: jump("settings"),
-            mode: typeof unm === "string" ? unm : "code",
-            code: unmappedCode,
-            title: codeList.codes.find((c) => c.code === unmappedCode)?.title ?? "",
-          })}
-        </li>
-      </ol>
+      <p>{t("lead")}</p>
       {coverage && kinds && (
         <p className="text-muted-foreground" data-testid="class-coverage">
           {t("coverage", { ruleSet: ruleSetName ?? t("chosenRuleSet"), total: kinds.length, sure: coverage.sure, some: coverage.some, none: coverage.none })}
         </p>
       )}
+      <Fold summary={t("how")} data-testid="class-story-how" className="border-divider">
+        <p>
+          {t.rich("intro", {
+            b: (c) => <b>{c}</b>,
+            codes: jump("codes"),
+            name: codeList.name || codeList.id,
+            n: codeList.codes.length,
+            hasLevels: codeList.levels?.length ? "yes" : "no",
+            levels: (codeList.levels ?? []).join(" › "),
+          })}
+        </p>
+        <p className="text-muted-foreground">{t("order")}</p>
+        <ol className="list-decimal pl-5">
+          {sources.map((s) => (
+            <li key={s}>{step[s]}</li>
+          ))}
+          <li>
+            {t.rich("stepUnmapped", {
+              settings: jump("settings"),
+              mode: typeof unm === "string" ? unm : "code",
+              code: unmappedCode,
+              title: codeList.codes.find((c) => c.code === unmappedCode)?.title ?? "",
+            })}
+          </li>
+        </ol>
+      </Fold>
     </Panel>
   );
 }

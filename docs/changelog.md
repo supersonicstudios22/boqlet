@@ -11,6 +11,7 @@ per-task rows are kept in an offline git bundle.
 
 | Dates | What |
 |---|---|
+| 2026-12-13 | **Ease of use, Library first** (P72, DEC-414–421, [plan](product/ease-of-use-plan.md)): one on-screen vocabulary; the firm's-standard strip and rule sets built on As modelled; readable line and item texts, label pickers, regex last; check problems in words with links; "Where this line comes from" and Rename with three scopes; Inputs tab, create-and-generate, plain questions; the first-run checklist, tips and How do I… help |
 | 2026-12-13 | **Ease-of-use plan, and the wizard keeps a sample import** ([plan](product/ease-of-use-plan.md)): a review of every screen for new users, focused on the Library (one vocabulary, deep links from a line, no ids, regexes or formulas on the everyday path, a first-run guide); importing a sample from the setup wizard no longer bounces to its first screen |
 | 2026-12-12 | **The loading mark on every wait, and a few more keys** (P71, DEC-412–413): text-only "Loading…" lines, blank waits and page-to-page moves show the mark, and every button running its own request does; `g d`/`g p`/`g l` everywhere, `g v`/`g e` in the BoQ workspace, `?` and Help list all keys. |
 | 2026-12-11 | **Deploy builds from the Maven cache** (DEC-411): the API image reads the dependencies CI already caches, so a Maven Central rate limit (429) no longer stops a deploy; the rollback check builds the same way. |

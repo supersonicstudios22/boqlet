@@ -63,11 +63,10 @@ const parseList = (s: string) =>
     .filter((x) => x !== "");
 const oneOrMany = <T,>(l: T[]): T | T[] => (l.length === 1 ? l[0]! : l);
 
-export function SelectorLeaf({ value, onChange, slots }: { value: Selector; onChange: (v: Selector) => void; slots: Slots }) {
+export function SelectorLeaf({ value, onChange, slots, counts }: { value: Selector; onChange: (v: Selector) => void; slots: Slots; counts?: Record<string, number> }) {
   const t = useTranslations("ruleSetEditor.parts");
   const vocab = useVocab();
   const kind = leafKind(value);
-  const classesId = useId();
   return (
     <div className="flex flex-wrap items-start gap-2" data-testid="selector-leaf">
       <select className={cn(inputClass, "w-auto")} value={kind} onChange={(e) => onChange(LEAF_TEMPLATES[e.target.value as LeafKind])} aria-label={t("conditionType")}>
@@ -77,35 +76,8 @@ export function SelectorLeaf({ value, onChange, slots }: { value: Selector; onCh
           </option>
         ))}
       </select>
-      {"ifcClass" in value && (
-        <div className="min-w-48 flex-1">
-          <LazyText
-            mono
-            list={classesId}
-            value={fmtList(value.ifcClass)}
-            placeholder={EXAMPLE.classes}
-            onCommit={(s) =>
-              onChange({
-                ...value,
-                ifcClass: oneOrMany(
-                  s
-                    .split(",")
-                    .map((x) => x.trim())
-                    .filter(Boolean),
-                ),
-              })
-            }
-          />
-          <Options id={classesId} values={IFC_CLASSES} />
-          <Check
-            checked={value.exact === true}
-            onChange={(x) => onChange(x ? { ...value, exact: true } : { ifcClass: value.ifcClass })}
-            label={t("exactKinds")}
-            data-testid="exact-classes"
-          />
-        </div>
-      )}
-      {"family" in value && <ToggleChips<ElementFamily> options={FAMILIES} selected={listOf(value.family) as ElementFamily[]} onChange={(l) => onChange({ family: oneOrMany(l) })} />}
+      {"ifcClass" in value && <ClassChips value={value} onChange={onChange} counts={counts} />}
+      {"family" in value && <ToggleChips<ElementFamily> options={FAMILIES} selected={listOf(value.family) as ElementFamily[]} labels={(f) => vocab.words("families", f)} onChange={(l) => onChange({ family: oneOrMany(l) })} />}
       {"expr" in value && (
         <div className="min-w-48 flex-1">
           <ExprInput slots={slots} value={value.expr} onChange={(v) => onChange({ expr: v ?? "" })} placeholder={EXAMPLE.selectorExpr} />
@@ -118,7 +90,7 @@ export function SelectorLeaf({ value, onChange, slots }: { value: Selector; onCh
             <Select<SelectorOp>
               value={value.op}
               options={SELECTOR_OPS}
-              labels={(o) => vocab.words("ops", o)}
+              labels={(o) => (o === "matches" ? t("opMatches") : vocab.words("ops", o))}
               aria-label={t("operator")}
               onChange={(op) => onChange(put({ ...value, op: op ?? "eq" }, "value", op === "exists" || op === "missing" ? undefined : value.value))}
             />
@@ -143,6 +115,28 @@ export function SelectorLeaf({ value, onChange, slots }: { value: Selector; onCh
           )}
         </>
       )}
+    </div>
+  );
+}
+
+/** "Element kind" in a condition: the kinds as chips with the same picker as step 1 (plan §5.4), not typed class names. */
+function ClassChips({ value, onChange, counts }: { value: Extract<Selector, { ifcClass: unknown }>; onChange: (v: Selector) => void; counts?: Record<string, number> }) {
+  const t = useTranslations("ruleSetEditor.parts");
+  const vocab = useVocab();
+  const classes = listOf(value.ifcClass).map(String);
+  const set = (l: string[]) => onChange({ ...value, ifcClass: oneOrMany(l) });
+  return (
+    <div className="flex min-w-48 flex-1 flex-col gap-1">
+      <div className="flex flex-wrap items-center gap-1">
+        {classes.map((c, i) => (
+          <span key={c} className="inline-flex items-center gap-1 rounded-[var(--radius)] border border-border px-1.5 text-ui">
+            <span>{cap(vocab.classWords(c))}</span>
+            <RemoveButton label={t("removeWhat", { what: vocab.classWords(c) })} className="h-6" onClick={() => set(removeAt(classes, i))} />
+          </span>
+        ))}
+        <ClassPicker prompt={classes.length ? t("anotherKind") : t("pickKind")} exclude={classes} counts={counts} onPick={(c) => set([...classes, c])} />
+      </div>
+      <Check checked={value.exact === true} onChange={(x) => onChange(x ? { ...value, exact: true } : { ifcClass: value.ifcClass })} label={t("exactKinds")} data-testid="exact-classes" />
     </div>
   );
 }
@@ -222,7 +216,7 @@ export function WhatEditor({ value, onChange, slots, counts }: { value: Selector
   const vocab = useVocab();
   const { classes, extra, exact } = decomposeMatch(value);
   const set = (c: string[], e: Selector[], x = exact) => onChange(composeMatch(c, e, x));
-  const leaf = (l: Selector, s: (v: Selector) => void) => <SelectorLeaf value={l} onChange={s} slots={slots} />;
+  const leaf = (l: Selector, s: (v: Selector) => void) => <SelectorLeaf value={l} onChange={s} slots={slots} counts={counts} />;
   const blank: Selector = { field: "material", op: "under", value: "" };
   return (
     <>

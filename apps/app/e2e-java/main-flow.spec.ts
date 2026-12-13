@@ -78,9 +78,8 @@ test("main flow: project, Duplex uploaded from the browser, BoQ generated, sheet
   const dialog = page.getByTestId("create-boq-dialog");
   await expect(dialog.getByTestId("create-model-Architecture")).toBeChecked();
   await dialog.getByTestId("boq-name").fill("Tender BoQ");
+  // "Create and generate" (ease-of-use plan §6): the first run starts with the BoQ.
   await dialog.getByTestId("create-boq-submit").click();
-  await expect(page.getByTestId("setup-tab")).toBeVisible();
-  await page.getByTestId("generate").click();
   await expect(page.getByTestId("current-run")).toBeVisible({ timeout: 180_000 });
   await expect(page.getByTestId("boq-header")).toHaveAttribute("data-state", /complete|needs_input/, { timeout: 180_000 });
 

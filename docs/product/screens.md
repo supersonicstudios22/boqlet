@@ -41,7 +41,7 @@ form while it is open (P57). `/onboarding`'s invite step shows only when the pla
 | S12c | … `?tab=viewer` | all | geometry, scene, coverage | select, colour modes |
 | S12d | … `?tab=changes` | project roles (viewer read-only: compare, filter and export, as the API allows; review C-14, D120) | diff | compare with, filter, export |
 | S12e | … `?tab=log` | lead, estimator, approver; viewer read-only | log | filter |
-| S12f | … `?tab=setup` | lead, estimator (edit in draft); approver, viewer read-only | revision inputs, presets | change inputs |
+| S12f | … `?tab=setup` (the **Inputs** tab, P72) | lead, estimator (edit in draft); approver, viewer read-only | revision inputs, presets | change inputs |
 | S12g | … `?tab=exports` | project roles | exports | export, download, import edits from Excel |
 | S12h | … `?tab=versions` | project roles | saved versions, runs, review comments | open a saved version, compare, download its Excel, share |
 | S13 | `/{org}/projects/[p]/decisions` | lead, estimator, approver; viewer read-only | decisions | edit, clear, export CSV |
@@ -75,7 +75,7 @@ form while it is open (P57). `/onboarding`'s invite step shows only when the pla
 | S35 | `/s/[token]` | anyone with the link | `/public/shares/{token}/*` | read sheet, line explanation, 3D, download if included |
 | S37 | (pricing module) `/{org}/settings/pricing` (with the rate list), `/vendor/pricebooks` | org (edit per role) / vendor | pricebooks, items, history | edit, bulk edit, Excel template, import, copy |
 | S38 | (pricing module) BoQ workspace `?tab=pricing` | lead, estimator, approver | estimate lines, sources, totals | fill remembered, pick a price, type, export |
-| S46 | `/help`, `/help/measuring`, `/help/contact` | signed-in user | `GET /support`, `POST /support/messages` | the in-app guide and "How boqlet measures", sections linked from Questions and Billing; the support address (review D-11); the support form, to the admin's inbox (review D-57) |
+| S46 | `/help`, `/help/how-to`, `/help/measuring`, `/help/contact` | signed-in user | `GET /support`, `POST /support/messages` | the in-app guide and "How boqlet measures", sections linked from Questions and Billing; the support address (review D-11); the support form, to the admin's inbox (review D-57) |
 | S45 | `/terms`, `/privacy` | public | `GET /legal/{kind}` | read the terms of use and the privacy notice the platform admin published (a placeholder until then; review D-10) |
 | S36 | `/admin` (overview, funnel, orgs, orgs/[id], users, support, announcements, plans, plans/[id], plans/new, settings, health; modules add sections at `/admin/[section]`, e.g. pricing's vendors) | platform admin | `/admin/*` | notes, tags, plan change, trial, overrides, suspend, end session; create, edit and delete plans with their effect previewed; currency and public sign-up (P57), session idle expiry (D-13), publish the terms and privacy texts (D-10), the support email (D-11); the ops dashboard links, the support inbox (read, mark handled) and announcements (write, end, edit, delete) (D-57) |
 
@@ -86,7 +86,7 @@ selected; review E-31), only those the person can open; the page's actions such 
 settings pages; review C-09, D118), notifications bell, theme switch, user menu. Searching elements by
 name is not built. Left nav: Dashboard, Projects, Library, Settings. Over the page, the
 platform's running announcements, each dismissible per person (review D-57).
-Inside a project: a project sub-nav: Overview, Models, BoQs, Decisions, Library, Activity,
-Settings. Modules add entries through the extension points (pricing: the Pricing and Offers tabs of
+Inside a project: a project sub-nav: Overview, Models, BoQs, Answers (the decisions), Project changes (the
+project's library), Activity, Settings (P72). Modules add entries through the extension points (pricing: the Pricing and Offers tabs of
 the BoQ workspace, "Request offers" on the sheet's ticked lines, "Pricing" in the org nav and org settings). The vendor area (`/vendor`, pricing module) has its
 own minimal chrome, with no org navigation.

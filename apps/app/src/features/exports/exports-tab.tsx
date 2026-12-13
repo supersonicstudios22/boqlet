@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useGuide } from "@/features/guide/use-guide";
+import { useState, useEffect } from "react";
 import { useMutation, useQueries } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { toast } from "sonner";
@@ -50,6 +51,11 @@ export function ExportsTab({ boq }: { boq: Boq }) {
   const [choice, setChoice] = useState<ExportChoice>("working");
   const [format, setFormat] = useState<ExportFormat>("xlsx");
   const exporting = useExportRun(run?.id ?? "");
+  // The first-run checklist's "Save a version or export Excel" (DEC-419).
+  const { markSeen: markGuide } = useGuide();
+  useEffect(() => {
+    if (exporting.isSuccess) markGuide("done.export");
+  }, [exporting.isSuccess, markGuide]);
   const download = useMutation({
     mutationFn: async (e: Export) => {
       const blob = (await api.GET("/exports/{exportId}/download", { params: { path: { exportId: e.id } }, parseAs: "blob" })).data as unknown as Blob;

@@ -7,6 +7,7 @@ import type { RuleSet } from "@ifc-boq/types";
 import { usePresetVersion, type Preset } from "@/api/hooks/library";
 import { Button } from "@/components/ui/button";
 import { CodePicker } from "@/features/library/classification/class-table";
+import { CodeImport } from "@/features/library/classification/code-import";
 import { emptyRow, lineKinds, readTable, suggest, writeRow, type LineKind } from "@/features/library/classification/model";
 import { engineText, type PreviewLine } from "@/features/library/classification/item-text";
 import { ItemTextWords } from "@/features/library/classification/item-text-box";
@@ -40,7 +41,8 @@ export function switchedOn(rs: RuleSet): LineKind[] {
  * own matcher, `suggest`), and under each chosen code its item text as the preview fills it; until the preview has
  * caught up with a new choice, the chosen code's own text, never another code's (G-043). Each row is one map
  * rule (`match: {ruleId}`); rows without a code stay unclassified (`onUnmapped: "flag"`). Classification only:
- * no quantity depends on it (rule 6).
+ * no quantity depends on it (rule 6). Plan §5.7: with no codes yet, the Library's code import opens here, in place, into
+ * the same draft.
  */
 export function ItemsStep({ draft, rules, href, onNext }: { draft: Draft<unknown>; rules: Preset; href: string; onNext: () => void }) {
   const t = useTranslations("setup.items");
@@ -51,6 +53,7 @@ export function ItemsStep({ draft, rules, href, onNext }: { draft: Draft<unknown
   const rs = version.data ? ((version.data.flattened ?? version.data.doc) as RuleSet | undefined) : undefined;
   const kinds = useMemo(() => (rs && Array.isArray(rs.items) ? switchedOn(rs) : null), [rs]);
   const [suggested, setSuggested] = useState<Record<string, string>>({});
+  const [importing, setImporting] = useState(false);
   const listId = useId();
   const codes = useMemo(
     () => ({ titles: new Map(codeList.codes.map((c) => [c.code, c.title])), texts: new Map(codeList.codes.flatMap((c) => (c.description ? [[c.code, c.description] as const] : []))), listId, systemId: codeList.id }),
@@ -140,10 +143,22 @@ export function ItemsStep({ draft, rules, href, onNext }: { draft: Draft<unknown
           <h3 className="text-title">{t("title")}</h3>
           <p className="prose-text text-muted-foreground">{codeList.codes.length ? t("tableIntro") : t("cardIntro")}</p>
         </div>
-        {codeList.codes.length === 0 ? (
-          <p className="rounded-[var(--radius)] border border-border p-3" data-testid="setup-card-current">
-            {t("none")}
-          </p>
+        {importing ? (
+          <CodeImport
+            list={codeList}
+            onImport={(cl) => {
+              draft.setDoc({ ...doc, codeList: cl });
+              setImporting(false);
+            }}
+            onCancel={() => setImporting(false)}
+          />
+        ) : codeList.codes.length === 0 ? (
+          <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-border p-3" data-testid="setup-card-current">
+            <p className="min-w-0 flex-1">{t("none")}</p>
+            <Button variant="outline" onClick={() => setImporting(true)} data-testid="setup-import-items">
+              {t("importHere")}
+            </Button>
+          </div>
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
@@ -174,14 +189,16 @@ export function ItemsStep({ draft, rules, href, onNext }: { draft: Draft<unknown
             )}
           </>
         )}
-        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-          <Button onClick={onNext} data-testid="setup-next">
-            {coded ? t("next") : t("later")}
-          </Button>
-          <Button variant="outline" render={<Link href={href} />} nativeButton={false} data-testid="setup-open-library">
-            {t("open")}
-          </Button>
-        </div>
+        {!importing && (
+          <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+            <Button onClick={onNext} data-testid="setup-next">
+              {coded ? t("next") : t("later")}
+            </Button>
+            <Button variant="outline" render={<Link href={href} />} nativeButton={false} data-testid="setup-open-library">
+              {t("open")}
+            </Button>
+          </div>
+        )}
       </div>
     </CodesContext.Provider>
   );

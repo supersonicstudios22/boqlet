@@ -11,13 +11,13 @@
   "modes": {
     "type": "By element type",
     "coverage": "Coverage",
-    "code": "Code group",
+    "code": "Item group",
     "source": "Source",
     "edited": "Edited",
     "model": "Model",
     "changes": "Changes"
   },
-  "system": "Classification",
+  "system": "Item list",
   "storey": "Storey",
   "allStoreys": "All storeys",
   "fit": "Fit",
@@ -40,15 +40,15 @@
       "measured": "Measured",
       "coveredByParent": "Covered by its parent",
       "excluded": "Excluded",
-      "unmatched": "Unmatched (a question)"
+      "unmatched": "Not measured (a question)"
     },
     "source": {
       "measured": "Measured",
-      "derived": "Only in derived lines",
+      "derived": "Only in calculated lines",
       "edited": "In an edited line"
     },
     "code": {
-      "none": "No code"
+      "none": "No item"
     },
     "edited": {
       "edited": "In an edited line",
@@ -66,7 +66,7 @@
   "focusElements": "{count, plural, one {# element shown} other {# elements shown}}",
   "element": {
     "title": "Element",
-    "class": "IFC class",
+    "class": "Element class (IFC)",
     "name": "Name",
     "type": "Type",
     "material": "Material",
@@ -101,5 +101,6 @@
     },
     "beforeAfter": "{before} → {after} {unit}",
     "delta": "Δ {delta}"
-  }
+  },
+  "legendCaption": "What the colours mean. Click one to show only those elements."
 }

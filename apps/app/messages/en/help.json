@@ -2,6 +2,8 @@
   "menu": "Help",
   "guide": "Guide",
   "measuring": "How boqlet measures",
+  "howTo": "How do I…",
+  "gettingStarted": "Getting started",
   "contact": "Contact support",
   "outline": "On this page",
   "supportLine": "Need help? Write to <link>{email}</link>.",
@@ -13,10 +15,24 @@
   "guideIntro": "A short guide to making a Bill of Quantities with boqlet, from the models to the Excel you send.",
   "measuringTitle": "How boqlet measures",
   "measuringIntro": "Where every number in a BoQ comes from, and what boqlet does when the model doesn't say.",
+  "howToTitle": "How do I…",
+  "howToIntro": "Short recipes for what people new to boqlet ask most, each with where to click.",
   "sections": {
+    "gettingStarted": {
+      "title": "Getting started",
+      "body": "The **Getting started** checklist on your dashboard and project overview walks you from a model to an Excel you can send: add a model, generate a BoQ, answer the blocking questions, open a line, make a line read your way, save a version or export. Each step ticks itself when it is done.\n\nShort **tips** point at the control to use the first time you open a screen. Each shows once; **Don't show tips** turns them off."
+    },
     "start": {
       "title": "Start: models and a project",
       "body": "A **project** holds the models of one building: architecture, structure, services. Upload each discipline's IFC file as a **model**; a new export of the same file is a new **version** of that model, and boqlet compares versions for you.\n\nThe first time, the **setup** asks how your firm measures, codes and names things. The suggested setup is one click: it measures what the model contains, with neutral answers you can change later in the **Library**."
+    },
+    "line": {
+      "title": "How a line is made",
+      "body": "Every BoQ line is built in four steps, always in this order:\n\n1. **Names** (dictionary): what a name in the model means. “Beton C25” is concrete; “Door CI30 double” can mean your door type “Door T2”.\n2. **Measuring rules** (rule set): which elements become which BoQ item, how they are measured and deducted, how they are split into lines, and what each line says.\n3. **Item list** (classification): which item number each line gets, and the item text you print. It never changes a quantity.\n4. **Your edits** in this BoQ: a changed text, unit or quantity, kept when the model changes.\n\nOpen a line and look at **Where this line comes from**: its text, item number, unit and quantity each say which step decided them, with a link to change it there. **Rename…** asks whether the new text is for this BoQ only, for every BoQ with this model type, or for every line with this item number."
+    },
+    "library": {
+      "title": "Your firm's standard: the Library",
+      "body": "The **Library** keeps your firm's standard once, for every project, in three parts:\n\n- **Measuring rules** decide the numbers. Start from **As modelled** and answer only the questions your rulebook answers differently (walls in m³, openings over 0.5 m² deducted…). Ready-made answers come first; you rarely type a formula.\n- **Item list** gives item numbers and texts. Import your list from Excel, then let **Suggest codes** propose which item each BoQ item gets.\n- **Names** say what your models' names mean. Open **Names in the model**, pick a model and give the names that matter a meaning.\n\nEach part is a draft until you **publish** it; BoQs keep the version they used until you move them to the new one. **Guided setup** walks through all three; every part also downloads as an Excel workbook you can fill in and upload back."
     },
     "questions": {
       "title": "Questions",
@@ -57,6 +73,38 @@
     "limits": {
       "title": "What boqlet can't know",
       "body": "boqlet measures what is modelled. Work that isn't in the model (temporary works, preliminaries, items below the model's level of detail) is added as lines of your own. A model that is wrong gives a BoQ that is wrong in the same way: check the questions and the plausibility warnings before you send it."
+    },
+    "rename": {
+      "title": "Make a line read differently",
+      "body": "Open the line in the sheet and choose **Rename…** under **Where this line comes from**:\n\n- **Only in this BoQ**: the quickest; kept when the model changes, but only here.\n- **Every BoQ: this type**: the model's type name gets your name in the firm's **Names**, and the BoQ item prints it from then on (library editors).\n- **Every line of this item number**: changes the item text in your **Item list**.\n\nThen generate again."
+    },
+    "wallsVolume": {
+      "title": "Measure walls in m³",
+      "body": "**Library › Measuring rules** › your firm's rules › **Your answers** › Walls: set *Wall unit* to *m³ (volume)*. Watch the preview, then **Publish**. A BoQ that uses the older version offers to move to the new one under **Inputs**; then generate again."
+    },
+    "openings": {
+      "title": "Deduct openings over 0.5 m²",
+      "body": "In your measuring rules, **Your answers** › Openings and deductions: set *Wall opening deduction* to *Deduct openings larger than a size, in full* and *Wall opening size limit* to 0.5 m². Every answer says which BoQ items it changes (**Used by**)."
+    },
+    "itemList": {
+      "title": "Bring my item list from Excel",
+      "body": "**Library › Item lists** › your item list › **Items** › **Import from Excel or CSV**: pick the sheet and the code, title and description columns. A client's BoQ workbook works too."
+    },
+    "itemNumbers": {
+      "title": "Give lines item numbers",
+      "body": "In the item list, **Which item each line gets** lists every BoQ item. Press **Suggest codes** and accept the suggestions one by one or all at once, or pick an item for a row. Rows left without one show under “Unclassified”."
+    },
+    "teachName": {
+      "title": "Teach boqlet a name",
+      "body": "Answer the name's question in a BoQ's **Questions**; **Use in all projects…** puts the answer in the firm's Names. Or open **Library › Names › Names in the model**, pick a model and choose a meaning per name; select several to give them one meaning, or one rule for every name starting with the same words."
+    },
+    "notModelled": {
+      "title": "Add work that isn't in the model",
+      "body": "boqlet measures what the models contain. Add the rest (site setup, provisional sums, items below the model's detail) with **+ Line** in the sheet: a number, or a share of another line."
+    },
+    "share": {
+      "title": "Send the BoQ",
+      "body": "**Save version** freezes the BoQ as it is; **Exports** gives the Excel to send (*To send*) or the working workbook; **Share** makes a read-only link for a client, with no account needed."
     }
   },
   "contactPage": {

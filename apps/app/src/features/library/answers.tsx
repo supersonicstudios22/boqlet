@@ -21,12 +21,15 @@ import { decisionMessage, describeAnswer } from "@/features/questions/model";
 import { useEngineMessage } from "@/i18n/engine-message";
 import { LIMITS } from "@/lib/limits";
 import { promotesDirectly } from "@/features/decisions/decision-actions";
+import { rawNameOf, useFirmNames } from "@/features/decisions/firm-names";
+import { libraryHref } from "@/features/library/links";
 
 /**
- * Review D-24/D-26 (LEAD-003, LEAD-005): the Library's "Answers across projects". The open proposals from the projects,
- * to accept (a name answer into a company dictionary, any other as the firm's answer) or decline; and every question
- * the firm's active projects answered, conflicts first, with who answered what where. Owners, admins and library
- * editors; name answers can be promoted from here without being on the project.
+ * Review D-24/D-26 (LEAD-003, LEAD-005): the Library's "Answers across projects". The open proposals ("Suggested for the
+ * firm") from the projects, to accept ("Use in all projects…": a name answer into the firm's Names; "Make it the
+ * firm's answer…": any other) or decline; and every question the firm's active projects answered, conflicts first,
+ * with who answered what where. Owners, admins and library editors; name answers can be promoted from here without
+ * being on the project, and a name opens the firm's Names on it to make a new meaning (DEC-418).
  */
 export function AnswersAcrossProjects() {
   const t = useTranslations("library.answers");
@@ -45,6 +48,12 @@ export function AnswersAcrossProjects() {
   };
   const [promoting, setPromoting] = useState<string | null>(null);
   const [deciding, setDeciding] = useState<{ proposal: DecisionProposal; accept: boolean } | null>(null);
+  const firmNames = useFirmNames(org.id);
+  // DEC-418: "Make a new meaning in the firm's Names" for a name answer, opening the firm's Names on its raw name
+  const newMeaning = (d: Parameters<typeof rawNameOf>[0]) => {
+    const raw = rawNameOf(d);
+    return raw && firmNames && can("viewLibrary") ? libraryHref(org.slug, "dictionary", firmNames.id, { name: raw }) : undefined;
+  };
 
   // P64: the title in the top bar ("Library / Answers across projects"), the two lists as panels.
   const title = <PageTitle>{t("title")}</PageTitle>;
@@ -74,7 +83,7 @@ export function AnswersAcrossProjects() {
         ) : (
           <ul className="flex flex-col" data-testid="proposals">
             {proposals.data.map((p) => (
-              <ProposalRow key={p.id} proposal={p} answer={text(p.answer as Answer, p.answerType)} onDecide={(accept) => setDeciding({ proposal: p, accept })} />
+              <ProposalRow key={p.id} proposal={p} answer={text(p.answer as Answer, p.answerType)} newMeaning={newMeaning(p)} onDecide={(accept) => setDeciding({ proposal: p, accept })} />
             ))}
           </ul>
         )}
@@ -105,7 +114,7 @@ export function AnswersAcrossProjects() {
           <>
             <ul className="flex flex-col" data-testid="answer-groups">
               {answers.data.items.map((g) => (
-                <GroupRow key={g.questionId} group={g} orgSlug={org.slug} text={(a) => text(a, g.answerType)} onPromote={promotesDirectly(allowed, org) ? setPromoting : undefined} />
+                <GroupRow key={g.questionId} group={g} orgSlug={org.slug} newMeaning={newMeaning(g)} text={(a) => text(a, g.answerType)} onPromote={promotesDirectly(allowed, org) ? setPromoting : undefined} />
               ))}
             </ul>
             {answers.data.truncated && <p className="px-3 py-2 text-muted-foreground">{t("truncated")}</p>}
@@ -118,7 +127,7 @@ export function AnswersAcrossProjects() {
   );
 }
 
-function ProposalRow({ proposal: p, answer, onDecide }: { proposal: DecisionProposal; answer: string; onDecide: (accept: boolean) => void }) {
+function ProposalRow({ proposal: p, answer, newMeaning, onDecide }: { proposal: DecisionProposal; answer: string; newMeaning?: string; onDecide: (accept: boolean) => void }) {
   const t = useTranslations("library.answers");
   const tq = useTranslations("questions");
   const format = useFormatter();
@@ -135,10 +144,11 @@ function ProposalRow({ proposal: p, answer, onDecide }: { proposal: DecisionProp
           {t("proposedBy", { name: p.proposedBy?.name ?? "", project: p.projectName ?? "", when: format.dateTime(new Date(p.proposedAt), { dateStyle: "medium" }) })}
         </span>
         {p.note && <span className="text-muted-foreground">{t("proposedNote", { note: p.note })}</span>}
+        {newMeaning && <NewMeaningLink href={newMeaning} testId="proposal-new-meaning" />}
       </div>
       <span className="flex gap-1">
         <Button variant="outline" size="sm" onClick={() => onDecide(true)} data-testid="proposal-accept">
-          {t("accept")}
+          {p.kind === "unknown_name" ? t("useInAll") : t("makeFirm")}
         </Button>
         <Button variant="ghost" size="sm" onClick={() => onDecide(false)} data-testid="proposal-decline">
           {t("decline")}
@@ -148,7 +158,7 @@ function ProposalRow({ proposal: p, answer, onDecide }: { proposal: DecisionProp
   );
 }
 
-function GroupRow({ group: g, orgSlug, text, onPromote }: { group: OrgAnswerGroup; orgSlug: string; text: (answer: Answer) => string; onPromote?: (decisionId: string) => void }) {
+function GroupRow({ group: g, orgSlug, newMeaning, text, onPromote }: { group: OrgAnswerGroup; orgSlug: string; newMeaning?: string; text: (answer: Answer) => string; onPromote?: (decisionId: string) => void }) {
   const t = useTranslations("library.answers");
   const tq = useTranslations("questions");
   const sentence = useEngineMessage();
@@ -173,7 +183,7 @@ function GroupRow({ group: g, orgSlug, text, onPromote }: { group: OrgAnswerGrou
                   {d.projectName}
                 </Link>
                 {d.decidedBy && <span className="text-muted-foreground">({d.decidedBy.name})</span>}
-                {/* Not while library changes need a second person: proposed from the project's Decisions (QA BUG-023). */}
+                {/* Not while library changes need a second person: suggested from the project's Answers (QA BUG-023). */}
                 {onPromote && name && typeof a.answer === "string" && !d.promoted && (
                   <Button variant="ghost" size="sm" onClick={() => onPromote(d.decisionId)} data-testid="group-promote">
                     {t("promote")}
@@ -184,7 +194,17 @@ function GroupRow({ group: g, orgSlug, text, onPromote }: { group: OrgAnswerGrou
           </li>
         ))}
       </ul>
+      {newMeaning && <NewMeaningLink href={newMeaning} testId="group-new-meaning" />}
     </li>
+  );
+}
+
+function NewMeaningLink({ href, testId }: { href: string; testId: string }) {
+  const t = useTranslations("library.answers");
+  return (
+    <Link href={href} className="self-start text-link underline underline-offset-2" data-testid={testId}>
+      {t("newMeaning")}
+    </Link>
   );
 }
 
@@ -204,7 +224,7 @@ function DecideDialog({ proposal, accept, onClose }: { proposal: DecisionProposa
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent data-testid="proposal-dialog">
         <DialogHeader>
-          <DialogTitle>{accept ? t("acceptTitle") : t("declineTitle")}</DialogTitle>
+          <DialogTitle>{accept ? (name ? t("acceptNameTitle") : t("acceptOtherTitle")) : t("declineTitle")}</DialogTitle>
           {accept && <DialogDescription>{name ? t("acceptName") : t("acceptOther")}</DialogDescription>}
         </DialogHeader>
         {accept && name && (presets.isSuccess && dictionaries.length === 0 ? (
@@ -247,7 +267,7 @@ function DecideDialog({ proposal, accept, onClose }: { proposal: DecisionProposa
             }
             data-testid="proposal-confirm"
           >
-            {accept ? t("confirmAccept") : t("confirmDecline")}
+            {accept ? (name ? t("confirmName") : t("confirmOther")) : t("confirmDecline")}
           </Button>
         </DialogFooter>
       </DialogContent>

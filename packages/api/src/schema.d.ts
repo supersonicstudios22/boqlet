@@ -4895,6 +4895,14 @@ export interface components {
             sheetWrapText?: boolean;
             /** @description "Needs you" also lists every review waiting and every run needing answers in the projects the user leads (review D-30); unset: only what is addressed to them */
             needsYouProjectWide?: boolean;
+            /** @description the first-run guide's tips the user has read or dismissed, by tip id (DEC-419); sent whole */
+            guideSeen?: string[];
+            /** @description "Don't show tips": the first-run guide shows no more tips (DEC-419); unset: tips on */
+            guideTipsOff?: boolean;
+            /** @description the "Getting started" checklist is hidden; Help › Getting started shows it again (DEC-419) */
+            guideChecklistHidden?: boolean;
+            /** @description the user has opened a line's detail at least once: the checklist's step 4 (DEC-419) */
+            guideLineOpened?: boolean;
         };
         /** @enum {string} */
         OrgRole: "owner" | "admin" | "library_editor" | "member";
@@ -5802,14 +5810,26 @@ export interface components {
             /** Format: uuid */
             extendsVersionId?: string | null;
             problems: string[];
+            /** @description The same problems in the same order, with their codes (DEC-420); absent for a draft checked before them */
+            problemDetails?: components["schemas"]["PresetProblem"][];
             /** @description For rule-set patches, the flattened RuleSet */
             flattened?: unknown;
             /** @description Publish of a dictionary draft that was behind (review A-43): what it took from the newer version (`entries:<id>`, `field:<name>`) */
             merged?: string[];
         };
+        /** @description One problem of a draft preset (DEC-420): a stable `code` and its `params` (the question, item, code, entry or meaning it concerns, values, limits); `message` is the engine's English, shown for a code the app doesn't know */
+        PresetProblem: {
+            code: string;
+            params: {
+                [key: string]: unknown;
+            };
+            message: string;
+        };
         CheckResponse: {
             ok: boolean;
             problems: string[];
+            /** @description The same problems in the same order, with their codes (DEC-420) */
+            problemDetails?: components["schemas"]["PresetProblem"][];
             /** @description Flattened RuleSet for rule sets */
             flattened?: unknown;
         };

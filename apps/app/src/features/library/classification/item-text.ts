@@ -25,18 +25,6 @@ export function engineText(line: PreviewLine, systemId: string, code: string): s
 }
 
 /**
- * Put `{name}` in place of the selection (or at the cursor), with a space before it when it would
- * stick to a word. Returns the new text and where the cursor goes.
- */
-export function insertBlank(text: string, name: string, start = text.length, end = start): { text: string; caret: number } {
-  const a = Math.max(0, Math.min(start, text.length));
-  const b = Math.max(a, Math.min(end, text.length));
-  const before = text.slice(0, a);
-  const piece = `${before && !/[\s(]$/.test(before) ? " " : ""}{${name}}`;
-  return { text: before + piece + text.slice(b), caret: a + piece.length };
-}
-
-/**
  * The code lines of one BoQ item get for sure (the rule every line of it falls to), following
  * "same as its source" one step for calculated items. Conditions are never evaluated, so a code
  * only some of its lines get (a split row) is not counted.

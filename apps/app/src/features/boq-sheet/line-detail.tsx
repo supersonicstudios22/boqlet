@@ -1,21 +1,28 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Box, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Param } from "@ifc-boq/types";
-import type { Run } from "@/api/hooks/boqs";
+import type { Boq, Run } from "@/api/hooks/boqs";
 import { useLine, useLines, usePresetVersion, type LineDetail } from "@/api/hooks/sheet";
 import { Button } from "@/components/ui/button";
 import { lexicon, toReadable, type Lexicon } from "@/features/library/lib/readable";
 import { cn } from "@/lib/utils";
+import { useGuide } from "@/features/guide/use-guide";
 import { useOrg } from "@/features/orgs/org-context";
 import { labelUnits, useEngineMessage } from "@/i18n/engine-message";
 import { HowCalculated } from "./how-calculated";
 import { SourceTag } from "./source-tag";
-import { shown, shownInOtherUnit, storeysOf } from "./model";
+import { shown, shownDescription, shownInOtherUnit, storeysOf } from "./model";
+import { libraryHref as libraryLink } from "@/features/library/links";
+import type { SheetLine } from "./edits";
+import type { LineActions } from "./line-edits";
+import { useRunPresets } from "./run-presets";
+import { useCodeLists } from "./use-code-lists";
+import { WhereFrom } from "./where-from";
 import { useUnit } from "@/i18n/units";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { InlineError } from "@/components/errors/inline-error";
@@ -43,6 +50,10 @@ export function LineDetailPanel({
   children,
   className,
   describe,
+  sheetLine,
+  boq,
+  actions,
+  editable = false,
 }: {
   run: Run;
   lineKey: string;
@@ -59,11 +70,24 @@ export function LineDetailPanel({
   className?: string;
   /** Descriptions of other lines (a step's source line), when the caller has them: the large-BoQ view, which never loads every line (review B-19). */
   describe?: (key: string) => string | undefined;
+  /** The sheet's line with its current edit: the heading and "Where this line comes from" follow it (ease-of-use plan §5.3). */
+  sheetLine?: SheetLine;
+  boq?: Boq;
+  /** The line's edits, for Rename…, Move to another item and the unit in "Where this line comes from". */
+  actions?: LineActions;
+  editable?: boolean;
 }) {
   const t = useTranslations("boqs.detail");
   const tl = useTranslations("library");
+  const presets = useRunPresets(run);
+  const lists = useCodeLists(run);
   const { org } = useOrg();
   const detail = useLine(run.id, lineKey);
+  // The first-run checklist's "Open a line" (DEC-419).
+  const { markLineOpened } = useGuide();
+  useEffect(() => {
+    markLineOpened();
+  }, [markLineOpened]);
   const lines = useLines(describe ? undefined : run.id);
   const descriptions = useMemo(() => new Map((lines.data ?? []).map((l) => [l.key, l.description])), [lines.data]);
   const ruleSet = usePresetVersion(run.snapshotVersions?.ruleSetVersionId);
@@ -73,15 +97,17 @@ export function LineDetailPanel({
   }, [ruleSet.data]);
   const lex = useMemo(() => lexicon(slots, (name) => (tl.has(`names.${name}.label`) ? tl(`names.${name}.label`) : name)), [slots, tl]);
   const presetId = ruleSet.data?.presetId;
-  const libraryHref = presetId ? `/${org.slug}/library/rule_set/${presetId}` : null;
+  const libraryHref = presetId ? libraryLink(org.slug, "rule_set", presetId) : null;
   // The panel is on the BoQ page: its Questions tab, opened on one question (review G-012).
   const pathname = usePathname();
   const questionHref = useCallback((id: string) => `${pathname}?tab=questions&question=${encodeURIComponent(id)}`, [pathname]);
+  // What the sheet's Description shows (an edit first, then the item text, then the line text): the heading says the same.
+  const heading = detail.data ? shownDescription(sheetLine ?? { ...detail.data, edit: detail.data.overridden ? { fields: detail.data.overridden.fields } : undefined }, groupBy ?? null) : "";
 
   return (
     <aside className={cn("flex w-full flex-col gap-5 border-l border-border pl-5 lg:w-[440px] lg:shrink-0", className)} aria-label={t("title")} data-testid="line-detail">
       <div className="flex items-start gap-2">
-        <h3 className="text-title flex-1">{detail.data ? itemTexts(detail.data, groupBy)[0]?.text ?? detail.data.description : ""}</h3>
+        <h3 className="text-title flex-1" data-testid="detail-heading">{heading}</h3>
         {showIn3dHref && (
           <Button variant="outline" render={<Link href={showIn3dHref} />} nativeButton={false} data-testid="show-in-3d">
             <Box aria-hidden />
@@ -92,6 +118,9 @@ export function LineDetailPanel({
           <X aria-hidden />
         </Button>
       </div>
+      {detail.data && (
+        <WhereFrom line={detail.data} sheetLine={sheetLine} codeSystem={groupBy ?? null} presets={presets} systemNames={systemNames} lists={lists} boq={boq} actions={actions} editable={editable} shownText={heading} />
+      )}
       {children}
       {detail.isError && (
         <InlineError error={detail.error} onRetry={() => detail.refetch()} />
@@ -176,7 +205,7 @@ export function LineDetailBody({
                     </p>
                   ))}
                   <p className="text-muted-foreground" data-testid="detail-measured-as">
-                    {t("measuredAs", { text: line.description })}
+                    {t("lineText", { text: line.description })}
                   </p>
                 </div>
               )}
@@ -202,12 +231,6 @@ export function LineDetailBody({
                   {toReadable(formula, lex)}
                 </p>
                 {slot && <p className="text-muted-foreground">{t("fromSetting", { name: slotLabel(slot) })}</p>}
-                {showRawFormula && (
-                  <p className="font-mono text-muted-foreground">
-                    <span className="label-caps mr-2">{t("rawFormula")}</span>
-                    <code data-testid="detail-raw-formula">{line.trace.formula}</code>
-                  </p>
-                )}
                 {line.trace.sourceLine && (
                   <p>
                     <span className="label-caps mr-2 text-muted-foreground">{t("derivedFrom")}</span>
@@ -290,7 +313,7 @@ export function LineDetailBody({
                       <li key={c.system}>
                         <span className="label-caps mr-2 text-muted-foreground">{systemNames.get(c.system) ?? c.system}</span>
                         <span className="font-semibold">{c.code}</span> {c.title}{" "}
-                        <span className="text-muted-foreground">({c.mapRuleId ? t("mapRule", { id: c.mapRuleId }) : t(`codeSource.${c.source}`)})</span>
+                        <span className="text-muted-foreground">({t(`codeSource.${c.source}`)})</span>
                       </li>
                     ))}
                   </ul>
@@ -322,37 +345,50 @@ export function LineDetailBody({
                 </Section>
               )}
 
-              {showLog && line.elementLog && (
-                <Section title={t("elementLog")}>
-                  {line.elementLog.length === 0 ? (
-                    <p className="text-muted-foreground">{t("noElementLog")}</p>
-                  ) : (
-                    <ol className="flex flex-col gap-1" data-testid="detail-element-log">
-                      {line.elementLog.map((e) => (
-                        <li key={e.seq} className="flex gap-2" data-guid={e.guid ?? ""}>
-                          <span className="w-10 shrink-0 text-right tabular-nums text-muted-foreground">{e.seq}</span>
-                          <span className={e.level === "warning" ? "border-l-2 border-[var(--status-attention)] pl-2" : undefined}>{message(e).text}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                  {line.elementLogMore && <p className="text-muted-foreground" data-testid="detail-element-log-more">{t("elementLogMore", { count: line.elementLog.length })}</p>}
-                </Section>
+              {(showRawFormula || showLog) && (
+                // "As written", how its elements were measured and the log: for checking, closed (ease-of-use plan §5.3).
+                <details className="group flex flex-col gap-4" data-testid="detail-checking">
+                  <summary className="label-caps cursor-pointer text-muted-foreground hover:text-foreground">{t("forChecking")}</summary>
+                  <div className="mt-3 flex flex-col gap-5">
+                    {showRawFormula && (
+                      <Section title={t("rawFormula")}>
+                        <code className="font-mono text-muted-foreground" data-testid="detail-raw-formula">{line.trace.formula}</code>
+                      </Section>
+                    )}
+                    {showLog && line.elementLog && (
+                      <Section title={t("elementLog")}>
+                        {line.elementLog.length === 0 ? (
+                          <p className="text-muted-foreground">{t("noElementLog")}</p>
+                        ) : (
+                          <ol className="flex flex-col gap-1" data-testid="detail-element-log">
+                            {line.elementLog.map((e) => (
+                              <li key={e.seq} className="flex gap-2" data-guid={e.guid ?? ""}>
+                                <span className="w-10 shrink-0 text-right tabular-nums text-muted-foreground">{e.seq}</span>
+                                <span className={e.level === "warning" ? "border-l-2 border-[var(--status-attention)] pl-2" : undefined}>{message(e).text}</span>
+                              </li>
+                            ))}
+                          </ol>
+                        )}
+                        {line.elementLogMore && <p className="text-muted-foreground" data-testid="detail-element-log-more">{t("elementLogMore", { count: line.elementLog.length })}</p>}
+                      </Section>
+                    )}
+                    {showLog && <Section title={t("log")}>
+                      {(line.log ?? []).length === 0 ? (
+                        <p className="text-muted-foreground">{t("noLog")}</p>
+                      ) : (
+                        <ol className="flex flex-col gap-1" data-testid="detail-log">
+                          {line.log!.map((e) => (
+                            <li key={e.seq} className="flex gap-2">
+                              <span className="w-10 shrink-0 text-right tabular-nums text-muted-foreground">{e.seq}</span>
+                              <span className={e.level === "warning" ? "border-l-2 border-[var(--status-attention)] pl-2" : undefined}>{message(e).text}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </Section>}
+                  </div>
+                </details>
               )}
-              {showLog && <Section title={t("log")}>
-                {(line.log ?? []).length === 0 ? (
-                  <p className="text-muted-foreground">{t("noLog")}</p>
-                ) : (
-                  <ol className="flex flex-col gap-1" data-testid="detail-log">
-                    {line.log!.map((e) => (
-                      <li key={e.seq} className="flex gap-2">
-                        <span className="w-10 shrink-0 text-right tabular-nums text-muted-foreground">{e.seq}</span>
-                        <span className={e.level === "warning" ? "border-l-2 border-[var(--status-attention)] pl-2" : undefined}>{message(e).text}</span>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </Section>}
             </>
           );
 }

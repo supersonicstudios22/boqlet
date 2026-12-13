@@ -1,8 +1,8 @@
 {
   "tabs": {
-    "label": "Dictionary",
+    "label": "Names",
     "names": "Names in the model",
-    "entries": "Names it explains ({n})",
+    "entries": "Name rules ({n})",
     "terms": "Meanings ({n})",
     "advanced": "Advanced"
   },
@@ -13,9 +13,11 @@
     "json": "JSON"
   },
   "story": {
-    "intro": "<b>{name}</b> is a <about>{layer}</about> dictionary: it says what the names in IFC models mean{hasExample, select, yes {, e.g. “{raw}” means {term}} other {}}. Rules and classifications work with these meanings instead of the raw names, so the same rules work on models from any office, in any language. It changes quantities only through the rules that use the meanings.",
+    "intro": "<b>{name}</b> (owner: <about>{layer}</about>) says what the names in IFC models mean{hasExample, select, yes {, e.g. “{raw}” means {term}} other {}}. Measuring rules and item lists work with these meanings instead of the raw names, so the same rules work on models from any office, in any language. It changes quantities only through the rules that use the meanings.",
     "knows": "It knows <entries>{nameCount, plural, one {# name} other {# names}}</entries>{partial, select, yes { ({exact} exactly, {loose} by their start, a part or a pattern)} other {}}, defines <terms>{termCount, plural, one {# meaning of its own} other {# meanings of its own}}</terms>{readers, plural, =0 {} one { and reads <extractors>values out of names in # way</extractors> (thickness, strength class…)} other { and reads <extractors>values out of names in # ways</extractors> (thickness, strength class…)}}. <names>Names in the model</names> shows what each name in a model version means and lets you answer the ones not understood.",
-    "layers": "When several dictionaries know a name, the most specific wins: your answer in the project (BoQ › Questions), then project, company and global dictionaries. Within one dictionary an exact name wins over “starts with”, then a pattern, then “contains”."
+    "layers": "When several Names know a name, the most specific wins: your answer in the project (BoQ › Questions), then this project's Names, your firm's and the built-in ones. Within one, an exact name wins over “starts with”, then a pattern, then “contains”.",
+    "lead": "Says what the names in your models mean, so “Beton C25” is measured as concrete and “Door CI30 double” can read “Door T2”.",
+    "how": "How it decides"
   },
   "words": {
     "fields": {
@@ -59,10 +61,10 @@
       "term": "a name to look up (its meaning)"
     },
     "layers": {
-      "global": "global",
-      "company": "company",
-      "project": "project",
-      "decision": "answer"
+      "global": "built in",
+      "company": "your firm",
+      "project": "this project",
+      "decision": "your answer"
     },
     "property": "property {name}",
     "quoted": "“{text}”",
@@ -72,8 +74,8 @@
       "contains": "contains {values}",
       "regex": "matches the pattern {pattern}"
     },
-    "termKnown": "{label} ({id})",
-    "termUnknown": "{id}, a meaning no dictionary defines",
+    "termKnown": "{label}",
+    "termUnknown": "{id} (a meaning that no longer exists)",
     "termNone": "(no meaning chosen)",
     "entry": "A {fields} that {match} means {term}{hasWhen, select, yes {, only when {when}} other {}}.",
     "term": "{label} is a {category}{hasBroader, select, yes {, a kind of {broader}} other {}}. {names, plural, one {# name in this dictionary means it} other {# names in this dictionary mean it}}.",
@@ -87,7 +89,7 @@
     "id": "Id",
     "idHint": "How the dictionary names itself in the document; Names in the model shows it as where a meaning comes from.",
     "version": "Version",
-    "layer": "Layer",
+    "layer": "Owner",
     "layerHint": "When several dictionaries know a name, project wins over company, company over global.",
     "layerOptions": {
       "global": "global: names everyone uses (shipped)",
@@ -98,14 +100,14 @@
     "languagesPlaceholder": "en, de, sr…"
   },
   "terms": {
-    "hint": "The meanings (terms) rules and classifications work with: the clean words names are translated into. A meaning that is a kind of another counts as it: a rule for “material is a kind of concrete” also takes {example}. Most meanings come with the global dictionary; add your own here when your office has a word the others lack.",
+    "hint": "The meanings measuring rules and item lists work with: the clean words names are translated into. A meaning that is a kind of another counts as it: a rule for “a kind of concrete” also takes in-situ concrete. Most meanings come built in; add your own here when your firm has a word the others lack.",
     "add": "+ New meaning",
     "empty": "No meanings of its own: its names point to meanings other dictionaries define.",
     "select": "Select a meaning.",
     "addKind": "+ A kind of this",
     "delete": "Delete",
-    "newLabel": "New term",
-    "rowSub": "{id} · {category}{hasBroader, select, yes { · under {broader}} other {}}",
+    "newLabel": "New meaning",
+    "rowSub": "{category}{hasBroader, select, yes { · under {broader}} other {}}",
     "section": "The meaning",
     "name": "Name",
     "category": "What it is",
@@ -113,7 +115,7 @@
     "broaderHint": "Rules for the broader meaning also take this one.",
     "broaderPlaceholder": "(nothing: top level)",
     "id": "Id",
-    "idHint": "What rules and other dictionaries write, e.g. {example}. Renaming updates the names here that use it.",
+    "idHint": "What rules and other Names write, e.g. {example}. Made from the name until you change it here; renaming updates the name rules here that use it.",
     "more": "More options",
     "moreSummary": "· {parts}",
     "moreParts": {
@@ -139,7 +141,9 @@
     "linkUri": "uri (optional)",
     "removeLink": "Remove link",
     "addLink": "+ Link",
-    "renameEverywhere": "Rename everywhere…"
+    "renameEverywhere": "Rename everywhere…",
+    "technical": "Technical names",
+    "technicalSummary": "· the id rules and other Names write"
   },
   "entries": {
     "hint": "Each line here says: when a model names something like this, it means that. An exact name wins over “starts with”, then a pattern, then “contains”. Capitals and accents are ignored unless set otherwise. The quickest way to add names is Names in the model, with a model version picked.",
@@ -154,7 +158,7 @@
       "exact": "is exactly",
       "startsWith": "starts with",
       "contains": "contains",
-      "regex": "matches a pattern (regular expression)"
+      "regex": "advanced: a pattern (for experts)"
     },
     "matchShort": {
       "exact": "is exactly",
@@ -166,7 +170,7 @@
     "inIts": "In its",
     "propsPlaceholder": "or a property: props.Pset.Property",
     "text": "Text",
-    "regex": "Regular expression",
+    "regex": "Pattern",
     "values": "Values (any of)",
     "valuesPlaceholder": "raw text, Enter to add",
     "matching": "Matching",
@@ -176,9 +180,8 @@
     "onlyWhenHint": "Optional. The same name can mean different things on different elements: “CT” is ceramic tile only when {example}.",
     "section2": "2 · It means",
     "meaning": "Meaning",
-    "meaningUnknown": "No dictionary defines this meaning",
+    "meaningUnknown": "This meaning no longer exists",
     "meaningSearch": "Type to search the meanings",
-    "termOption": "{label} ({category})",
     "more": "More options",
     "moreSummary": "· where it came from, note, id",
     "record": "Record",
@@ -192,7 +195,15 @@
     },
     "confidence": "How sure (0 to 1)",
     "createdBy": "Created by",
-    "note": "Note"
+    "note": "Note",
+    "regexHint": "A regular expression in RE2 syntax (no look-around or back-references), e.g. {example} for names starting with Z25 or Z-25.",
+    "onlyOnHint": "Optional. The same name can mean different things on different elements: “CT” is ceramic tile only on coverings.",
+    "anyKind": "+ only on…",
+    "anotherKind": "+ another kind…",
+    "removeKind": "Remove {kind}",
+    "writeCondition": "Write a condition",
+    "useKinds": "Choose kinds of element instead",
+    "meaningPlaceholder": "Choose what it is…"
   },
   "extractors": {
     "hint": "Values written in names: a thickness in “Wall 25cm”, a strength class in “C30/37”, Revit’s family and type in “Family:Type:123”. Each reader is a pattern (a regular expression); each named part of it, written {syntax}, gives one value. Names in the model shows what is read from each name of a model version. Measured values from the geometry win unless a reader says otherwise.",
@@ -222,7 +233,8 @@
     "moreSummary": "· note, id",
     "labels": "Labels",
     "note": "Note",
-    "id": "Id"
+    "id": "Id",
+    "example": "E.g. a reader that finds “25cm” in “Wall 25cm” and gives the wall's thickness, 25 cm."
   },
   "names": {
     "project": "Project",
@@ -237,14 +249,14 @@
     "noModels": "This project has no models yet.",
     "noReadyVersion": "This model has no processed version yet.",
     "pickHint": "Pick a model version to see the names it uses.",
-    "intro": "Every material and type name in <b>{file}</b>, and what it means. Give a name a term and it is saved in this dictionary ({layer} layer); every model with the same name is then understood.",
+    "intro": "Every material and type name in <b>{file}</b>, and what it means. Give a name a meaning and it is saved in these Names (owner: {layer}); every model with the same name is then understood.",
     "resolvedWith": "Resolved with",
-    "thisChip": "{name} (this, {layer})",
+    "thisChip": "{name} (these, {layer})",
     "otherChip": "{name} ({layer})",
     "presetLayers": {
-      "system": "global",
-      "org": "company",
-      "project": "project"
+      "system": "built in",
+      "org": "your firm",
+      "project": "this project"
     },
     "groupsLabel": "Kind of name",
     "groups": {
@@ -262,7 +274,7 @@
     "filter": "Filter names",
     "resolving": "resolving…",
     "worthHint": "Names marked “worth answering” affect how elements are measured or coded; a BoQ run asks about them. The others can stay as they are.",
-    "notWorthHint": "None of the names not understood yet affects measuring (door, window and furniture sizes rarely need a meaning); a BoQ run will not ask about them. Give them a term only if your rules or codes should use it.",
+    "notWorthHint": "None of the names not understood yet changes a quantity, so a BoQ run will not ask about them. Giving one a meaning is still useful: a door type named “Door T2” can get its own item number and line text.",
     "selected": "{n} selected",
     "mean": "mean",
     "asPrefix": "as every name starting with “<b>{prefix}</b>”",
@@ -280,17 +292,16 @@
     "worthAnswering": "worth answering",
     "readFromName": "read from the name: {values}",
     "extractedValue": "{name} {value}",
-    "pickTerm": "pick a term…",
-    "notUnderstood": "not understood: pick a term",
+    "pickTerm": "Choose what it is…",
+    "notUnderstood": "not understood: choose what it is",
     "termOf": "Meaning of {name}",
     "bulkTerm": "Meaning of the selected names",
-    "termOption": "{label} · {category}",
     "assign": "Apply",
-    "assignNeeded": "Choose another term to apply it.",
+    "assignNeeded": "Choose another meaning to apply it.",
     "suggestion": "Suggestion: <b>{label}</b>",
     "use": "use",
     "thisDictionary": "this dictionary",
-    "how": "{layer} layer, {method}{hasEntry, select, yes { ({entry})} other {}}",
+    "how": "{layer}, {method}",
     "methods": {
       "exact": "exact",
       "startsWith": "starts with",
@@ -302,8 +313,15 @@
     },
     "removeHere": "remove here",
     "removeHereTitle": "Remove this name from this dictionary",
-    "higher": "A {layer} dictionary answers this first; an answer here would not be used.",
+    "higher": "Names owned by {layer} answer this first; an answer here would not be used.",
     "noDictionary": "no dictionary yet",
-    "noMatch": "No names match."
+    "noMatch": "No names match.",
+    "manyHint": "One rule for many names: tick several names (for example every “Beton …”), then choose what they mean. Tick “as every name starting with…” to cover future names too, and “only on…” to keep it to their kinds of element.",
+    "nameIt": "Name it…",
+    "nameItPlaceholder": "What it is, e.g. Door T2",
+    "nameItLabel": "New meaning for {name}",
+    "nameItNeeded": "Type what this name means first.",
+    "nameItApply": "Add meaning",
+    "nameItCancel": "Cancel"
   }
 }

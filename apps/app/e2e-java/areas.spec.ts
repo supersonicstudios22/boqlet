@@ -95,6 +95,9 @@ test("F10 §13, review B-13: an item text reads as the engine splits it, without
   await useSession(page.context(), owner);
   await page.goto(`/${org.slug}/library/classification/${preset.id}`, { waitUntil: "domcontentloaded" });
   await page.getByTestId("class-tab-codes").click();
+  // The box shows words and value pills (plan §5.5); the stored text is one click away.
+  await expect(page.getByTestId("item-text-words").first()).toBeVisible({ timeout: 60_000 });
+  await page.getByTestId("template-show-stored").first().click();
   const box = page.getByTestId("item-text").first();
   await expect(box).toBeVisible({ timeout: 60_000 });
   await box.fill("Wall {thickness} thick, {quantity*2} {unit}");
@@ -118,6 +121,8 @@ test("F10, review B-13: renaming a question's slot goes through the engine and k
   await page.getByTestId("rule-tab-advanced").click();
   await page.getByTestId("rule-tab-setup").click();
   await page.getByTestId("add-question").click();
+  // DEC-417: the stored name is under "Technical names", made from the label until changed.
+  await page.getByTestId("technical-names-toggle").first().click();
   const stored = page.getByLabel("Stored as");
   await expect(stored).toHaveValue(/^new_question/, { timeout: 30_000 });
   const before = await stored.inputValue();

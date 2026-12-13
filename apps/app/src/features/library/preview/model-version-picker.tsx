@@ -1,8 +1,9 @@
 "use client";
 
 import { pickableVersions } from "@/features/models/pickable";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useMe } from "@/api/hooks/me";
 import { useModels, useModelVersions } from "@/api/hooks/models";
 import { useProjects } from "@/api/hooks/projects";
 import { NativeSelect } from "@/components/native-select";
@@ -14,6 +15,44 @@ export interface PickedModelVersion {
   projectId: string;
   modelId: string;
   versionId: string;
+}
+
+const PICK_KEY = "boqlet-preview-model";
+
+/** The model version a person last previewed on, kept per person in this browser (plan §5.2). */
+function readPick(userId: string, projectId: string | null | undefined): PickedModelVersion | null {
+  try {
+    const raw = window.localStorage.getItem(`${PICK_KEY}:${userId}`);
+    const v = raw ? (JSON.parse(raw) as PickedModelVersion) : null;
+    return v && v.versionId && (!projectId || v.projectId === projectId) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The preview's model before the person picks one (plan §5.2, "preview on by default"): the last model they
+ * previewed on, else their sample project's model; for a project's own preset only a model of that project.
+ * `remember` keeps a pick for next time.
+ */
+export function useDefaultPick(projectId: string | null | undefined): { pick: PickedModelVersion | null; remember: (v: PickedModelVersion) => void } {
+  const { org } = useOrg();
+  const userId = useMe().data?.user.id;
+  const sample = useSampleModel(org.id);
+  const remembered = useMemo(() => (userId ? readPick(userId, projectId) : null), [userId, projectId]);
+  const remember = useCallback(
+    (v: PickedModelVersion) => {
+      if (!userId) return;
+      try {
+        window.localStorage.setItem(`${PICK_KEY}:${userId}`, JSON.stringify(v));
+      } catch {
+        /* storage blocked */
+      }
+    },
+    [userId],
+  );
+  const fromSample = sample && (!projectId || sample.projectId === projectId) ? sample : null;
+  return { pick: remembered ?? fromSample, remember };
 }
 
 /**

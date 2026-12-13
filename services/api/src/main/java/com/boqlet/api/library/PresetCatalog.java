@@ -5,6 +5,7 @@ import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.http.ApiException;
 import com.boqlet.contract.model.PresetKind;
 import com.boqlet.contract.model.PresetLayer;
+import com.boqlet.contract.model.PresetProblem;
 import com.boqlet.contract.model.PresetVersion;
 import com.boqlet.contract.model.PresetVersionInfo;
 import com.boqlet.contract.model.UserRef;
@@ -48,7 +49,7 @@ public class PresetCatalog {
                        boolean example) {}
 
     public record Version(UUID id, UUID preset, Integer number, String status, ObjectNode doc, UUID parent, List<String> problems,
-                          int etag, String note, OffsetDateTime publishedAt, OffsetDateTime updated, UserRef publisher,
+                          List<PresetProblem> problemDetails, int etag, String note, OffsetDateTime publishedAt, OffsetDateTime updated, UserRef publisher,
                           UUID base, Integer baseNumber, UUID submitterId, UserRef submitter, OffsetDateTime submittedAt) {
         /** A draft submitted for approval (review D-27). */
         public boolean submitted() { return draft() && submittedAt != null; }
@@ -69,6 +70,7 @@ public class PresetCatalog {
             var result = new PresetVersion(id, PresetVersion.StatusEnum.fromValue(status), preset, doc, problems)
                     .number(number).changeNote(note).publishedBy(publisher).publishedAt(publishedAt)
                     .updatedAt(updated).problemCount(problems.size()).extendsVersionId(parent);
+            if (problemDetails != null) result.problemDetails(problemDetails);
             if (draft()) result.etag(tag()).baseVersionId(base).baseNumber(baseNumber);
             if (submitted()) result.submittedBy(submitter).submittedAt(submittedAt);
             if (flat != null) result.flattened(flat);
@@ -174,13 +176,31 @@ public class PresetCatalog {
                 row.getBoolean("org_default"), row.getBoolean("example"));
     }
 
+    /** A stored problem's message: the engine's English, whether stored as text or with its code (DEC-420). */
+    private static String problemText(JsonNode problem) {
+        return problem.isObject() ? Lenient.text(problem.path("message")) : Lenient.text(problem);
+    }
+
+    /** The stored problems with their codes (DEC-420); null when any was stored as text only (checked before them). */
+    @SuppressWarnings("unchecked")
+    private List<PresetProblem> problemDetails(JsonNode problems) {
+        var out = new ArrayList<PresetProblem>();
+        for (JsonNode problem : problems) {
+            if (!problem.isObject() || !problem.path("code").isString()) return null;
+            out.add(new PresetProblem().code(problem.path("code").stringValue()).message(problemText(problem))
+                    .params(problem.path("params").isObject() ? json.convert(problem.path("params"), Map.class) : Map.of()));
+        }
+        return out;
+    }
+
     private Version versionRow(ResultSet row, int ignored) throws SQLException {
         String name = row.getString("publisher_name");
         JsonNode issues = json.read(row.getString("problems"), JsonNode.class);
         return new Version(row.getObject("id", UUID.class), row.getObject("preset_id", UUID.class),
                 row.getObject("number", Integer.class), row.getString("status"), json.read(row.getString("doc"), ObjectNode.class),
                 row.getObject("extends_version_id", UUID.class),
-                StreamSupport.stream(issues.spliterator(), false).map(Lenient::text).toList(),
+                StreamSupport.stream(issues.spliterator(), false).map(PresetCatalog::problemText).toList(),
+                problemDetails(issues),
                 row.getInt("etag"), row.getString("change_note"), row.getObject("published_at", OffsetDateTime.class),
                 row.getObject("updated_at", OffsetDateTime.class),
                 name == null ? null : new UserRef(row.getObject("published_by", UUID.class), name),

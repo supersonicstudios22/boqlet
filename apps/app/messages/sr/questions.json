@@ -5,12 +5,11 @@
   "toolbar": "Filteri pitanja",
   "listHeading": "{count, plural, one {# pitanje} few {# pitanja} other {# pitanja}}",
   "nothingShown": "Nijedno pitanje ne odgovara ovim filterima.",
-  "regenerate": "Obračunaj ponovo ({count, plural, one {# novi odgovor} few {# nova odgovora} other {# novih odgovora}})",
-  "toProjectDictionary": "Odgovore o nazivima dodaj i u rečnik projekta",
+  "toProjectDictionary": "Odgovore o nazivima dodaj i u Nazive ovog projekta",
   "selectAllLike": "Izaberi sva slična",
   "select": "Izaberi: {question}",
   "blocking": "Blokirajuće",
-  "info": "Informativno",
+  "info": "Opciono",
   "elements": "{count, plural, one {# element} few {# elementa} other {# elemenata}}",
   "answeredWith": "Odgovor: {answer}",
   "changedAfterRun": "Odgovoreno posle ovog obračuna",
@@ -34,12 +33,12 @@
   "infoGroup": "Informativno: {count, plural, one {# pitanje} few {# pitanja} other {# pitanja}} čiji odgovor po trenutnim pravilima ništa ne menja",
   "answerFor": "Odgovor: {question}",
   "dismiss": "Odbaci",
-  "notRelevant": "Nije relevantno",
-  "candidates": "Termini koji odgovaraju ovom nazivu",
+  "notRelevant": "Zanemari ovaj naziv",
+  "candidates": "Značenja koja odgovaraju ovom nazivu",
   "proposals": {
-    "suggest": "Predloži termine",
+    "suggest": "Predloži značenja",
     "looking": "Pretraživanje…",
-    "label": "Predloženi termini",
+    "label": "Predložena značenja",
     "source": {
       "bsdd": "bSDD",
       "ai": "Predloženo"
@@ -52,21 +51,21 @@
       "aiReason": "{reason}"
     },
     "why": {
-      "none": "Nije predložen nijedan termin.",
-      "notInTerms": "Nijedan predloženi termin nije na listi termina ovog projekta.",
+      "none": "Nije predloženo nijedno značenje.",
+      "notInTerms": "Nijedno predloženo značenje nije u Nazivima ovog projekta.",
       "bsddNothing": "bSDD nije pronašao ništa što odgovara.",
       "bsddUnavailable": "bSDD nije odgovorio; pokušajte ponovo kasnije.",
       "bsddUnconfigured": "Pretraga u bSDD-u nije podešena na ovoj platformi.",
       "bsddNotAllowed": "Pretraga u bSDD-u još nije dozvoljena na ovoj platformi.",
-      "aiNothing": "Sistem za predloge nije predložio nijedan termin.",
+      "aiNothing": "Sistem za predloge nije predložio nijedno značenje.",
       "aiUnavailable": "Sistem za predloge nije odgovorio; pokušajte ponovo kasnije.",
       "aiUnconfigured": "Sistem za predloge nije podešen na ovoj platformi.",
       "aiNotAllowed": "Sistem za predloge još nije dozvoljen na ovoj platformi."
     }
   },
   "clear": "Obriši",
-  "promoteAction": "Prenesi u rečnik…",
-  "promoteAgain": "Prenesi ponovo…",
+  "promoteAction": "Koristi u svim projektima…",
+  "promoteAgain": "Ponovo koristi u svim projektima…",
   "filters": {
     "kind": "Vrsta",
     "allKinds": "Sve vrste",
@@ -84,15 +83,15 @@
     "unknown_name": "Nepoznat naziv",
     "missing_data": "Nedostaje vrednost",
     "unmatched": "Nije mereno",
-    "double_claim": "Mereno dvaput",
+    "double_claim": "Računato dvaput",
     "unclassified": "Bez šifre",
     "classification_conflict": "Sukob šifara",
     "orphan_override": "Izmena bez stavke",
     "contradiction": "Neslaganje",
     "overlap": "Preklapanje",
     "duplicate_conflict": "Kopije se razlikuju",
-    "alignment": "Koordinate",
-    "stale_override": "Izmena koju je model pomerio"
+    "alignment": "Modeli nisu poravnati",
+    "stale_override": "Izmena na promenjenom modelu"
   },
   "special": {
     "dismissed": "ostavljeno kako jeste",
@@ -100,10 +99,10 @@
     "exclude": "izuzmi"
   },
   "answer": {
-    "pickTerm": "Pretraži termine",
-    "noTerms": "Nijedan termin ne odgovara.",
-    "pickRule": "Izaberi pravilo",
-    "pickCode": "Izaberi šifru",
+    "pickTerm": "Izaberite šta je to…",
+    "noTerms": "Nijedno značenje ne odgovara.",
+    "pickRule": "Izaberite stavku predmera",
+    "pickCode": "Izaberite šifru",
     "nothingFound": "Ništa ne odgovara.",
     "exclude": "Izuzmi iz predmera",
     "use": "Koristi",
@@ -115,7 +114,7 @@
     "selected": "{count, plural, one {# izabrano} few {# izabrana} other {# izabranih}}",
     "answer": "Isti odgovor za sva izabrana",
     "apply": "Primeni isti odgovor",
-    "promote": "Prenesi u rečnik…",
+    "promote": "Koristi u svim projektima…",
     "clearSelection": "Poništi izbor"
   },
   "reopen": {
@@ -129,44 +128,46 @@
     "more": "… i još {count}.",
     "appliesTo": "{count, plural, =1 {Ovaj odgovor važi za 1 predmer u ovom projektu: {boqs}.} one {Ovaj odgovor važi za # predmer u ovom projektu: {boqs}{more, plural, =0 {} other { i još #}}.} few {Ovaj odgovor važi za # predmera u ovom projektu: {boqs}{more, plural, =0 {} other { i još #}}.} other {Ovaj odgovor važi za # predmera u ovom projektu: {boqs}{more, plural, =0 {} other { i još #}}.}}",
     "replace": "Zameni",
-    "clearsDictionaryEntry": "Sa odgovorom se uklanja i unos ovog naziva iz rečnika projekta, pa sledeće pokretanje ponovo pita za ovaj naziv."
+    "clearsDictionaryEntry": "Sa odgovorom se uklanja i pravilo za ovaj naziv iz Naziva projekta, pa sledeći obračun ponovo pita za ovaj naziv."
   },
   "promote": {
-    "targetNeeded": "Prvo izaberite rečnik.",
-    "title": "Prenesi {count, plural, =1 {ovaj odgovor} one {# odgovor} few {# odgovora} other {# odgovora}} u rečnik firme",
-    "body": "Objavljuje se nova verzija rečnika sa ovim odgovorom. Projekti koji koriste njegovu najnoviju verziju razrešavaju naziv bez pitanja. Odluka u projektu ostaje.",
-    "none": "Vaša organizacija još nema rečnik firme. Prvo ga napravite u Biblioteci.",
-    "dictionary": "Rečnik",
+    "targetNeeded": "Prvo izaberite Nazive.",
+    "title": "Koristi {count, plural, one {ovaj odgovor} few {# odgovora} other {# odgovora}} u svim projektima",
+    "body": "Objavljuje se nova verzija Naziva firme sa ovim odgovorom. Projekti koji koriste njihovu najnoviju verziju prepoznaju naziv bez pitanja. Odgovor u ovom projektu ostaje.",
+    "none": "Vaša firma još nema svoje Nazive. Prvo ih napravite u Biblioteci.",
+    "dictionary": "Dodaj u",
     "cancel": "Otkaži",
-    "confirm": "Prenesi"
+    "confirm": "Koristi u svim projektima"
   },
   "proposeDialog": {
     "title": "Predloži ovaj odgovor za firmu",
-    "bodyName": "Urednik biblioteke odlučuje da li ide u rečnik firme, tako da ga svaki projekat koji koristi taj rečnik razreši bez pitanja.",
+    "bodyName": "Urednik biblioteke odlučuje da li ide u Nazive firme, tako da ga svaki projekat koji ih koristi prepozna bez pitanja.",
     "bodyOther": "Urednik biblioteke odlučuje da li postaje odgovor firme, koji se nudi kad god se drugom projektu postavi isto pitanje.",
     "note": "Zašto (nije obavezno)",
     "cancel": "Otkaži",
     "confirm": "Predloži"
   },
   "decisions": {
-    "title": "Odluke",
+    "title": "Odgovori",
     "intro": "Odgovori dati u ovom projektu. Važe za svaki obračun svakog predmera u projektu i za nove verzije modela sa istim nazivima.",
-    "empty": "Još nema odluka. Odgovorite na pitanja na kartici „Pitanja“ u predmeru.",
+    "empty": "Još nema odgovora. Odgovori koje date na kartici „Pitanja“ u predmeru navode se ovde i važe i za nove verzije modela.",
     "export": "Izvezi CSV",
-    "exportNothing": "Nema odluka za izvoz.",
+    "exportNothing": "Nema odgovora za izvoz.",
     "kind": "Vrsta",
     "question": "Pitanje",
     "answer": "Odgovor",
-    "decided": "Odlučeno",
+    "decided": "Odgovoreno",
     "note": "Napomena",
     "used": "Korišćeno u poslednjim obračunima",
     "actions": "Radnje",
     "more": "Još radnji",
-    "termGone": "Termin više ne postoji",
-    "promoted": "Preneto",
+    "termGone": "Značenje više ne postoji",
+    "promoted": "U svim projektima",
     "differs": "{count, plural, one {Razlikuje se u # drugom projektu} other {Razlikuje se u # drugih projekata}}",
     "firmDiffers": "Odgovor firme je {answer}",
-    "propose": "Predloži za firmu…",
+    "propose": "Predloži firmi…",
+    "newMeaning": "Napravi novo značenje u Nazivima firme",
+    "promote": "Koristi u svim projektima…",
     "proposal": {
       "open": "Predloženo",
       "accepted": "Firma ga je prihvatila",
@@ -195,5 +196,114 @@
     "apply": "Odgovori na sva pitanja ({count})",
     "show": "Prikaži pitanja ({count})"
   },
-  "settingsGroup": "Odgovoreno podešavanjima razrešavanja vaše firme: {count, plural, one {# pitanje} few {# pitanja} other {# pitanja}}; odgovorite na neko da biste u ovom projektu koristili drugu vrednost"
+  "settingsGroup": "Odgovoreno podešavanjima razrešavanja vaše firme: {count, plural, one {# pitanje} few {# pitanja} other {# pitanja}}; odgovorite na neko da biste u ovom projektu koristili drugu vrednost",
+  "complete": "Nema pitanja: predmer je potpun.",
+  "completeNext": "Sledeće: proverite tabelu, pa je izvezite ili sačuvajte verziju.",
+  "openSheet": "Otvori tabelu",
+  "openExports": "Izvezi",
+  "applyAnswers": "Primeni {count, plural, one {# odgovor} few {# odgovora} other {# odgovora}} (obračunaj ponovo)",
+  "rowMenu": "Još radnji",
+  "lead": {
+    "unknown_name": "{general, select, true {Opšti materijal: koji je materijal „{raw}“{field, select, material { (materijal)} layer_material { (materijal sloja)} type_name { (naziv tipa)} space_name { (naziv prostorije)} other {}}?} other {Nepoznat naziv: šta je „{raw}“{field, select, material { (materijal)} layer_material { (materijal sloja)} type_name { (naziv tipa)} space_name { (naziv prostorije)} other {}}?}}",
+    "unmatched": "Nije mereno: {count} × {ifcClass}{named, select, true { „{subject}“} other {}} ne {count, plural, one {pripada} few {pripadaju} other {pripada}} nijednoj stavci predmera. Koja stavka treba da {count, plural, one {ga} other {ih}} meri, ili da {count, plural, one {ga} other {ih}} izostavimo?",
+    "contradiction": "Neslaganje: {count} × {ifcClass}{named, select, true { „{subject}“} other {}}: {quantity, select, thickness {debljina} volume {zapremina} area {površina} length {dužina} other {vrednost}} navedena u datoteci nije ono što oblik meri. Šta stavke treba da koriste?",
+    "contradiction_external": "Neslaganje: {count} × {ifcClass}{named, select, true { „{subject}“} other {}}: spoljašnji ili unutrašnji? To menja šifru, ne količinu.",
+    "contradiction_material": "Neslaganje: {count} × {ifcClass}{named, select, true { „{subject}“} other {}}: naziv tipa kaže {nameMaterial}, a materijal je {materials}. Koji materijal stavke treba da koriste?",
+    "double_claim": "Računato dvaput: {count, plural, one {# element} few {# elementa} other {# elemenata}} ({ifcClass}{named, select, true { „{subject}“} other {}}) {count, plural, one {pripada} few {pripadaju} other {pripada}} {ruleCount, plural, =2 {i stavci {rules}} other {svim stavkama {rules}}}. Koja stavka treba da {count, plural, one {ga} other {ih}} sadrži?",
+    "unclassified": "Bez šifre: koju šifru iz šifarnika {system} treba da dobije „{description}“?",
+    "classification_conflict": "Sukob šifara: stavci „{description}“ odgovara više šifara iz šifarnika {system}. Koju treba da dobije?",
+    "missing_data": "Nedostaje vrednost: „{rule}“ traži količinu za {name}. Unesite je u {unit} ili označite stavku.",
+    "orphan_override": "Izmena bez stavke: stavka „{description}“ koju ste izmenili nije u ovom obračunu, pa se izmena ne primenjuje ni na šta.",
+    "stale_override": "Izmena na promenjenom modelu: „{description}“ se sada meri drugačije nego kada ste je izmenili. Zadržati izmenu ili vratiti stavku u tabeli da biste uzeli novu vrednost?",
+    "overlap": "Preklapanje: {count} × {ifcClass} postoje i u modelu {first} i u modelu {second}. Koji model treba da ih da?",
+    "duplicate_conflict": "Kopije se razlikuju: {ifcClass}{named, select, true { „{subject}“} other {}} postoji u {count} modela sa različitim vrednostima. Koju kopiju treba meriti?",
+    "alignment": "Modeli nisu poravnati: {model} nije na mestu gde je {reference}. Poravnati ih za provere između modela? Sami modeli se ne pomeraju."
+  },
+  "options": {
+    "contradiction": {
+      "reported": {
+        "label": "Koristi {quantity, select, thickness {debljinu} volume {zapreminu} area {površinu} length {dužinu} other {vrednost}} navedenu u datoteci",
+        "result": "Stavke uzimaju navedenu vrednost."
+      },
+      "geometry": {
+        "label": "Koristi {quantity, select, thickness {debljinu} volume {zapreminu} area {površinu} length {dužinu} other {vrednost}} izmerenu iz oblika",
+        "result": "Stavke uzimaju izmerenu vrednost."
+      }
+    },
+    "contradiction_external": {
+      "name": {
+        "label": "{says, select, external {Spoljašnji} other {Unutrašnji}}, kako kaže {against, select, host {njegov zid} other {naziv tipa}}",
+        "result": "Određuje šifru; nijedna količina se ne menja."
+      },
+      "property": {
+        "label": "{isExternal, select, true {Spoljašnji} other {Unutrašnji}}, kako kaže IsExternal iz modela",
+        "result": "Određuje šifru; nijedna količina se ne menja."
+      }
+    },
+    "contradiction_material": {
+      "layers": {
+        "label": "Njegov materijal ({materials})",
+        "result": "Stavke koriste materijal koji mu je dodeljen."
+      },
+      "name": {
+        "label": "Materijal iz naziva tipa ({nameMaterial})",
+        "result": "Stavke koriste materijal koji navodi naziv tipa."
+      }
+    },
+    "double_claim": {
+      "rule": {
+        "label": "Samo „{rule}“",
+        "result": "Računa se jednom, u toj stavci; {others, plural, one {druga stavka ih izostavlja} other {ostale stavke ih izostavljaju}}."
+      },
+      "both": {
+        "label": "Sve stavke ({ruleCount})",
+        "result": "Mere različite stvari: sve stavke ih zadržavaju."
+      }
+    },
+    "overlap": {
+      "model": {
+        "label": "Uzmi ih iz modela {model}",
+        "result": "Kopije u drugom modelu se izostavljaju."
+      },
+      "both": {
+        "label": "Zadrži oba",
+        "result": "To su različiti objekti: računaju se oba."
+      }
+    },
+    "duplicate_conflict": {
+      "model": {
+        "label": "Koristi kopiju iz modela {model}",
+        "result": "Stavke uzimaju vrednosti ove kopije."
+      }
+    },
+    "alignment": {
+      "align": {
+        "label": "Poravnaj {model} sa {reference} za provere",
+        "result": "Element koji oba modela imaju na istom mestu računa se jednom."
+      },
+      "keep": {
+        "label": "Uporedi ih kako su modelovani",
+        "result": "Ništa se ne menja."
+      }
+    },
+    "stale_override": {
+      "keep": {
+        "label": "Zadrži izmenu",
+        "result": "Vaša količina ostaje. Da biste uzeli novu vrednost, vratite stavku u tabeli."
+      }
+    },
+    "orphan_override": {
+      "dismiss": {
+        "label": "Primljeno k znanju",
+        "result": "Više se ne pita."
+      }
+    }
+  },
+  "result": {
+    "unknown_name": "Njegovi elementi se mere kao ono što izaberete, u svakom predmeru ovog projekta.",
+    "unmatched": "Stavka koju izaberete ih meri; „Izuzmi iz predmera“ ih izostavlja.",
+    "missing_data": "Broj postaje količina stavke; „Označi stavku“ je ostavlja označenu za proveru.",
+    "unclassified": "Stavka dobija šifru koju izaberete.",
+    "classification_conflict": "Stavka dobija šifru koju izaberete."
+  }
 }

@@ -12,6 +12,7 @@ import type { Dictionary } from "@ifc-boq/types";
 import { useStoryWords } from "../shared/story";
 import { useVocab } from "../shared/use-vocab";
 import { dictWords, type DictWords } from "./dict-words";
+import { Fold } from "../classification/fold";
 
 export type DictPart = "names" | "entries" | "terms" | "extractors" | "about";
 
@@ -56,34 +57,37 @@ export function DictStory({ doc, label, onJump }: { doc: Dictionary; label: (id:
   const exampleRaw = m ? first("exact" in m ? m.exact : "startsWith" in m ? m.startsWith : "contains" in m ? m.contains : m.regex) : undefined;
   const exact = doc.entries.filter((e) => "exact" in e.match).length;
   return (
-    // P64: a compact panel without a heading, dense text
+    // Plan §5.2: one sentence with an example; how it decides (precedence, owners, counts) in a closed fold.
     <Panel data-testid="dict-story" bodyClassName="flex flex-col gap-1.5 text-ui">
-      <p>
-        {t.rich("intro", {
-          b: (c) => <b>{c}</b>,
-          about: jump("about"),
-          name: doc.name || doc.id,
-          layer: words.layer(doc.layer),
-          hasExample: example && exampleRaw ? "yes" : "no",
-          raw: exampleRaw ?? "",
-          term: example ? (label(example.term) ?? example.term) : "",
-        })}
-      </p>
-      <p className="text-muted-foreground">
-        {t.rich("knows", {
-          entries: jump("entries"),
-          terms: jump("terms"),
-          extractors: jump("extractors"),
-          names: jump("names"),
-          nameCount: doc.entries.length,
-          termCount: doc.terms?.length ?? 0,
-          partial: doc.entries.length > exact ? "yes" : "no",
-          exact,
-          loose: doc.entries.length - exact,
-          readers: doc.extractors?.length ?? 0,
-        })}
-      </p>
-      <p className="text-muted-foreground">{t("layers")}</p>
+      <p>{t("lead")}</p>
+      <Fold summary={t("how")} data-testid="dict-story-how" className="border-divider">
+        <p>
+          {t.rich("intro", {
+            b: (c) => <b>{c}</b>,
+            about: jump("about"),
+            name: doc.name || doc.id,
+            layer: words.layer(doc.layer),
+            hasExample: example && exampleRaw ? "yes" : "no",
+            raw: exampleRaw ?? "",
+            term: example ? (label(example.term) ?? example.term) : "",
+          })}
+        </p>
+        <p className="text-muted-foreground">
+          {t.rich("knows", {
+            entries: jump("entries"),
+            terms: jump("terms"),
+            extractors: jump("extractors"),
+            names: jump("names"),
+            nameCount: doc.entries.length,
+            termCount: doc.terms?.length ?? 0,
+            partial: doc.entries.length > exact ? "yes" : "no",
+            exact,
+            loose: doc.entries.length - exact,
+            readers: doc.extractors?.length ?? 0,
+          })}
+        </p>
+        <p className="text-muted-foreground">{t("layers")}</p>
+      </Fold>
     </Panel>
   );
 }

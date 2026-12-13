@@ -1,0 +1,43 @@
+{
+  "tipLabel": "Tip",
+  "gotIt": "Got it",
+  "tipsOff": "Don't show tips",
+  "tips": {
+    "projectUpload": { "title": "Start with your models", "body": "Export each discipline from your authoring tool as IFC and drop it here. Reading a model takes a few minutes." },
+    "boqNextStep": { "title": "Your next step is always here", "body": "This button changes with the BoQ: generate, answer the questions, save a version, confirm." },
+    "questionsFirst": { "title": "boqlet asks instead of guessing", "body": "Answer what the model can't decide. Answers are kept and used again for every new model version." },
+    "questionsApply": { "title": "Answers apply when you generate again", "body": "Answer as many as you like, then generate again once to see them in the sheet." },
+    "sheetLine": { "title": "Every number explains itself", "body": "Open a line to see how it was calculated: the formula, the values and the elements behind it." },
+    "sheetEdit": { "title": "Change a line here", "body": "Double-click a description, unit or quantity to change it in this BoQ. Your edits are kept when the model changes." },
+    "lineOrigin": { "title": "Where this line comes from", "body": "The text, item number and unit each say where they come from, and where to change them for every BoQ." },
+    "libraryStandard": { "title": "Your firm's standard in three parts", "body": "Measuring rules decide the numbers, the item list the item numbers and texts, Names what your models' names mean. Start with the first." },
+    "rulesAnswer": { "title": "Answer only what differs", "body": "Every question has a neutral answer. Change the ones your rulebook says differently, and watch the lines change in the preview." },
+    "itemsImport": { "title": "Bring your item list", "body": "Import your item numbers and texts from Excel, then let boqlet suggest which item each BoQ line gets." },
+    "namesMeaning": { "title": "Say what a name means, once", "body": "Pick a meaning for a material or type name from your model. Every project then understands it." }
+  },
+  "checklist": {
+    "title": "Getting started",
+    "intro": "From your model to an Excel you can send. Steps tick themselves as you go.",
+    "progress": "{done} of {total}",
+    "hide": "Hide",
+    "done": "(done)",
+    "notDone": "(to do)",
+    "stepNumber": "{n}.",
+    "steps": {
+      "model": { "title": "Add a model", "body": "Upload your IFC files, or import a sample project to try first.", "go": "Upload" },
+      "generate": { "title": "Generate a BoQ", "body": "Once a model is read, generate a BoQ with your firm's setup. You can change everything afterwards.", "go": "Generate" },
+      "answer": { "title": "Answer the blocking questions", "body": "boqlet asks about what the model can't decide. Answer them, then generate again.", "go": "Answer" },
+      "openLine": { "title": "Open a line", "body": "See how a quantity was calculated and which elements are behind it.", "go": "Open the sheet" },
+      "rename": { "title": "Make a line read your way", "body": "Rename a line or give lines your item numbers. A line's detail shows where to change it for every BoQ.", "go": "Open the sheet" },
+      "share": { "title": "Save a version or export Excel", "body": "Save a version to send, or export the BoQ to Excel.", "go": "Exports" },
+      "standard": { "title": "Set up your firm's standard", "body": "Your measuring rules, item list and names, once for every project.", "go": "Library" }
+    }
+  },
+  "help": {
+    "title": "Getting started",
+    "intro": "The checklist and the tips that walk you through your first BoQ.",
+    "showChecklist": "Show the checklist",
+    "showTips": "Show the tips again",
+    "tipsShown": "Tips are on. Each tip shows once more."
+  }
+}

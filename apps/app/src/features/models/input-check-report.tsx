@@ -19,9 +19,10 @@ interface CheckDetail {
 }
 
 /**
- * The input-check report (F03 §5): one plain summary first (review C-41: how many checks may affect quantities),
- * counts by kind of element with the IFC class beside it (sortable), storeys, and the technical checks grouped by
- * code with severity, labelled counts and the affected GlobalIds, which open in 3D (F07 §7, FE-016).
+ * The input-check report (F03 §5): the outcome first, in one sentence (review C-41, plan §6: ready to measure, or how
+ * many problems may affect quantities); then the counts by kind of element with the IFC class beside it (sortable),
+ * the storeys, and the technical checks folded under Details: grouped by code with severity, labelled counts and the
+ * affected GlobalIds, which open in 3D (F07 §7, FE-016).
  */
 export function InputCheckReport({ summary, onShowIn3d }: { summary: Summary; onShowIn3d?: (guids: string[]) => void }) {
   const t = useTranslations("models.report");

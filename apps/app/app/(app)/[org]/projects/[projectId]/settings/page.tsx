@@ -38,8 +38,9 @@ export default function ProjectSettingsPage() {
     // P64: each section a panel; archiving is in the top bar (⋯ while active, Restore when archived).
     <div className="flex max-w-3xl flex-col gap-4">
       <ArchiveAction />
-      <GeneralForm key={project.updatedAt} />
+      {/* Ease-of-use plan §6: how the project measures and codes comes first; it is what a person comes here for. */}
       <ProjectDefaults />
+      <GeneralForm key={project.updatedAt} />
       <Members />
     </div>
   );

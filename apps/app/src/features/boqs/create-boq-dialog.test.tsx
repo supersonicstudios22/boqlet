@@ -17,6 +17,7 @@ vi.mock("next-intl", async () => {
 });
 const pushed: string[] = [];
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: (href: string) => pushed.push(href) }) }));
+vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children?: ReactNode }) => <a href={href}>{children}</a> }));
 vi.mock("@/components/ui/button", () => ({
   Button: (props: Record<string, unknown>) => <button {...Object.fromEntries(Object.entries(props).filter(([k]) => k !== "variant" && k !== "size"))} />,
 }));
@@ -103,6 +104,43 @@ describe("New BoQ", () => {
   });
 });
 
+/** Ease-of-use plan §6: "Create and generate" is the primary; "Create only" makes the BoQ without a run. */
+describe("New BoQ's two ways to create", () => {
+  it("Create and generate starts the first run and opens the BoQ", async () => {
+    const dialog = await open();
+    await act(async () => void dialog.submit());
+    await act(async () => answers[0]!({ data: { id: "b1", currentRevision: { id: "r1" } } }));
+    await settle();
+    expect(posts).toEqual(["/projects/{projectId}/boqs", "/revisions/{revisionId}/runs"]);
+    await act(async () => answers[1]!({ data: {} }));
+    await settle();
+    expect(pushed).toEqual(["/firm/projects/p1/boqs/b1"]);
+  });
+
+  it("Create only makes no run and opens the Inputs", async () => {
+    await open();
+    await act(async () => document.querySelector<HTMLButtonElement>("[data-testid=create-boq-only]")!.click());
+    await act(async () => answers[0]!({ data: { id: "b1", currentRevision: { id: "r1" } } }));
+    await settle();
+    expect(posts).toEqual(["/projects/{projectId}/boqs"]);
+    expect(pushed).toEqual(["/firm/projects/p1/boqs/b1?tab=setup"]);
+  });
+
+  it("starts with a name made from the date when no model is ready", async () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () =>
+      root!.render(
+        <QueryClientProvider client={makeQueryClient()}>
+          <CreateBoqDialog orgSlug="firm" orgId="o1" project={project} open onOpenChange={() => {}} />
+        </QueryClientProvider>,
+      ),
+    );
+    expect(host.querySelector<HTMLInputElement>("[data-testid=boq-name]")!.value).not.toBe("");
+  });
+});
+
 /**
  * QA BUG-141: until the presets request returned (it starts when the dialog opens), the rule set select of a project
  * with a default read "The project's default"; the firm's rule set by name came 3 s later. It says it is loading.
@@ -121,6 +159,9 @@ describe("New BoQ while the presets load", () => {
           </QueryClientProvider>,
         ),
       );
+      // Folded until "Change" (ease-of-use plan §6); the summary line says it is loading too.
+      expect(host.querySelector("[data-testid=create-boq-setup-summary]")!.textContent).toContain(common.loading);
+      await act(async () => host.querySelector<HTMLButtonElement>("[data-testid=create-boq-change-setup]")!.click());
       const select = host.querySelector<HTMLSelectElement>("#boq-rule-set")!;
       expect(select.textContent).not.toContain(boqs.create.projectDefault);
       expect(select.textContent).toContain(common.loading);

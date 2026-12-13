@@ -6,7 +6,7 @@
  * are filtered and shown a page at a time, so only one page of rows is ever in the DOM. Under each
  * code, its item text (F10 §13, item-text-box.tsx); the insert buttons show for one box at a time.
  */
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { CodeList } from "@ifc-boq/types";
 import { Plus, X } from "lucide-react";
@@ -26,7 +26,7 @@ import { NavLink } from "./nav";
 import { UNIT_CHOICES } from "@/i18n/unit-choices";
 import { useUnit } from "@/i18n/units";
 
-export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel }: {
+export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel, focusCode }: {
   list: CodeList;
   onChange: (cl: CodeList) => void;
   usage: Record<string, string[]>;
@@ -35,21 +35,42 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
   samples?: Map<string, PreviewLine> | null;
   /** A BoQ item's label, by its id. */
   itemLabel: (id: string) => string;
+  /** A code a link asked for (`?code=`, DEC-418): its page opens with its item text box focused. */
+  focusCode?: string;
 }) {
   const t = useTranslations("classificationEditor.codes");
   const unitLabel = useUnit();
   const [q, setQ] = useState("");
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(() => {
+    const at = focusCode ? treeOrder(list.codes, list.separator).findIndex(({ c }) => c.code === focusCode) : -1;
+    return at > 0 ? Math.floor(at / PAGE_SIZE) : 0;
+  });
   const codes = list.codes;
   const sep = list.separator;
   const [importing, setImporting] = useState(codes.length === 0);
   /** The code (index) whose item text box shows its insert buttons. */
   const [active, setActive] = useState<number | null>(null);
+  /** Plan §5.5: item texts shown under each code, or one row per code. */
+  const [showTexts, setShowTexts] = useState(true);
+  const [withoutText, setWithoutText] = useState(false);
   const setCodes = (c: CodeList["codes"]) => onChange({ ...list, codes: c });
 
   const ordered = useMemo(() => treeOrder(codes, sep), [codes, sep]);
-  const shown = useMemo(() => (q ? ordered.filter(({ c }) => matches(q, c.code, c.title)) : ordered), [ordered, q]);
+  const shown = useMemo(
+    () => ordered.filter(({ c }) => (!q || matches(q, c.code, c.title)) && (!withoutText || !c.description?.trim())),
+    [ordered, q, withoutText],
+  );
   const { rows, current, pages, from } = pageOf(shown, page);
+
+  // `?code=`: the page opens on the code (see `page` above); put the cursor in its item text, once.
+  const focused = useRef(false);
+  useEffect(() => {
+    if (!focusCode || focused.current || importing) return;
+    focused.current = true;
+    const box = document.querySelector<HTMLTextAreaElement>(`[data-testid="item-text"][data-code="${CSS.escape(focusCode)}"]`);
+    box?.scrollIntoView({ block: "center" });
+    box?.focus();
+  }, [focusCode, importing]);
 
   /** Add a code and turn to the page that shows it. */
   const add = (parent?: string) => {
@@ -90,6 +111,22 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
           }}
           data-testid="code-filter"
         />
+        <label className="inline-flex items-center gap-2">
+          <input type="checkbox" checked={showTexts} onChange={(e) => setShowTexts(e.target.checked)} data-testid="code-show-texts" />
+          {t("showTexts")}
+        </label>
+        <label className="inline-flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={withoutText}
+            onChange={(e) => {
+              setWithoutText(e.target.checked);
+              setPage(0);
+            }}
+            data-testid="code-without-text"
+          />
+          {t("withoutText")}
+        </label>
         <Button type="button" variant="outline" onClick={() => add()} data-testid="code-add-top">
           {t("addTop")}
         </Button>
@@ -116,7 +153,7 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
               const line = samples?.get(c.code);
               return (
                 <Fragment key={i}>
-                  <TableRow className={cn("border-b-0 align-top hover:bg-transparent", depth === 0 && "font-semibold text-foreground-strong")} data-testid="code-row" data-code={c.code}>
+                  <TableRow className={cn(showTexts && "border-b-0", "align-top hover:bg-transparent", depth === 0 && "font-semibold text-foreground-strong")} data-testid="code-row" data-code={c.code}>
                     <TableCell className="px-3 pb-0.5 align-top">
                       <div style={{ paddingLeft: depth * 18 }}>
                         <LazyText mono value={c.code} aria-label={t("codeLabel")} onCommit={(v) => v.trim() && setCodes(renameCode(codes, i, v.trim()))} />
@@ -143,7 +180,7 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
                       </span>
                     </TableCell>
                   </TableRow>
-                  <TableRow className="hover:bg-transparent">
+                  {showTexts && <TableRow className="hover:bg-transparent">
                     <TableCell colSpan={5} className="px-3 pt-0.5 pb-2 whitespace-normal">
                       <div style={{ paddingLeft: depth * 18 }}>
                         <ItemTextBox
@@ -156,13 +193,13 @@ export function CodesTab({ list, onChange, usage, onRenameId, samples, itemLabel
                         />
                       </div>
                     </TableCell>
-                  </TableRow>
+                  </TableRow>}
                 </Fragment>
               );
             })}
           </TableBody>
         </Table>
-        {shown.length === 0 && <p className="px-3 py-2 text-muted-foreground">{codes.length ? t("noMatch") : t("empty")}</p>}
+        {shown.length === 0 && <p className="px-3 py-2 text-muted-foreground">{!codes.length ? t("empty") : withoutText && !q ? t("allHaveText") : t("noMatch")}</p>}
       </Panel>
       {shown.length > PAGE_SIZE && (
         <div className="flex items-center gap-3" data-testid="code-pages">

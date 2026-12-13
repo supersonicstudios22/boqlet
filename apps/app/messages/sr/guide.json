@@ -1,0 +1,43 @@
+{
+  "tipLabel": "Savet",
+  "gotIt": "Razumem",
+  "tipsOff": "Ne prikazuj savete",
+  "tips": {
+    "projectUpload": { "title": "Počnite od modela", "body": "Izvezite svaku disciplinu iz svog programa kao IFC i prevucite je ovde. Čitanje modela traje nekoliko minuta." },
+    "boqNextStep": { "title": "Vaš sledeći korak je uvek ovde", "body": "Ovo dugme se menja sa predmerom: generišite, odgovorite na pitanja, sačuvajte verziju, potvrdite." },
+    "questionsFirst": { "title": "boqlet pita umesto da pogađa", "body": "Odgovorite na ono što model ne može da odluči. Odgovori se čuvaju i ponovo koriste za svaku novu verziju modela." },
+    "questionsApply": { "title": "Odgovori se primenjuju kada ponovo generišete", "body": "Odgovorite na koliko god želite, pa jednom ponovo generišite da ih vidite u tabeli." },
+    "sheetLine": { "title": "Svaki broj objašnjava sebe", "body": "Otvorite stavku da vidite kako je izračunata: formulu, vrednosti i elemente iza nje." },
+    "sheetEdit": { "title": "Promenite stavku ovde", "body": "Dvaput kliknite na opis, jedinicu mere ili količinu da je promenite u ovom predmeru. Vaše izmene ostaju kada se model promeni." },
+    "lineOrigin": { "title": "Odakle dolazi ova stavka", "body": "Tekst, šifra i jedinica mere govore odakle dolaze i gde ih promeniti za svaki predmer." },
+    "libraryStandard": { "title": "Standard vaše firme u tri dela", "body": "Pravila merenja određuju brojeve, lista stavki šifre i opise, a Nazivi šta znače nazivi iz vaših modela. Počnite od prvog." },
+    "rulesAnswer": { "title": "Odgovorite samo na ono što se razlikuje", "body": "Svako pitanje ima neutralan odgovor. Promenite one koje vaš pravilnik određuje drugačije i pratite promene stavki u pretpregledu." },
+    "itemsImport": { "title": "Unesite svoju listu stavki", "body": "Uvezite šifre i opise stavki iz Excela, a boqlet će predložiti koju stavku dobija svaka stavka predmera." },
+    "namesMeaning": { "title": "Recite jednom šta naziv znači", "body": "Izaberite značenje za naziv materijala ili tipa iz modela. Svaki projekat ga onda razume." }
+  },
+  "checklist": {
+    "title": "Prvi koraci",
+    "intro": "Od modela do Excela koji možete da pošaljete. Koraci se sami označavaju kako napredujete.",
+    "progress": "{done} od {total}",
+    "hide": "Sakrij",
+    "done": "(urađeno)",
+    "notDone": "(preostalo)",
+    "stepNumber": "{n}.",
+    "steps": {
+      "model": { "title": "Dodajte model", "body": "Otpremite svoje IFC datoteke ili prvo uvezite primer projekta.", "go": "Otpremi" },
+      "generate": { "title": "Generišite predmer", "body": "Kada se model pročita, generišite predmer sa podešavanjima vaše firme. Sve možete promeniti kasnije.", "go": "Generiši" },
+      "answer": { "title": "Odgovorite na blokirajuća pitanja", "body": "boqlet pita o onome što model ne može da odluči. Odgovorite, pa ponovo generišite.", "go": "Odgovori" },
+      "openLine": { "title": "Otvorite stavku", "body": "Pogledajte kako je količina izračunata i koji su elementi iza nje.", "go": "Otvori tabelu" },
+      "rename": { "title": "Neka stavka glasi po vašem", "body": "Preimenujte stavku ili dodelite svoje šifre. Detalji stavke pokazuju gde je promeniti za svaki predmer.", "go": "Otvori tabelu" },
+      "share": { "title": "Sačuvajte verziju ili izvezite Excel", "body": "Sačuvajte verziju za slanje ili izvezite predmer u Excel.", "go": "Izvoz" },
+      "standard": { "title": "Podesite standard svoje firme", "body": "Vaša pravila merenja, lista stavki i nazivi, jednom za sve projekte.", "go": "Biblioteka" }
+    }
+  },
+  "help": {
+    "title": "Prvi koraci",
+    "intro": "Spisak koraka i saveti koji vas vode kroz prvi predmer.",
+    "showChecklist": "Prikaži spisak koraka",
+    "showTips": "Ponovo prikaži savete",
+    "tipsShown": "Saveti su uključeni. Svaki savet će se prikazati još jednom."
+  }
+}

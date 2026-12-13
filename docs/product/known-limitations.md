@@ -54,6 +54,29 @@ finish, even if nobody asked.
 
 ## Product (app, Java backend, worker)
 
+**Ease of use** (P72, [ease-of-use plan](ease-of-use-plan.md))
+- **Rename for every BoQ** (DEC-415): offered only when the line's text comes from its BoQ item's line text, its
+  elements share one type name and that name is in the line key; after **Merge them into one line** the merged lines
+  can't be renamed that way again. The new meaning sits under the element kind's meaning only where the
+  dictionaries define one (the global seed has none for doors); its name rule is limited to the item's element kind
+  only when the item selects a plain IFC class. No browser spec drives the dialog.
+- **Readable editors** (DEC-417): line texts and item texts show a part the editor doesn't recognise as a "formula"
+  pill; "skip when empty" is offered for text values only (the engine joins text to text, not to a number in mm).
+  Two meanings with the same words and category still show their ids in a picker to tell them apart.
+- **Not done from the plan:** "Your answers" keeps the rule set's own section order (walls, openings and slabs are not
+  moved first); the kind pickers show no element counts from the preview model (the preview has no counts per kind);
+  the element-kind chips under "Only when" list every kind, not the model's own first; the large sheet (over 20 000
+  lines) has no "Edit the quantity" in the line detail.
+- **Readable check problems** (DEC-420): a draft checked before them shows the engine's English until its next save;
+  `schema`, `formula_syntax`, `rule_set_unreadable`, `ids_unreadable` and `item_text_syntax` still carry the
+  engine's own detail; problems about map rules, setup steps and the "built on" chain have no link; a refused
+  publish (`409 draft_has_problems`) lists the English messages.
+- **Questions**: settings questions (`settings_*`) keep the engine's text as their lead; a double-count question's
+  options are matched to its rules by position.
+- **First-run guide** (DEC-419): tips stay out of automated browsers unless a spec turns them on
+  (`localStorage["boqlet.guideTips"] = "on"`), so no browser spec checks them yet; the checklist's "Make a line read
+  your way" ticks on a rename or a published item list, not on other line edits.
+
 **Sample projects** (P70, [sample-projects.md](sample-projects.md))
 - **KIT's permission is informal**: the three KIT models ship on ifcwiki.org's "for unrestricted use"; a written
   confirmation that this covers a commercial product hasn't been asked for yet (DEC-410). Unlisting one is a line in
@@ -80,7 +103,8 @@ finish, even if nobody asked.
   reset requests per address and 3 per email in 15 minutes). No captcha or proof-of-work provider
   is plugged in (`HumanCheck` is the interface for one); to add before sign-up gets traffic. Sign-up is off until the platform admin opens it (Settings in the
   console).
-- **Help is a short in-app guide and a support email** (review D-11): `/help` and `/help/measuring`
+- **Help is a short in-app guide and a support email** (review D-11): `/help` (with Getting started, How a line is
+  made and the Library, DEC-419), `/help/how-to` (eight recipes) and `/help/measuring`
   in English (the guide follows the UI locale once there are more), contextual links on Questions and
   Billing, and the support address the platform admin sets (until it is set, pages say to ask the boqlet
   team). No in-app chat, ticketing or searchable help centre.

@@ -17,7 +17,8 @@ export type VocabGroup =
   | "deductModes"
   | "breakdowns"
   | "nameGroups"
-  | "classGroups";
+  | "classGroups"
+  | "families";
 
 export interface Vocab {
   /** The words for a value of one of the editors' lists; the value itself (underscores as spaces) if none. */

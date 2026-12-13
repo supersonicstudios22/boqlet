@@ -1,8 +1,8 @@
 {
   "tabs": {
-    "label": "Rečnik",
+    "label": "Nazivi",
     "names": "Nazivi u modelu",
-    "entries": "Nazivi koje objašnjava ({n})",
+    "entries": "Pravila za nazive ({n})",
     "terms": "Značenja ({n})",
     "advanced": "Napredno"
   },
@@ -13,9 +13,11 @@
     "json": "JSON"
   },
   "story": {
-    "intro": "<b>{name}</b> je rečnik (sloj: <about>{layer}</about>): on kaže šta znače nazivi u IFC modelima{hasExample, select, yes {, npr. „{raw}“ znači {term}} other {}}. Pravila i klasifikacije rade sa ovim značenjima umesto sa sirovim nazivima, pa ista pravila rade na modelima iz bilo kog biroa, na bilo kom jeziku. Količine menja samo kroz pravila koja koriste ta značenja.",
+    "intro": "<b>{name}</b> (vlasnik: <about>{layer}</about>) kaže šta znače nazivi u IFC modelima{hasExample, select, yes {, npr. „{raw}“ znači {term}} other {}}. Pravila merenja i liste stavki rade sa ovim značenjima umesto sa sirovim nazivima, pa ista pravila rade na modelima iz bilo kog biroa, na bilo kom jeziku. Količine menja samo kroz pravila koja koriste ta značenja.",
     "knows": "Poznaje <entries>{nameCount, plural, one {# naziv} few {# naziva} other {# naziva}}</entries>{partial, select, yes { ({exact} tačno, {loose} po početku, delu ili obrascu)} other {}}, definiše <terms>{termCount, plural, one {# sopstveno značenje} few {# sopstvena značenja} other {# sopstvenih značenja}}</terms>{readers, plural, =0 {} one { i čita <extractors>vrednosti iz naziva na # način</extractors> (debljina, klasa čvrstoće…)} few { i čita <extractors>vrednosti iz naziva na # načina</extractors> (debljina, klasa čvrstoće…)} other { i čita <extractors>vrednosti iz naziva na # načina</extractors> (debljina, klasa čvrstoće…)}}. <names>Nazivi u modelu</names> prikazuje šta znači svaki naziv u verziji modela i omogućava vam da odredite značenje onih koji nisu prepoznati.",
-    "layers": "Kada više rečnika poznaje neki naziv, pobeđuje najkonkretniji: vaš odgovor u projektu (Predmer › Pitanja), zatim rečnik projekta, rečnik firme i globalni rečnik. Unutar jednog rečnika tačan naziv ima prednost nad „počinje sa“, zatim dolazi obrazac, pa „sadrži“."
+    "layers": "Kada više Naziva poznaje neki naziv, pobeđuje najkonkretniji: vaš odgovor u projektu (Predmer › Pitanja), zatim Nazivi ovog projekta, vaše firme i ugrađeni. Unutar jednih Naziva tačan naziv ima prednost nad „počinje sa“, zatim dolazi obrazac, pa „sadrži“.",
+    "lead": "Kaže šta znače nazivi u vašim modelima, pa se „Beton C25“ meri kao beton, a „Door CI30 double“ može da glasi „Vrata T2“.",
+    "how": "Kako odlučuje"
   },
   "words": {
     "fields": {
@@ -59,10 +61,10 @@
       "term": "naziv za pretragu (njegovo značenje)"
     },
     "layers": {
-      "global": "globalni",
-      "company": "firma",
-      "project": "projekat",
-      "decision": "odgovor"
+      "global": "ugrađeno",
+      "company": "vaša firma",
+      "project": "ovaj projekat",
+      "decision": "vaš odgovor"
     },
     "property": "svojstvo {name}",
     "quoted": "„{text}“",
@@ -72,8 +74,8 @@
       "contains": "sadrži {values}",
       "regex": "odgovara obrascu {pattern}"
     },
-    "termKnown": "{label} ({id})",
-    "termUnknown": "{id}, značenje koje nijedan rečnik ne definiše",
+    "termKnown": "{label}",
+    "termUnknown": "{id} (značenje koje više ne postoji)",
     "termNone": "(nije izabrano značenje)",
     "entry": "Ako {fields} {match}, to znači {term}{hasWhen, select, yes {, samo kada {when}} other {}}.",
     "term": "{label} je {category}{hasBroader, select, yes {, podvrsta: {broader}} other {}}. {names, plural, one {# naziv u ovom rečniku upućuje na njega} few {# naziva u ovom rečniku upućuju na njega} other {# naziva u ovom rečniku upućuje na njega}}.",
@@ -87,7 +89,7 @@
     "id": "ID",
     "idHint": "Kako se rečnik sam naziva u dokumentu; „Nazivi u modelu“ ga prikazuje kao izvor značenja.",
     "version": "Verzija",
-    "layer": "Sloj",
+    "layer": "Vlasnik",
     "layerHint": "Kada više rečnika poznaje neki naziv, rečnik projekta ima prednost nad rečnikom firme, a rečnik firme nad globalnim.",
     "layerOptions": {
       "global": "globalni: nazivi koje svi koriste (isporučuje se uz aplikaciju)",
@@ -98,14 +100,14 @@
     "languagesPlaceholder": "en, de, sr…"
   },
   "terms": {
-    "hint": "Značenja (termini) sa kojima rade pravila i klasifikacije: čiste reči u koje se nazivi prevode. Značenje koje je podvrsta nekog drugog važi i kao ono: pravilo za „materijal je vrsta betona“ obuhvata i {example}. Većina značenja dolazi sa globalnim rečnikom; ovde dodajte sopstvena kada vaš biro ima reč koja drugima nedostaje.",
+    "hint": "Značenja sa kojima rade pravila merenja i liste stavki: čiste reči u koje se nazivi prevode. Značenje koje je vrsta nekog drugog važi i kao ono: pravilo za „vrsta betona“ obuhvata i beton liven na licu mesta. Većina značenja je ugrađena; ovde dodajte sopstvena kada vaša firma ima reč koja drugima nedostaje.",
     "add": "+ Novo značenje",
     "empty": "Nema sopstvenih značenja: njegovi nazivi upućuju na značenja koja definišu drugi rečnici.",
     "select": "Izaberite značenje.",
     "addKind": "+ Podvrsta ovog",
     "delete": "Obriši",
-    "newLabel": "Novi termin",
-    "rowSub": "{id} · {category}{hasBroader, select, yes { · pod {broader}} other {}}",
+    "newLabel": "Novo značenje",
+    "rowSub": "{category}{hasBroader, select, yes { · pod {broader}} other {}}",
     "section": "Značenje",
     "name": "Naziv",
     "category": "Šta je to",
@@ -113,7 +115,7 @@
     "broaderHint": "Pravila za šire značenje obuhvataju i ovo.",
     "broaderPlaceholder": "(ništa: najviši nivo)",
     "id": "ID",
-    "idHint": "Ono što pišu pravila i drugi rečnici, npr. {example}. Preimenovanje ažurira nazive ovde koji ga koriste.",
+    "idHint": "Ono što pišu pravila i drugi Nazivi, npr. {example}. Pravi se od naziva dok ga ovde ne promenite; preimenovanje ažurira pravila za nazive ovde koja ga koriste.",
     "more": "Više opcija",
     "moreSummary": "· {parts}",
     "moreParts": {
@@ -139,7 +141,9 @@
     "linkUri": "uri (opciono)",
     "removeLink": "Ukloni vezu",
     "addLink": "+ Veza",
-    "renameEverywhere": "Preimenuj svuda…"
+    "renameEverywhere": "Preimenuj svuda…",
+    "technical": "Tehnički nazivi",
+    "technicalSummary": "· id koji pišu pravila i drugi Nazivi"
   },
   "entries": {
     "hint": "Svaki red ovde kaže: kada model nešto naziva ovako, to znači ono. Tačan naziv ima prednost nad „počinje sa“, zatim dolazi obrazac, pa „sadrži“. Velika i mala slova i dijakritici se zanemaruju, osim ako nije drugačije podešeno. Najbrže se nazivi dodaju u „Nazivi u modelu“, sa izabranom verzijom modela.",
@@ -154,7 +158,7 @@
       "exact": "tačno glasi",
       "startsWith": "počinje sa",
       "contains": "sadrži",
-      "regex": "odgovara obrascu (regularni izraz)"
+      "regex": "napredno: obrazac (za stručnjake)"
     },
     "matchShort": {
       "exact": "tačno glasi",
@@ -166,7 +170,7 @@
     "inIts": "U polju",
     "propsPlaceholder": "ili svojstvo: props.Pset.Property",
     "text": "Tekst",
-    "regex": "Regularni izraz",
+    "regex": "Obrazac",
     "values": "Vrednosti (bilo koja)",
     "valuesPlaceholder": "tekst iz modela, Enter za dodavanje",
     "matching": "Poređenje",
@@ -176,9 +180,8 @@
     "onlyWhenHint": "Opciono. Isti naziv može da znači različite stvari na različitim elementima: „CT“ je keramička pločica samo kada {example}.",
     "section2": "2 · To znači",
     "meaning": "Značenje",
-    "meaningUnknown": "Nijedan rečnik ne definiše ovo značenje",
+    "meaningUnknown": "Ovo značenje više ne postoji",
     "meaningSearch": "Kucajte da pretražite značenja",
-    "termOption": "{label} ({category})",
     "more": "Više opcija",
     "moreSummary": "· poreklo, napomena, ID",
     "record": "Zapis",
@@ -192,7 +195,15 @@
     },
     "confidence": "Pouzdanost (0 do 1)",
     "createdBy": "Autor",
-    "note": "Napomena"
+    "note": "Napomena",
+    "regexHint": "Regularni izraz u RE2 sintaksi (bez look-around i povratnih referenci), npr. {example} za nazive koji počinju sa Z25 ili Z-25.",
+    "onlyOnHint": "Opciono. Isti naziv može da znači različite stvari na različitim elementima: „CT“ je keramička pločica samo na oblogama.",
+    "anyKind": "+ samo na…",
+    "anotherKind": "+ još jedna vrsta…",
+    "removeKind": "Ukloni {kind}",
+    "writeCondition": "Napišite uslov",
+    "useKinds": "Umesto toga izaberite vrste elemenata",
+    "meaningPlaceholder": "Izaberite šta je…"
   },
   "extractors": {
     "hint": "Vrednosti zapisane u nazivima: debljina u „Wall 25cm“, klasa čvrstoće u „C30/37“, Revit familija i tip u „Family:Type:123“. Svaki čitač je obrazac (regularni izraz); svaki njegov imenovani deo, zapisan kao {syntax}, daje jednu vrednost. „Nazivi u modelu“ prikazuje šta se čita iz svakog naziva u verziji modela. Izmerene vrednosti iz geometrije imaju prednost, osim ako čitač ne kaže drugačije.",
@@ -222,7 +233,8 @@
     "moreSummary": "· napomena, ID",
     "labels": "Nazivi",
     "note": "Napomena",
-    "id": "ID"
+    "id": "ID",
+    "example": "Npr. čitač koji u „Wall 25cm“ pronalazi „25cm“ i daje debljinu zida, 25 cm."
   },
   "names": {
     "project": "Projekat",
@@ -237,14 +249,14 @@
     "noModels": "Ovaj projekat još nema modele.",
     "noReadyVersion": "Ovaj model još nema obrađenu verziju.",
     "pickHint": "Izaberite verziju modela da biste videli nazive koje koristi.",
-    "intro": "Svaki naziv materijala i tipa u <b>{file}</b> i šta znači. Dodelite nazivu termin i on se čuva u ovom rečniku (sloj: {layer}); svaki model sa istim nazivom se tada prepoznaje.",
+    "intro": "Svaki naziv materijala i tipa u <b>{file}</b> i šta znači. Dodelite nazivu značenje i ono se čuva u ovim Nazivima (vlasnik: {layer}); svaki model sa istim nazivom se tada prepoznaje.",
     "resolvedWith": "Razrešeno pomoću",
-    "thisChip": "{name} (ovaj, {layer})",
+    "thisChip": "{name} (ovi, {layer})",
     "otherChip": "{name} ({layer})",
     "presetLayers": {
-      "system": "globalni",
-      "org": "firma",
-      "project": "projekat"
+      "system": "ugrađeno",
+      "org": "vaša firma",
+      "project": "ovaj projekat"
     },
     "groupsLabel": "Vrsta naziva",
     "groups": {
@@ -262,7 +274,7 @@
     "filter": "Filtriraj nazive",
     "resolving": "razrešavanje…",
     "worthHint": "Nazivi označeni sa „vredi odgovoriti“ utiču na to kako se elementi mere ili šifriraju; obračun predmera postavlja pitanja o njima. Ostali mogu da ostanu kakvi jesu.",
-    "notWorthHint": "Nijedan od još neprepoznatih naziva ne utiče na merenje (dimenzijama vrata, prozora i nameštaja retko treba značenje); obračun predmera neće postavljati pitanja o njima. Dodelite im termin samo ako vaša pravila ili šifre treba da ga koriste.",
+    "notWorthHint": "Nijedan od još neprepoznatih naziva ne menja količinu, pa obračun predmera neće postavljati pitanja o njima. Ipak je korisno dati im značenje: tip vrata nazvan „Vrata T2“ može da dobije sopstvenu šifru i opis stavke.",
     "selected": "izabrano: {n}",
     "mean": "znače",
     "asPrefix": "kao svaki naziv koji počinje sa „<b>{prefix}</b>“",
@@ -280,17 +292,16 @@
     "worthAnswering": "vredi odgovoriti",
     "readFromName": "pročitano iz naziva: {values}",
     "extractedValue": "{name} {value}",
-    "pickTerm": "izaberite termin…",
-    "notUnderstood": "neprepoznato: izaberite termin",
+    "pickTerm": "Izaberite šta je…",
+    "notUnderstood": "neprepoznato: izaberite šta je",
     "termOf": "Značenje za {name}",
     "bulkTerm": "Značenje izabranih naziva",
-    "termOption": "{label} · {category}",
     "assign": "Primeni",
-    "assignNeeded": "Izaberite drugi termin da biste ga primenili.",
+    "assignNeeded": "Izaberite drugo značenje da biste ga primenili.",
     "suggestion": "Predlog: <b>{label}</b>",
     "use": "primeni",
     "thisDictionary": "ovaj rečnik",
-    "how": "sloj: {layer}, {method}{hasEntry, select, yes { ({entry})} other {}}",
+    "how": "{layer}, {method}",
     "methods": {
       "exact": "tačno",
       "startsWith": "počinje sa",
@@ -302,8 +313,15 @@
     },
     "removeHere": "ukloni ovde",
     "removeHereTitle": "Ukloni ovaj naziv iz ovog rečnika",
-    "higher": "Na ovo prvi odgovara rečnik iz sloja „{layer}“; odgovor ovde se ne bi koristio.",
+    "higher": "Na ovo prvo odgovaraju Nazivi vlasnika „{layer}“; odgovor ovde se ne bi koristio.",
     "noDictionary": "još nema rečnika",
-    "noMatch": "Nijedan naziv ne odgovara."
+    "noMatch": "Nijedan naziv ne odgovara.",
+    "manyHint": "Jedno pravilo za mnogo naziva: označite više naziva (na primer svaki „Beton …“), pa izaberite šta znače. Označite „kao svaki naziv koji počinje sa…“ da obuhvatite i buduće nazive, i „samo na…“ da ga ograničite na njihove vrste elemenata.",
+    "nameIt": "Imenujte…",
+    "nameItPlaceholder": "Šta je, npr. Vrata T2",
+    "nameItLabel": "Novo značenje za {name}",
+    "nameItNeeded": "Prvo upišite šta ovaj naziv znači.",
+    "nameItApply": "Dodaj značenje",
+    "nameItCancel": "Otkaži"
   }
 }

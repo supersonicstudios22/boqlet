@@ -5,12 +5,11 @@
   "toolbar": "Question filters",
   "listHeading": "{count, plural, one {# question} other {# questions}}",
   "nothingShown": "No questions match these filters.",
-  "regenerate": "Regenerate ({count, plural, one {# new answer} other {# new answers}})",
-  "toProjectDictionary": "Also add name answers to the project dictionary",
+  "toProjectDictionary": "Also add name answers to this project's Names",
   "selectAllLike": "Select all like these",
   "select": "Select: {question}",
   "blocking": "Blocking",
-  "info": "Info",
+  "info": "Optional",
   "elements": "{count, plural, one {# element} other {# elements}}",
   "answeredWith": "Answer: {answer}",
   "changedAfterRun": "Answered after this run",
@@ -34,12 +33,12 @@
   "infoGroup": "For information: {count, plural, one {# question} other {# questions}} whose answer changes nothing under the current rules",
   "answerFor": "Answer: {question}",
   "dismiss": "Dismiss",
-  "notRelevant": "Not relevant",
-  "candidates": "Terms that fit this name",
+  "notRelevant": "Ignore this name",
+  "candidates": "Meanings that fit this name",
   "proposals": {
-    "suggest": "Suggest terms",
+    "suggest": "Suggest meanings",
     "looking": "Looking up…",
-    "label": "Proposed terms",
+    "label": "Proposed meanings",
     "source": {
       "bsdd": "bSDD",
       "ai": "Suggested"
@@ -52,21 +51,21 @@
       "aiReason": "{reason}"
     },
     "why": {
-      "none": "No terms proposed.",
-      "notInTerms": "No proposed term is in this project's term list.",
+      "none": "No meaning proposed.",
+      "notInTerms": "No proposed meaning is in this project's Names.",
       "bsddNothing": "bSDD found nothing that matches.",
       "bsddUnavailable": "bSDD didn't answer; try again later.",
       "bsddUnconfigured": "bSDD lookup isn't set up on this platform.",
       "bsddNotAllowed": "bSDD lookup isn't allowed on this platform yet.",
-      "aiNothing": "The suggester proposed no term.",
+      "aiNothing": "The suggester proposed no meaning.",
       "aiUnavailable": "The suggester didn't answer; try again later.",
       "aiUnconfigured": "The suggester isn't set up on this platform.",
       "aiNotAllowed": "The suggester isn't allowed on this platform yet."
     }
   },
   "clear": "Clear",
-  "promoteAction": "Promote…",
-  "promoteAgain": "Promote again…",
+  "promoteAction": "Use in all projects…",
+  "promoteAgain": "Use in all projects again…",
   "filters": {
     "kind": "Kind",
     "allKinds": "All kinds",
@@ -84,15 +83,15 @@
     "unknown_name": "Unknown name",
     "missing_data": "Missing value",
     "unmatched": "Not measured",
-    "double_claim": "Measured twice",
-    "unclassified": "No code",
-    "classification_conflict": "Code conflict",
+    "double_claim": "Counted twice",
+    "unclassified": "No item number",
+    "classification_conflict": "Item number conflict",
     "orphan_override": "Edit without a line",
     "contradiction": "Contradiction",
     "overlap": "Overlap",
     "duplicate_conflict": "Copies differ",
-    "alignment": "Coordinates",
-    "stale_override": "Edit the model moved"
+    "alignment": "Models not aligned",
+    "stale_override": "Edit on a changed model"
   },
   "special": {
     "dismissed": "left as it is",
@@ -100,10 +99,10 @@
     "exclude": "exclude"
   },
   "answer": {
-    "pickTerm": "Search terms",
-    "noTerms": "No term matches.",
-    "pickRule": "Choose a rule",
-    "pickCode": "Choose a code",
+    "pickTerm": "Choose what it is…",
+    "noTerms": "No meaning matches.",
+    "pickRule": "Choose a BoQ item",
+    "pickCode": "Choose an item number",
     "nothingFound": "Nothing matches.",
     "exclude": "Exclude from the BoQ",
     "use": "Use",
@@ -115,7 +114,7 @@
     "selected": "{count, plural, one {# selected} other {# selected}}",
     "answer": "Same answer for all selected",
     "apply": "Apply same answer",
-    "promote": "Promote…",
+    "promote": "Use in all projects…",
     "clearSelection": "Clear selection"
   },
   "reopen": {
@@ -129,48 +128,50 @@
     "more": "… and {count} more.",
     "appliesTo": "{count, plural, one {This answer applies to 1 BoQ in this project: {boqs}.} other {This answer applies to # BoQs in this project: {boqs}{more, plural, =0 {} other { and # more}}.}}",
     "replace": "Replace",
-    "clearsDictionaryEntry": "The name’s entry in the project dictionary is removed with the answer, and the next run asks about this name again."
+    "clearsDictionaryEntry": "The name rule in this project's Names is removed with the answer, and the next run asks about this name again."
   },
   "promote": {
-    "targetNeeded": "Choose a dictionary first.",
-    "title": "Promote {count, plural, one {this answer} other {# answers}} to a company dictionary",
-    "body": "A new version of the dictionary is published with the answer. Projects that use its latest version resolve the name without asking. The project decision stays.",
-    "none": "Your organisation has no company dictionary yet. Create one in the Library first.",
-    "dictionary": "Dictionary",
+    "targetNeeded": "Choose the Names first.",
+    "title": "Use {count, plural, one {this answer} other {# answers}} in all projects",
+    "body": "A new version of the firm's Names is published with the answer. Projects that use its latest version know the name without asking. This project's answer stays.",
+    "none": "Your firm has no Names of its own yet. Create them in the Library first.",
+    "dictionary": "Add it to",
     "cancel": "Cancel",
-    "confirm": "Promote"
+    "confirm": "Use in all projects"
   },
   "proposeDialog": {
     "title": "Propose this answer for the firm",
-    "bodyName": "A library editor decides whether it goes into a company dictionary, so that every project using that dictionary resolves the name without asking.",
+    "bodyName": "A library editor decides whether it goes into the firm's Names, so that every project using them knows the name without asking.",
     "bodyOther": "A library editor decides whether it becomes the firm's answer, offered whenever another project is asked the same question.",
     "note": "Why (optional)",
     "cancel": "Cancel",
     "confirm": "Propose"
   },
   "decisions": {
-    "title": "Decisions",
+    "title": "Answers",
     "intro": "Answers given in this project. They apply to every run of every BoQ here, and to new model versions with the same names.",
-    "empty": "No decisions yet. Answer questions in a BoQ's Questions tab.",
+    "empty": "No answers yet. Answers you give in a BoQ's Questions tab are listed here and kept for new model versions.",
     "export": "Export CSV",
-    "exportNothing": "No decisions to export.",
+    "exportNothing": "No answers to export.",
     "kind": "Kind",
     "question": "Question",
     "answer": "Answer",
-    "decided": "Decided",
+    "decided": "Answered",
     "note": "Note",
     "used": "Used by latest runs",
     "actions": "Actions",
     "more": "More actions",
-    "termGone": "Term no longer exists",
-    "promoted": "Promoted",
+    "termGone": "Meaning no longer exists",
+    "promoted": "In all projects",
     "differs": "{count, plural, one {Differs in # other project} other {Differs in # other projects}}",
     "firmDiffers": "The firm's answer is {answer}",
-    "propose": "Propose for the firm…",
+    "propose": "Suggest for the firm…",
+    "newMeaning": "Make a new meaning in the firm's Names",
+    "promote": "Use in all projects…",
     "proposal": {
-      "open": "Proposed",
+      "open": "Suggested",
       "accepted": "Taken by the firm",
-      "declined": "Proposal declined"
+      "declined": "Suggestion declined"
     },
     "history": {
       "open": "History",
@@ -195,5 +196,114 @@
     "apply": "Answer all {count}",
     "show": "Show the {count} questions"
   },
-  "settingsGroup": "Answered by your firm's resolution settings: {count, plural, one {# question} other {# questions}}; answer one to use another value in this project"
+  "settingsGroup": "Answered by your firm's resolution settings: {count, plural, one {# question} other {# questions}}; answer one to use another value in this project",
+  "complete": "No questions: the BoQ is complete.",
+  "completeNext": "Next, check the sheet, then export it or save a version.",
+  "openSheet": "Open the sheet",
+  "openExports": "Export",
+  "applyAnswers": "Apply {count, plural, one {# answer} other {# answers}} (generate again)",
+  "rowMenu": "More actions",
+  "lead": {
+    "unknown_name": "{general, select, true {General material: which material is “{raw}”{field, select, material { (material)} layer_material { (layer material)} type_name { (type name)} space_name { (space name)} other {}}?} other {Unknown name: what is “{raw}”{field, select, material { (material)} layer_material { (layer material)} type_name { (type name)} space_name { (space name)} other {}}?}}",
+    "unmatched": "Not measured: {count} × {ifcClass}{named, select, true { “{subject}”} other {}} {count, plural, one {falls} other {fall}} under no BoQ item. Which item should measure {count, plural, one {it} other {them}}, or should {count, plural, one {it} other {they}} be left out?",
+    "contradiction": "Contradiction: {count} × {ifcClass}{named, select, true { “{subject}”} other {}}: the {quantity, select, thickness {thickness} volume {volume} area {area} length {length} other {value}} stated in the file is not what the shape measures. Which should the lines use?",
+    "contradiction_external": "Contradiction: {count} × {ifcClass}{named, select, true { “{subject}”} other {}}: external or internal? It changes the item number, not a quantity.",
+    "contradiction_material": "Contradiction: {count} × {ifcClass}{named, select, true { “{subject}”} other {}}: the type name says {nameMaterial}, its material is {materials}. Which material should the lines use?",
+    "double_claim": "Counted twice: {count, plural, one {# element} other {# elements}} ({ifcClass}{named, select, true { “{subject}”} other {}}) {count, plural, one {falls} other {fall}} under {ruleCount, plural, =2 {both {rules}} other {all of {rules}}}. Which line should hold {count, plural, one {it} other {them}}?",
+    "unclassified": "No item number: which item of {system} should “{description}” get?",
+    "classification_conflict": "Item number conflict: several items of {system} fit “{description}”. Which one should it get?",
+    "missing_data": "Missing value: “{rule}” needs a quantity for {name}. Enter it in {unit}, or flag the line.",
+    "orphan_override": "Edit without a line: the line “{description}” you edited is not in this run, so the edit applies to nothing.",
+    "stale_override": "Edit on a changed model: “{description}” measures differently than when you edited it. Keep your edit, or restore the line in the sheet to take the new value?",
+    "overlap": "Overlap: {count} × {ifcClass} are in both {first} and {second}. Which model should provide them?",
+    "duplicate_conflict": "Copies differ: {ifcClass}{named, select, true { “{subject}”} other {}} is in {count} models with different values. Which copy should be measured?",
+    "alignment": "Models not aligned: {model} is not where {reference} is. Align them for the checks between models? The models themselves are not moved."
+  },
+  "options": {
+    "contradiction": {
+      "reported": {
+        "label": "Use the {quantity, select, thickness {thickness} volume {volume} area {area} length {length} other {value}} stated in the file",
+        "result": "The lines take the stated value."
+      },
+      "geometry": {
+        "label": "Use the {quantity, select, thickness {thickness} volume {volume} area {area} length {length} other {value}} measured from the shape",
+        "result": "The lines take the measured value."
+      }
+    },
+    "contradiction_external": {
+      "name": {
+        "label": "{says, select, external {External} other {Internal}}, as {against, select, host {its wall} other {the type name}} says",
+        "result": "Sets the item number; no quantity changes."
+      },
+      "property": {
+        "label": "{isExternal, select, true {External} other {Internal}}, as the model's IsExternal says",
+        "result": "Sets the item number; no quantity changes."
+      }
+    },
+    "contradiction_material": {
+      "layers": {
+        "label": "Its own material ({materials})",
+        "result": "The lines use the material assigned to it."
+      },
+      "name": {
+        "label": "The type name's material ({nameMaterial})",
+        "result": "The lines use the material the type name says."
+      }
+    },
+    "double_claim": {
+      "rule": {
+        "label": "Only “{rule}”",
+        "result": "Counted once, in that line; {others, plural, one {the other line drops them} other {the other lines drop them}}."
+      },
+      "both": {
+        "label": "All {ruleCount} lines",
+        "result": "They measure different things: every line keeps them."
+      }
+    },
+    "overlap": {
+      "model": {
+        "label": "Take them from {model}",
+        "result": "The copies in the other model are left out."
+      },
+      "both": {
+        "label": "Keep both",
+        "result": "They are different objects: both are counted."
+      }
+    },
+    "duplicate_conflict": {
+      "model": {
+        "label": "Use the {model} copy",
+        "result": "The lines take this copy's values."
+      }
+    },
+    "alignment": {
+      "align": {
+        "label": "Align {model} to {reference} for the checks",
+        "result": "An element both models have in one place is counted once."
+      },
+      "keep": {
+        "label": "Compare them as modelled",
+        "result": "Nothing changes."
+      }
+    },
+    "stale_override": {
+      "keep": {
+        "label": "Keep the edit",
+        "result": "Your quantity stays. To take the new value, restore the line in the sheet."
+      }
+    },
+    "orphan_override": {
+      "dismiss": {
+        "label": "Noted",
+        "result": "Not asked again."
+      }
+    }
+  },
+  "result": {
+    "unknown_name": "Its elements are measured as what you choose, in every BoQ of this project.",
+    "unmatched": "The item you choose measures them; “Exclude from the BoQ” leaves them out.",
+    "missing_data": "The number becomes the line's quantity; “Flag the line” keeps it marked to check.",
+    "unclassified": "The line gets the item you choose.",
+    "classification_conflict": "The line gets the item you choose."
+  }
 }

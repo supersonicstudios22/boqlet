@@ -1,6 +1,7 @@
 # Ease of use: plan for the UI
 
-**Status: proposal (2026-12-13), not built.** The owner's verdict after using the pilot: boqlet already has what
+**Status: built (P72, 2026-12-13)**, decisions DEC-414–DEC-421; what was left out or is approximate is in
+[known limitations](known-limitations.md) (Ease of use). Written as the proposal below. The owner's verdict after using the pilot: boqlet already has what
 firms need, but the learning curve is steep. The Library is the hardest part: what rule sets, classifications
 and dictionaries do, where a thing is set, and the regexes, formulas and dotted ids (`concrete.in_situ`,
 `wall_opening_mode`) that show on screen. This page is the analysis and the plan. It **adds and removes no

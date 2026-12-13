@@ -32,6 +32,17 @@ const oneOrMany = (l: string[] | undefined) => (!l || l.length === 0 ? "" : l.le
 const WHERE_EXAMPLE = 'ifc_class = "IfcWall" AND UNDER(element_type, "wall.partition")';
 const TEMPLATES: Record<LeafKind, LineMatch> = { ruleId: { ruleId: "" }, tag: { tag: "" }, manualKind: { manualKind: "preliminary" }, where: { where: "" } };
 
+/**
+ * Priority as a choice (plan §5.5, DEC-417): table rows have 5, split rows 6, so 7 wins over the table and 4
+ * lets it win. Another stored number keeps its meaning and shows under Technical names.
+ */
+const WINS = 7;
+const LOSES = 4;
+type Wins = "rule" | "table";
+const winsOf = (priority: number | undefined): Wins => ((priority ?? 0) > 6 ? "rule" : "table");
+/** Whether a condition (formula) is used anywhere in a rule's match. */
+const hasWhere = (m: LineMatch): boolean => ("where" in m ? true : "all" in m ? m.all.some(hasWhere) : "any" in m ? m.any.some(hasWhere) : "not" in m ? hasWhere(m.not) : false);
+
 function MatchLeaf({ value, onChange, kinds, itemLabel }: { value: LineMatch; onChange: (v: LineMatch) => void; kinds: LineKind[]; itemLabel: (id: string) => string }) {
   const t = useTranslations("classificationEditor.rules");
   const tags = [...new Set(kinds.flatMap((k) => k.tags))].sort();
@@ -153,7 +164,7 @@ export function MapTab({ map, onChange, titles, table, initial, kinds, itemLabel
   const row = (r: MapRule, i: number): RowInfo => ({
     key: String(i),
     title: w.short(r.code, titles),
-    sub: r.priority ? t("rowSubPriority", { what: w.match(r.match, itemLabel), priority: r.priority }) : w.match(r.match, itemLabel),
+    sub: winsOf(r.priority) === "rule" ? t("rowSubWins", { what: w.match(r.match, itemLabel) }) : w.match(r.match, itemLabel),
     badge: targetCodes(r.code).some((c) => c && !titles.has(c)) ? { text: t("unknownCode"), tone: "removed" as const } : undefined,
   });
   const shown = rules.map((r, i) => ({ r, i })).filter(({ r }) => matches(q, r.id, w.match(r.match, itemLabel), w.short(r.code, titles)));
@@ -216,7 +227,7 @@ export function MapTab({ map, onChange, titles, table, initial, kinds, itemLabel
               </div>
               <Panel data-testid="rule-story" bodyClassName="flex flex-col gap-1">
                 <p>{t.rich("sentence", { what: cap(w.match(rule.match, itemLabel)), code: w.code(rule.code, titles), b: (c) => <b>{c}</b> })}</p>
-                <p className="text-muted-foreground">{t("prioritySentence", { priority, wins: priority >= 5 ? "yes" : "no", hasNote: rule.note ? "yes" : "no", note: rule.note ?? "" })}</p>
+                <p className="text-muted-foreground">{t("prioritySentence", { wins: winsOf(rule.priority) === "rule" ? "yes" : "no", hasNote: rule.note ? "yes" : "no", note: rule.note ?? "" })}</p>
               </Panel>
               <fieldset className="min-w-0" disabled={fromTable}>
                 <div className={cn("flex flex-col gap-4", fromTable && "opacity-70")}>
@@ -225,18 +236,24 @@ export function MapTab({ map, onChange, titles, table, initial, kinds, itemLabel
                       <LogicTree<LineMatch>
                         value={rule.match}
                         onChange={(m) => set({ ...rule, match: m })}
-                        newLeaf={() => ({ where: "" })}
+                        newLeaf={() => ({ ruleId: "" })}
                         renderLeaf={(l, s) => <MatchLeaf value={l} onChange={s} kinds={kinds} itemLabel={itemLabel} />}
                       />
                     </div>
-                    <p className="col-span-full text-muted-foreground">{t("conditionHint")}</p>
+                    {hasWhere(rule.match) && <p className="col-span-full text-muted-foreground">{t("conditionHint")}</p>}
                   </Section>
                   <Section title={t("whichCode")}>
                     <TargetEditor value={rule.code} onChange={(c) => set({ ...rule, code: c })} />
                   </Section>
                   <Section title={t("severalApply")}>
-                    <Field label={t("priority")} hint={t("priorityHint")}>
-                      <Num value={rule.priority} onChange={(v) => set(put(rule, "priority", v))} step={1} placeholder="0" />
+                    <Field label={t("priority")} wide>
+                      <Select
+                        value={winsOf(rule.priority)}
+                        options={["rule", "table"] as const}
+                        labels={(o) => t(`wins.${o}`)}
+                        onChange={(o) => set({ ...rule, priority: o === "rule" ? WINS : LOSES })}
+                        data-testid="rule-priority"
+                      />
                     </Field>
                   </Section>
                   <Section title={t("check")}>
@@ -244,15 +261,26 @@ export function MapTab({ map, onChange, titles, table, initial, kinds, itemLabel
                       <ExprInput value={rule.expect} onChange={(v) => set(put(rule, "expect", v || undefined))} placeholder={t("expectExample")} aria-label={t("expect")} />
                     </Field>
                   </Section>
-                  <Fold summary={t("moreOptions")}>
-                      <Section title={t("labels")}>
-                        <Field label={t("note")} wide>
-                          <TextArea value={rule.note} onChange={(v) => set(put(rule, "note", v))} rows={2} />
-                        </Field>
-                        <Field label={t("id")}>
-                          <Text mono value={rule.id} onChange={(v) => set({ ...rule, id: v ?? "" })} optional={false} />
-                        </Field>
-                      </Section>
+                  <Fold summary={t("moreOptions")} extra={t("moreSummary")}>
+                    <Section title={t("labels")}>
+                      <Field label={t("note")} wide>
+                        <TextArea value={rule.note} onChange={(v) => set(put(rule, "note", v))} rows={2} />
+                      </Field>
+                    </Section>
+                  </Fold>
+                  <Fold
+                    summary={t("technical")}
+                    extra={priority === WINS || priority === LOSES ? t("technicalSummary") : t("technicalPriority", { priority })}
+                    data-testid="rule-technical"
+                  >
+                    <Section title={t("technical")}>
+                      <Field label={t("priorityNumber")} hint={t("priorityHint")}>
+                        <Num value={rule.priority} onChange={(v) => set(put(rule, "priority", v))} step={1} placeholder="0" />
+                      </Field>
+                      <Field label={t("id")}>
+                        <Text mono value={rule.id} onChange={(v) => set({ ...rule, id: v ?? "" })} optional={false} />
+                      </Field>
+                    </Section>
                   </Fold>
                 </div>
               </fieldset>

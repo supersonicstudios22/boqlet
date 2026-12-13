@@ -129,7 +129,7 @@ export function groupPath(l: Pick<SheetLine, "codes" | "location" | "ruleId" | "
  * What the Description column shows (F06 §2, P14): the line's item text in the Group-by system when its
  * code has one, else the rule set's line text; a description edited on the line wins over both.
  */
-export function shownDescription(l: Pick<SheetLine, "description" | "codes" | "edit">, system: string | null): string {
+export function shownDescription(l: Pick<SheetLine, "description" | "codes"> & { edit?: { fields: readonly string[] } }, system: string | null): string {
   if (l.edit?.fields.includes("description")) return l.description;
   return (system && l.codes[system]?.text) || l.description;
 }

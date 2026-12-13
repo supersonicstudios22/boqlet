@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils";
 import { sameFormula, type Lexicon } from "../lib/readable";
 import { isRef, useFmtParam } from "../shared/fields";
 import { decomposeMatch, listOf, useStoryWords, type StoryWords } from "../shared/story";
+import { parseTemplate } from "../shared/template";
+import { makePillWords } from "../shared/template-words";
 import { useVocab, type Vocab, type VocabGroup } from "../shared/use-vocab";
 import { answersUsed, type Slots } from "./model";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -30,17 +32,18 @@ export interface StoryDeps {
   vocab: Vocab;
   words: StoryWords;
   fmt: (p: Param | undefined) => string;
+  /** `library.fields.template`: the words of a line text's values (template-words.ts). */
+  tt: Translate & { has: (key: string) => boolean };
 }
 
 const COMPARE_UNIT: Record<string, string> = { area: "m2", width: "m", height: "m", length: "m", volume: "m3" };
 const IF_FIELD = /^IF\((.+),\s*([A-Za-z_][\w.]*)\s*,\s*""\s*\)$/;
-const GLUED = /^IF\((.+),\s*"([^"]*)"\s*\+\s*([A-Za-z_][\w.]*)\s*,\s*""\s*\)$/;
 
 /**
  * The words of the item sentences, as plain functions over the rule set's slots (testable without
  * rendering). `useStoryText()` gives them in the user's language.
  */
-export function makeStoryText({ t, vocab, words, fmt }: StoryDeps) {
+export function makeStoryText({ t, vocab, words, fmt, tt }: StoryDeps) {
   const { joinAnd, joinOr, fieldWords, prose } = words;
 
   const slotName = (name: string, slots: Slots) => t("slotName", { label: slots[name]?.label || name });
@@ -157,28 +160,15 @@ export function makeStoryText({ t, vocab, words, fmt }: StoryDeps) {
     return prose(k, lex);
   };
 
-  /** A line text template as pieces: plain text, and placeholders in words. */
+  /**
+   * A line text template as pieces: plain text, and its values in words (template.ts reads the stored forms:
+   * "Family name (when filled in)", "Storey (when “Lines per storey” is yes)"); another blank reads as its formula.
+   */
   const templatePieces = (text: string, slots: Slots, lex: Lexicon): { text: string; value?: boolean }[] => {
-    const out: { text: string; value?: boolean }[] = [];
-    const re = /\{(expr:)?([^{}]*)\}/g;
-    let last = 0;
-    for (let m = re.exec(text); m; m = re.exec(text)) {
-      if (m.index > last) out.push({ text: text.slice(last, m.index) });
-      const inner = m[2]!.trim();
-      const glued = GLUED.exec(inner);
-      const mm = /\*\s*1000$/.test(inner);
-      out.push({
-        value: true,
-        text: glued
-          ? t("gluedWhen", { prefix: glued[2]!, field: fieldWords(glued[3]!), cond: condProse(glued[1]!, slots, lex) })
-          : mm
-            ? t("inMm", { text: prose(inner.replace(/\*\s*1000$/, ""), lex) })
-            : prose(inner, lex),
-      });
-      last = m.index + m[0].length;
-    }
-    if (last < text.length) out.push({ text: text.slice(last) });
-    return out;
+    const words = makePillWords({ t: tt, nameLabel: vocab.nameLabel, prose, lex, slots });
+    return parseTemplate(text).map((p) =>
+      p.kind === "text" ? { text: p.text } : { value: true, text: p.kind === "pill" ? words.pillText(p) : words.formulaWords(p.expr) },
+    );
   };
 
   /** What "More options" changes, in a few words; also its summary line. */
@@ -206,10 +196,11 @@ export function useStoryText(): StoryText {
   const t = useTranslations("ruleSetEditor.story");
   const vocab = useVocab();
   const words = useStoryWords();
+  const tt = useTranslations("library.fields.template");
   const fmt = useFmtParam();
   // fmt is rebuilt on every render; its output only depends on `library.fields`, like t's
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => makeStoryText({ t, vocab, words, fmt }), [t, vocab, words]);
+  return useMemo(() => makeStoryText({ t, vocab, words, fmt, tt }), [t, vocab, words, tt]);
 }
 
 /** The lexicon for readable formulas over these slots. */

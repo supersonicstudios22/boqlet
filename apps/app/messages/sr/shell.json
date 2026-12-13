@@ -26,8 +26,8 @@
   "palette": {
     "open": "Pretražite ili pređite na…",
     "title": "Pretraga i komande",
-    "description": "Pronađite projekat, predmer, model, šablon ili stranicu, stavku po tekstu ili šifri, element po GlobalId-u, ili ovde pokrenite radnju. {key} ovo otvara sa bilo kog mesta.",
-    "placeholder": "Projekti, predmeri, stavke, šifre, GlobalId, modeli, šabloni, stranice…",
+    "description": "Pronađite projekat, predmer, model, deo Biblioteke ili stranicu, stavku po tekstu ili šifri, element po GlobalId-u, ili ovde pokrenite radnju. {key} ovo otvara sa bilo kog mesta.",
+    "placeholder": "Projekti, predmeri, stavke, šifre, GlobalId, modeli, delovi Biblioteke, stranice…",
     "results": "Rezultati",
     "inProject": "u projektu {project}",
     "inBoq": "u predmeru {boq} · {project}",
@@ -46,9 +46,9 @@
       "pages": "Stranice"
     },
     "presetKinds": {
-      "rule_set": "Skup pravila",
-      "classification": "Klasifikacija",
-      "dictionary": "Rečnik",
+      "rule_set": "Pravila merenja",
+      "classification": "Lista stavki",
+      "dictionary": "Nazivi",
       "federation": "Podešavanja spajanja modela",
       "resolution": "Podešavanja razrešavanja"
     },
@@ -124,5 +124,8 @@
         "does": "Prikaži ovu listu"
       }
     }
+  },
+  "navHints": {
+    "library": "Pravila merenja, liste stavki, nazivi"
   }
 }

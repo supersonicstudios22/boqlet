@@ -11,9 +11,9 @@ import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 
 /*
- * The side rail (P64, design.md "The app shell"): 52 px of icons, or 232 px with labels. Collapsed by default; the
- * choice is kept per browser; `[` toggles it outside text fields. Below 768 px it is a drawer opened from the top
- * bar's menu button, over the page.
+ * The side rail (P64, design.md "The app shell"): 52 px of icons, or 232 px with labels. Open on a first visit (plan
+ * §5.1: the labels and their hints teach the places), then as the person left it; the choice is kept per browser; `[`
+ * toggles it outside text fields. Below 768 px it is a drawer opened from the top bar's menu button, over the page.
  */
 
 const KEY = "boqlet-rail";
@@ -23,7 +23,9 @@ const EVENT = "boqlet-rail";
 
 function readOpen(): boolean {
   try {
-    return localStorage.getItem(KEY) === "open";
+    const stored = localStorage.getItem(KEY);
+    // No choice made yet: a first visit opens it.
+    return stored === null ? true : stored === "open";
   } catch {
     return false;
   }
@@ -99,14 +101,43 @@ export function RailProvider({ children }: { children: ReactNode }) {
   return <Rail.Provider value={{ open: stored || drawer, toggle, drawer, setDrawer, motion }}>{children}</Rail.Provider>;
 }
 
-/** An item of the rail as a link: its icon, its label when open, its label as a tooltip when collapsed. */
+/**
+ * An item of the rail as a link: its icon, its label when open, its label as a tooltip when collapsed. A core item
+ * (`nav-{key}`) with a hint in `shell.navHints` shows it too (plan §5.1: Library is "Measuring rules, item lists,
+ * names"): as a sub-label when open, after the label in the tooltip when collapsed, and always as the link's description.
+ */
 export function RailLink({ href, icon, label, active, "data-testid": testId }: { href: string; icon: ReactNode; label: ReactNode; active: boolean; "data-testid"?: string }) {
   const { open } = useRail();
+  const t = useTranslations("shell");
+  const key = testId?.startsWith("nav-") ? testId.slice(4) : null;
+  const hint = key && /^[a-z]+$/.test(key) && t.has(`navHints.${key}`) ? t(`navHints.${key}`) : null;
+  const tip = open ? null : hint ? (
+    <>
+      <span className="block font-medium">{label}</span>
+      <span className="block">{hint}</span>
+    </>
+  ) : label;
   return (
-    <Tooltip content={open ? null : label} side="right" off={open}>
-      <Link href={href} aria-current={active ? "page" : undefined} className={railItemClass(active)} data-testid={testId} aria-label={open ? undefined : typeof label === "string" ? label : undefined}>
+    <Tooltip content={tip} side="right" off={open}>
+      <Link
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className={railItemClass(active, open && hint ? "h-auto min-h-[34px] py-1" : undefined)}
+        data-testid={testId}
+        aria-label={open ? undefined : typeof label === "string" ? label : undefined}
+        aria-description={hint ?? undefined}
+      >
         {icon}
-        <span className={cn("truncate", !open && "sr-only")}>{label}</span>
+        {open && hint ? (
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate">{label}</span>
+            <span aria-hidden className="truncate text-[11px] leading-tight font-normal text-faint">
+              {hint}
+            </span>
+          </span>
+        ) : (
+          <span className={cn("truncate", !open && "sr-only")}>{label}</span>
+        )}
       </Link>
     </Tooltip>
   );

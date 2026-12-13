@@ -16,6 +16,8 @@
     "emptyViewer": "No models yet.",
     "latest": "v{number} · {file}",
     "noVersion": "No version uploaded yet.",
+    "ready": "{model} is ready",
+    "generateBoq": "Generate a BoQ →",
     "attemptFailed": "v{number} failed — {reason}",
     "upload": "Upload IFC",
     "uploadNew": "Upload new version",
@@ -28,7 +30,8 @@
     "addEmptyTitle": "Add an empty model"
   },
   "drop": {
-    "hint": "Each file becomes a model named after it, with the file as its first version; drop several for a federated set (.ifc or .ifczip). To add a new version of a model, drop its file on the model's row.",
+    "hintModels": "Each file becomes a model named after it; drop several at once for a federated set (.ifc or .ifczip).",
+    "hintVersion": "A new version of a model? Drop its file on the model's row.",
     "uploading": "Uploading {pct} %",
     "uploaded": "Uploaded; processing starts.",
     "stopped": "The upload stopped at {pct} %.",
@@ -210,9 +213,9 @@
       "IfcShadingDevice": "Shading devices"
     },
     "what": "What",
-    "summary": "{n, plural, =0 {Usable: no check affects quantities.} one {Usable: # check may affect quantities.} other {Usable: # checks may affect quantities.}}",
-    "summaryShow": "Show",
-    "technicalChecks": "Technical checks",
+    "summary": "{n, plural, =0 {Ready to measure: nothing found that affects quantities.} one {Ready to measure, with # problem that may affect quantities: look at it before you rely on the numbers.} other {Ready to measure, with # problems that may affect quantities: look at them before you rely on the numbers.}}",
+    "summaryShow": "Show details",
+    "technicalChecks": "Details: technical checks",
     "mayAffect": "May affect quantities",
     "infoOnly": "Information",
     "checkCount": "{code, select, overlap {{count, plural, one {# pair} other {# pairs}}} other {{count, plural, one {# element} other {# elements}}}}",
@@ -224,15 +227,15 @@
   "names": {
     "title": "Names in the model",
     "load": "Show names",
-    "intro": "Material and type names in this model, and whether your dictionaries understand them. Names nobody resolves become questions when you generate a BoQ.",
+    "intro": "Material and type names in this model, and whether your Names (dictionaries) understand them. Names not understood yet become questions when you generate a BoQ.",
     "loading": "Reading names…",
-    "summary": "{total} names, {unresolved} not resolved",
+    "summary": "{total, plural, one {# name} other {# names}}, {unresolved, plural, =0 {all understood} other {# not understood yet: you'll be asked after generating}}",
     "field": "Field",
     "name": "Name in the model",
     "term": "Means",
     "elements": "Elements",
     "willAsk": "Will ask",
-    "unresolved": "Not resolved"
+    "unresolved": "Not understood"
   },
   "failed": {
     "uploadOther": "Upload a different file",
@@ -290,7 +293,7 @@
     "cancel": "Cancel",
     "save": "Save scope",
     "forNewBoqs": "Scope for new BoQs",
-    "forNewBoqsHint": "New BoQs start with this scope; a BoQ's own scope is changed in its Setup tab. Changing it here doesn't change existing BoQs.",
+    "forNewBoqsHint": "New BoQs start with this scope; a BoQ's own scope is changed in that BoQ. Changing it here doesn't change existing BoQs.",
     "rules": "{count, plural, one {# scope rule} other {# scope rules}}",
     "wholeModel": "Whole model",
     "edit": "Edit scope",

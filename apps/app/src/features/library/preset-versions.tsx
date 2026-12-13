@@ -18,8 +18,9 @@ import { LoadingLines } from "@/components/loading";
 
 /**
  * Versions (F10 §5): the history (number, note, by, at), any version read-only (`?version=`), two
- * versions compared (`?compare=a,b`): what changed entry by entry (review D-35), then the JSON diff; and "Restore as
- * draft" for editors.
+ * versions compared (`?compare=a,b`): what changed entry by entry (review D-35), in the editors' words (BoQ items from
+ * the model, calculated, entered by hand; meanings; name rules), then the JSON diff under "Technical details"; and
+ * "Restore as draft" for editors.
  */
 export function PresetVersions({ preset, editable }: { preset: Preset; editable: boolean }) {
   const t = useTranslations("library");
@@ -154,12 +155,18 @@ function VersionDiff({ preset, older, newer, label }: { preset: Preset; older: s
     <section className="flex flex-col gap-3 border border-border bg-panel pb-3 [&>*:not(.panel-heading)]:mx-3" data-testid="version-diff">
       <PanelHeading>{t("diffTitle", { older: label(older), newer: label(newer) })}</PanelHeading>
       {added + removed > 0 && <StructuredDiffView diff={structuredDiff(a.data.doc, b.data.doc)} />}
-      <p className="text-muted-foreground" data-testid="diff-summary">
-        {added + removed === 0 ? t("diffSame") : t("diffSummary", { added, removed })}
-      </p>
+      {added + removed === 0 && (
+        <p className="text-muted-foreground" data-testid="diff-summary">
+          {t("diffSame")}
+        </p>
+      )}
+      {/* Plan §5.2: the stored form's line diff is a technical detail, closed under the words above. */}
       {added + removed > 0 && (
         <details>
-        <summary className="cursor-pointer" data-testid="json-diff-toggle">{t("jsonDiff")}</summary>
+        <summary className="cursor-pointer text-muted-foreground" data-testid="json-diff-toggle">{t("jsonDiff")}</summary>
+        <p className="mt-2 text-muted-foreground" data-testid="diff-summary">
+          {t("diffSummary", { added, removed })}
+        </p>
         <div className="mt-2 max-h-[60vh] overflow-auto rounded-[var(--radius)] border border-border text-ui">
           <table className="w-full border-collapse font-mono">
             <tbody>

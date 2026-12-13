@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { isApiError } from "@/api/errors";
 import { renamePresetParam } from "@/api/hooks/item-texts";
 import { isPatch, move, put, removeAt, renameChoiceOption, replaceAt, slug, uniqueId } from "../shared/doc";
-import { ExprInput, Field, LazyText, Num, RowList, Section, Select, Text, TextArea, ToggleChips, linkButton, matches, useFmtParam, type RowInfo } from "../shared/fields";
+import { ExprInput, Field, LazyText, Num, RowList, Section, Select, TechnicalNames, Text, TextArea, ToggleChips, linkButton, matches, useFmtParam, type RowInfo } from "../shared/fields";
 import { effectiveSections, questionStatus, type OwnParams, type QuestionStatus, type Slots } from "./model";
 import { NavLink } from "./nav";
 import { Answer } from "./questions-tab";
@@ -28,6 +28,11 @@ import { ReadOnlyRegion } from "@/components/read-only";
 
 const TYPES = ["number", "choice", "boolean", "text", "formula"] as const;
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+/** A stored name made from a label: "Lines per storey" → lines_per_storey. */
+const keyFrom = (label: string) => {
+  const k = slug(label).replace(/-/g, "_");
+  return k === "untitled" ? "" : /^\d/.test(k) ? `q_${k}` : k;
+};
 
 interface Props {
   doc: OurRuleType;
@@ -170,6 +175,21 @@ function QuestionForm({ name, doc, onChange, parent, parentVersionId, slots, sec
       (error: unknown) => setNameError(isApiError(error) && error.code === "id_taken" ? t("nameTaken", { name: to }) : t("renameFailed")),
     );
   };
+  /**
+   * The short name; while the stored name is still the one made for it (a new question's, or the old label's) and
+   * nothing reads it, the stored name follows the label (DEC-417: made from the label by default).
+   */
+  const setLabel = (label: string) => {
+    const next = { ...p, label } as Param;
+    const auto = (status === "own" || status === "new") && usage.length === 0 && (/^new_question(_\d+)?$/.test(name) || name === keyFrom(p.label ?? ""));
+    // another question that depends on it, or a formula answer that reads it, keeps the name (a rename goes through the engine)
+    const reads = new RegExp(`\\bp\\.${name}\\b`);
+    const followsOn = Object.entries(slots).some(([k, x]) => k !== name && (x.dependsOn?.param === name || reads.test(JSON.stringify(x))));
+    const to = keyFrom(label);
+    if (!auto || followsOn || !to || to === name || slots[to] || !NAME.test(to)) return set(next);
+    onChange({ ...doc, params: Object.fromEntries(Object.entries(own).map(([k, v]) => (k === name ? [to, next] : [k, v]))) } as OurRuleType);
+    onSelect(to);
+  };
   const changeType = (type: Param["type"]) => {
     const keep = { label: p.label, question: p.question, section: p.section, help: p.help, example: p.example, dependsOn: p.dependsOn };
     const blank: Record<Param["type"], Param> = {
@@ -194,7 +214,7 @@ function QuestionForm({ name, doc, onChange, parent, parentVersionId, slots, sec
       <div className="flex flex-wrap items-center gap-2">
         {status === "inherited" || status === "answered" ? (
           <>
-            <span className="text-muted-foreground">{t("wordedByParent", { parent: isPatch(doc) ? doc.extends : "" })}</span>
+            <span className="text-muted-foreground">{t("wordedByParent", { parent: parent?.name ?? "" })}</span>
             <Button type="button" variant="outline" size="sm" onClick={() => set({ ...p } as Param)}>
               {t("changeHere")}
             </Button>
@@ -225,7 +245,7 @@ function QuestionForm({ name, doc, onChange, parent, parentVersionId, slots, sec
             <Text value={p.question} onChange={(v) => set(put(p, "question", v))} placeholder={t("questionPlaceholder")} />
           </Field>
           <Field label={t("shortName")} hint={t("shortNameHint")}>
-            <Text value={p.label} onChange={(v) => set({ ...p, label: v ?? "" })} optional={false} />
+            <Text value={p.label} onChange={(v) => setLabel(v ?? "")} optional={false} />
           </Field>
           <Field label={t("section")}>
             <Select value={p.section} options={sections.map((s) => s.id)} labels={Object.fromEntries(sections.map((s) => [s.id, s.title]))} empty={t("otherSettings")} onChange={(v) => set(put(p, "section", v))} />
@@ -233,15 +253,17 @@ function QuestionForm({ name, doc, onChange, parent, parentVersionId, slots, sec
           <Field label={t("kind")}>
             <Select value={p.type} options={TYPES} labels={(o) => t(`types.${o}`)} onChange={(v) => v && v !== p.type && changeType(v)} />
           </Field>
-          <Field label={t("storedAs")} group hint={status === "redefined" ? t("storedAsInherited") : (nameError ?? t("storedAsHint"))}>
-            <LazyText mono value={name} onCommit={rename} aria-label={t("storedAs")} />
-          </Field>
           <Field label={t("help")} wide>
             <TextArea value={p.help} onChange={(v) => set(put(p, "help", v))} rows={2} />
           </Field>
           <Field label={t("example")} wide hint={t("exampleHint")}>
             <TextArea value={p.example} onChange={(v) => set(put(p, "example", v))} rows={2} />
           </Field>
+          <TechnicalNames open={!!nameError}>
+            <Field label={t("storedAs")} group hint={status === "redefined" ? t("storedAsInherited") : (nameError ?? t("storedAsHint"))}>
+              <LazyText mono value={name} onCommit={rename} aria-label={t("storedAs")} />
+            </Field>
+          </TechnicalNames>
         </Section>
 
         <TypeSettings
@@ -320,6 +342,11 @@ function TypeSettings({ p, set, slots, onRenameOption }: {
     );
   if (p.type === "choice") {
     const opts = [...p.options];
+    /** Rename answer `from` to `to` in `base` (its labels follow), and where items and follow-ups use it. */
+    const renameOption = (base: Param & { type: "choice" }, from: string, to: string) => {
+      const labels = base.optionLabels && Object.fromEntries(Object.entries(base.optionLabels).map(([k, v]) => [k === from ? to : k, v]));
+      onRenameOption(put({ ...base, options: base.options.map((x) => (x === from ? to : x)), value: base.value === from ? to : base.value }, "optionLabels", labels), from, to);
+    };
     const setOptions = (next: string[], labels = p.optionLabels) => {
       const kept = labels && Object.fromEntries(Object.entries(labels).filter(([k]) => next.includes(k)));
       set(put({ ...p, options: next, value: next.includes(p.value) ? p.value : (next[0] ?? "") }, "optionLabels", kept && Object.keys(kept).length ? kept : undefined));
@@ -328,30 +355,24 @@ function TypeSettings({ p, set, slots, onRenameOption }: {
       <Section title={t("answers")} hint={t("answersHint")}>
         <div className="col-span-full flex flex-col gap-2" data-testid="choice-options">
           {opts.map((o, i) => (
-            <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
-              <LazyText
-                mono
-                value={o}
-                aria-label={t("optionName")}
-                onCommit={(n) => {
-                  const nn = n.trim();
-                  if (!nn || nn === o || opts.includes(nn)) return;
-                  const labels = p.optionLabels && Object.fromEntries(Object.entries(p.optionLabels).map(([k, v]) => [k === o ? nn : k, v]));
-                  onRenameOption(put({ ...p, options: replaceAt(opts, i, nn), value: p.value === o ? nn : p.value }, "optionLabels", labels), o, nn);
-                }}
-              />
+            <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
               <Text
                 value={p.optionLabels?.[o]}
                 placeholder={t("optionTextPlaceholder", { option: o })}
                 aria-label={t("optionText")}
                 onChange={(v) => {
                   const labels = put({ ...(p.optionLabels ?? {}) }, o, v);
-                  set(put(p, "optionLabels", Object.keys(labels).length ? labels : undefined));
+                  const np = put(p, "optionLabels", Object.keys(labels).length ? labels : undefined);
+                  // DEC-417: an answer's stored name is made from its text while it is still the made-up one.
+                  const auto = /^option_\d+$/.test(o) || o === keyFrom(p.optionLabels?.[o] ?? "");
+                  const to = keyFrom(v ?? "");
+                  if (!auto || !to || to === o || opts.includes(to)) return set(np);
+                  renameOption(np, o, to);
                 }}
               />
               <span className="flex items-center">
                 <MoveUp label={t("moveUp")} disabled={i === 0} onClick={() => setOptions(move(opts, i, -1))} />
-                <RemoveButton label={t("removeOption", { name: o })} disabled={opts.length <= 1} reason={t("lastAnswer")} onClick={() => setOptions(removeAt(opts, i))} />
+                <RemoveButton label={t("removeOption", { name: p.optionLabels?.[o] || o })} disabled={opts.length <= 1} reason={t("lastAnswer")} onClick={() => setOptions(removeAt(opts, i))} />
               </span>
             </div>
           ))}
@@ -359,6 +380,17 @@ function TypeSettings({ p, set, slots, onRenameOption }: {
             {t("addAnswer")}
           </button>
           <p className="text-muted-foreground">{t("answersNote")}</p>
+          <TechnicalNames>
+            {opts.map((o, i) => (
+              <Field key={i} label={t("optionNameOf", { text: p.optionLabels?.[o] || o })}>
+                <LazyText mono value={o} aria-label={t("optionName")} onCommit={(n) => {
+                  const nn = n.trim();
+                  if (!nn || nn === o || opts.includes(nn)) return;
+                  renameOption(p, o, nn);
+                }} />
+              </Field>
+            ))}
+          </TechnicalNames>
         </div>
       </Section>
     );

@@ -1,7 +1,7 @@
 {
   "tabs": {
-    "lines": "Šifre po stavci",
-    "codes": "Šifarnik ({n})",
+    "lines": "Šifra za svaku stavku",
+    "codes": "Stavke liste ({n})",
     "advanced": "Napredno"
   },
   "advancedTabs": {
@@ -46,7 +46,7 @@
     "base": "{after, select, yes {Inače} other {Sve stavke}}: <code></code> <by></by>.",
     "sourceCode": "šifra njene izvorne stavke{has, select, yes { (sada {code} {title})} other {}}",
     "byTable": "(ova tabela)",
-    "byRule": "(<link>pravilo „{id}“</link>)",
+    "byRule": "(<link>zadato pod Napredno</link>)",
     "rulesForAny": "{after, select, yes {Inače o šifri odlučuju} other {O šifri odlučuju}} pravila za bilo koju stavku (iznad tabele), prema vrednostima stavke.",
     "noRule": "{after, select, yes {Inače nijedno} other {Nijedno}} pravilo ne daje šifru ovim stavkama."
   },
@@ -60,10 +60,12 @@
     "stepMap": "pravila ove klasifikacije: <table>tabela, jedna šifra po vrsti stavke predmera</table>{byCondition, plural, =0 {} one {, i <rules># pravilo po uslovu</rules>} few {, i <rules># pravila po uslovu</rules>} other {, i <rules># pravila po uslovu</rules>}}; kada važi više njih, pobeđuje viši prioritet{ask, select, yes {, a pri jednakom prioritetu postavlja se pitanje} other {}};",
     "stepUnmapped": "u suprotnom stavka <settings>{mode, select, flag {ostaje bez šifre} ask {postaje pitanje (ne blokira predmer)} other {dobija {code} {title}}}</settings>.",
     "coverage": "Uz stavke pravila ({ruleSet}): {sure} od {total} vrsta stavki uvek dobija šifru, {some} samo u nekim slučajevima, {none} nikad.",
-    "chosenRuleSet": "izabrani skup pravila"
+    "chosenRuleSet": "izabrani skup pravila",
+    "lead": "Svakoj stavci predmera daje šifru i opis koji štampate. Nikada ne menja količinu.",
+    "how": "Kako odlučuje"
   },
   "table": {
-    "hint": "Jedan red po stavci pravila: svaka stavka predmera koju ta stavka pravila napravi dobija šifru izabranu ovde. Podelite red kada njegovim stavkama trebaju različite šifre, npr. za spoljne i unutrašnje zidove. Ispod reda: šta još odlučuje o njegovoj šifri (pravila po uslovu, koja pobeđuju kada imaju viši prioritet).",
+    "hint": "Jedan red po stavci pravila: svaka stavka predmera koju ona napravi dobija stavku liste izabranu ovde (šifru i opis stavke). Podelite red kada njegovim stavkama trebaju različite stavke liste, npr. za spoljne i unutrašnje zidove. Ispod reda: šta još odlučuje o njegovoj stavci.",
     "itemsOf": "Stavke pravila iz",
     "itemsOfHint": "Skupovi pravila zasnovani na šablonu „Kako je modelovano“ dele njegove stavke, pa jedna tabela važi za sve njih.",
     "coded": "{coded} od {total} redova ima šifru u tabeli",
@@ -71,7 +73,7 @@
     "acceptAll": "Prihvati {n, plural, one {# predlog} few {# predloga} other {# predloga}}",
     "anyTitle": "Pravila za bilo koju stavku",
     "anyHint": "Ova pravila gledaju vrednosti stavke (materijal, vrsta elementa…), a ne to koja ju je stavka pravila napravila, pa mogu da važe za bilo koji red ispod koji nema sopstvenu šifru ili ima niži prioritet. Najviši prioritet je prvi.",
-    "anyRule": "{what}: <b>{code}</b> <muted>(<link>pravilo „{id}“</link>{hasPriority, select, yes {, prioritet {priority}} other {}})</muted>",
+    "anyRule": "{what}: <b>{code}</b> <muted>(<link>zadato pod Napredno</link>)</muted>",
     "noRuleSets": "Nema skupova pravila iz kojih bi se uzele stavke.",
     "noPublished": "Ovaj skup pravila još nema objavljenu verziju: izaberite drugi ili ga prvo objavite.",
     "cannotResolve": "Ovaj skup pravila ne može da se razreši; proverite ga u Biblioteci.",
@@ -85,7 +87,7 @@
     "orphansHint": "Zadržani su za druge skupove pravila koji ih imaju.",
     "headKind": "Vrsta stavke",
     "headSplit": "Podela po",
-    "headCode": "Šifra",
+    "headCode": "Stavka",
     "split": {
       "none": "bez podele",
       "external": "unutra / spolja",
@@ -99,13 +101,13 @@
     "inside": "Unutra (unutrašnji)",
     "notKnown": "Nepoznato",
     "everythingElse": "Sve ostalo",
-    "addValue": "+ sopstvena šifra za {kind, select, material {materijal} other {vrstu elementa}}…",
-    "termOption": "{label} ({id})",
+    "addValue": "+ sopstvena stavka za {kind, select, material {materijal} other {vrstu elementa}}…",
+    "termOption": "{label} · {category}",
     "uncoded": "Ništa ne daje šifru ovim stavkama",
     "suggestion": "Predlog: <b>{code}</b> {title}",
     "use": "primeni",
-    "viaAdvanced": "Šifru daje napredno pravilo {list}",
-    "viaRule": "{id} → {code}",
+    "viaAdvanced": "Šifra zadata pod Napredno: {list}",
+    "viaRule": "{code}{hasNote, select, yes { ({note})} other {}}",
     "targetCode": "šifra",
     "targetSource": "ista kao izvorna stavka",
     "codePlaceholder": "šifra",
@@ -133,7 +135,10 @@
     "pageOf": "Šifre {from}–{to} od {total}",
     "headUnit": "Jedinica",
     "noUnit": "—",
-    "unitLabel": "Jedinica za {code}"
+    "unitLabel": "Jedinica za {code}",
+    "showTexts": "Prikaži opise stavki (kako se štampaju)",
+    "withoutText": "Samo šifre bez opisa stavke",
+    "allHaveText": "Svaka šifra ima opis stavke."
   },
   "itemText": {
     "label": "Opis stavke za {code}",
@@ -252,21 +257,20 @@
     "keepOtherHint": "Svaka kolona koja nije izabrana gore ostaje uz svaku šifru pod svojim naslovom (šifra troška, jedinica), za čitanje i izvoz. Ništa se njima ne meri."
   },
   "rules": {
-    "hint": "Pravila za ono što jedna šifra po stavci pravila ne može da izrazi: stavke iz stavki pravila sa oznakom, stavke čiji je materijal ili vrsta elementa nešto određeno, ručno dodate stavke određene vrste. Kada više pravila daje šifru stavci, pobeđuje viši prioritet (redovi tabele imaju 5, podeljeni redovi 6); između jednakih prioriteta pobeđuje ono koje je više na ovoj listi{ask, select, yes {, ili se za stavku postavlja pitanje} other {}}.",
+    "hint": "Pravila za ono što jedna stavka po stavci pravila ne može da izrazi: stavke iz stavki pravila sa oznakom, ručno dodate stavke određene vrste ili stavke koje ispunjavaju uslov (formulu). Kada i pravilo i tabela daju stavku, vi birate šta ima prednost; između pravila koja jednako imaju prednost pobeđuje ono koje je više na ovoj listi{ask, select, yes {, ili se za stavku postavlja pitanje} other {}}.",
     "add": "+ Novo pravilo",
     "empty": "Još nema pravila.",
     "select": "Izaberite pravilo ili dodajte novo.",
     "sectionOwn": "Pravila po uslovu",
-    "sectionTable": "Iz tabele „Šifre po stavci“",
-    "rowSubPriority": "{what} · prioritet {priority}",
+    "sectionTable": "Upisuje ih tabela „Šifra za svaku stavku“",
     "unknownCode": "nepoznata šifra",
-    "fromTable": "Upisano iz tabele „Šifre po stavci“; izmenite ga tamo.",
+    "fromTable": "Upisuje ga tabela „Šifra za svaku stavku“; menjajte ga tamo.",
     "openTable": "Otvori tabelu",
     "moveUp": "Pomeri gore",
     "moveDown": "Pomeri dole",
     "delete": "Obriši",
     "sentence": "{what} dobijaju <b>{code}</b>.",
-    "prioritySentence": "Prioritet {priority}: {wins, select, yes {ima prednost nad redovima tabele} other {redovi tabele (prioritet 5 i 6) imaju prednost nad njim}}{hasNote, select, yes {. {note}} other {.}}",
+    "prioritySentence": "{wins, select, yes {Ovo pravilo ima prednost nad tabelom.} other {Tabela ima prednost nad ovim pravilom.}}{hasNote, select, yes { {note}} other {}}",
     "whichLines": "1 · Koje stavke",
     "whichCode": "2 · Koja šifra",
     "severalApply": "3 · Kada važi više pravila",
@@ -276,7 +280,7 @@
       "ruleId": "Stavke iz stavki pravila",
       "tag": "Stavke iz stavki pravila sa oznakom",
       "manualKind": "Ručno dodate stavke, vrste",
-      "where": "Stavke za koje važi (uslov)"
+      "where": "Stavke za koje važi… (formula)"
     },
     "tagsPlaceholder": "wall, finish, formwork…",
     "removeItem": "Ukloni {item}",
@@ -298,8 +302,8 @@
     "codeForValue": "Šifra za {value}",
     "removeValue": "Ukloni {value}",
     "addRow": "+ Red",
-    "priority": "Prioritet",
-    "priorityHint": "Viši pobeđuje. Redovi tabele imaju 5, podeljeni redovi 6; zadajte 7 ili više da biste imali prednost nad tabelom.",
+    "priority": "Kada i tabela daje stavku",
+    "priorityHint": "Viši pobeđuje. Redovi tabele imaju 5, podeljeni redovi 6; „Ovo pravilo ima prednost“ upisuje 7, „Tabela ima prednost“ 4.",
     "check": "Proveri šifru prema modelu",
     "expect": "Svaka stavka kojoj ovo pravilo daje šifru treba da ispuni",
     "expectHint": "Opciono. Stavka koja ne ispuni uslov zadržava šifru i dobija upozorenje da je šifra u neslaganju sa modelom.",
@@ -307,7 +311,17 @@
     "moreOptions": "Više opcija",
     "labels": "Nazivi",
     "note": "Napomena",
-    "id": "ID"
+    "id": "ID",
+    "rowSubWins": "{what} · ima prednost nad tabelom",
+    "wins": {
+      "rule": "Ovo pravilo ima prednost nad tabelom",
+      "table": "Tabela ima prednost"
+    },
+    "priorityNumber": "Prioritet (broj)",
+    "moreSummary": "· napomena",
+    "technical": "Tehnički nazivi",
+    "technicalSummary": "· id, prioritet",
+    "technicalPriority": "· id, prioritet {priority}"
   },
   "settings": {
     "lastSource": "Bar jedan izvor mora da ostane u upotrebi.",

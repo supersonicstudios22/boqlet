@@ -253,7 +253,11 @@ export function ManualLineDialog({
             ) : (
               <>
                 <Input value={formula} onChange={(e) => setFormula(e.target.value)} placeholder={t("formulaPlaceholder")} aria-label={t("formula")} className="font-mono" data-testid="manual-formula" />
-                <p className="text-muted-foreground">{t("formulaHelp")}</p>
+                {/* The syntax help is there when asked for (ease-of-use plan §6): closed by default. */}
+                <details className="text-muted-foreground" data-testid="manual-formula-help">
+                  <summary className="cursor-pointer hover:text-foreground">{t("formulaHelpToggle")}</summary>
+                  <p className="mt-1">{t("formulaHelp")}</p>
+                </details>
                 {lines.length > 0 && (
                   <SearchPicker
                     items={lines.map((l) => ({ value: l.key, label: l.description, hint: l.quantity === null ? unitLabel(l.unit) : `${l.quantity} ${unitLabel(l.unit)}` }))}

@@ -2,6 +2,7 @@
 
 import { pickableVersions } from "@/features/models/pickable";
 import { createContext, useContext, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useQueries } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -21,6 +22,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { hasExamples, pickable, ShowExamples } from "@/features/library/shared/examples";
 import dynamic from "next/dynamic";
 import { scopeCount } from "@/features/models/scope-count";
+import { libraryHref, type LibraryLinkKind } from "@/features/library/links";
+import { useOrgScope } from "@/features/orgs/org-context";
 
 const DISCIPLINES = ["architecture", "structure", "mep"];
 // The selector editor is the Library's; loaded only when a scope is edited (bundle budgets, DEC-197).
@@ -28,8 +31,10 @@ const ScopeDialog = dynamic(() => import("@/features/models/scope-dialog").then(
 
 
 /**
- * S12f Setup (F04 §2): the working version's inputs. Every change is saved at once; the header then
- * shows "Inputs changed since this run". Read-only outside the working version or without the role.
+ * S12f Inputs (F04 §2; "Setup" before the ease-of-use plan, still `?tab=setup`): the working version's inputs. Every
+ * change is saved at once; the header then shows "Inputs changed since this run". Read-only outside the working
+ * version or without the role. Each section says in one line what it decides and opens its preset in the Library
+ * (DEC-418); version pins, order arrows and the models' discipline and scope fold under "Details" (plan §5.1).
  */
 export function SetupTab({ boq, orgId }: { boq: Boq; orgId: string }) {
   const t = useTranslations("boqs.setup");
@@ -51,6 +56,7 @@ export function SetupTab({ boq, orgId }: { boq: Boq; orgId: string }) {
     <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[200px_minmax(0,1fr)]" data-testid="setup-tab" aria-busy={update.isPending}>
       <SetupOutline />
       <div className="flex min-w-0 flex-col gap-3">
+      <p className="max-w-prose text-muted-foreground" data-testid="setup-intro">{t("intro")}</p>
       {/* The description typed when the BoQ was made, or since ("Rename…" in the BoQ's menu, QA BUG-022). */}
       {boq.description && (
         <p className="max-w-prose whitespace-pre-wrap text-muted-foreground" data-testid="boq-description">
@@ -74,6 +80,7 @@ export function SetupTab({ boq, orgId }: { boq: Boq; orgId: string }) {
         kind="classification"
         title={t("classifications")}
         hint={t("classificationsHint")}
+        detailsHint={t("classificationsOrder")}
         chosen={inputs.classificationVersionIds}
         catalogue={catalogue}
         editable={editable}
@@ -84,6 +91,7 @@ export function SetupTab({ boq, orgId }: { boq: Boq; orgId: string }) {
         kind="dictionary"
         title={t("dictionaries")}
         hint={t("dictionariesHint")}
+        detailsHint={t("dictionariesOrder")}
         chosen={inputs.dictionaryVersionIds}
         catalogue={catalogue}
         editable={editable}
@@ -161,25 +169,66 @@ export function EmbeddedSections({ children }: { children: ReactNode }) {
   return <Embedded.Provider value>{children}</Embedded.Provider>;
 }
 
-function Section({ title, hint, children, testId, id, flush = false }: { title: string; hint?: string; children: ReactNode; testId: string; id: string; flush?: boolean }) {
+function Section({ title, hint, end, children, testId, id, flush = false }: { title: string; hint?: string; end?: ReactNode; children: ReactNode; testId: string; id: string; flush?: boolean }) {
   const embedded = useContext(Embedded);
   if (embedded)
     return (
       <section className="flex flex-col gap-3" data-testid={testId}>
-        <h3 className="font-medium text-foreground-strong">{title}</h3>
+        <div className="flex flex-wrap items-center gap-x-3">
+          <h3 className="font-medium text-foreground-strong">{title}</h3>
+          {end}
+        </div>
         {hint && <p className="max-w-prose text-muted-foreground">{hint}</p>}
         {children}
       </section>
     );
   return (
     <div id={id} className="scroll-mt-3">
-      <Panel title={title} flush={flush} bodyClassName={flush ? undefined : "flex flex-col gap-3"} data-testid={testId}>
+      <Panel title={title} end={end} flush={flush} bodyClassName={flush ? undefined : "flex flex-col gap-3"} data-testid={testId}>
         {hint && <p className={flush ? "border-b border-divider px-3 py-2 text-muted-foreground" : "max-w-prose text-muted-foreground"}>{hint}</p>}
         {children}
       </Panel>
     </div>
   );
 }
+
+/** "Details" / "Hide details": shows a section's version pins, order and per-model settings (plan §5.1). */
+function DetailsToggle({ open, onToggle, testId }: { open: boolean; onToggle: () => void; testId: string }) {
+  const t = useTranslations("boqs.setup");
+  return (
+    <Button variant="ghost" size="sm" aria-expanded={open} onClick={onToggle} data-testid={testId}>
+      {open ? t("hideDetails") : t("details")}
+    </Button>
+  );
+}
+
+/** "Open" on a chosen preset: its editor in the Library (DEC-418). Not on the pages that embed these sections in a form. */
+function OpenInLibrary({ preset }: { preset: Preset }) {
+  const t = useTranslations("boqs.setup");
+  const org = useOrgScope()?.org;
+  const embedded = useContext(Embedded);
+  if (embedded || !org || !isLinkKind(preset.kind)) return null;
+  return (
+    <Link href={libraryHref(org.slug, preset.kind, preset.id)} className="text-link hover:underline" aria-label={t("openLabel", { name: preset.name })} data-testid={`open-${preset.kind}`}>
+      {t("open")}
+    </Link>
+  );
+}
+
+/** "Change how lines are measured / numbered / named →": the Library's list of that kind. */
+function ChangeInLibrary({ kind }: { kind: LibraryLinkKind }) {
+  const t = useTranslations("boqs.setup");
+  const org = useOrgScope()?.org;
+  const embedded = useContext(Embedded);
+  if (embedded || !org) return null;
+  return (
+    <Link href={`/${org.slug}/library?kind=${kind}`} className="self-start text-link hover:underline" data-testid={`change-${kind}`}>
+      {t(`change.${kind}`)}
+    </Link>
+  );
+}
+
+const isLinkKind = (kind: PresetKind): kind is LibraryLinkKind => kind === "rule_set" || kind === "classification" || kind === "dictionary";
 
 function ModelsSection({ boq, editable, onChange, onSave }: { boq: Boq; editable: boolean; onChange: (patch: Partial<RevisionInputs>) => void; onSave: (patch: Partial<RevisionInputs>) => Promise<unknown> }) {
   const t = useTranslations("boqs.setup");
@@ -201,17 +250,19 @@ function ModelsSection({ boq, editable, onChange, onSave }: { boq: Boq; editable
   const scopedInput = chosen.find((c) => c.modelId === scoping);
   // The version this BoQ uses, parsed: the scope dialog counts its rules there (review E-32).
   const scopedVersion = scoped ? versions[list.indexOf(scoped)]?.data?.find((v) => v.id === scopedInput?.modelVersionId && v.status === "ready") : undefined;
+  // Discipline and scope are rarely changed: under "Details", open at once when a model of this BoQ has a scope.
+  const [details, setDetails] = useState(() => chosen.some((c) => scopeCount(c.scope)));
 
   return (
-    <Section title={t("models")} testId="setup-models" id={SECTION_ID.models} flush>
+    <Section title={t("models")} hint={t("modelsHint")} end={<DetailsToggle open={details} onToggle={() => setDetails((d) => !d)} testId="setup-models-details" />} testId="setup-models" id={SECTION_ID.models} flush>
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead className="label-caps w-12">{t("use")}</TableHead>
             <TableHead className="label-caps">{t("model")}</TableHead>
             <TableHead className="label-caps">{t("version")}</TableHead>
-            <TableHead className="label-caps">{t("discipline")}</TableHead>
-            <TableHead className="label-caps">{t("scope")}</TableHead>
+            {details && <TableHead className="label-caps">{t("discipline")}</TableHead>}
+            {details && <TableHead className="label-caps">{t("scope")}</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -266,6 +317,7 @@ function ModelsSection({ boq, editable, onChange, onSave }: { boq: Boq; editable
                     </div>
                   )}
                 </TableCell>
+                {details && (
                 <TableCell>
                   <NativeSelect
                     aria-label={t("discipline")}
@@ -280,6 +332,8 @@ function ModelsSection({ boq, editable, onChange, onSave }: { boq: Boq; editable
                     ))}
                   </NativeSelect>
                 </TableCell>
+                )}
+                {details && (
                 <TableCell>
                   <div className="flex items-center gap-3">
                     <span className="text-muted-foreground" data-testid={`scope-summary-${m.name}`}>{scopeSummary(input ? input.scope : m.scope, t)}</span>
@@ -290,6 +344,7 @@ function ModelsSection({ boq, editable, onChange, onSave }: { boq: Boq; editable
                     )}
                   </div>
                 </TableCell>
+                )}
               </TableRow>
             );
           })}
@@ -342,8 +397,12 @@ export function RuleSetSection({
   const versions = current ? catalogue.versionsOf(current.preset.id) : [];
   const latestId = current?.preset.latestPublishedVersion?.id;
   const base = current?.preset.basedOn ? catalogue.list.find((p) => p.kind === "rule_set" && p.slug === current.preset.basedOn) : undefined;
+  // A version other than the latest is shown at once; otherwise the version pin waits under "Details".
+  const [details, setDetails] = useState(false);
+  const pinned = !!current && !!latestId && inputs.ruleSetVersionId !== latestId;
+  const showVersion = details || pinned;
   return (
-    <Section title={t("ruleSet")} testId="setup-rule-set" id={SECTION_ID.ruleSet}>
+    <Section title={t("ruleSet")} hint={t("ruleSetHint")} end={current && !pinned && <DetailsToggle open={details} onToggle={() => setDetails((d) => !d)} testId="setup-rule-set-details" />} testId="setup-rule-set" id={SECTION_ID.ruleSet}>
       <div className="flex max-w-2xl flex-wrap items-center gap-3">
         <NativeSelect
           aria-label={t("ruleSet")}
@@ -364,7 +423,7 @@ export function RuleSetSection({
             </option>
           ))}
         </NativeSelect>
-        {current && (
+        {current && showVersion && (
           <NativeSelect aria-label={t("version")} value={inputs.ruleSetVersionId} disabled={!editable} onChange={(e) => onChange({ ruleSetVersionId: e.target.value })} data-testid="rule-set-version">
             {(versions.length ? versions : [current.version]).map((v) => (
               <option key={v.id} value={v.id}>
@@ -373,6 +432,7 @@ export function RuleSetSection({
             ))}
           </NativeSelect>
         )}
+        {current && <OpenInLibrary preset={current.preset} />}
       </div>
       {current && <Marks preset={current.preset} defaults={defaults} />}
       {current && (
@@ -381,6 +441,7 @@ export function RuleSetSection({
           {current.preset.description && <p>{current.preset.description}</p>}
         </div>
       )}
+      <ChangeInLibrary kind="rule_set" />
     </Section>
   );
 }
@@ -389,6 +450,7 @@ export function OrderedPresets({
   kind,
   title,
   hint,
+  detailsHint,
   chosen,
   catalogue,
   editable,
@@ -400,6 +462,8 @@ export function OrderedPresets({
   kind: PresetKind;
   title: string;
   hint: string;
+  /** What the order means, shown with the order arrows under "Details". */
+  detailsHint?: string;
   chosen: string[];
   catalogue: Catalogue;
   editable: boolean;
@@ -414,33 +478,46 @@ export function OrderedPresets({
   const tc = useTranslations("common");
   const chosenPresets = new Set(chosen.map((id) => catalogue.byVersion.get(id)?.preset.id));
   const addable = allowed(pickable(catalogue.list, catalogue.showExamples)).filter((p) => p.kind === kind && p.layer !== "project" && p.latestPublishedVersion && !chosenPresets.has(p.id));
+  const [details, setDetails] = useState(false);
   const move = (i: number, by: number) => {
     const next = [...chosen];
     [next[i], next[i + by]] = [next[i + by]!, next[i]!];
     onChange(next);
   };
   return (
-    <Section title={title} hint={hint} testId={`setup-${kind}`} id={`setup-section-${kind}`}>
+    <Section
+      title={title}
+      hint={hint}
+      end={chosen.length > 0 && <DetailsToggle open={details} onToggle={() => setDetails((d) => !d)} testId={`setup-${kind}-details`} />}
+      testId={`setup-${kind}`}
+      id={`setup-section-${kind}`}
+    >
+      {details && detailsHint && <p className="max-w-prose text-muted-foreground">{detailsHint}</p>}
       <ol className="flex max-w-2xl flex-col divide-y divide-divider border-y border-divider">
         {chosen.map((id, i) => {
           const entry = catalogue.byVersion.get(id);
           return (
             <li key={id} className="flex min-h-[30px] items-center gap-3 py-0.5" data-testid={`chosen-${kind}`}>
-              <span className="w-6 text-right tabular-nums text-muted-foreground">{i + 1}</span>
+              {details && <span className="w-6 text-right tabular-nums text-muted-foreground">{i + 1}</span>}
               <span className="flex-1">
                 {/* QA BUG-141: not the raw version id while the presets load. */}
                 {entry ? presetLabel(entry.preset, t) : catalogue.presets.isPending ? tc("loading") : id}
-                {entry?.version.number ? <span className="ml-2 text-muted-foreground">{t("versionPinned", { number: entry.version.number })}</span> : null}
+                {details && entry?.version.number ? <span className="ml-2 text-muted-foreground">{t("versionPinned", { number: entry.version.number })}</span> : null}
                 {entry && <Marks preset={entry.preset} defaults={defaults} inline />}
               </span>
+              {entry && <OpenInLibrary preset={entry.preset} />}
               {editable && (
                 <span className="flex gap-1">
+                  {details && (
+                  <>
                   <Button variant="ghost" aria-label={t("moveUp")} disabled={i === 0} reason={tc("alreadyFirst")} onClick={() => move(i, -1)}>
                     <ArrowUp aria-hidden />
                   </Button>
                   <Button variant="ghost" aria-label={t("moveDown")} disabled={i === chosen.length - 1} reason={tc("alreadyLast")} onClick={() => move(i, 1)}>
                     <ArrowDown aria-hidden />
                   </Button>
+                  </>
+                  )}
                   <Button variant="ghost" onClick={() => onChange(chosen.filter((x) => x !== id))} data-testid={`remove-${kind}`}>
                     {t("remove")}
                   </Button>
@@ -451,9 +528,10 @@ export function OrderedPresets({
         })}
         {fixedLast && (
           <li className="flex min-h-[30px] items-center gap-3 py-0.5 text-muted-foreground" data-testid="project-dictionary">
-            <span className="w-6 text-right tabular-nums">{chosen.length + 1}</span>
+            {details && <span className="w-6 text-right tabular-nums">{chosen.length + 1}</span>}
             <span className="flex-1">{presetLabel(fixedLast, t)}</span>
             <span>{t("fixed")}</span>
+            <OpenInLibrary preset={fixedLast} />
           </li>
         )}
       </ol>
@@ -477,6 +555,7 @@ export function OrderedPresets({
         </NativeSelect>
       )}
       {children}
+      {isLinkKind(kind) && <ChangeInLibrary kind={kind} />}
     </Section>
   );
 }

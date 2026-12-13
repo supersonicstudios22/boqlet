@@ -1,6 +1,6 @@
 "use client";
 
-import { use } from "react";
+import { Fragment, use } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -41,14 +41,20 @@ const LogTab = dynamic(() => import("@/features/boq-sheet/log-tab").then((m) => 
 const QuestionsTab = dynamic(() => import("@/features/questions/questions-tab").then((m) => m.QuestionsTab), { loading });
 const ViewerTab = dynamic(() => import("@/features/viewer/viewer-tab").then((m) => m.ViewerTab), { loading });
 
-const TABS = ["review", "sheet", "questions", "viewer", "changes", "log", "setup", "exports", "versions"] as const;
+/**
+ * The order of use (ease-of-use plan §6): Sheet · Questions · Inputs (`setup` in the URL) · Viewer · Exports, then after
+ * a divider the history tabs Changes · Versions · Log. Review leads while a version is in review.
+ */
+const TABS = ["review", "sheet", "questions", "setup", "viewer", "exports", "changes", "versions", "log"] as const;
+/** The first tab after the divider. */
+const HISTORY_TABS: readonly string[] = ["changes", "versions", "log"];
 /** Tabs that show a saved version (`?version=`, F09 §3) or an earlier run (`?run=`, review D-33) opened read-only. */
 const VERSION_TABS: readonly Tab[] = ["sheet", "viewer", "log"];
 type Tab = (typeof TABS)[number];
 
 /**
  * S12: the BoQ workspace: header, Sheet (FE-009), Questions (FE-010), Viewer (FE-016), Changes
- * (FE-030, S12d; everyone who can view the BoQ, review C-14), Log, Setup and the run history (FE-008).
+ * (FE-030, S12d; everyone who can view the BoQ, review C-14), Log, Inputs (`?tab=setup`) and the run history (FE-008).
  */
 export default function BoqWorkspacePage({ params }: { params: Promise<{ boqId: string }> }) {
   const { boqId } = use(params);
@@ -133,8 +139,10 @@ export default function BoqWorkspacePage({ params }: { params: Promise<{ boqId: 
       />
       {/* P64: the BoQ's tabs take the shell's tab row (the project's tabs give way; the breadcrumb goes back). */}
       <ShellTabs label={t("tabs.label")} priority={1}>
-        {tabs.map((key) => (
-          <Link key={key} href={href(key)} aria-current={tab === key ? "page" : undefined} className={tabClass(tab === key)} data-testid={`tab-${key}`}>
+        {tabs.map((key, i) => (
+          <Fragment key={key}>
+          {HISTORY_TABS.includes(key) && i > 0 && !HISTORY_TABS.includes(tabs[i - 1]!) && <span aria-hidden className="mx-2 my-2.5 w-px shrink-0 bg-border" data-testid="tabs-divider" />}
+          <Link href={href(key)} aria-current={tab === key ? "page" : undefined} className={tabClass(tab === key)} data-testid={`tab-${key}`}>
             {t(`tabs.${key}`)}
             {key === "questions" && !readOnlyView && openQuestions > 0 && (
               <>
@@ -149,6 +157,7 @@ export default function BoqWorkspacePage({ params }: { params: Promise<{ boqId: 
               </>
             )}
           </Link>
+          </Fragment>
         ))}
         {moduleTabs.map((m) => (
           <Link key={m.id} href={href(m.id)} aria-current={moduleTab === m ? "page" : undefined} className={tabClass(moduleTab === m)} data-testid={`tab-${m.id}`}>

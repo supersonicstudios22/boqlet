@@ -12,6 +12,7 @@ import { useSaveOrgSetup, type OrgSetup } from "@/api/hooks/setup";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
 import { useOrg } from "@/features/orgs/org-context";
+import { ProblemItems } from "@/features/library/problem-list";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 
@@ -27,8 +28,8 @@ interface Doc {
 }
 
 /**
- * F16 step 4 "Review and publish": what the three drafts hold, in plain words; their problems with the
- * step that fixes them; "Publish all" publishes them with "Initial setup" and stars them, so they
+ * F16 step 4 "Review and finish": what the three drafts hold, in plain words; their problems with the
+ * step that fixes them; "Finish setup" (plan §5.7, was "Publish all") publishes them with "Initial setup" and stars them, so they
  * prefill new projects' defaults (F02 §2); optionally the preview model's project takes them as its
  * defaults (no existing revision changes, BR-07), offered only to someone who may edit that project: a library
  * editor is a viewer on the sample (D319), and the refused PATCH left "Publish all" busy for good (QA BUG-027).
@@ -143,9 +144,12 @@ export function ReviewStep({ rules, items, names, modelProjectId, onEdit }: { ru
             {!row.publish && row.kind !== "rules" && <p className="text-muted-foreground">{t("staysDraft")}</p>}
             {row.problems.length > 0 && (
               <ul className="list-disc pl-5 text-error" data-testid="setup-review-problems">
-                {row.problems.map((p, k) => (
-                  <li key={k}>{p}</li>
-                ))}
+                <ProblemItems
+                  problems={row.problems}
+                  details={{ rules: r, items: i, names: n }[row.kind].data?.problemDetails}
+                  presetId={row.preset.id}
+                  source={{ kind: row.preset.kind, doc: { rules: r, items: i, names: n }[row.kind].data?.doc, parent: row.kind === "rules" ? r.data?.flattened : undefined }}
+                />
               </ul>
             )}
             {error?.kind === row.kind && (

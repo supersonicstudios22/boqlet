@@ -46,9 +46,10 @@ export const TEXT_FIELDS = [
 ] as const;
 export const SELECTOR_FIELDS: string[] = [...TEXT_FIELDS, ...MEASURED_FIELDS];
 
+/** In the order offered: a pattern (regex) last, as the advanced one (DEC-417). */
 export const SELECTOR_OPS = [
   "eq", "neq", "in", "not_in", "gt", "gte", "lt", "lte", "between",
-  "contains", "starts_with", "matches", "exists", "missing", "under",
+  "contains", "starts_with", "exists", "missing", "under", "matches",
 ] as const satisfies readonly SelectorOp[];
 const _ops: Same<(typeof SELECTOR_OPS)[number], SelectorOp> = true;
 

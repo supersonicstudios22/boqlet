@@ -237,7 +237,7 @@ public class Library {
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, id, org, project, project == null ? "org" : "project", kind.getValue(), slug, name,
                 request.getDescription(), request.getBasedOn(), draft, actor);
-        insertDraft(draft, id, doc, parent, null, checked.getProblems(), actor);
+        insertDraft(draft, id, doc, parent, null, stored(checked), actor);
         event(catalog.head(id), actor, "preset.created");
         return view(catalog.head(id), true, actor);
     }
@@ -303,7 +303,7 @@ public class Library {
             var newest = catalog.head(catalog.version(parent).preset()).published();
             if (newest != null) parent = newest;
         }
-        List<String> problems = check(head.kind(), doc, parent).getProblems();
+        List<Object> problems = stored(check(head.kind(), doc, parent));
         UUID draft = prior == null ? Ids.newId() : prior.id();
         if (prior == null) {
             insertDraft(draft, head.id(), doc, parent, head.published(), problems, actor);
@@ -503,7 +503,7 @@ public class Library {
         database.update("""
                 UPDATE preset_versions SET doc = CAST(? AS jsonb), extends_version_id = ?, base_version_id = ?,
                     problems = CAST(? AS jsonb), etag = etag + 1, updated_by = ?, updated_at = now() WHERE id = ?
-                """, doc.toString(), parent, latest.id(), encodeProblems(check(head.kind(), doc, parent).getProblems()),
+                """, doc.toString(), parent, latest.id(), encodeProblems(stored(check(head.kind(), doc, parent))),
                 actor, draft.id());
         database.update("UPDATE presets SET updated_by = ?, updated_at = now() WHERE id = ?", actor, id);
         event(head, actor, "preset.draft_rebased");
@@ -580,7 +580,7 @@ public class Library {
                 choices.put(key, side == DraftSide.THEIRS ? DraftMerge.Side.THEIRS : DraftMerge.Side.MINE));
         var result = DraftMerge.rebasePatch(line.own().doc(), flattened(line.pinned()), flattened(line.latest()), choices, keep);
         UUID parent = line.latest().id();
-        var problems = check(head.kind(), result.doc(), parent).getProblems();
+        var problems = stored(check(head.kind(), result.doc(), parent));
         UUID draft;
         if (line.own().draft()) {
             draft = line.own().id();
@@ -758,7 +758,7 @@ public class Library {
         database.queryForObject("SELECT id FROM presets WHERE id = ? FOR UPDATE", UUID.class, target.id());
         var head = catalog.head(target.id());
         var version = current(head);
-        var problems = check(head.kind(), doc, version.parent()).getProblems();
+        var problems = stored(check(head.kind(), doc, version.parent()));
         if (version.draft()) {
             database.update("""
                     UPDATE preset_versions SET doc = CAST(? AS jsonb), problems = CAST(? AS jsonb), etag = etag + 1,
@@ -803,12 +803,12 @@ public class Library {
                 database.update("""
                         UPDATE preset_versions SET extends_version_id = ?, problems = CAST(? AS jsonb), etag = etag + 1,
                             updated_at = now(), submitted_by = NULL, submitted_at = NULL WHERE id = ?
-                        """, published, encodeProblems(check(head.kind(), prior.doc(), published).getProblems()), prior.id());
+                        """, published, encodeProblems(stored(check(head.kind(), prior.doc(), published))), prior.id());
             } else {
                 var latest = catalog.version(head.published());
                 UUID draft = Ids.newId();
                 insertDraft(draft, clone, latest.doc().deepCopy(), published, latest.id(),
-                        check(head.kind(), latest.doc(), published).getProblems(), actor);
+                        stored(check(head.kind(), latest.doc(), published)), actor);
                 database.update("UPDATE presets SET draft_version_id = ?, updated_at = now() WHERE id = ?", draft, clone);
             }
             event(head, actor, "preset.rebased");
@@ -876,7 +876,7 @@ public class Library {
             var draftDoc = open.doc().deepCopy();
             mergeEntries(draftDoc, entries, removed);
             // A draft's problems are the engine's; a removal alone keeps the ones it had (its next save checks it again).
-            String problems = entries.isEmpty() ? null : encodeProblems(check(head.kind(), draftDoc, null).getProblems());
+            String problems = entries.isEmpty() ? null : encodeProblems(stored(check(head.kind(), draftDoc, null)));
             database.update("""
                     UPDATE preset_versions SET doc = CAST(? AS jsonb), problems = coalesce(CAST(? AS jsonb), problems), etag = etag + 1,
                         updated_at = now(), submitted_by = NULL, submitted_at = NULL WHERE id = ?
@@ -1055,7 +1055,7 @@ public class Library {
     }
 
     /** A new draft; `base` is the published version it starts from (A-43), null for a preset never published. */
-    private void insertDraft(UUID version, UUID preset, ObjectNode doc, UUID parent, UUID base, List<String> problems, UUID actor) {
+    private void insertDraft(UUID version, UUID preset, ObjectNode doc, UUID parent, UUID base, List<?> problems, UUID actor) {
         database.update("""
                 INSERT INTO preset_versions (id, preset_id, status, doc, extends_version_id, base_version_id, problems, etag, updated_by)
                 VALUES (?, ?, 'draft', CAST(? AS jsonb), ?, ?, CAST(? AS jsonb), 0, ?)
@@ -1076,7 +1076,17 @@ public class Library {
         return json.object(raw);
     }
 
-    private String encodeProblems(List<String> values) {
+    /**
+     * A check's problems as a draft stores them (DEC-420): each with its code and params when the engine gave them
+     * for every problem, else the messages. {@link PresetCatalog} reads both forms.
+     */
+    private static List<Object> stored(CheckResponse checked) {
+        var details = checked.getProblemDetails();
+        if (details != null && details.size() == checked.getProblems().size()) return List.copyOf(details);
+        return List.copyOf(checked.getProblems());
+    }
+
+    private String encodeProblems(List<?> values) {
         var problems = json.object(Map.of("problems", values));
         return problems.get("problems").toString();
     }

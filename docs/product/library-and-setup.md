@@ -262,6 +262,29 @@ an old BoQ workbook to suggest the code list, item texts and answers is on the [
   slots), a detail screen only for switches turned on, and one measuring screen per `setupSteps` entry.
 - AC9 Turning on reinforcement estimates cannot be finished without kg per m³ for slabs, walls and footings.
 
+## Ease of use (P72)
+
+What the [ease-of-use plan](ease-of-use-plan.md) changed, on every editor; the words follow DEC-414 (*Measuring
+rules*, *Item lists*, *Names*, *Meaning*, *Owner: built in / your firm / this project*, *Built on*):
+
+- **Library home**: a "Your firm's standard" strip (measuring rules, item list, names: what each decides, its state,
+  one next action); columns **Owner** and **Reference**; a rule set built on another shows "Built on {parent} vn".
+  A new rule set starts built on As modelled (DEC-421); on a built-in rule set's row the action is **Start your
+  rules from this**, "Independent copy" in the row menu.
+- **Preset page**: one draft strip ("Draft · saved · n problems · Publish version n"); check problems in words with
+  a link to their place (DEC-420, `features/library/problems.ts`); "Update to version n" instead of rebase; the
+  preview starts on the person's last model or their sample.
+- **No code on the everyday path** (DEC-417): line texts and item texts edit as words and value pills
+  (`library/shared/template-editor.tsx`, "Show as stored" for the raw text; Insert also offers "Your name for the
+  type (from Names)"); "From a question" instead of the slot toggle; "Also split by", band edges and element kinds as
+  pickers; regex last ("advanced: a pattern"); meanings picked and shown by their words, ids under "Technical names";
+  a map rule's priority as "This rule wins over the table / The table wins".
+- **Names in the model**: **Name it…** makes a meaning from the typed words and assigns the name in one step.
+- **Deep links** (DEC-418, `features/library/links.ts`): `?question=`, `?item=&part=`, `?code=`, `?name=`,
+  `?meaning=`, `?tab=`; the sheet's "Where this line comes from" and the BoQ's Inputs tab use them.
+- **Wizard**: "Start now with neutral rules" (DEC-416), the three names folded, the item list imported in place on
+  step 2, "Finish setup" on step 4.
+
 ## Using the editors
 
 How the three editors read to a user. Each preset's page has **Edit**, **Versions** and **Where used**, and a menu
@@ -276,7 +299,7 @@ Nobody writes one from scratch: **As modelled** has every item, and everything a
 
 | Tab | For |
 |---|---|
-| **Settings** | The questions, by section. "In this BoQ / Not in it" lists the optional items the answers switch; follow-ups sit indented under their question; formula questions offer ready-made answers with the formula shown and editable ("Custom formula"); "Used by" links the items an answer feeds; a changed answer shows **your answer** and **use default**; **Only my answers** |
+| **Your answers** (Settings) | The questions, by section; the "In this BoQ" checklist first; formula questions show their ready-made answers, the formula only with "Custom formula" or "Show the formula" (DEC-417). "In this BoQ / Not in it" lists the optional items the answers switch; follow-ups sit indented under their question; formula questions offer ready-made answers with the formula shown and editable ("Custom formula"); "Used by" links the items an answer feeds; a changed answer shows **your answer** and **use default**; **Only my answers** |
 | **BoQ items** | Every item in three groups: **From the model**, **Calculated from other items** (formwork, paint, estimates), **Entered by hand** (site setup, provisional sums). A sentence on top says what the item does; then four steps: what is measured, how, how lines are split, what each line says; **More options** for the rest. A field takes a fixed value or a question's answer (the **slot** button). Inherited items: **Change in this set**, **Leave out of this set**, **Back to inherited** |
 | **Advanced** | About and defaults ("based on", never a compliance claim), **Left out of this BoQ**, **Questions setup** (sections, every part of a question, **+ New question**), JSON |
 
@@ -307,8 +330,8 @@ with a code and title column per classification on the Lines sheet.
 
 | Tab | For |
 |---|---|
-| **Codes per line** | One row per BoQ item of a chosen rule set (items of rule sets based on As modelled are shared). **Code** (red if not in the list), **Split by** inside / outside, material or element type, "same code as its source line" for calculated items, **Suggest codes**. Under each row, what else decides its code, in the engine's order; rules for any line are listed once above the table |
-| **Code list** | The tree (parents from a separator or per code), **+ child**, item texts (F10 §13), **Import from Excel or CSV** (sheet, header row, code/title/description columns, hierarchy from codes, a parent column or a level column, extra columns kept, add or replace), **About this list** (publisher, levels, licence) |
+| **Which item each line gets** (codes per line) | One row per BoQ item of a chosen rule set (items of rule sets based on As modelled are shared). **Code** (red if not in the list), **Split by** inside / outside, material or element type, "same code as its source line" for calculated items, **Suggest codes**. Under each row, what else decides its code, in the engine's order; rules for any line are listed once above the table |
+| **Items** (code list) | The tree (parents from a separator or per code), **+ child**, item texts (F10 §13), **Import from Excel or CSV** (sheet, header row, code/title/description columns, hierarchy from codes, a parent column or a level column, extra columns kept, add or replace), **About this list** (publisher, levels, licence) |
 | **Advanced** | **Rules by condition** (which lines, which code or a lookup, priority: table rows 5, split rows 6, so 7 wins), where codes come from (the project's answer, the map, optionally a code already on the IFC elements), what happens when nothing gives a code, JSON |
 
 The explanation at the top counts how many kinds of line always get a code, only in some cases, and none. It is
@@ -339,7 +362,7 @@ dictionary: it adds the name to a company dictionary, which is asked first.
 | Tab | For |
 |---|---|
 | **Names in the model** | The usual way to fill one: pick a processed model version; materials and type names with counts, meaning, which dictionary says so and how it matched. Not understood first; **worth answering** marks those a BoQ would ask about. Pick a meaning per row, or select several and give one meaning, optionally **as every name starting with "…"** or **only on** some kinds of element. "Suggestion" matches the name's words to the terms |
-| **Names it explains** | Every entry, with a sentence on top: which names (material, type name, property…), is exactly / starts with / contains / matches a pattern (RE2, at most 500 characters), case and accents, **Only when**, the meaning |
+| **Name rules** (entries) | Every entry, with a sentence on top: which names (material, type name, property…), is exactly / starts with / contains / matches a pattern (RE2, at most 500 characters), case and accents, **Only when**, the meaning |
 | **Meanings** | The terms it defines as a tree: name, what it is, **A kind of** (a rule on "kind of concrete" also takes screed), id, translations, values, links (bSDD URI), retired |
 | **Advanced** | **Values read from names** (a pattern with named parts, what each part gives, overwrite or not), about (layer, languages), JSON |
 

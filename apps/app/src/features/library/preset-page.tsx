@@ -9,7 +9,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Ellipsis } from "lucide-react";
-import { useArchivePreset, useUnarchivePreset, useDiscardDraft, usePreset, useRebaseDraft, useReviewPreset, useUpdatePreset, type Preset, type PreviewResult } from "@/api/hooks/library";
+import { useArchivePreset, useUnarchivePreset, useDiscardDraft, useParentRebase, usePreset, useRebaseDraft, useReviewPreset, useUpdatePreset, type Preset, type PreviewResult } from "@/api/hooks/library";
 import { useMe } from "@/api/hooks/me";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -69,7 +69,8 @@ function Into({ host, children }: { host: HTMLElement | null | undefined; childr
  * S20 (FE-021 frame, P64 in the shell): the preset's name and tags in the top bar, its actions there (Publish the
  * primary; Download and Upload, Make a copy secondary; details, star, discard and archive in ⋯), its tabs in the tab
  * row: Edit (the draft; the editors of FE-022…FE-024), Versions (history, view, compare, restore as draft) and Where
- * used. The latest version, the draft's state and the last edit are in the status bar.
+ * used. The latest version, what a rule set is built on, its reference and the last edit are in the status bar; the
+ * draft's state is one strip over the editor (plan §5.2).
  */
 export function PresetPage({ presetId }: { presetId: string }) {
   const t = useTranslations("library");
@@ -156,10 +157,12 @@ function PresetTags({ preset: p }: { preset: Preset }) {
   );
 }
 
-/** Based on, the latest version, the draft and the last edit: one line in the status bar. */
+/** The latest version, what it is built on, its reference and the last edit: one line in the status bar. */
 function PresetFacts({ preset: p }: { preset: Preset }) {
   const t = useTranslations("library");
   const relativeTime = useRelativeTime();
+  // DEC-414: a rule set built on another says so ("Built on As modelled version 3").
+  const parent = useParentRebase(p.id, p.kind === "rule_set" && p.layer !== "system").data;
   const fact = (label: string, value: ReactNode, testId?: string) => (
     <span className="flex min-w-0 gap-1 whitespace-nowrap">
       <span>{label}</span>
@@ -171,7 +174,7 @@ function PresetFacts({ preset: p }: { preset: Preset }) {
   return (
     <span className="flex min-w-0 items-center gap-4 overflow-hidden text-muted-foreground">
       {fact(t("preset.latest"), p.latestPublishedVersion ? t("preset.versionN", { n: p.latestPublishedVersion.number ?? 0 }) : t("preset.unpublished"), "preset-latest")}
-      {p.draft && fact(t("preset.draft"), p.draft.problemCount ? t("preset.problems", { n: p.draft.problemCount }) : t("preset.noProblems"), "preset-draft")}
+      {parent?.originalName && fact(t("preset.builtOnLabel"), t("preset.parentVersion", { name: parent.originalName, n: parent.pinnedNumber ?? 0 }), "preset-built-on")}
       {p.basedOn && fact(t("preset.basedOn"), p.basedOn)}
       {p.layer !== "system" && p.updatedAt && fact(t("preset.lastEdit"), p.updatedBy ? t("preset.editedBy", { name: p.updatedBy.name, when: relativeTime(p.updatedAt) }) : relativeTime(p.updatedAt))}
     </span>
@@ -439,12 +442,21 @@ function EditTab({ preset: p, editable, hosts }: { preset: Preset; editable: boo
         {p.kind === "rule_set" && <ParentBehind preset={p} editable={canEdit} draft={draft} />}
       </Into>
       <div className="flex flex-col gap-3" data-testid="preset-edit">
-        {/* The view's toolbar: the draft's state in one muted line, and the guided view (a way of looking, not an action). */}
+        {/* The view's toolbar: the draft's state as one strip (plan §5.2: "Draft · saved · 2 problems · Publish version 4"),
+            and the guided view (a way of looking, not an action). The problems themselves stay listed above the editor. */}
         <div className="flex min-h-control flex-wrap items-center gap-3">
-          <p className="min-w-0 flex-1 text-muted-foreground">
-            {p.draft
-              ? `${t("edit.draftSaved", { when: p.draft.updatedAt ? relativeTime(p.draft.updatedAt) : "" })}${p.latestPublishedVersion ? ` ${t("edit.draftOver", { n: p.latestPublishedVersion.number ?? 0 })}` : ""}`
-              : p.layer === "system"
+          <p className="min-w-0 flex-1 text-muted-foreground" data-testid="draft-strip">
+            {p.draft ? (
+              <>
+                <span className="text-foreground">{t("edit.draftSaved", { when: p.draft.updatedAt ? relativeTime(p.draft.updatedAt) : "" })}</span>
+                {" · "}
+                <span className={draft.problems.length ? "text-error" : undefined} data-testid="preset-draft">
+                  {draft.problems.length ? t("preset.problems", { n: draft.problems.length }) : t("preset.noProblems")}
+                </span>
+                {" · "}
+                {p.latestPublishedVersion ? t("edit.draftOver", { next: (p.latestPublishedVersion.number ?? 0) + 1, n: p.latestPublishedVersion.number ?? 0 }) : t("edit.draftFirst")}
+              </>
+            ) : p.layer === "system"
                 ? t("edit.system")
                 : editable
                   ? t("edit.noDraft", { n: p.latestPublishedVersion?.number ?? 0 })
@@ -538,7 +550,7 @@ function DraftBehind({ preset: p, editable, draft }: { preset: Preset; editable:
       {editable && !dictionary && (
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => void run("mine")} disabled={rebase.isPending} loading={rebase.isPending && rebase.variables?.keep === "mine"} data-testid="draft-keep-mine">
-            {t("edit.keepMine")}
+            {t("edit.keepMine", { n })}
           </Button>
           <ConfirmDialog
             trigger={<Button variant="outline" disabled={rebase.isPending} data-testid="draft-take-theirs">{t("edit.takeTheirs", { n })}</Button>}

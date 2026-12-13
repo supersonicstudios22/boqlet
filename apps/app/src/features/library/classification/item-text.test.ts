@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createTranslator } from "next-intl";
 import type { ClassificationMap, RuleSet } from "@ifc-boq/types";
 import messages from "../../../../messages/en/classificationEditor.json";
-import { codeForItem, engineText, firstLineByItem, insertBlank, ITEM_TEXT_NAMES, sampleLines, type PreviewLine } from "./item-text";
+import { codeForItem, engineText, firstLineByItem, ITEM_TEXT_NAMES, sampleLines, type PreviewLine } from "./item-text";
 import { lineKinds } from "./model";
 
 const line = (ruleId: string, keys: Record<string, unknown> = {}, extra: Partial<PreviewLine> = {}): PreviewLine => ({
@@ -26,18 +26,7 @@ const kinds = lineKinds({
   manual: [],
 } as unknown as RuleSet);
 
-describe("inserting a blank", () => {
-  it("puts {name} at the cursor, spaced from the word before it", () => {
-    expect(insertBlank("", "thickness")).toEqual({ text: "{thickness}", caret: 11 });
-    expect(insertBlank("Walls", "thickness")).toEqual({ text: "Walls {thickness}", caret: 17 });
-    expect(insertBlank("Walls  thick", "thickness", 6)).toEqual({ text: "Walls {thickness} thick", caret: 17 });
-    expect(insertBlank("Walls (x)", "thickness", 7, 8)).toEqual({ text: "Walls ({thickness})", caret: 18 });
-  });
-
-  it("keeps the cursor inside the text", () => {
-    expect(insertBlank("ab", "unit", 10, 20)).toEqual({ text: "ab {unit}", caret: 9 });
-  });
-
+describe("the values an item text offers", () => {
   it("offers the line keys a line can carry, its unit and quantity", () => {
     expect(ITEM_TEXT_NAMES).toContain("thickness");
     expect(ITEM_TEXT_NAMES).toContain("type_name");

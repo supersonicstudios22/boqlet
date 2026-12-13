@@ -88,15 +88,23 @@ def _references(node: tuple[Any, ...]) -> Iterator[str]:
 
 
 def check(template: str, measured_fields: set[str]) -> list[str]:
-    problems = []
+    return [fault["message"] for fault in check_faults(template, measured_fields)]
+
+
+def check_faults(template: str, measured_fields: set[str]) -> list[dict[str, Any]]:
+    """`check` with a stable `code` (item_text_syntax, item_text_field) and `params` (the blank, the problem or
+    the unknown field) each (DEC-420)."""
+    problems: list[dict[str, Any]] = []
     known = LINE_FIELDS | measured_fields
     for match in BLANK.finditer(template):
         source = _source(match)
         if problem := syntax_problem(source):
-            problems.append(f"{match[0]}: {problem}")
+            problems.append({"code": "item_text_syntax", "params": {"blank": match[0], "problem": problem},
+                             "message": f"{match[0]}: {problem}"})
         else:
             for name in sorted(set(_references(compile_expr(source))) - known):
-                problems.append(f"{match[0]}: unknown item text field '{name}'")
+                problems.append({"code": "item_text_field", "params": {"blank": match[0], "field": name},
+                                 "message": f"{match[0]}: unknown item text field '{name}'"})
     return problems
 
 

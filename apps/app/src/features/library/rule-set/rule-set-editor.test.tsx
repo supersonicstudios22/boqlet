@@ -39,11 +39,26 @@ vi.mock("@/components/ui/button", async () => {
   const Button = (props: Record<string, unknown>) => React.createElement("button", Object.fromEntries(Object.entries(props).filter(([k]) => k !== "variant" && k !== "size")));
   return { Button };
 });
+// Base UI's popover (a line text's value pills) renders with the root's React here: its trigger as the plain element,
+// its panel closed.
+vi.mock("@/components/ui/popover", async () => {
+  const React = await import("react");
+  type Props = { children?: React.ReactNode; render?: React.ReactElement };
+  return {
+    Popover: ({ children }: Props) => React.createElement(React.Fragment, null, children),
+    PopoverTrigger: ({ children, render }: Props) => React.cloneElement(render!, {}, children),
+    PopoverContent: () => null,
+  };
+});
 vi.mock("lucide-react", async () => {
   const React = await import("react");
   const Icon = () => React.createElement("span");
   return { ArrowUp: Icon, X: Icon, Plus: Icon };
 });
+
+/** The page's query (DEC-418 deep links): `useLibraryFocus()` reads it. */
+let query = new URLSearchParams();
+vi.mock("next/navigation", () => ({ useSearchParams: () => query }));
 
 const messages = { library, ruleSetEditor, common };
 const base = asModelled as unknown as RuleSet;
@@ -93,6 +108,7 @@ function mount(node: ReactNode) {
   act(() => root!.render(<Intl>{node}</Intl>));
 }
 afterEach(() => {
+  query = new URLSearchParams();
   act(() => root?.unmount());
   host?.remove();
   root = null;
@@ -210,6 +226,39 @@ describe("RuleSetEditor", () => {
     expect(screen.getByTestId("item-actions").dataset.status).toBe("changed");
   });
 
+  it("opens BoQ items on the item of ?item=, at the step of &part= (DEC-418)", () => {
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.id);
+    };
+    const wall = base.items.find((i) => i.id === "walls") ?? base.items[1]!;
+    query = new URLSearchParams({ item: wall.id, part: "text" });
+    renderEditor({ initial: patch, parent: base });
+    expect(screen.getByTestId("rule-tab-items").getAttribute("aria-selected")).toBe("true");
+    expect(all("row").find((r) => r.getAttribute("aria-pressed") === "true")?.dataset.key).toBe(`model:${wall.id}`);
+    expect(scrolled.some((id) => id.endsWith("-text"))).toBe(true);
+  });
+
+  it("names the parent, never its id, and says it is loading until then", () => {
+    renderEditor({ initial: patch, parent: null });
+    expect(screen.getByTestId("patch-note").textContent).not.toContain(patch.extends);
+    act(() => root!.unmount());
+    root = null;
+    renderEditor({ initial: patch, parent: base });
+    expect(screen.getByTestId("patch-note").textContent).toContain(base.name);
+  });
+
+  it("shows the switches first, as ticks that answer their question", () => {
+    const onChange = vi.fn();
+    renderEditor({ initial: base, parent: null, onChange });
+    const box = screen.getByTestId("scope-summary");
+    const first = within(box).getAllByTestId("scope-switch")[0]!;
+    const input = first.querySelector("input")!;
+    const slot = first.dataset.slot!;
+    fireEvent.click(input);
+    expect((onChange.mock.calls.at(-1)![0] as RuleSet).params[slot]!.value).toBe(!base.params[slot]!.value);
+  });
+
   it("opens an item from Used by", () => {
     renderEditor({ initial: patch, parent: base, question: "wall_opening_threshold" });
     const card = screen.getAllByTestId("question").find((c) => c.dataset.slot === "wall_opening_threshold")!;
@@ -264,6 +313,13 @@ describe("item sentences", () => {
       { value: true, text: "Thickness in mm" },
       { text: " mm" },
     ]);
+    // As modelled's own forms (plan §11): a value left out when empty, one switched by a question
+    expect(s.templatePieces('Door{expr: IF(family_name = NULL, "", " " + family_name)}{expr: IF(p.lines_by_storey, ", " + storey, "")}', slots, lex)).toEqual([
+      { text: "Door" },
+      { value: true, text: "Family name (when filled in)" },
+      { value: true, text: `Storey (when “${slots.lines_by_storey!.label}” is yes)` },
+    ]);
+    expect(s.templatePieces("{expr: LABEL(ifc_class)}", slots, lex)).toEqual([{ value: true, text: "Element kind" }]);
   });
 
   it("lists what More options changes", () => {

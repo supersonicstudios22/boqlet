@@ -29,12 +29,13 @@ export function SystemRulesHint({ run, userId }: { run: Run; userId: string | un
   if (hidden || !version.data || preset.data?.layer !== "system") return null;
   return (
     <p className="flex min-h-8 shrink-0 items-center gap-3 border-b border-border bg-panel px-3 text-ui text-muted-foreground" data-testid="system-rules-hint">
+      {/* Lines are named from the model; whoever can't run the setup is told who can (ease-of-use plan §6). */}
       {can("finishSetup") ? (
         <Link href={`/${org.slug}/setup`} className="text-link hover:underline">
-          {t("hint")}
+          {t("hint", { canSetup: "yes" })}
         </Link>
       ) : (
-        <span>{t("hint")}</span>
+        <span>{t("hint", { canSetup: "no" })}</span>
       )}
       <Button
         variant="ghost"

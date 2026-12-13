@@ -5,7 +5,6 @@
 export const EXAMPLE = {
   selectorExpr: 'thickness > 0.2 AND UNDER(element_type, "wall.party")',
   property: "Pset_WallCommon.FireRating",
-  classes: "IfcWall, IfcSlab",
   quantityFormula: "net_area - SUM(openings.area WHERE area > p.opening_threshold)",
   whenIf: "thickness >= p.masonry_volume_from",
   deductionWhere: 'kind = "window"',
@@ -14,5 +13,4 @@ export const EXAMPLE = {
   derivedLine: "qty * 1.05",
   derivedElement: 'SUM(faces.gross_area WHERE side = "a")',
   manualFormula: "building.gross_volume / 100",
-  bandEdges: "3.5, p.high",
 } as const;

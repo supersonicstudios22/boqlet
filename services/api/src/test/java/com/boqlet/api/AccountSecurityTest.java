@@ -276,6 +276,17 @@ class AccountSecurityTest {
                 .andExpect(jsonPath("$.preferences.sheetWrapText").value(true)).andExpect(jsonPath("$.preferences.sheetSplit").value(70));
         http.perform(patchMe(session, "{\"preferences\":{\"sheetDensity\":\"huge\"}}")).andExpect(status().isBadRequest());
         http.perform(get("/api/v1/me").cookie(session)).andExpect(jsonPath("$.preferences.sheetDensity").value("compact"));
+        // DEC-419: the first-run guide's state; a save that leaves guideSeen out (or sends it empty) keeps it.
+        http.perform(patchMe(session, "{\"preferences\":{\"guideSeen\":[\"sheet.open-line\",\"questions.first\"],\"guideLineOpened\":true}}"))
+                .andExpect(status().isOk());
+        http.perform(patchMe(session, "{\"preferences\":{\"guideTipsOff\":true}}")).andExpect(status().isOk());
+        http.perform(patchMe(session, "{\"preferences\":{\"guideSeen\":[]}}")).andExpect(status().isOk());
+        http.perform(get("/api/v1/me").cookie(session)).andExpect(jsonPath("$.preferences.guideSeen.length()").value(2))
+                .andExpect(jsonPath("$.preferences.guideSeen[0]").value("sheet.open-line"))
+                .andExpect(jsonPath("$.preferences.guideTipsOff").value(true))
+                .andExpect(jsonPath("$.preferences.guideLineOpened").value(true));
+        http.perform(patchMe(session, "{\"preferences\":{\"guideSeen\":[\"reset\"]}}")).andExpect(status().isOk());
+        http.perform(get("/api/v1/me").cookie(session)).andExpect(jsonPath("$.preferences.guideSeen.length()").value(1));
     }
 
     @Test

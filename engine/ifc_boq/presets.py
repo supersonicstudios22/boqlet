@@ -236,14 +236,23 @@ def load_classification(ref: str) -> tuple[dict[str, Any], dict[str, Any]]:
 EXPR_KEYS = {"if", "expr", "where", "partFilter", "when", "expect"}
 
 
-def _schema_problems(doc: Any, kind: str, where: str) -> list[str]:
+def _problem(code: str, message: str, /, **params: Any) -> dict[str, Any]:
+    """A preset problem (DEC-420): a stable `code`, its `params` (the question, item, code, entry or meaning it
+    concerns, values, limits) and the English `message`, which the app shows when it doesn't know the code."""
+    return {"code": code, "params": params, "message": message}
+
+
+def _schema_problems(doc: Any, kind: str, where: str) -> list[dict[str, Any]]:
     schema = _schema(SCHEMA_FOR[kind])
     if schema is None:
         return []
     import jsonschema
     v = jsonschema.Draft7Validator(schema)
-    return [f"{where}{'/'.join(str(p) for p in e.absolute_path) or '(root)'}: {e.message[:300]}"
-            for e in sorted(v.iter_errors(doc), key=lambda e: list(map(str, e.absolute_path)))[:25]]
+    part = {"code list: ": "codeList", "map: ": "map"}.get(where)
+    return [_problem("schema", f"{where}{path}: {e.message[:300]}", path=path, problem=e.message[:300],
+                     **({"part": part} if part else {}))
+            for e in sorted(v.iter_errors(doc), key=lambda e: list(map(str, e.absolute_path)))[:25]
+            for path in ['/'.join(str(p) for p in e.absolute_path) or '(root)']]
 
 
 def expr_faults(node: Any, path: str = "", owner: str | None = None) -> list[dict[str, Any]]:
@@ -278,9 +287,14 @@ def expr_faults(node: Any, path: str = "", owner: str | None = None) -> list[dic
     return out
 
 
-def _expr_problems(node: Any, path: str = "") -> list[str]:
-    """`expr_faults` as messages."""
-    return [f"{fault['path']}: {fault['problem']}" for fault in expr_faults(node, path)]
+def _expr_problems(node: Any, path: str = "") -> list[dict[str, Any]]:
+    """`expr_faults` as problems: `formula_syntax` or `regex_invalid`, with the entry (`id`) and the `collection`
+    it is in (items, derived, manual, entries, rules…)."""
+    return [_problem("regex_invalid" if fault["problem"].startswith("regex: ") else "formula_syntax",
+                     f"{fault['path']}: {fault['problem']}", path=fault["path"], id=fault["id"], expr=fault["expr"],
+                     problem=fault["problem"].removeprefix("regex: "),
+                     collection=fault["path"].split(".")[0].split("[")[0])
+            for fault in expr_faults(node, path)]
 
 
 def rule_set_faults(flat: dict[str, Any]) -> list[dict[str, Any]]:
@@ -298,13 +312,14 @@ def rule_set_faults(flat: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
-def _setup_problems(rules: dict[str, Any]) -> list[str]:
+def _setup_problems(rules: dict[str, Any]) -> list[dict[str, Any]]:
     steps = [step["id"] for step in rules.get("setupSteps", [])]
     problems = []
     if len(steps) != len(set(steps)):
-        problems.append("setup step ids must be unique")
+        problems.append(_problem("setup_step_duplicate", "setup step ids must be unique",
+                                 steps=sorted({s for s in steps if steps.count(s) > 1})))
     if "skip" in steps:
-        problems.append("'skip' is reserved for item switches and cannot be a setup step")
+        problems.append(_problem("setup_step_reserved", "'skip' is reserved for item switches and cannot be a setup step"))
     used = set()
     entries = rules["items"] + rules.get("derived", []) + rules.get("manual", [])
     switches = {entry["enabled"]["param"] for entry in entries if isinstance(entry.get("enabled"), dict)}
@@ -312,13 +327,16 @@ def _setup_problems(rules: dict[str, Any]) -> list[str]:
         step = slot.get("setup")
         if step == "skip":
             if name not in switches or slot.get("type") != "boolean" or slot.get("dependsOn"):
-                problems.append(f"slot {name}: setup 'skip' needs a top-level item switch")
+                problems.append(_problem("setup_skip_needs_switch", f"slot {name}: setup 'skip' needs a top-level item switch",
+                                         question=name))
         elif step is not None:
             if step not in steps:
-                problems.append(f"slot {name}: setup step '{step}' is not defined")
+                problems.append(_problem("setup_step_unknown", f"slot {name}: setup step '{step}' is not defined",
+                                         question=name, step=step))
             elif slot.get("question"):
                 used.add(step)
-    problems += [f"setup step '{step}' has no questions" for step in dict.fromkeys(steps) if step not in used]
+    problems += [_problem("setup_step_empty", f"setup step '{step}' has no questions", step=step)
+                 for step in dict.fromkeys(steps) if step not in used]
     return problems
 
 
@@ -329,23 +347,30 @@ def answers(slot: dict[str, Any]) -> str:
 
 
 def slot_problem(slot: dict[str, Any]) -> str | None:
+    fault = slot_fault(slot)
+    return fault["message"] if fault else None
+
+
+def slot_fault(slot: dict[str, Any]) -> dict[str, Any] | None:
     """Why a flattened slot's answer doesn't fit the slot (its type, its options), or None.
 
     Strict, unlike the Excel template's cell reader (`sheets/templates.parse_answer`): the answer is JSON."""
     kind, value = slot.get("type"), slot.get("value")
+    shown = value if value is None or isinstance(value, (str, int, float, bool)) else json.dumps(value)
     if kind is None:
-        return "not defined in the rule set it extends; a new slot needs a type and a label."
+        return _problem("question_new_untyped", "not defined in the rule set it extends; a new slot needs a type and a label.")
     if kind == "number":
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-            return f"'{value}' is not a number."
+            return _problem("answer_not_number", f"'{value}' is not a number.", value=shown)
     elif kind == "boolean":
         if not isinstance(value, bool):
-            return f"'{value}' is not yes or no."
+            return _problem("answer_not_yes_no", f"'{value}' is not yes or no.", value=shown)
     elif kind == "choice":
         if value not in slot.get("options", []):
-            return f"'{value}' is not one of the answers: {answers(slot)}."
+            return _problem("answer_not_option", f"'{value}' is not one of the answers: {answers(slot)}.", value=shown,
+                            options=list(slot.get("options", [])))
     elif not isinstance(value, str):
-        return f"'{value}' is not text."
+        return _problem("answer_not_text", f"'{value}' is not text.", value=shown)
     return None
 
 
@@ -386,17 +411,31 @@ def scope_faults(scope: Any) -> list[dict[str, Any]]:
 
 
 def scope_problems(scope: Any) -> list[str]:
+    return [problem["message"] for problem in scope_problem_details(scope)]
+
+
+def scope_problem_details(scope: Any) -> list[dict[str, Any]]:
     """Problems with a model's scope (`ModelScope` in run-request.schema.json): unknown keys included (TF-074),
     and an expression or regex the engine can't read (QA BUG-021: the schema only asks for text, so
     `{"expr": "length >"}` was saved and every run on the model failed)."""
     validator = _scope_validator()
-    problems = [f"{'/'.join(str(p) for p in e.absolute_path) or '(root)'}: {e.message[:300]}"
-                for e in sorted(validator.iter_errors(scope), key=lambda e: list(map(str, e.absolute_path)))[:25]]
-    return problems or [f"{fault['path']}: {fault['problem']}" for fault in scope_faults(scope)[:25]]
+    problems = [_problem("schema", f"{path}: {e.message[:300]}", path=path, problem=e.message[:300])
+                for e in sorted(validator.iter_errors(scope), key=lambda e: list(map(str, e.absolute_path)))[:25]
+                for path in ['/'.join(str(p) for p in e.absolute_path) or '(root)']]
+    return problems or [_problem("regex_invalid" if fault["problem"].startswith("regex: ") else "formula_syntax",
+                                 f"{fault['path']}: {fault['problem']}", path=fault["path"], expr=fault["expr"],
+                                 problem=fault["problem"].removeprefix("regex: "), side=fault["side"], rule=fault["rule"])
+                        for fault in scope_faults(scope)[:25]]
 
 
 def check(kind: str, doc: dict[str, Any], library: list[dict[str, Any]] | None = None) -> list[str]:
-    """Problems with a draft preset, as messages. [] = the engine would accept it.
+    """Problems with a draft preset, as messages. [] = the engine would accept it. See `check_details`."""
+    return [problem["message"] for problem in check_details(kind, doc, library)]
+
+
+def check_details(kind: str, doc: dict[str, Any], library: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """Problems with a draft preset, each `{code, params, message}` (DEC-420; codes in docs/architecture/engine.md
+    and the app's `library.problems` messages). [] = the engine would accept it.
 
     kind: rules | dictionaries | classifications ({"codeList", "map"}) | resolution | federation | model-scope (a
     model's `scope`).
@@ -404,9 +443,10 @@ def check(kind: str, doc: dict[str, Any], library: list[dict[str, Any]] | None =
     Uses the same checks as loading and the preset tests; never runs a model.
     """
     from .classify import code_targets
-    from .rules import flatten, integrity
+    from .rules import UnknownParent, flatten, integrity_faults
+    P = _problem
     if kind == "model-scope":
-        return scope_problems(doc)
+        return scope_problem_details(doc)
     if kind == "rules":
         problems = _schema_problems(doc, "rules", "")
         if not problems:
@@ -414,22 +454,28 @@ def check(kind: str, doc: dict[str, Any], library: list[dict[str, Any]] | None =
             lib[doc["id"]] = doc
             try:
                 flat = flatten(doc, lib)
-                problems += integrity(flat)
+                problems += integrity_faults(flat)
                 problems += _setup_problems(flat)
-                problems += [f"slot {k}: {sp}" for k, p in flat["params"].items() if (sp := slot_problem(p))]
+                problems += [{**sp, "params": {"question": k, **sp["params"]}, "message": f"slot {k}: {sp['message']}"}
+                             for k, p in flat["params"].items() if (sp := slot_fault(p))]
                 from .expr import syntax_problem
-                problems += [f"slot {k}: {sp}" for k, p in flat["params"].items()
-                             if p.get("type") == "formula" and isinstance(p.get("value"), str) and (sp := syntax_problem(p["value"]))]
-                problems += [f"slot {k}, choice '{c.get('label')}': {sp}" for k, p in flat["params"].items()
-                             for c in p.get("choices") or [] if (sp := syntax_problem(c.get("value") or ""))]
-                problems += [f"slot {k}: answer {p['value']} is outside the allowed range {p.get('min', '')}..{p.get('max', '')}"
+                problems += [P("answer_formula_syntax", f"slot {k}: {fe}", question=k, problem=fe) for k, p in flat["params"].items()
+                             if p.get("type") == "formula" and isinstance(p.get("value"), str) and (fe := syntax_problem(p["value"]))]
+                problems += [P("choice_formula_syntax", f"slot {k}, choice '{c.get('label')}': {ce}", question=k,
+                               choice=c.get("label"), problem=ce) for k, p in flat["params"].items()
+                             for c in p.get("choices") or [] if (ce := syntax_problem(c.get("value") or ""))]
+                problems += [P("answer_out_of_range", f"slot {k}: answer {p['value']} is outside the allowed range {p.get('min', '')}..{p.get('max', '')}",
+                               question=k, value=p["value"], min=p.get("min"), max=p.get("max"))
                              for k, p in flat["params"].items() if p.get("type") == "number" and isinstance(p.get("value"), (int, float))
                              and ((p.get("min") is not None and p["value"] < p["min"]) or (p.get("max") is not None and p["value"] > p["max"]))]
                 sections = {s["id"] for s in flat.get("sections", [])}
-                problems += [f"slot {k}: section '{p['section']}' is not defined" for k, p in flat["params"].items()
-                             if p.get("section") and sections and p["section"] not in sections]
+                problems += [P("section_unknown", f"slot {k}: section '{p['section']}' is not defined", question=k, section=p["section"])
+                             for k, p in flat["params"].items() if p.get("section") and sections and p["section"] not in sections]
+            except UnknownParent as e:
+                problems.append(P("extends_unknown", str(e), ruleSet=e.rule_set, parent=e.parent))
             except (ValueError, KeyError, RecursionError) as e:
-                problems.append(str(e) if not isinstance(e, RecursionError) else "The extends chain loops back on itself")
+                problems.append(P("extends_loop", "The extends chain loops back on itself") if isinstance(e, RecursionError)
+                                else P("rule_set_unreadable", str(e), problem=str(e)))
         return problems + _expr_problems({k: v for k, v in doc.items() if k != "id"})
     if kind == "dictionaries":
         problems = _schema_problems(doc, "dictionaries", "")
@@ -437,12 +483,13 @@ def check(kind: str, doc: dict[str, Any], library: list[dict[str, Any]] | None =
             return problems
         known = {t["id"] for d in dictionaries().values() if d["id"] != doc["id"] for t in d.get("terms", [])}
         known |= {t["id"] for t in doc.get("terms", [])}
-        problems += [f"term '{t['id']}' is under '{t['broader']}', which is not defined"
+        problems += [P("meaning_broader_unknown", f"term '{t['id']}' is under '{t['broader']}', which is not defined",
+                       meaning=t["id"], broader=t["broader"])
                      for t in doc.get("terms", []) if t.get("broader") and t["broader"] not in known]
-        problems += [f"entry '{e['id']}' points to undefined term '{e['term']}'"
+        problems += [P("entry_meaning_unknown", f"entry '{e['id']}' points to undefined term '{e['term']}'", entry=e["id"], meaning=e["term"])
                      for e in doc["entries"] if e["term"] not in known]
         for dup in {i for i in [e["id"] for e in doc["entries"]] if [e["id"] for e in doc["entries"]].count(i) > 1}:
-            problems.append(f"entry id '{dup}' is used more than once")
+            problems.append(P("entry_duplicate", f"entry id '{dup}' is used more than once", entry=dup))
         return problems + _expr_problems({k: v for k, v in doc.items() if k != "id"})
     if kind == "resolution":
         problems = _schema_problems(doc, "resolution", "")
@@ -452,8 +499,9 @@ def check(kind: str, doc: dict[str, Any], library: list[dict[str, Any]] | None =
         warn = doc.get("contradictionWarnPct", CONTRADICTION * 100)
         block = doc.get("contradictionBlockPct", CONTRADICTION_BLOCK * 100)
         if block < warn:
-            problems.append(f"contradictionBlockPct ({block:g}) is below contradictionWarnPct ({warn:g}): a contradiction "
-                            f"must be asked before it can block")
+            problems.append(P("contradiction_block_below_warn",
+                              f"contradictionBlockPct ({block:g}) is below contradictionWarnPct ({warn:g}): a contradiction "
+                              f"must be asked before it can block", block=block, warn=warn))
         return problems + _expr_problems({k: v for k, v in doc.items() if k != "id"})
     if kind == "federation":
         problems = _schema_problems(doc, "federation", "")
@@ -461,13 +509,14 @@ def check(kind: str, doc: dict[str, Any], library: list[dict[str, Any]] | None =
             return problems
         # Ranges are checked here, not in the schema, so a stored preset outside them still runs (review E-19).
         if doc["storeyTolerance"] < 0:
-            problems.append(f"storeyTolerance ({doc['storeyTolerance']:g}) is below 0: it is a distance in metres")
+            problems.append(P("storey_tolerance_negative", f"storeyTolerance ({doc['storeyTolerance']:g}) is below 0: it is a distance in metres",
+                              value=doc["storeyTolerance"]))
         if not 0 < doc["duplicateOverlap"] <= 1:
-            problems.append(f"duplicateOverlap ({doc['duplicateOverlap']:g}) is outside 0..1 (above 0): it is a share of "
-                            f"the smaller box, and 0 would make every pair of one class a duplicate")
+            problems.append(P("duplicate_overlap_range", f"duplicateOverlap ({doc['duplicateOverlap']:g}) is outside 0..1 (above 0): it is a share of "
+                              f"the smaller box, and 0 would make every pair of one class a duplicate", value=doc["duplicateOverlap"]))
         return problems + _expr_problems({k: v for k, v in doc.items() if k != "id"})
     if kind == "classifications":
-        from .templates import check as check_item_text
+        from .templates import check_faults as check_item_text
 
         cl, m = cast(Any, doc.get("codeList")), cast(Any, doc.get("map"))
         problems = _schema_problems(cl, "codelist", "code list: ") + _schema_problems(m, "map", "map: ")
@@ -477,21 +526,25 @@ def check(kind: str, doc: dict[str, Any], library: list[dict[str, Any]] | None =
         fields = set(measured["definitions"]["MeasuredElement"]["properties"]) if measured else set()
         for entry in cl["codes"]:
             if template := entry.get("description"):
-                problems.extend(f"code '{entry['code']}': {problem}" for problem in check_item_text(template, fields))
+                problems.extend({**f, "params": {"code": entry["code"], **f["params"]}, "message": f"code '{entry['code']}': {f['message']}"}
+                                for f in check_item_text(template, fields))
         codes = [c["code"] for c in cl["codes"]]
         known = set(codes)
-        problems += [f"code '{c['code']}' has no title" for c in cl["codes"] if not c["title"].strip()]
-        problems += [f"code '{c}' appears more than once" for c in sorted({c for c in codes if codes.count(c) > 1})]
-        problems += [f"code '{c['code']}' has parent '{c['parent']}', which is not in the list"
+        problems += [P("code_no_title", f"code '{c['code']}' has no title", code=c["code"]) for c in cl["codes"] if not c["title"].strip()]
+        problems += [P("code_duplicate", f"code '{c}' appears more than once", code=c) for c in sorted({c for c in codes if codes.count(c) > 1})]
+        problems += [P("code_parent_missing", f"code '{c['code']}' has parent '{c['parent']}', which is not in the list",
+                       code=c["code"], parent=c["parent"])
                      for c in cl["codes"] if c.get("parent") and c["parent"] not in known]
         if m["codeList"] != cl["id"]:
-            problems.append(f"map points to code list '{m['codeList']}', but the code list id is '{cl['id']}'")
+            problems.append(P("map_code_list_mismatch", f"map points to code list '{m['codeList']}', but the code list id is '{cl['id']}'",
+                              mapCodeList=m["codeList"], codeList=cl["id"]))
         for r in m["rules"]:
-            problems += [f"map rule '{r['id']}' gives code '{c}', which is not in the code list"
+            problems += [P("map_code_missing", f"map rule '{r['id']}' gives code '{c}', which is not in the code list", rule=r["id"], code=c)
                          for c in code_targets(r["code"]) if c not in known]
         unmapped = m["onUnmapped"]
         if isinstance(unmapped, dict) and unmapped.get("code") not in known:
-            problems.append(f"default code for unmapped lines '{unmapped.get('code')}' is not in the code list")
+            problems.append(P("unmapped_code_missing", f"default code for unmapped lines '{unmapped.get('code')}' is not in the code list",
+                              code=unmapped.get("code")))
         return problems + _expr_problems({k: v for k, v in m.items() if k != "id"})
     raise ValueError(f"unknown preset kind '{kind}'")
 

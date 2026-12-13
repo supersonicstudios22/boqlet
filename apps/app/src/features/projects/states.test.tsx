@@ -28,6 +28,7 @@ vi.mock("@/components/ui/button", () => ({
 vi.mock("@/components/dimension-rule", () => ({ DimensionRule: () => null }));
 vi.mock("@/features/projects/activity-list", () => ({ ActivityList: () => null }));
 vi.mock("@/extensions", () => ({ extensions: () => [] }));
+vi.mock("@/features/guide/getting-started", () => ({ GettingStarted: () => null }));
 const orgOf = vi.hoisted(() => ({ id: "o1" }));
 vi.mock("@/features/orgs/org-context", () => ({ useOrg: () => ({ org: { id: orgOf.id, slug: "acme" } }), useOrgScope: () => ({ org: { id: orgOf.id, slug: "acme" } }) }));
 vi.mock("@/components/errors/not-found-view", () => ({ NotFoundView: () => <div data-testid="not-found" /> }));

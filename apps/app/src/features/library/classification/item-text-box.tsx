@@ -1,21 +1,20 @@
 "use client";
 
 /**
- * The item text of a code (F10 §13): the Code list tab's box under each code (typed, with values
+ * The item text of a code (F10 §13): the Code list tab's box under each code (words and value pills, with values
  * inserted by a click, read back in words and, with a preview, as a sample), and the sample under
  * a row of the Codes per line tab. Ported from the rule-set editor's line text (item-forms.tsx
  * `DescriptionEditor`). Nothing is evaluated or split here: the engine fills the blanks (BR-01, review B-13).
  */
-import { useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
-import { cn } from "@/lib/utils";
-import { textareaClass } from "../shared/fields";
+import { TemplateEditor } from "../shared/template-editor";
+import type { PillValue } from "../shared/template";
 import { useVocab } from "../shared/use-vocab";
 import { useItemTextSample } from "@/api/hooks/item-texts";
-import { engineText, ITEM_TEXT_NAMES, insertBlank, type PreviewLine } from "./item-text";
+import { engineText, ITEM_TEXT_NAMES, type PreviewLine } from "./item-text";
 import { useCodes } from "./nav";
 import { Tooltip } from "@/components/ui/tooltip";
-import { Button } from "@/components/ui/button";
 
 /** The words for a name an item text can use. */
 function useNameLabel() {
@@ -77,9 +76,13 @@ export interface Sample {
   item: string;
 }
 
+/** What Insert offers in an item text: the values a line carries (the element kind in words), its unit and quantity. */
+const INSERTS: PillValue[] = ITEM_TEXT_NAMES.map((name) => ({ kind: "field", path: name, ...(name === "ifc_class" ? { label: true } : {}) }));
+
 /**
- * The Code list tab's item text box. Typing stays local and is saved on leaving the box, so a page
- * of codes doesn't re-render on every key; an insert saves at once. The insert buttons show only
+ * The Code list tab's item text box: words and value pills in a proportional font (shared/template-editor.tsx, plan
+ * §5.5), the stored text behind "Show as stored". Typing stays local and is saved on leaving the box, so a page of
+ * codes doesn't re-render on every key; an insert or a pill's change saves at once. The insert buttons show only
  * for the active box (the one last focused), so a page of 200 codes stays light.
  */
 export function ItemTextBox({ code, value, onCommit, active, onActivate, sample }: {
@@ -92,8 +95,8 @@ export function ItemTextBox({ code, value, onCommit, active, onActivate, sample 
   sample?: Sample;
 }) {
   const t = useTranslations("classificationEditor.itemText");
-  const label = useNameLabel();
-  const area = useRef<HTMLTextAreaElement>(null);
+  const tn = useTranslations("classificationEditor.itemText.names");
+  const own = useCallback((name: string) => (name === "unit" || name === "quantity" ? tn(name) : undefined), [tn]);
   const [draft, setDraft] = useState(value ?? "");
   const filled = useFilled(code, sample?.line);
   const [seen, setSeen] = useState(value);
@@ -102,53 +105,26 @@ export function ItemTextBox({ code, value, onCommit, active, onActivate, sample 
     setDraft(value ?? "");
   }
   const commit = (text: string) => {
+    setDraft(text);
     const next = text.trim() ? text : undefined;
     if (next !== value) onCommit(next);
   };
-  const insert = (name: string) => {
-    const el = area.current;
-    const r = insertBlank(draft, name, el?.selectionStart ?? draft.length, el?.selectionEnd ?? draft.length);
-    setDraft(r.text);
-    commit(r.text);
-    requestAnimationFrame(() => {
-      el?.focus();
-      el?.setSelectionRange(r.caret, r.caret);
-    });
-  };
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <textarea
-        ref={area}
-        className={cn(textareaClass, "font-mono")}
-        rows={draft.includes("\n") || draft.length > 90 ? 3 : 1}
-        value={draft}
+      <TemplateEditor
+        value={value ?? ""}
+        onChange={commit}
+        onDraft={setDraft}
+        lazy
+        inserts={INSERTS}
+        showInserts={active}
+        nameLabel={own}
         placeholder={t("placeholder")}
         aria-label={t("label", { code })}
-        spellCheck={false}
+        testId="item-text"
+        data={{ "data-code": code }}
         onFocus={onActivate}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={() => commit(draft)}
-        data-testid="item-text"
-        data-code={code}
       />
-      {active && (
-        <div className="flex flex-wrap items-center gap-1">
-          <span className="label-caps text-muted-foreground">{t("insert")}</span>
-          {ITEM_TEXT_NAMES.map((name) => (
-            <Button
-              key={name}
-              type="button"
-              variant="outline"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => insert(name)}
-              data-testid="item-text-insert"
-              data-name={name}
-            >
-              {t("insertValue", { what: label(name) })}
-            </Button>
-          ))}
-        </div>
-      )}
       {draft.trim() && (
         <div className="flex flex-col text-muted-foreground" data-testid="item-text-reads">
           <span>

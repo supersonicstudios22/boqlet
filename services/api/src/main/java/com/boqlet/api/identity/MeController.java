@@ -94,8 +94,21 @@ class MeController implements MeApi {
             throw new com.boqlet.api.http.ApiException(HttpStatus.BAD_REQUEST, "invalid_body",
                     "The sheet's share of the width is a percentage from 30 to 75.", Map.of("field", "preferences.sheetSplit"));
         }
-        // Preferences merge: a key the request leaves out keeps its stored value (TF-109).
-        String preferences = request.getPreferences() == null ? null : json.valueToTree(request.getPreferences()).toString();
+        var seen = request.getPreferences() == null ? null : request.getPreferences().getGuideSeen();
+        if (seen != null && (seen.size() > 200 || seen.stream().anyMatch(id -> id == null || id.length() > 64))) {
+            throw new com.boqlet.api.http.ApiException(HttpStatus.BAD_REQUEST, "invalid_body",
+                    "The guide's read tips are at most 200 ids of at most 64 characters.", Map.of("field", "preferences.guideSeen"));
+        }
+        // Preferences merge: a key the request leaves out keeps its stored value (TF-109). The generated model starts
+        // guideSeen as an empty list, so an empty list means "left out" (DEC-419; the app clears it with ["reset"]).
+        String preferences = null;
+        if (request.getPreferences() != null) {
+            var tree = (tools.jackson.databind.node.ObjectNode) json.valueToTree(request.getPreferences());
+            if (seen == null || seen.isEmpty()) {
+                tree.remove("guideSeen");
+            }
+            preferences = tree.toString();
+        }
         database.update("""
                 UPDATE users SET name = coalesce(?, name), locale = coalesce(?, locale),
                     preferences = preferences || coalesce(CAST(? AS jsonb), '{}'), updated_at = now()
@@ -165,6 +178,25 @@ class MeController implements MeApi {
         }
         if (stored != null && stored.path("needsYouProjectWide").isBoolean()) {
             preferences.needsYouProjectWide(Lenient.asBoolean(stored.path("needsYouProjectWide")));
+        }
+        // The first-run guide (DEC-419).
+        if (stored != null && stored.path("guideSeen").isArray()) {
+            var seen = new java.util.ArrayList<String>();
+            stored.path("guideSeen").forEach(id -> {
+                if (id.isString() && seen.size() < 200) {
+                    seen.add(Lenient.text(id));
+                }
+            });
+            preferences.guideSeen(seen);
+        }
+        if (stored != null && stored.path("guideTipsOff").isBoolean()) {
+            preferences.guideTipsOff(Lenient.asBoolean(stored.path("guideTipsOff")));
+        }
+        if (stored != null && stored.path("guideChecklistHidden").isBoolean()) {
+            preferences.guideChecklistHidden(Lenient.asBoolean(stored.path("guideChecklistHidden")));
+        }
+        if (stored != null && stored.path("guideLineOpened").isBoolean()) {
+            preferences.guideLineOpened(Lenient.asBoolean(stored.path("guideLineOpened")));
         }
         return preferences;
     }

@@ -18,6 +18,8 @@ vi.mock("next-intl", async () => {
 });
 vi.mock("@tanstack/react-query", () => ({ useQueries: () => [] }));
 vi.mock("@/api/client", () => ({ api: {} }));
+vi.mock("@/features/orgs/org-context", () => ({ useOrgScope: () => null }));
+vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children?: ReactNode }) => <a href={href}>{children}</a> }));
 vi.mock("@/components/errors/use-error-message", () => ({ useErrorMessage: () => () => "" }));
 vi.mock("@/components/ui/button", () => ({
   Button: ({ children, onClick, disabled }: { children?: ReactNode; onClick?: () => void; disabled?: boolean }) => (
@@ -55,11 +57,18 @@ function render() {
   act(() => root!.render(<NewProjectPresets orgId="o1" presets={{ ruleSetVersionId: "rs-v2", classificationVersionIds: ["cl-v1"], dictionaryVersionIds: ["dc-v1"] } as never} onChange={() => {}} />));
   return host;
 }
+/** The pickers, after "Change…" (ease-of-use plan §6: folded into one line until then). */
+function renderOpen() {
+  const host = render();
+  const change = [...host.querySelectorAll("button")].find((b) => b.textContent === projects.new.presetsChange)!;
+  act(() => change.click());
+  return host;
+}
 
 describe("the new-project form's presets", () => {
   it("say they are loading, not \"None\" or a raw version id, until the presets are known", () => {
     state.loaded = false;
-    const host = render();
+    const host = renderOpen();
     const text = host.textContent ?? "";
     expect(text).not.toContain("None");
     expect(text).not.toContain("dc-v1");
@@ -68,9 +77,19 @@ describe("the new-project form's presets", () => {
     expect(host.querySelector<HTMLSelectElement>("[data-testid=rule-set-select]")!.disabled).toBe(true);
   });
 
-  it("name the firm's presets once they are known", () => {
+  it("fold into one line that names them", () => {
     state.loaded = true;
     const host = render();
+    expect(host.querySelector("[data-testid=rule-set-select]")).toBeNull();
+    const summary = host.querySelector("[data-testid=new-project-presets-summary]")!.textContent ?? "";
+    expect(summary).toContain("Measured with Firm rules");
+    expect(summary).toContain("Items: Firm codes");
+    expect(summary).toContain("Names: 1 list");
+  });
+
+  it("name the firm's presets once they are known", () => {
+    state.loaded = true;
+    const host = renderOpen();
     const text = host.textContent ?? "";
     expect(text).toContain("Firm rules");
     expect(text).toContain("Firm names");

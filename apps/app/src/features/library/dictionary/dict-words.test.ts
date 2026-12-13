@@ -13,12 +13,12 @@ const label = (id: string) => labels[id];
 describe("dictionary sentences", () => {
   it("says what an entry means", () => {
     const e: DictionaryEntry = { id: "e1", field: ["material", "layer_material"], match: { exact: ["Beton", "C25"] }, term: "concrete.in_situ", source: "user" };
-    expect(words.entry(e, label)).toBe("A material or layer material that is exactly “Beton” or “C25” means In-situ concrete (concrete.in_situ).");
+    expect(words.entry(e, label)).toBe("A material or layer material that is exactly “Beton” or “C25” means In-situ concrete.");
   });
 
   it("adds the condition and notes a meaning no dictionary defines", () => {
     const e: DictionaryEntry = { id: "e2", field: "type_name", match: { startsWith: "CT" }, term: "tile.ceramic", when: 'ifc_class = "IfcCovering"', source: "user" };
-    expect(words.entry(e, label)).toBe("A type name that starts with “CT” means tile.ceramic, a meaning no dictionary defines, only when [ifc_class = \"IfcCovering\"].");
+    expect(words.entry(e, label)).toBe("A type name that starts with “CT” means tile.ceramic (a meaning that no longer exists), only when [ifc_class = \"IfcCovering\"].");
   });
 
   it("words properties, patterns and an empty meaning", () => {
@@ -28,7 +28,7 @@ describe("dictionary sentences", () => {
 
   it("describes a term with its parent and how many names mean it", () => {
     const term: Term = { id: "concrete.in_situ", category: "material", label: "In-situ concrete", broader: "concrete" };
-    expect(words.termSentence(term, label, 1)).toBe("In-situ concrete is a material, a kind of Concrete (concrete). 1 name in this dictionary means it.");
+    expect(words.termSentence(term, label, 1)).toBe("In-situ concrete is a material, a kind of Concrete. 1 name in this dictionary means it.");
     expect(words.termSentence({ ...term, broader: undefined, category: "element_type" }, label, 3)).toBe("In-situ concrete is a kind of element. 3 names in this dictionary mean it.");
   });
 
@@ -47,6 +47,6 @@ describe("dictionary sentences", () => {
     expect(words.field("some_field")).toBe("some field");
     expect(words.category("product")).toBe("product (brick, board, window unit…)");
     expect(words.categoryShort("product")).toBe("product");
-    expect(words.layer("company")).toBe("company");
+    expect(words.layer("company")).toBe("your firm");
   });
 });

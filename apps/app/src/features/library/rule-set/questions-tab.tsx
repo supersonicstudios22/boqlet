@@ -11,16 +11,17 @@
  *
  * `focus` (the page's `?question=<slot>`, F10 / FE-013) scrolls one question into view and marks it.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { OurRuleType, Param, RuleSection, RuleSet } from "@ifc-boq/types";
 import { cn } from "@/lib/utils";
 import { isPatch, put } from "../shared/doc";
 import { ExprInput, Num, Select, Text, inputClass, linkButton, useFmtParam } from "../shared/fields";
 import { sameFormula } from "../lib/readable";
+import { useStoryWords } from "../shared/story";
+import { useVocab } from "../shared/use-vocab";
 import { answerParams, applies, bySection, effectiveSections, followUps, orderQuestions, sameValue, type OwnParams, type ScopeEntry, type Slots } from "./model";
 import { NavLink, Tag } from "./nav";
-import { Tooltip } from "@/components/ui/tooltip";
 import { PanelHeading } from "@/components/ui/panel";
 import { navItemClass, segmentClass } from "@/components/nav-styles";
 
@@ -63,7 +64,6 @@ export function QuestionsTab({ doc, onChange, parent, slots, usage, scope, ruleL
   const setValue = (n: string, v: Value) => onChange({ ...doc, params: answerParams(own, slots, n, v, patch, defaultOf(n)) } as OurRuleType);
   const resetToDefault = (n: string) => onChange({ ...doc, params: put(own, n, undefined) } as OurRuleType);
 
-  const jump = (slot: string) => document.getElementById(questionDomId(slot))?.scrollIntoView?.({ behavior: "smooth", block: "center" });
   // The deep link: bring the question into view once it is on the page (scrolling is not state).
   const focusShown = !!focus && !!slots[focus];
   useEffect(() => {
@@ -90,15 +90,9 @@ export function QuestionsTab({ doc, onChange, parent, slots, usage, scope, ruleL
 
   if (!patch && sections.length === 0 && names.length === 0) return <p className="text-muted-foreground">{t("none")}</p>;
 
-  const included = scope.filter((s) => s.on);
-  const excluded = scope.filter((s) => !s.on);
-  const links = (list: ScopeEntry[]) =>
-    list.map((s, i) => (
-      <span key={s.label}>
-        {i > 0 && t("listSeparator")}
-        <NavLink onClick={() => jump(s.slot)}>{s.label}</NavLink>
-      </span>
-    ));
+  // Plan §5.2: what is in the BoQ comes first, as the wizard's checklist (step 1a): one tick per yes/no question
+  // that switches items on or off.
+  const switches = [...new Map(scope.map((s) => [s.slot, scope.filter((x) => x.slot === s.slot).map((x) => x.label)])).entries()].filter(([slot]) => slots[slot]?.type === "boolean");
 
   return (
     // P64: the sections' outline on the left (where you are, answers changed per section), the questions in the middle.
@@ -136,22 +130,34 @@ export function QuestionsTab({ doc, onChange, parent, slots, usage, scope, ruleL
       <div className="flex flex-col gap-2 border border-border bg-panel px-3 py-2">
         <p className="max-w-prose">
           {patch
-            ? t.rich(parent?.name ? "introPatchNamed" : "introPatch", { id: doc.extends, name: parent?.name ?? "", b: (c) => <b>{c}</b> })
+            ? parent
+              ? t.rich("introPatchNamed", { name: parent.name || t("parentUnnamed"), b: (c) => <b>{c}</b> })
+              : t("introPatch")
             : t("introStandalone")}
         </p>
-        {scope.length > 0 && (
-          <div className="flex flex-col gap-1" data-testid="scope-summary">
-            <p>
-              <b>{t("inThisBoq")}</b> {included.length ? links(included) : <span className="text-muted-foreground">{t("noneOptional")}</span>}
-            </p>
-            {excluded.length > 0 && (
-              <p className="text-muted-foreground">
-                <b>{t("notInIt")}</b> {links(excluded)}
-              </p>
-            )}
-          </div>
-        )}
       </div>
+      {switches.length > 0 && (
+        <section className="border border-border bg-panel" data-testid="scope-summary">
+          <PanelHeading>{t("inThisBoq")}</PanelHeading>
+          <p className="max-w-prose border-b border-divider px-3 py-2 text-muted-foreground">{t("inThisBoqHint")}</p>
+          <div className="grid grid-cols-1 gap-x-6 gap-y-2 px-3 py-3 md:grid-cols-2 xl:grid-cols-3">
+            {switches.map(([slot, items]) => {
+              const p = slots[slot]!;
+              const label = p.label || p.question || slot;
+              const others = items.filter((x) => x !== label);
+              return (
+                <label key={slot} className="flex items-start gap-2" data-testid="scope-switch" data-slot={slot}>
+                  <input type="checkbox" className="mt-1" checked={p.value === true} onChange={(e) => setValue(slot, e.target.checked)} />
+                  <span className="flex min-w-0 flex-col">
+                    <span>{label}</span>
+                    {others.length > 0 && <span className="text-muted-foreground">{others.join(t("listSeparator"))}</span>}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {groups.map((g) => {
         const all = sectionOf.get(g.id) ?? [];
@@ -183,9 +189,7 @@ export function QuestionsTab({ doc, onChange, parent, slots, usage, scope, ruleL
                   style={depth ? { paddingLeft: 12 + 24 * depth } : undefined}
                 >
                   <div className="flex min-w-0 flex-col gap-1">
-                    <Tooltip content={t("storedAs", { name: n })}>
-                      <div className="font-medium text-foreground-strong">{p.question ?? p.label}</div>
-                    </Tooltip>
+                    <div className="font-medium text-foreground-strong">{p.question ?? p.label}</div>
                     {p.help && <p className="max-w-prose text-muted-foreground">{p.help}</p>}
                     {p.example && (
                       <details>
@@ -291,25 +295,63 @@ export function Answer({ p, slots, onChange }: { p: Param; slots?: Slots; onChan
       );
     case "text":
       return <Text value={p.value} onChange={(v) => onChange(v ?? "")} optional={false} aria-label={label} />;
-    case "formula": {
-      const choices = p.choices ?? [];
-      const picked = choices.findIndex((c) => sameFormula(c.value, p.value));
-      return (
-        <div className="flex flex-col gap-1">
-          {choices.length > 0 && (
-            <select className={inputClass} value={picked < 0 ? "custom" : String(picked)} aria-label={label} onChange={(e) => e.target.value !== "custom" && onChange(choices[Number(e.target.value)]!.value)}>
-              {choices.map((c, i) => (
-                <option key={i} value={i}>
-                  {c.label}
-                </option>
-              ))}
-              <option value="custom">{t("customFormula")}</option>
-            </select>
-          )}
-          <ExprInput value={p.value} onChange={(v) => onChange(v ?? "")} rows={2} slots={slots} aria-label={label} />
-          <span className="text-muted-foreground">{p.variables ? t("resultInUses", { unit: p.unit ?? t("itemUnit"), uses: p.variables }) : t("resultIn", { unit: p.unit ?? t("itemUnit") })}</span>
-        </div>
-      );
-    }
+    case "formula":
+      return <FormulaAnswer p={p} slots={slots} onChange={onChange} />;
   }
+}
+
+/**
+ * A formula question (plan §5.5, DEC-417): the ready-made answers as a choice, the chosen formula as a muted sentence
+ * under it; the formula box opens with "Custom formula" or "Show the formula". With no ready-made answers, the box.
+ */
+function FormulaAnswer({ p, slots, onChange }: { p: Extract<Param, { type: "formula" }>; slots?: Slots; onChange: (v: Value) => void }) {
+  const t = useTranslations("ruleSetEditor.questions");
+  const vocab = useVocab();
+  const { prose } = useStoryWords();
+  const lex = useMemo(() => vocab.lexicon(slots ?? {}), [vocab, slots]);
+  const label = p.question ?? p.label;
+  const choices = p.choices ?? [];
+  const picked = choices.findIndex((c) => sameFormula(c.value, p.value));
+  /** "show": the formula of the chosen answer shown; "custom": "Custom formula" picked, the box to write one. */
+  const [mode, setMode] = useState<"closed" | "show" | "custom">("closed");
+  const custom = picked < 0 || mode === "custom";
+  const open = mode === "show";
+  const showBox = choices.length === 0 || custom || open;
+  return (
+    <div className="flex flex-col gap-1">
+      {choices.length > 0 && (
+        <select
+          className={inputClass}
+          value={custom ? "custom" : String(picked)}
+          aria-label={label}
+          onChange={(e) => {
+            if (e.target.value === "custom") return setMode("custom");
+            setMode("closed");
+            onChange(choices[Number(e.target.value)]!.value);
+          }}
+        >
+          {choices.map((c, i) => (
+            <option key={i} value={i}>
+              {c.label}
+            </option>
+          ))}
+          <option value="custom">{t("customFormula")}</option>
+        </select>
+      )}
+      {!showBox && p.value && (
+        <p className="text-muted-foreground" data-testid="formula-words">
+          {prose(p.value, lex)}
+        </p>
+      )}
+      {showBox && <ExprInput value={p.value} onChange={(v) => onChange(v ?? "")} rows={2} slots={slots} aria-label={label} />}
+      <span className="flex flex-wrap items-center gap-x-3 text-muted-foreground">
+        <span>{p.variables ? t("resultInUses", { unit: p.unit ?? t("itemUnit"), uses: p.variables }) : t("resultIn", { unit: p.unit ?? t("itemUnit") })}</span>
+        {choices.length > 0 && !custom && (
+          <button type="button" className={linkButton} aria-expanded={open} onClick={() => setMode(open ? "closed" : "show")} data-testid="show-formula">
+            {open ? t("hideFormula") : t("showFormula")}
+          </button>
+        )}
+      </span>
+    </div>
+  );
 }

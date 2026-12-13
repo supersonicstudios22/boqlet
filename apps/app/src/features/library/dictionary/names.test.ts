@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Dictionary, NameUse } from "@ifc-boq/types";
-import { assignNames, commonPrefix, forgetName, rowOrder, rowsOf, suggestTerm, withoutExact } from "./names";
+import { assignNames, classesWhen, commonPrefix, forgetName, meaningChoices, resolveMeaning, rowOrder, rowsOf, suggestTerm, termIdFor, whenClasses, withoutExact } from "./names";
 
 const use = (u: Partial<NameUse> & Pick<NameUse, "field" | "raw">): NameUse => ({ term: null, method: "none", count: 1, classes: [], worthAsking: false, extracted: {}, ...u });
 const dict = (entries: Dictionary["entries"] = []): Dictionary => ({ schemaVersion: "1.0", id: "studio", name: "Studio", version: "1", layer: "company", entries });
@@ -84,5 +84,46 @@ describe("assigning terms", () => {
     expect(forgetName(d, beton).entries).toEqual([]);
     const other = dict([{ id: "t", field: "type_name", match: { exact: "Beton" }, term: "x", source: "user" }]);
     expect(withoutExact(other, "Beton", ["material", "layer_material"])).toEqual(other.entries);
+  });
+});
+
+describe("only on kinds of element (plan §5.4)", () => {
+  it("reads back what it writes, and nothing else", () => {
+    expect(classesWhen(["IfcDoor", "IfcWindow"])).toBe('ifc_class = "IfcDoor" OR ifc_class = "IfcWindow"');
+    expect(classesWhen([])).toBeUndefined();
+    expect(whenClasses('ifc_class = "IfcDoor" OR ifc_class = "IfcWindow"')).toEqual(["IfcDoor", "IfcWindow"]);
+    expect(whenClasses(undefined)).toEqual([]);
+    expect(whenClasses('ifc_class = "IfcCovering" AND storey = "L1"')).toBeNull();
+    expect(whenClasses("is_external = true")).toBeNull();
+  });
+});
+
+describe("meanings by their labels (plan §5.6)", () => {
+  const terms = [
+    { id: "door", label: "Door", category: "element_type" },
+    { id: "door.t2", label: "Door T2", category: "element_type" },
+    { id: "a.x", label: "Twin", category: "material" },
+    { id: "b.x", label: "Twin", category: "material" },
+  ];
+  const choices = meaningChoices(terms, (c) => (c === "element_type" ? "kind of element" : c));
+
+  it("makes an id from the label, under its broader meaning, unique", () => {
+    expect(termIdFor("Door T2", undefined, [])).toBe("door_t2");
+    expect(termIdFor("Door T2", "door", ["door.door_t2"])).toBe("door.door_t2-2");
+    expect(termIdFor("Čelik ", undefined, [])).toBe("celik");
+    expect(termIdFor("!!", undefined, [])).toBe("meaning");
+  });
+
+  it("shows label and category, the id only when two read the same", () => {
+    expect(choices.find((c) => c.id === "door.t2")!.text).toBe("Door T2 · kind of element");
+    expect(choices.find((c) => c.id === "a.x")!.text).toBe("Twin · material (a.x)");
+  });
+
+  it("resolves a shown text, a unique label or an id", () => {
+    expect(resolveMeaning("Door T2 · kind of element", choices, terms)).toBe("door.t2");
+    expect(resolveMeaning("door t2", choices, terms)).toBe("door.t2");
+    expect(resolveMeaning("Twin", choices, terms)).toBeUndefined();
+    expect(resolveMeaning("b.x", choices, terms)).toBe("b.x");
+    expect(resolveMeaning("nothing", choices, terms)).toBeUndefined();
   });
 });

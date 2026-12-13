@@ -72,3 +72,29 @@ export function SourceWord({ source, toConfirm }: { source: string; toConfirm?: 
     </Tooltip>
   );
 }
+
+/**
+ * What the Source column's marks mean (ease-of-use plan §6), on its header: the short word and the share page's legend
+ * wording (shares.json `public.legend`), so the sheet and the shared sheet explain the marks alike.
+ */
+export function SourceLegend() {
+  const ts = useTranslations("boqs.sheet.sourceShort");
+  const tl = useTranslations("shares.public.legend");
+  const tm = useTranslations("boqs.sheet");
+  const rows: [string, string][] = [
+    [ts("measured"), tm("sourceLegendMeasured")],
+    [ts("derived"), tl("derived")],
+    [ts("manual"), tl("manual")],
+    [ts("flagged"), tl("flagged")],
+  ];
+  return (
+    <span className="flex flex-col gap-0.5" data-testid="source-legend">
+      {rows.map(([mark, meaning]) => (
+        <span key={mark}>
+          <span className="font-mono">{mark}</span> · {meaning}
+        </span>
+      ))}
+      <span>{tl("excluded")}</span>
+    </span>
+  );
+}

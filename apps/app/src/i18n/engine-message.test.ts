@@ -264,10 +264,10 @@ describe("engine messages (F15 §4, contract change C01)", () => {
     );
     expect(render({ code: "unhosted_opening", params: { ...EXAMPLES.unhosted_opening, wall: null }, message: "" }).text).toBe("IfcWindow “Window 1” fills no opening: no wall is reduced by it.");
     expect(render({ code: "question.contradiction_external", params: { count: 1, ifcClass: "IfcWindow", typeName: "W1", says: "external", isExternal: false, against: "host" }, message: "" }).text).toBe(
-      "1 × IfcWindow “W1”: its wall says external, but IsExternal is false. Until you answer, its own IsExternal decides. Which is right? It changes the code, not a quantity.",
+      "1 × IfcWindow “W1”: its wall says external, but IsExternal is false. Until you answer, its own IsExternal decides. Which is right? It changes the item number, not a quantity.",
     );
     expect(render({ code: "question.unmatched", params: { count: 86, ifcClass: "IfcBuildingElementProxy", name: null }, message: "" }).text).toBe(
-      "86 × IfcBuildingElementProxy without a type not measured by any rule. Assign a rule or exclude.",
+      "86 × IfcBuildingElementProxy without a type not measured by any BoQ item. Choose an item, or exclude them.",
     );
     expect(render({ code: "unhosted_opening", params: { scope: "model", count: 464, model: "S10.ifc", ifcClass: null, name: null, wall: null }, message: "" }).text).toBe(
       "464 doors and windows in “S10.ifc” fill no opening: the model has no openings, so no wall is reduced by them.",

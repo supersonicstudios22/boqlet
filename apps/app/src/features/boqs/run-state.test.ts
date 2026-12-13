@@ -99,7 +99,7 @@ describe("runFailure (a failed run's error in the header)", () => {
     const failure = failed({ code: "invalid_formula", message: "The rule set's manual item 'bad' has a formula…", details: { where: "ruleSet", ruleSetId: "r", collection: "manual", id: "bad", path: "manual[0].formula", expr: "1 +* 2", problem: "Unexpected '*' at 3 in '1 +* 2'" } });
     expect(failure).toEqual({ kind: "formula", where: "ruleSet", values: { collection: "manual", id: "bad", expr: "1 +* 2" } });
     const text = t(`run.formula.${(failure as { where: string }).where}`, (failure as { values: Record<string, unknown> }).values);
-    expect(text).toBe("the rule set's manual item “bad” has a formula that can't be read: 1 +* 2. Correct it in the rule set, then generate again.");
+    expect(text).toBe("the hand-entered BoQ item “bad” in the measuring rules has a formula that can't be read: 1 +* 2. Correct it in the measuring rules, then generate again.");
     expect(text).not.toMatch(/Unexpected/);
   });
   it("a scope's rule names the model, the side and the rule's number", () => {

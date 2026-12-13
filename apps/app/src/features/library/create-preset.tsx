@@ -27,8 +27,9 @@ type Mode = "empty" | "copy" | "patch";
 /**
  * Create a preset (F10 §2): kind, name, start from empty, a copy of any version, or (rule sets) a
  * patch on one. `?mode=copy&from=<versionId>` comes from "Make a copy"; `?project=` makes a
- * project-layer preset. "Based on" is free text (BR-53): it names the user's own source, nothing more.
- * Import of a code list and Excel templates come with FE-023 and FE-026.
+ * project-layer preset. "Reference" is free text (`basedOn`, BR-53): it names the user's own source, nothing more.
+ * DEC-421: new measuring rules start built on As modelled's latest version (recommended), then an independent copy,
+ * then blank (for experts); notes and reference fold under "Details".
  */
 export function CreatePreset({ kind }: { kind: PresetKind }) {
   const t = useTranslations("library");
@@ -38,14 +39,14 @@ export function CreatePreset({ kind }: { kind: PresetKind }) {
   const params = useSearchParams();
   const { org, can } = useOrg();
   // Review C-47: "New rule set · Library · Firm · boqlet".
-  usePageTitle(3, t("create.pageTitle", { kind: t(`kindsOne.${kind}`) }), t("home.title"), org.name);
+  usePageTitle(3, t(`create.title.${kind}`), t("home.title"), org.name);
   const projectId = params.get("project") ?? undefined;
   const project = useProject(projectId ?? "", !!projectId);
   const fromParam = params.get("from") ?? undefined;
   const modeParam = params.get("mode");
   const fromVersion = usePresetVersion(fromParam);
 
-  const [mode, setMode] = useState<Mode>(modeParam === "copy" || (modeParam === "patch" && kind === "rule_set") ? modeParam : "empty");
+  const [mode, setMode] = useState<Mode>(modeParam === "copy" || (modeParam === "patch" && kind === "rule_set") ? modeParam : modeParam === "empty" ? "empty" : kind === "rule_set" ? "patch" : "empty");
   const [name, setName] = useState<string | null>(null);
   const [description, setDescription] = useState("");
   const [basedOn, setBasedOn] = useState("");
@@ -57,13 +58,16 @@ export function CreatePreset({ kind }: { kind: PresetKind }) {
   const [showExamples, setShowExamples] = useState(false);
   const allSources = (sources.data ?? []).filter((p) => p.latestPublishedVersion);
   const sourceList = pickable(allSources, showExamples, [sourceId ?? fromVersion.data?.presetId]);
-  const source = sourceId ?? fromVersion.data?.presetId ?? sourceList[0]?.id ?? "";
+  // DEC-421: built on As modelled unless the person came from another preset or picks one.
+  const asModelled = kind === "rule_set" ? sourceList.find((p) => p.layer === "system" && p.slug === "as-modelled") : undefined;
+  const source = sourceId ?? fromVersion.data?.presetId ?? asModelled?.id ?? sourceList[0]?.id ?? "";
   const versions = usePresetVersions(mode === "empty" ? undefined : source || undefined);
   const published = (versions.data ?? []).filter((v) => v.status === "published");
   const sourcePreset = sourceList.find((p) => p.id === source);
   const version = versionId ?? (fromParam && fromVersion.data?.presetId === source ? fromParam : published[0]?.id) ?? "";
   // A copy from "Make a copy" is named after its source until the person types a name.
-  const shownName = name ?? (fromParam && sourcePreset ? t("create.copyName", { name: sourcePreset.name }) : "");
+  // Rules started from a built-in set ("Start your rules from this") are named after the firm.
+  const shownName = name ?? (fromParam && sourcePreset ? (mode === "patch" && sourcePreset.layer === "system" ? t("create.patchName", { org: org.name }) : t("create.copyName", { name: sourcePreset.name })) : "");
 
   const allowed = projectId ? project.data?.permissions?.editPresets === true && project.data.status !== "archived" : can("editLibrary");
   const create = useCreatePreset(org.id);
@@ -112,23 +116,21 @@ export function CreatePreset({ kind }: { kind: PresetKind }) {
         <Field id="preset-name" label={t("create.name")} error={create.error ? message(create.error) : undefined}>
           <Input id="preset-name" maxLength={LIMITS.name} value={shownName} onChange={(e) => setName(e.target.value)} autoFocus data-testid="preset-name-input" />
         </Field>
-        <Field id="preset-description" label={tc("optionalLabel", { label: t("create.description") })}>
-          <Input id="preset-description" maxLength={LIMITS.text} value={description} onChange={(e) => setDescription(e.target.value)} />
-        </Field>
-        <Field id="preset-based-on" label={tc("optionalLabel", { label: t("create.basedOn") })} hint={t("create.basedOnHint")}>
-          <Input id="preset-based-on" maxLength={LIMITS.name} value={basedOn} onChange={(e) => setBasedOn(e.target.value)} />
-        </Field>
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1.5 font-medium text-muted-foreground">{t("create.start")}</legend>
-          {(["empty", "copy", ...(kind === "rule_set" ? (["patch"] as const) : [])] as Mode[]).map((m) => (
-            <label key={m} className="flex items-start gap-2">
-              <input type="radio" name="start" value={m} checked={mode === m} onChange={() => setMode(m)} className="mt-1" data-testid={`start-${m}`} />
-              <span className="flex flex-col">
-                <span>{t(`create.modes.${m}`)}</span>
-                <span className="text-muted-foreground">{t(`create.modeHints.${m}`)}</span>
-              </span>
-            </label>
-          ))}
+          {/* DEC-421: for measuring rules, built on (recommended) · independent copy · blank (experts). */}
+          {(kind === "rule_set" ? (["patch", "copy", "empty"] as const) : (["empty", "copy"] as const)).map((m) => {
+            const word = kind === "rule_set" && m === "empty" ? "blank" : m;
+            return (
+              <label key={m} className="flex items-start gap-2">
+                <input type="radio" name="start" value={m} checked={mode === m} onChange={() => setMode(m)} className="mt-1" data-testid={`start-${m}`} />
+                <span className="flex flex-col">
+                  <span>{t(`create.modes.${word}`)}</span>
+                  <span className="text-muted-foreground">{t(`create.modeHints.${word}`)}</span>
+                </span>
+              </label>
+            );
+          })}
         </fieldset>
         {mode !== "empty" && (
           <div className="flex flex-wrap gap-3">
@@ -161,6 +163,17 @@ export function CreatePreset({ kind }: { kind: PresetKind }) {
             </Field>
           </div>
         )}
+        <details data-testid="create-details">
+          <summary className="cursor-pointer text-muted-foreground">{t("create.details")}</summary>
+          <div className="flex flex-col gap-4 pt-3">
+            <Field id="preset-description" label={tc("optionalLabel", { label: t("create.description") })}>
+              <Input id="preset-description" maxLength={LIMITS.text} value={description} onChange={(e) => setDescription(e.target.value)} />
+            </Field>
+            <Field id="preset-based-on" label={tc("optionalLabel", { label: t("create.basedOn") })} hint={t("create.basedOnHint")}>
+              <Input id="preset-based-on" maxLength={LIMITS.name} value={basedOn} onChange={(e) => setBasedOn(e.target.value)} />
+            </Field>
+          </div>
+        </details>
       </Panel>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={!canSubmit} reason={!create.isPending && t("create.nameNeeded")} data-testid="create-preset-submit">
@@ -170,11 +183,17 @@ export function CreatePreset({ kind }: { kind: PresetKind }) {
           {t("create.cancel")}
         </Button>
         {hasTemplate(kind) && templateOf && (
-          <Button type="button" variant="ghost" onClick={() => download.mutate({ preset: templateOf, source: "empty" })} loading={download.isPending} data-testid="empty-template">
-            {t("template.emptyTemplate")}
+          <Button type="button" variant="ghost" onClick={() => download.mutate({ preset: templateOf, source: "empty" })} loading={download.isPending} aria-describedby="create-excel-where" data-testid="empty-template">
+            {t(kind === "rule_set" ? "create.excel" : "template.emptyTemplate")}
           </Button>
         )}
       </div>
+      {/* Plan §5.2: the workbook route says where the filled workbook goes back. */}
+      {hasTemplate(kind) && templateOf && (
+        <p id="create-excel-where" className="text-muted-foreground">
+          {t("create.excelWhere")}
+        </p>
+      )}
     </form>
   );
 }

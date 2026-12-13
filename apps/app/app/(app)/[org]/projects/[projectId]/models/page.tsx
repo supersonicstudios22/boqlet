@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,6 +9,9 @@ import type { Schemas } from "@ifc-boq/api";
 import { api } from "@/api/client";
 import { keys } from "@/api/keys";
 import { useFederationDisciplines, useModels } from "@/api/hooks/models";
+import { useBoqs } from "@/api/hooks/boqs";
+import { LazyCreateBoqDialog as CreateBoqDialog } from "@/features/boqs/lazy-create-boq-dialog";
+import { readyToGenerate } from "@/features/models/ready-to-generate";
 import { isApiError } from "@/api/errors";
 import { disciplineOptions, useDisciplineLabel } from "@/features/models/disciplines";
 import { useErrorMessage } from "@/components/errors/use-error-message";
@@ -46,6 +49,12 @@ export default function ModelsPage() {
   const router = useRouter();
   const base = `/${org.slug}/projects/${project.id}/models`;
   const [adding, setAdding] = useState(false);
+  // Plan §6 (Models): a ready model no BoQ uses yet says so on its row and opens "Generate a BoQ" from that version.
+  const boqs = useBoqs(project.id);
+  const ready = new Set(can("editBoqs") && boqs.data ? readyToGenerate(models.data ?? [], boqs.data).map((m) => m.id) : []);
+  const [generateModel, setGenerateModel] = useState<{ modelId: string; versionId: string } | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const generateFrom = useRef<HTMLElement | null>(null);
 
   const content = (
     <>
@@ -75,9 +84,39 @@ export default function ModelsPage() {
               </TableRow>
             </TableHeader>
           )}
-          <TableBody>{models.data?.map((m) => <ModelRow key={m.id} model={m} base={base} canUpload={can("editModels")} />)}</TableBody>
+          <TableBody>
+            {models.data?.map((m) => (
+              <ModelRow
+                key={m.id}
+                model={m}
+                base={base}
+                canUpload={can("editModels")}
+                onGenerate={
+                  ready.has(m.id) && m.latestVersion
+                    ? (from) => {
+                        generateFrom.current = from;
+                        setGenerateModel({ modelId: m.id, versionId: m.latestVersion!.id });
+                        setGenerating(true);
+                      }
+                    : undefined
+                }
+              />
+            ))}
+          </TableBody>
         </Table>
       </Panel>
+      {can("editBoqs") && generateModel && (
+        <CreateBoqDialog
+          key={generateModel.versionId}
+          orgSlug={org.slug}
+          orgId={org.id}
+          project={project}
+          open={generating}
+          onOpenChange={setGenerating}
+          fromModel={generateModel}
+          returnFocus={generateFrom}
+        />
+      )}
     </>
   );
 
@@ -103,7 +142,18 @@ export default function ModelsPage() {
 }
 
 /** One model: its latest version, a newer attempt (C-39), and its next version by button or by dropping a file on it. */
-function ModelRow({ model: m, base, canUpload }: { model: Schemas["Model"]; base: string; canUpload: boolean }) {
+function ModelRow({
+  model: m,
+  base,
+  canUpload,
+  onGenerate,
+}: {
+  model: Schemas["Model"];
+  base: string;
+  canUpload: boolean;
+  /** Set when the model's ready version can start a BoQ (no BoQ uses the model yet). */
+  onGenerate?: (from: HTMLElement) => void;
+}) {
   const t = useTranslations("models");
   const failure = useFailureShort();
   const discipline = useDisciplineLabel();
@@ -165,6 +215,14 @@ function ModelRow({ model: m, base, canUpload }: { model: Schemas["Model"]; base
               </>
             ))}
           {!m.latestVersion && !m.latestAttempt && <span className="text-muted-foreground">{t("list.noVersion")}</span>}
+          {onGenerate && (
+            <p className="flex flex-wrap items-baseline gap-x-1 text-foreground" data-testid={`model-ready-${m.name}`}>
+              <span>{t("list.ready", { model: m.name })} ·</span>
+              <Button variant="link" size="sm" className="h-auto px-0" onClick={(e) => onGenerate(e.currentTarget)} data-testid="model-generate-boq">
+                {t("list.generateBoq")}
+              </Button>
+            </p>
+          )}
         </div>
       </TableCell>
       {canUpload && (

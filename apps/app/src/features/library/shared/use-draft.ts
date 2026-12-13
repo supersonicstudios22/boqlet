@@ -27,6 +27,8 @@ export interface Draft<D> {
   status: SaveStatus;
   /** The engine's problems with the last saved document (from the save's check). */
   problems: string[];
+  /** The same problems with their codes and params (DEC-420), when the server gave them for every problem. */
+  problemDetails: Schemas["PresetProblem"][] | null;
   /** For a rule-set patch: the parent as the engine flattens it; null while loading or for other kinds. */
   parent: RuleSet | null;
   /** The version of the parent this draft extends (what `checkPreset` and a slot rename name); null for others. */
@@ -59,6 +61,7 @@ export function useDraft<D>(preset: Preset): Draft<D> {
   const loaded = usePresetVersion(source?.id, preset.draft?.etag);
   const [doc, setLocal] = useState<D | undefined>(undefined);
   const [problems, setProblems] = useState<string[]>([]);
+  const [problemDetails, setProblemDetails] = useState<Schemas["PresetProblem"][] | null>(null);
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [conflict, setConflict] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -79,6 +82,7 @@ export function useDraft<D>(preset: Preset): Draft<D> {
     dirty.current = false;
     setLocal(d);
     setProblems(v.problems);
+    setProblemDetails(v.problemDetails ?? null);
     setExtends(v.extendsVersionId ?? null);
     etag.current = v.status === "draft" ? v.etag : undefined;
     setConflict(false);
@@ -118,6 +122,7 @@ export function useDraft<D>(preset: Preset): Draft<D> {
         const saved = res.data as Saved;
         etag.current = saved.etag ?? res.response.headers.get("ETag") ?? undefined;
         setProblems(saved.problems);
+        setProblemDetails(saved.problemDetails ?? null);
         setExtends(saved.extendsVersionId ?? null);
         setConflict(false);
         setError(null);
@@ -193,6 +198,7 @@ export function useDraft<D>(preset: Preset): Draft<D> {
     setDoc,
     status,
     problems,
+    problemDetails,
     parent,
     parentVersionId: preset.kind === "rule_set" ? (extendsVersionId ?? null) : null,
     conflict,

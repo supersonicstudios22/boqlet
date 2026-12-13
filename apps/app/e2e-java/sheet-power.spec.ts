@@ -6,7 +6,7 @@ import { apiAs, createOrg, newPerson, useSession, waitFor, type Person } from ".
  * - C-06: a header sorts the lines inside their groups (`aria-sort`), the density switch changes the row height and is
  *   the user's preference, "Wrap text" clamps descriptions at three lines with the rows still virtualised, a dragged
  *   column width stays for the BoQ.
- * - C-07: a BoQ without a classification opens grouped by storey, with subtotals; "Measured as" groups by rule; the
+ * - C-07: a BoQ without a classification opens grouped by storey, with subtotals; "By BoQ item" groups by rule; the
  *   sheet's Excel asks for the same grouping.
  * - C-08: after an edit one banner names what is waiting for a run, says why Save version waits, and "Apply now"
  *   generates; afterwards it is gone.
@@ -198,7 +198,7 @@ test("@c2-grouping C-07: without a classification the sheet groups by storey or 
   const mine = lines.filter((l) => storeyOf(l) === first);
   const heading = groups.and(page.locator(`[data-group=${JSON.stringify(first)}]`));
   await expect(heading).toContainText(String(mine.length));
-  // "Measured as": one section per rule; the Item column is not there without a classification.
+  // "By BoQ item": one section per rule; the Item column is not there without a classification.
   await groupBy.selectOption("~rule");
   await expect.poll(() => groups.count()).toBeGreaterThan(1);
   expect(await page.locator("[role=columnheader][data-header=item]").count()).toBe(0);

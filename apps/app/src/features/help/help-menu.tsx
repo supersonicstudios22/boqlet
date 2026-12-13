@@ -21,7 +21,7 @@ export function useContactHref() {
   return pathname && pathname !== "/help/contact" ? `/help/contact?from=${encodeURIComponent(pathname)}` : "/help/contact";
 }
 
-/** Help in the side rail of every app page (review D-11, P64): the guide, how boqlet measures, the keyboard shortcuts (P71), and support (the form, D-57). */
+/** Help in the side rail of every app page (review D-11, P64): the guide, How do I… and Getting started (DEC-419), how boqlet measures, the keyboard shortcuts (P71), and support (the form, D-57). */
 export function HelpMenu() {
   const t = useTranslations("help");
   const ts = useTranslations("shell.shortcuts");
@@ -38,7 +38,9 @@ export function HelpMenu() {
       </Tooltip>
       <DropdownMenuContent align="end" side="right" className="min-w-48">
         <DropdownMenuItem render={<Link href="/help" />} data-testid="help-guide">{t("guide")}</DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/help/how-to" />} data-testid="help-how-to">{t("howTo")}</DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/help/measuring" />} data-testid="help-measuring">{t("measuring")}</DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/help#gettingStarted" />} data-testid="help-getting-started">{t("gettingStarted")}</DropdownMenuItem>
         <DropdownMenuItem onClick={openShortcuts} data-testid="help-shortcuts">{ts("open")}</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href={contact} />} data-testid="help-contact">{t("contact")}</DropdownMenuItem>
@@ -54,6 +56,7 @@ export function HelpMenuItems({ className }: { className?: string }) {
   return (
     <>
       <DropdownMenuItem className={className} render={<Link href="/help" />}>{t("guide")}</DropdownMenuItem>
+      <DropdownMenuItem className={className} render={<Link href="/help/how-to" />}>{t("howTo")}</DropdownMenuItem>
       <DropdownMenuItem className={className} render={<Link href="/help/measuring" />}>{t("measuring")}</DropdownMenuItem>
       <DropdownMenuItem className={className} render={<Link href={contact} />}>{t("contact")}</DropdownMenuItem>
       <DropdownMenuSeparator className={className} />

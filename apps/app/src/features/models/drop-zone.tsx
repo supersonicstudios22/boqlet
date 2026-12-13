@@ -9,7 +9,6 @@ import { isApiError } from "@/api/errors";
 import { DimensionRule } from "@/components/dimension-rule";
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { Button } from "@/components/ui/button";
-import { Tooltip } from "@/components/ui/tooltip";
 import { PageActions } from "@/components/shell/page-chrome";
 import { LIMITS } from "@/lib/limits";
 import { cn } from "@/lib/utils";
@@ -146,20 +145,25 @@ export function ModelDropZone({
           {tl("upload")}
         </Button>
       </PageActions>
+      {/* Plan §6: the line, then the hint as two short lines (a new model; a new version), never truncated. */}
       <div
         className={cn(
-          "flex min-h-8 min-w-0 items-center gap-2 border border-dashed px-3 text-ui",
+          "flex min-w-0 flex-col gap-0.5 border border-dashed px-3 py-1.5 text-ui",
           over ? "border-link bg-accent-tint text-accent-text" : "border-border-strong bg-panel text-muted-foreground",
         )}
       >
-        <Upload aria-hidden className="size-4 shrink-0 text-faint" />
-        <span className="shrink-0">{t("line")}</span>
-        <Button variant="link" size="sm" className="h-auto shrink-0 px-0" onClick={() => input.current?.click()} disabled={busy}>
-          {t("chooseInline")}
-        </Button>
-        <Tooltip content={t("hint")}>
-          <span className="hidden min-w-0 truncate text-muted-foreground md:inline">{t("hint")}</span>
-        </Tooltip>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <Upload aria-hidden className="size-4 shrink-0 text-faint" />
+          <span className="shrink-0">{t("line")}</span>
+          <Button variant="link" size="sm" className="h-auto shrink-0 px-0" onClick={() => input.current?.click()} disabled={busy}>
+            {t("chooseInline")}
+          </Button>
+        </div>
+        <p className="pl-6 text-muted-foreground" data-testid="model-drop-hint">
+          {t("hintModels")}
+          <br />
+          {t("hintVersion")}
+        </p>
         <input
           ref={input}
           type="file"

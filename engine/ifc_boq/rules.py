@@ -70,6 +70,14 @@ def chain_label(doc: dict[str, Any]) -> str:
     return f"{name} v{doc['version']}" if doc.get("version") else str(name)
 
 
+class UnknownParent(ValueError):
+    """A rule set extends one the library doesn't have."""
+
+    def __init__(self, rule_set: str, parent: str):
+        super().__init__(f"Rule set '{rule_set}' extends unknown rule set '{parent}'")
+        self.rule_set, self.parent = rule_set, parent
+
+
 def flatten(target: dict[str, Any], library: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """params merge by name; sections merge by id; items / derived / manual override by id; `remove` drops ids."""
     if "extends" not in target:
@@ -80,7 +88,7 @@ def flatten(target: dict[str, Any], library: dict[str, dict[str, Any]]) -> dict[
         out["chain_labels"] = [chain_label(target)]
         return out
     if target["extends"] not in library:
-        raise ValueError(f"Rule set '{target['id']}' extends unknown rule set '{target['extends']}'")
+        raise UnknownParent(target["id"], target["extends"])
     base = flatten(library[target["extends"]], library)
     for name, p in (target.get("params") or {}).items():
         base["params"][name] = {**base["params"].get(name, {}), **p}
@@ -116,50 +124,73 @@ def flatten(target: dict[str, Any], library: dict[str, dict[str, Any]]) -> dict[
 
 
 def integrity(rules: dict[str, Any]) -> list[str]:
+    return [fault["message"] for fault in integrity_faults(rules)]
+
+
+def integrity_faults(rules: dict[str, Any]) -> list[dict[str, Any]]:
+    """`integrity` with a stable `code` and its `params` each (DEC-420), sorted and unique by message."""
     ids = {x["id"] for x in rules["items"]}
-    out = [f"derived rule '{d['id']}' reads from '{src}', which does not exist (removed or renamed?)"
+    out: list[dict[str, Any]] = [{"code": "derived_source_missing", "params": {"item": d["id"], "source": src},
+            "message": f"derived rule '{d['id']}' reads from '{src}', which does not exist (removed or renamed?)"}
            for d in rules.get("derived", []) for src in d["from"] if src not in ids]
     params = set(rules["params"])
-    formula_slots = [{"id": f"slot {k}", "value": p["value"]} for k, p in rules["params"].items() if p.get("type") == "formula"]
+    formula_slots = [{"id": f"slot {k}", "slot": k, "value": p["value"]} for k, p in rules["params"].items() if p.get("type") == "formula"]
     for x in rules["items"] + rules.get("derived", []) + rules.get("manual", []) + formula_slots:
-        blob = json.dumps(x)
+        blob = json.dumps({k: v for k, v in x.items() if k != "slot"})
         for ref in re.findall(r'"param":\s*"([^"]+)"', blob) + re.findall(r"\bp\.([A-Za-z_][A-Za-z0-9_]*)", blob):
             if ref not in params:
-                out.append(f"'{x['id']}' uses parameter '{ref}', which is not defined")
-    out += unit_problems(rules)
+                where = {"question": x["slot"]} if "slot" in x else {"item": x["id"]}
+                out.append({"code": "question_undefined", "params": {**where, "param": ref},
+                            "message": f"'{x['id']}' uses parameter '{ref}', which is not defined"})
+    out += unit_faults(rules)
     if ids_xml := (rules.get("inputRequirements") or {}).get("ids"):       # review D-46: an IDS that can't be read
         from .ids_check import IdsError, parse_ids
         try:
             parse_ids(ids_xml)
         except IdsError as exc:
-            out.append(f"input requirements (IDS): {exc}")
-    return sorted(set(out))
+            out.append({"code": "ids_unreadable", "params": {"problem": str(exc)}, "message": f"input requirements (IDS): {exc}"})
+    unique = {fault["message"]: fault for fault in reversed(out)}
+    return [unique[m] for m in sorted(unique)]
 
 
 def unit_problems(rules: dict[str, Any]) -> list[str]:
+    return [fault["message"] for fault in unit_faults(rules)]
+
+
+def unit_faults(rules: dict[str, Any]) -> list[dict[str, Any]]:
     """Units the registry does not know, or of the wrong dimension for their quantity (review A-28): `cm` on an
-    area, `l` on a length, `furlong`. A slot holding the unit is resolved first."""
+    area, `l` on a length, `furlong`. A slot holding the unit is resolved first. `code` unit_unknown or
+    unit_dimension, `params` the item, the unit and (wrong dimension) the quantity kind and the units it takes."""
+    from .units import KIND_DIMENSION, UNITS, of_dimension
     params = {k: p.get("value") for k, p in rules.get("params", {}).items()}
     val: Callable[[Any], Any] = lambda v: params.get(v["param"]) if isinstance(v, dict) and set(v) == {"param"} else v
-    out = []
+    out: list[dict[str, Any]] = []
 
-    def spec(s: Any, where: str) -> None:
+    def fault(item: str, where: str, unit: Any, kind: str | None, p: str) -> None:
+        if unit not in UNITS:
+            out.append({"code": "unit_unknown", "params": {"item": item, "unit": unit}, "message": f"{where}: {p}"})
+        else:
+            want = KIND_DIMENSION.get(kind or "")
+            out.append({"code": "unit_dimension", "params": {"item": item, "unit": unit, "kind": kind, "units": list(of_dimension(want)) if want else []},
+                        "message": f"{where}: {p}"})
+
+    def spec(s: Any, item: str, where: str) -> None:
         if not isinstance(s, dict):
             return
         kind = s.get("kind")
         if kind == "choose":
             for name, option in (s.get("options") or {}).items():
-                spec(option, f"{where}, option '{name}'")
+                spec(option, item, f"{where}, option '{name}'")
         elif kind == "when":
-            spec(s.get("then"), f"{where}, then")
-            spec(s.get("else"), f"{where}, else")
+            spec(s.get("then"), item, f"{where}, then")
+            spec(s.get("else"), item, f"{where}, else")
         elif (p := unit_problem(val(s.get("unit")), kind)):
-            out.append(f"{where}: {p}")
+            fault(item, where, val(s.get("unit")), kind, p)
     for item in rules.get("items", []):
-        spec(item.get("quantity"), f"item '{item['id']}'")
+        spec(item.get("quantity"), item["id"], f"item '{item['id']}'")
     for entry in rules.get("derived", []) + rules.get("manual", []):
         if (p := unit_problem(val(entry.get("unit")))):
-            out.append(f"'{entry['id']}': {p}")
+            fault(entry["id"], f"'{entry['id']}'", val(entry.get("unit")), None, p)
     return out
 
 

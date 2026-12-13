@@ -5,7 +5,8 @@ import { HelpLink } from "@/features/help/support";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { Ellipsis } from "lucide-react";
 import { useBoqFormat } from "@/i18n/boq-format";
 import { useGenerate, usePresetCatalogue, useUpdateInputs, type Boq } from "@/api/hooks/boqs";
 import { useProject } from "@/api/hooks/projects";
@@ -14,17 +15,20 @@ import { useQuestions, type Answer, type Question } from "@/api/hooks/decisions"
 import { useErrorMessage } from "@/components/errors/use-error-message";
 import { NativeSelect } from "@/components/native-select";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EmptyState, Panel, PanelHeading } from "@/components/ui/panel";
 import { StatusTag } from "@/components/ui/status-tag";
 import { useOrg } from "@/features/orgs/org-context";
 import { showIn3dHref } from "@/features/viewer/viewer-tab";
-import { useEngineMessage } from "@/i18n/engine-message";
+import { useEngineMessage, type EngineMessage, type RenderedMessage } from "@/i18n/engine-message";
 import { useUnit } from "@/i18n/units";
 import { cn } from "@/lib/utils";
-import { AnswerControl, type AnswerContext } from "./answer-control";
+import { AnswerControl, type AnswerContext, type DescribeOption } from "./answer-control";
 import { useAnswerFlow } from "./answer-flow";
 import { affectsShown, counts, describeAnswer, elementCount, filterQuestions, groupAlike, groupByModel, initialValue, kindsOf, NOT_RELEVANT, selectable, splitByEffect, termPath, type AnswerState } from "./model";
 import { AnswersElsewhere } from "./elsewhere";
+import { elementKindName, withElementKinds } from "./element-kind";
+import { optionText, questionLead, type LeadHelpers } from "./lead";
 import { NameProposalsControl } from "./name-proposals";
 import { PromoteDialog } from "./promote-dialog";
 import { useAnswerContext } from "./use-answer-context";
@@ -74,6 +78,8 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
   const [promoting, setPromoting] = useState<string[] | null>(null);
 
   const focus = useSearchParams().get("question");
+  const boqHref = `/${org.slug}/projects/${boq.projectId}/boqs/${boq.id}`;
+  const say = useQuestionText();
   const list = useMemo(() => questions.data ?? [], [questions.data]);
   const shown = useMemo(() => filterQuestions(list, { state, focus, ...(kind ? { kind } : {}), ...(model ? { model } : {}) }), [list, state, focus, kind, model]);
   // review C-15: questions whose answer changes nothing come last, collapsed ("For information")
@@ -124,7 +130,8 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
       focused={q.id === focus}
       selectable={selectable(selection, q)}
       onToggle={() => toggle(q)}
-      showIn3d={q.guids?.length && boq.currentRevision.currentRun ? showIn3dHref(`/${org.slug}/projects/${boq.projectId}/boqs/${boq.id}`, { guids: q.guids, question: q.id }) : undefined}
+      text={say(q)}
+      showIn3d={q.guids?.length && boq.currentRevision.currentRun ? showIn3dHref(boqHref, { guids: q.guids, question: q.id }) : undefined}
       busy={flow.busy}
       answering={(answer) => flow.answering(q.id, answer)}
       clearing={flow.clearing(q.id)}
@@ -139,7 +146,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
       g.length === 1 ? (
         row(g[0]!)
       ) : (
-        <AlikeGroup key={`alike:${g[0]!.id}`} questions={g} open={g.some((q) => q.id === focus)} context={context} canAnswer={canAnswer} busy={flow.busy} answering={(answer) => flow.answering(g[0]!.id, answer)} onAnswerAll={(answer) => save(g, answer)}>
+        <AlikeGroup key={`alike:${g[0]!.id}`} questions={g} text={say(g[0]!)} open={g.some((q) => q.id === focus)} context={context} canAnswer={canAnswer} busy={flow.busy} answering={(answer) => flow.answering(g[0]!.id, answer)} onAnswerAll={(answer) => save(g, answer)}>
           {g.map(row)}
         </AlikeGroup>
       ),
@@ -164,6 +171,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
           selection={selection}
           context={context}
           busy={flow.busy}
+          describe={say(selection[0]!).describe}
           answering={(answer) => !!selection[0] && flow.answering(selection[0].id, answer)}
           onApply={(answer) => save(selection, answer, () => setSelected(new Set()))}
           onClear={() => setSelected(new Set())}
@@ -174,7 +182,7 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
       ) : (
         <div className="flex min-h-control flex-wrap items-center gap-x-4 gap-y-2" role="toolbar" aria-label={t("toolbar")} data-testid="questions-toolbar">
           <p className="font-medium text-foreground-strong" data-testid="questions-summary">
-            {list.length ? t("summary", { unanswered: n.unanswered, blocking: n.blocking }) : t("none")}
+            {list.length ? t("summary", { unanswered: n.unanswered, blocking: n.blocking }) : run.status === "complete" ? t("complete") : t("none")}
           </p>
           <HelpLink section="questions" />
           {list.length > 0 && (
@@ -220,11 +228,6 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
             </>
           )}
           {canAnswer && nameQuestions && dictionaryToggle}
-          {n.notApplied > 0 && revision.permissions.editBoqs && (
-            <Button className="ml-auto" onClick={() => generate.mutate()} loading={generate.isPending} data-testid="questions-regenerate">
-              {t("regenerate", { count: n.notApplied })}
-            </Button>
-          )}
         </div>
       )}
 
@@ -248,10 +251,31 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
       ) : null}
 
       {shown.length === 0 ? (
-        list.length > 0 && (
+        list.length > 0 ? (
           <Panel flush>
             <EmptyState>{t("nothingShown")}</EmptyState>
           </Panel>
+        ) : (
+          run.status === "complete" && (
+            // plan §6: no questions means the BoQ is complete; say what comes next
+            <Panel flush>
+              <EmptyState
+                data-testid="questions-complete"
+                action={
+                  <span className="flex flex-wrap gap-x-4">
+                    <Link href={boqHref} className="text-link underline underline-offset-2">
+                      {t("openSheet")}
+                    </Link>
+                    <Link href={`${boqHref}?tab=exports`} className="text-link underline underline-offset-2">
+                      {t("openExports")}
+                    </Link>
+                  </span>
+                }
+              >
+                {t("completeNext")}
+              </EmptyState>
+            </Panel>
+          )
         )
       ) : (
         <Panel
@@ -297,6 +321,14 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
           )}
         </Panel>
       )}
+      {n.notApplied > 0 && revision.permissions.editBoqs && (
+        // plan §6: once answers wait, applying them stays in view while the list scrolls
+        <div className="sticky bottom-3 z-20 flex justify-end">
+          <Button className="shadow-md" onClick={() => generate.mutate()} loading={generate.isPending} data-testid="questions-regenerate">
+            {t("applyAnswers", { count: n.notApplied })}
+          </Button>
+        </div>
+      )}
       {flow.dialog}
       {promoting && <PromoteDialog orgId={org.id} projectId={boq.projectId} decisionIds={promoting} open onOpenChange={(open) => !open && setPromoting(null)} />}
     </section>
@@ -307,10 +339,9 @@ export function QuestionsTab({ boq }: { boq: Boq }) {
  * Review E-08 (N-15): alike questions (F01's eight pile copies) under one heading with one answer for all of them;
  * each question keeps its own row (and id, rule 9) inside, collapsed.
  */
-function AlikeGroup({ questions, open, context, canAnswer, busy, answering, onAnswerAll, children }: { questions: Question[]; open: boolean; context: AnswerContext; canAnswer: boolean; busy: boolean; answering: (answer: Answer | undefined) => boolean; onAnswerAll: (answer: Answer) => void; children: ReactNode }) {
+function AlikeGroup({ questions, text, open, context, canAnswer, busy, answering, onAnswerAll, children }: { questions: Question[]; text: QuestionText; open: boolean; context: AnswerContext; canAnswer: boolean; busy: boolean; answering: (answer: Answer | undefined) => boolean; onAnswerAll: (answer: Answer) => void; children: ReactNode }) {
   const t = useTranslations("questions.alike");
   const first = questions[0]!;
-  const message = useEngineMessage()(first);
   const [value, setValue] = useState<Answer | undefined>(initialValue(first).value);
   return (
     <li className="flex flex-col gap-2 border-b border-divider px-3 py-2" data-testid="question-group" data-count={questions.length}>
@@ -318,11 +349,11 @@ function AlikeGroup({ questions, open, context, canAnswer, busy, answering, onAn
         <StatusTag kind={first.blocking ? "blocking" : "quiet"} className="mr-2">
           {t("count", { count: questions.length })}
         </StatusTag>
-        {message.text}
+        {text.text}
       </p>
       {canAnswer && (
         <div className="flex flex-wrap items-center gap-2">
-          <AnswerControl type={first.answer} value={value} context={context} disabled={busy} label={t("answer", { count: questions.length })} testId="group-answer" onChange={(v) => setValue(v)} />
+          <AnswerControl type={first.answer} value={value} context={context} disabled={busy} label={t("answer", { count: questions.length })} testId="group-answer" describe={text.describe} onChange={(v) => setValue(v)} />
           <Button disabled={busy || value === undefined} loading={answering(value)} onClick={() => value !== undefined && onAnswerAll(value)} data-testid="group-apply">
             {t("apply", { count: questions.length })}
           </Button>
@@ -341,6 +372,7 @@ const SHOWN_LINES = 3;
 
 function QuestionRow({
   question: q,
+  text,
   projectId,
   context,
   canAnswer,
@@ -357,6 +389,8 @@ function QuestionRow({
   onPromote,
 }: {
   question: Question;
+  /** What the row says: the lead, the engine's full text, the options in words. */
+  text: QuestionText;
   projectId: string;
   context: AnswerContext;
   canAnswer: boolean;
@@ -377,7 +411,7 @@ function QuestionRow({
 }) {
   const t = useTranslations("questions");
   const boqFormat = useBoqFormat();
-  const message = useEngineMessage()(q);
+  const message = text.full;
   const unitLabel = useUnit();
   const count = elementCount(q);
   const initial = initialValue(q);
@@ -396,7 +430,7 @@ function QuestionRow({
     <li className={cn("grid grid-cols-[auto_auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 border-b border-divider px-3 py-2 lg:grid-cols-[auto_auto_minmax(0,1fr)_minmax(14rem,28rem)]", answered && "text-muted-foreground", focused && "bg-accent-tint shadow-[inset_2px_0_0_var(--selection-bar)]")} data-testid="question-row" data-question-id={q.id} data-answered={answered ? "true" : "false"} data-focused={focused ? "true" : undefined}>
       <input
         type="checkbox"
-        aria-label={t("select", { question: message.text })}
+        aria-label={t("select", { question: text.text })}
         checked={checked}
         disabled={!canAnswer || (!checked && !canSelect)}
         onChange={onToggle}
@@ -408,8 +442,9 @@ function QuestionRow({
         {q.blocking ? t("blocking") : t("info")}
       </StatusTag>
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-foreground" data-testid="question-message" data-message={message.source}>
-          {message.text}
+        {/* plan F9: the decision in plain words first; the engine's full text (percentages, priorities) under Details */}
+        <p className="text-foreground" data-testid="question-message" data-message={text.leads ? "lead" : message.source}>
+          {text.text}
           {count ? <span className="text-muted-foreground"> — {t("elements", { count })}</span> : null}
           {showIn3d && (
             <Link href={showIn3d} className="ml-2 text-link underline underline-offset-2" data-testid="question-show-in-3d">
@@ -447,10 +482,11 @@ function QuestionRow({
                 })}
           </p>
         )}
-        {source && (
+        {(source || text.leads) && (
           <details className="text-muted-foreground" data-testid="question-details">
             <summary className="cursor-pointer">{t("details")}</summary>
-            <p>{t("statedIn", { source })}</p>
+            {text.leads && <p data-testid="question-full-message">{message.text}</p>}
+            {source && <p>{t("statedIn", { source })}</p>}
           </details>
         )}
       </div>
@@ -461,8 +497,9 @@ function QuestionRow({
             value={value}
             context={context}
             disabled={busy}
-            label={t("answerFor", { question: message.text })}
+            label={t("answerFor", { question: text.text })}
             testId="answer-control"
+            describe={text.describe}
             onChange={(v, commit) => {
               setValue(v);
               // Choosing the answer already saved changes nothing; choosing the preselected suggestion saves it.
@@ -481,25 +518,42 @@ function QuestionRow({
           )}
           {/* reviews D-06b, D-07: bSDD and the name suggester, where the org opted in; a proposal is a click like a candidate */}
           {!answered && q.kind === "unknown_name" && <NameProposalsControl projectId={projectId} field={q.field} raw={q.raw} terms={byId} locale={locale} busy={busy} onAnswer={onAnswer} />}
-          {!answered && q.kind === "unknown_name" && q.suggestion !== NOT_RELEVANT && (
-            <Button variant="ghost" disabled={busy} loading={answering(NOT_RELEVANT)} onClick={() => onAnswer(NOT_RELEVANT)} data-testid="not-relevant">
-              {t("notRelevant")}
-            </Button>
-          )}
-          {!answered && !q.blocking && (
-            <Button variant="ghost" disabled={busy} loading={answering(null)} onClick={() => onAnswer(null)} data-testid="dismiss">
-              {t("dismiss")}
-            </Button>
-          )}
-          {answered && (
+          {/* plan §6: the answer plus one other action; Dismiss and "Use in all projects…" in the row's menu */}
+          {answered ? (
             <Button variant="ghost" disabled={busy} loading={clearing} onClick={onClear} data-testid="clear-answer">
               {t("clear")}
             </Button>
+          ) : (
+            q.kind === "unknown_name" &&
+            q.suggestion !== NOT_RELEVANT && (
+              <Button variant="ghost" disabled={busy} loading={answering(NOT_RELEVANT)} onClick={() => onAnswer(NOT_RELEVANT)} data-testid="not-relevant">
+                {t("notRelevant")}
+              </Button>
+            )
           )}
-          {onPromote && (
-            <Button variant="ghost" onClick={onPromote} data-testid="promote">
-              {answered?.promotedToPresetVersionId ? t("promoteAgain") : t("promoteAction")}
-            </Button>
+          {((!answered && !q.blocking) || onPromote) && (
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={t("rowMenu")} disabled={busy && !onPromote} data-testid="question-more" />}>
+                <Ellipsis aria-hidden />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {!answered && !q.blocking && (
+                  <DropdownMenuItem disabled={busy} onClick={() => onAnswer(null)} data-testid="dismiss">
+                    {t("dismiss")}
+                  </DropdownMenuItem>
+                )}
+                {onPromote && (
+                  <DropdownMenuItem onClick={onPromote} data-testid="promote">
+                    {answered?.promotedToPresetVersionId ? t("promoteAgain") : t("promoteAction")}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+          {!answered && q.answer.kind !== "choice" && t.has(`result.${q.kind}`) && (
+            <p className="basis-full text-muted-foreground lg:text-right" data-testid="answer-result">
+              {t(`result.${q.kind}`)}
+            </p>
           )}
         </div>
       )}
@@ -510,14 +564,14 @@ function QuestionRow({
   );
 }
 
-function BulkBar({ selection, context, busy, answering, onApply, onClear, onPromote, children }: { selection: Question[]; context: AnswerContext; busy: boolean; answering: (answer: Answer | undefined) => boolean; onApply: (answer: Answer) => void; onClear: () => void; onPromote?: () => void; children?: ReactNode }) {
+function BulkBar({ selection, context, describe, busy, answering, onApply, onClear, onPromote, children }: { selection: Question[]; context: AnswerContext; describe?: DescribeOption; busy: boolean; answering: (answer: Answer | undefined) => boolean; onApply: (answer: Answer) => void; onClear: () => void; onPromote?: () => void; children?: ReactNode }) {
   const t = useTranslations("questions.bulk");
   const [value, setValue] = useState<Answer | undefined>(undefined);
   const first = selection[0]!;
   return (
     <div className="flex min-h-control flex-wrap items-center gap-3 border border-border bg-accent-tint px-3 py-1" role="region" aria-label={t("label")} data-testid="bulk-bar">
       <span className="font-medium text-accent-text tabular-nums">{t("selected", { count: selection.length })}</span>
-      <AnswerControl key={first.answer.kind} type={first.answer} value={value} context={context} disabled={busy} label={t("answer")} testId="bulk-answer" onChange={(v) => setValue(v)} />
+      <AnswerControl key={first.answer.kind} type={first.answer} value={value} context={context} disabled={busy} label={t("answer")} testId="bulk-answer" describe={describe} onChange={(v) => setValue(v)} />
       <Button disabled={busy || value === undefined} loading={answering(value)} onClick={() => value !== undefined && onApply(value)} data-testid="bulk-apply">
         {t("apply")}
       </Button>
@@ -532,4 +586,60 @@ function BulkBar({ selection, context, busy, answering, onApply, onClear, onProm
       </Button>
     </div>
   );
+}
+
+/** What a question's row says (plan F9). */
+interface QuestionText {
+  /** The lead in plain words, or the engine's text when there is no lead for it. */
+  text: string;
+  /** The engine's full text (numbers, percentages, priorities): Details when there is a lead. */
+  full: RenderedMessage;
+  leads: boolean;
+  describe: DescribeOption;
+}
+
+type Say = { (key: string, values?: Record<string, string | number>): string; has(key: string): boolean };
+
+/** A catalogue text, or nothing when it has none or a value is missing (next-intl then gives the key back). */
+function sayOrNothing(t: Say, key: string, values: Record<string, string | number>): string | undefined {
+  if (!t.has(key)) return undefined;
+  try {
+    const text = t(key, values);
+    return text.endsWith(key) ? undefined : text;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * A question in words (plan F9, §6 Questions): element kinds by their friendly names (`models.report.classes`, else the
+ * class split into words), the decision first (`questions.lead`), and each choice's option with its result
+ * (`questions.options`). The engine's full text stays available for Details.
+ */
+function useQuestionText(): (q: EngineMessage) => QuestionText {
+  const classes = useTranslations("models.report.classes") as unknown as Say;
+  const leads = useTranslations("questions.lead") as unknown as Say;
+  const options = useTranslations("questions.options") as unknown as Say;
+  const engine = useEngineMessage();
+  const format = useFormatter();
+  const unit = useUnit();
+  const helpers: LeadHelpers = { list: (items) => format.list(items, { type: "conjunction" }), unit };
+  const kind = (cls: string) => elementKindName(cls, (c) => (classes.has(c) ? classes(c) : undefined));
+  return (q) => {
+    const m = withElementKinds(q, kind);
+    const full = engine(m);
+    const lead = questionLead(m, helpers);
+    const text = lead && sayOrNothing(leads, lead.key, lead.values);
+    return {
+      text: text ?? full.text,
+      full,
+      leads: !!text,
+      describe: (o, i) => {
+        const option = optionText(m, o.value, i, helpers);
+        if (!option) return { label: o.label };
+        const result = sayOrNothing(options, `${option.key}.result`, option.values);
+        return { label: sayOrNothing(options, `${option.key}.label`, option.values) ?? o.label, ...(result ? { result } : {}) };
+      },
+    };
+  };
 }

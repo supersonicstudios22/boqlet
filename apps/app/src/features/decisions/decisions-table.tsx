@@ -1,6 +1,7 @@
 "use client";
 
 import { Textarea } from "@/components/ui/textarea";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Download, Ellipsis, Eraser, History, Pencil } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
@@ -27,14 +28,17 @@ import { PromoteDialog } from "@/features/questions/promote-dialog";
 import { ProposeDialog } from "@/features/questions/propose-dialog";
 import { LIMITS } from "@/lib/limits";
 import { firmActions } from "./decision-actions";
+import { rawNameOf, useFirmNames } from "./firm-names";
+import { libraryHref } from "@/features/library/links";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { safeFileName } from "@/lib/file-name";
 
 /**
- * S13 Decisions (F05 §7): every answer of the project, who gave it and when, whether the latest
- * runs used it; edit, clear, promote (library editors) and the CSV export. A name answer whose term
- * is in none of the project's dictionaries any more is marked (F05 edge cases).
+ * S13 Decisions, on screen "Answers" (F05 §7, DEC-414): every answer of the project, who gave it and when, whether the
+ * latest runs used it; edit, clear, "Use in all projects…" (promote, library editors), "Suggest for the firm…"
+ * (propose) and the CSV export. A name answer whose term is in none of the project's dictionaries any more is marked
+ * (F05 edge cases); one can open the firm's Names on its raw name to make a new meaning (DEC-418).
  */
 /**
  * Kind · question · answer · decided · note · used · actions. Every track's size is fixed or a share of the width, never
@@ -57,6 +61,8 @@ export function DecisionsTable() {
   const decisions = useDecisions(project.id);
   const terms = useTerms(org.id, project.id);
   const flow = useAnswerFlow(project.id);
+  const firmNames = useFirmNames(org.id);
+  const canOpenLibrary = orgCan("viewLibrary");
   const locale = useLocale();
   // review C-18: the question as the Questions tab writes it, not its id or the engine's English
   const sentence = useEngineMessage();
@@ -161,6 +167,8 @@ export function DecisionsTable() {
               // directly, unless the org asks for a second person on library changes: then it is proposed too (QA BUG-023)
               const { promote: promotable, propose: proposable } = firmActions(d, { canAnswer, canPromote: orgCan("promoteDecisions"), libraryApproval: org.settings?.libraryApproval === true });
               const others = d.otherAnswers ?? [];
+              const raw = rawNameOf(d);
+              const newMeaning = raw && firmNames && canOpenLibrary && typeof d.answer === "string" ? libraryHref(org.slug, "dictionary", firmNames.id, { name: raw }) : undefined;
               return (
                 <div className={cn(DECISION_GRID, "border-b border-border py-1.5")} data-testid="decision-row" data-question-id={d.questionId}>
                   <span role="cell" className="break-words">{tq.has(`kinds.${d.kind}`) ? tq(`kinds.${d.kind}`) : d.kind}</span>
@@ -205,7 +213,8 @@ export function DecisionsTable() {
                   <span role="cell" className={ACTIONS_CELL}>
                     {/*
                       P69: the frequent actions as icon buttons with their names as tooltips (four text buttons wrapped
-                      into a stack in the 13rem column); promote and propose, rarer and longer, in a ⋯ menu.
+                      into a stack in the 13rem column); promote and propose, rarer and longer, in a ⋯ menu,
+                      with the link to a new meaning in the firm's Names (DEC-418).
                       Review D-25: History shows the answers this one replaced, and who gave them.
                     */}
                     <IconButton label={t("history.open")} icon={<History aria-hidden />} onClick={() => setHistory(d)} data-testid="decision-history" />
@@ -215,7 +224,7 @@ export function DecisionsTable() {
                         <IconButton label={tq("clear")} icon={<Eraser aria-hidden />} disabled={flow.busy} loading={flow.clearing(d.questionId)} onClick={() => flow.remove(d)} data-testid="decision-clear" />
                       </>
                     )}
-                    {(promotable || proposable) && (
+                    {(promotable || proposable || newMeaning) && (
                       <DropdownMenu>
                         <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={t("more")} data-testid="decision-more" />}>
                           <Ellipsis aria-hidden />
@@ -223,12 +232,17 @@ export function DecisionsTable() {
                         <DropdownMenuContent align="end">
                           {promotable && (
                             <DropdownMenuItem onClick={() => setPromoting(d.id)} data-testid="decision-promote">
-                              {tq("promoteAction")}
+                              {t("promote")}
                             </DropdownMenuItem>
                           )}
                           {proposable && (
                             <DropdownMenuItem onClick={() => setProposing(d)} data-testid="decision-propose">
                               {t("propose")}
+                            </DropdownMenuItem>
+                          )}
+                          {newMeaning && (
+                            <DropdownMenuItem render={<Link href={newMeaning} />} data-testid="decision-new-meaning">
+                              {t("newMeaning")}
                             </DropdownMenuItem>
                           )}
                         </DropdownMenuContent>

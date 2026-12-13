@@ -332,6 +332,22 @@ unmatched-element questions, and the status stays complete because those are not
    `match` (what each rule took) and `warning` entries, and answer or inspect questions.
 5. `npm run test:engine` validates every preset against the schema and checks integrity.
 
+**Preset check problems (DEC-420).** The engine's `check` (`presets.check_details`) returns each problem
+as `{message, code, params}` (`PresetProblem` in `packages/types/src/api.ts`; the API's
+`problemDetails`), so the editor words it in the user's language and names questions, items and meanings by their labels. The
+codes: shared `schema`, `formula_syntax`, `regex_invalid`; rule sets `extends_unknown`,
+`extends_loop`, `rule_set_unreadable`, `derived_source_missing`, `question_undefined`,
+`unit_unknown`, `unit_dimension`, `ids_unreadable`, `setup_step_duplicate`, `setup_step_reserved`,
+`setup_skip_needs_switch`, `setup_step_unknown`, `setup_step_empty`, `question_new_untyped`,
+`answer_not_number`, `answer_not_yes_no`, `answer_not_option`, `answer_not_text`,
+`answer_formula_syntax`, `choice_formula_syntax`, `answer_out_of_range`, `section_unknown`;
+names `meaning_broader_unknown`, `entry_meaning_unknown`, `entry_duplicate`; resolution
+`contradiction_block_below_warn`; federation `storey_tolerance_negative`,
+`duplicate_overlap_range`; item lists `item_text_syntax`, `item_text_field`, `code_no_title`,
+`code_duplicate`, `code_parent_missing`, `map_code_list_mismatch`, `map_code_missing`,
+`unmapped_code_missing`. A code the app doesn't know falls back to the English `message`
+(`features/library/problems.ts`).
+
 When something cannot be expressed: first try `when`, `choose` or a `formula`; if the same
 pattern appears in more than one standard, add a slot or option to the type (`rules.ts`), run
 codegen, implement it in `rules.py`, and document it here. Never special-case a preset id in Python (CLAUDE.md rule 3).

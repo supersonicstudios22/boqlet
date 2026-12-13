@@ -44,13 +44,13 @@ function render(summary: unknown) {
 }
 
 describe("InputCheckReport (review C-41)", () => {
-  it("opens with one summary: how many checks may affect quantities", () => {
+  it("opens with the outcome: ready to measure, or how many problems may affect quantities", () => {
     const host = render(DUPLEX);
     const first = host.querySelector("[data-testid=input-check-report]")!.firstElementChild!;
     expect(first.getAttribute("data-testid")).toBe("check-summary");
-    expect(first.textContent).toContain("Usable: 1 check may affect quantities.");
+    expect(first.textContent).toContain("Ready to measure, with 1 problem that may affect quantities: look at it before you rely on the numbers.");
     expect(render({ ...DUPLEX, checks: { placeholder_value: 3 }, checkDetails: [] }).querySelector("[data-testid=check-summary]")!.textContent).toContain(
-      "Usable: no check affects quantities.",
+      "Ready to measure: nothing found that affects quantities.",
     );
   });
 
@@ -60,13 +60,13 @@ describe("InputCheckReport (review C-41)", () => {
     expect(host.querySelector("[data-testid=class-IfcSomethingNew]")!.textContent).toBe("IfcSomethingNew2");
   });
 
-  it("labels counts: pairs and elements for overlaps, elements otherwise; checks sit under Technical checks", () => {
+  it("labels counts: pairs and elements for overlaps, elements otherwise; checks are folded under Details", () => {
     const host = render(DUPLEX);
     expect(host.querySelector("[data-testid=check-overlap] [data-testid=check-count]")!.textContent).toBe("38 pairs · 76 elements");
     expect(host.querySelector("[data-testid=check-inconsistent_winding] [data-testid=check-count]")!.textContent).toBe("57 elements");
     const checks = host.querySelector("[data-testid=checks]")!;
     expect(checks.tagName).toBe("DETAILS");
-    expect(checks.querySelector("summary")!.textContent).toBe("Technical checks");
+    expect(checks.querySelector("summary")!.textContent).toBe("Details: technical checks");
     // Those that may affect quantities first.
     expect(checks.querySelector("li")!.getAttribute("data-testid")).toBe("check-overlap");
   });

@@ -217,7 +217,8 @@ describe("the sentences (classificationEditor messages)", () => {
     expect(t("story.coverage", { ruleSet: "As modelled", total: 4, sure: 2, some: 1, none: 1 })).toBe("With the items of As modelled: 2 of 4 kinds of line always get a code, 1 only in some cases, 1 none.");
     expect(t("words.lookup", { field: "material", n: 1, hasDefault: "yes", fallback: "Z" })).toBe("a code looked up by material (1 value, otherwise Z)");
     expect(t("import.apply", { n: 3 })).toBe("Import 3 codes");
-    expect(t("rules.prioritySentence", { priority: 7, wins: "yes", hasNote: "no", note: "" })).toBe("Priority 7: wins over the table's rows.");
+    expect(t("rules.prioritySentence", { wins: "yes", hasNote: "no", note: "" })).toBe("This rule wins over the table.");
+    expect(t("rules.prioritySentence", { wins: "no", hasNote: "yes", note: "For hand-entered lines." })).toBe("The table wins over this rule. For hand-entered lines.");
     expect(t("import.column", { letter: "B", header: "", hasHeader: "no" })).toBe("B · (no header)");
   });
 

@@ -456,6 +456,7 @@ export function ModelViewer({
           )}
         </div>
 
+        {legend.length > 0 && <p className="text-muted-foreground" data-testid="viewer-legend-caption">{t("legendCaption")}</p>}
         {legend.length > 0 && (
           <ul className="flex flex-col gap-0.5" data-testid="viewer-legend">
             {legend.map((l: LegendEntry) => (

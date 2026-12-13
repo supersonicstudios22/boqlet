@@ -26,8 +26,8 @@ describe("the dictionary story", () => {
   const t = translator();
   it("names the dictionary, its layer and an example", () => {
     const text = t.markup("story.intro", { b: tag("b"), about: tag("about"), name: "Studio names", layer: "company", hasExample: "yes", raw: "Beton", term: "In-situ concrete" });
-    expect(text).toMatch(/^\[b:Studio names\] is a \[about:company\] dictionary: it says what the names in IFC models mean, e\.g\. “Beton” means In-situ concrete\. Rules/);
-    expect(t.markup("story.intro", { b: tag("b"), about: tag("about"), name: "Empty", layer: "project", hasExample: "no", raw: "", term: "" })).toMatch(/models mean\. Rules/);
+    expect(text).toMatch(/^\[b:Studio names\] \(owner: \[about:company\]\) says what the names in IFC models mean, e\.g\. “Beton” means In-situ concrete\. Measuring rules/);
+    expect(t.markup("story.intro", { b: tag("b"), about: tag("about"), name: "Empty", layer: "project", hasExample: "no", raw: "", term: "" })).toMatch(/models mean\. Measuring rules/);
   });
 
   it("counts names, meanings and value readers, with links into the tabs", () => {
