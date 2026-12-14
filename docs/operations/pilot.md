@@ -125,7 +125,7 @@ rollback can reach has the setting.
 ## Test accounts
 
 Four persistent accounts in the organisation **Boqlet Pilot Test** (`pilot-test`), sharing the sample
-project **Pilot Test Duplex**. Sign in at [booqlet.com/sign-in](https://booqlet.com/sign-in).
+project **Pilot Test Duplex**, or after a reset an empty org as a new firm starts (below). Sign in at [booqlet.com/sign-in](https://booqlet.com/sign-in).
 
 | Email | Org role | Project role |
 |---|---|---|
@@ -145,6 +145,13 @@ project **Pilot Test Duplex**. Sign in at [booqlet.com/sign-in](https://booqlet.
   to check the setup or finish an interrupted seed. It signs each account in and out while checking
   access, so never run it during a test session. It is explicit data setup, not part of app start or
   deploys; on a fresh host run it after the API is ready and keep the credentials file with the database.
+- **Back to a new firm's starter view**: `python3 ops/pilot/seed-test-users.py --reset` deletes the org
+  through the API (the owner's own delete), backdates the deletion so the API's maintenance purges it on
+  its next pass (every 15 minutes; the script waits up to 45), clears the four accounts' own state
+  (preferences and the first-run guide, notification settings, notifications, dismissed announcements)
+  and seeds the org again with no projects and setup not started. Passwords, seats and the approval
+  override stay. Later plain runs keep it empty; `--sample` goes back to the shared Pilot Test Duplex
+  with setup marked done. The members' `org_deleted` emails go to the `.invalid` addresses.
 
 ## Deploys from main
 

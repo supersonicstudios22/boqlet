@@ -84,7 +84,7 @@ finish, even if nobody asked.
 - **The credit is shown in the app only**: in the import dialog and on the sample project's overview, not in its
   exports or share links.
 - **Fetching needs the source online**: a sample whose source is down fails after five tries and says so; the person
-  deletes the project and imports again later. A file cached once (`system/samples/`) no longer needs the source.
+  archives the project (projects can't be deleted) and imports again later. A file cached once (`system/samples/`) no longer needs the source.
 - **No MEP sample**: the clinic's MEP models aren't offered (DEC-409).
 
 **Accounts and billing**
