@@ -9,6 +9,8 @@ const ROUTES = [
   "/s/warm-up", "/warm-up", "/warm-up/setup", "/warm-up/settings/general", "/warm-up/settings/members",
   "/warm-up/projects/new", "/warm-up/projects/p", "/warm-up/projects/p/models", "/warm-up/projects/p/boqs",
   "/warm-up/projects/p/boqs/b", "/warm-up/projects/p/models/m/versions/v",
+  // The public site (site.spec.ts): its pages compile per route too.
+  "/en", "/en/pricing", "/en/contact", "/en/blog", "/en/terms", "/en/ifc-check",
 ];
 
 export default async function globalSetup() {

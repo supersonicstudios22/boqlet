@@ -49,7 +49,7 @@ export default async function ContactRoute({ params, searchParams }: Props) {
           </h2>
           <ContactForm locale={lang} {...(topic ? { defaultTopic: topic } : {})} />
         </section>
-        <section className="flex max-w-[62ch] flex-col gap-2" data-testid="contact-email">
+        <section className="flex max-w-[62ch] flex-col gap-2" data-testid="contact-address">
           <h2 className="label-caps text-muted-foreground">{t("email")}</h2>
           <p className="text-[19px]">
             {email

@@ -138,8 +138,9 @@ finish, even if nobody asked.
   members pages show one seat count (no separate count of the members who use none). Turning a switch
   off can leave an org over its seats; nothing is taken away, only new seats are refused.
 - **The Paddle adapter is tested against a mock only** (P73): `PaddlePaymentProvider` has not run against Paddle's
-  sandbox or live; the CSP origins it allows on `/checkout` are the commonly documented ones, unverified. Paddle's
-  state arrives only by webhook (Paddle retries; no sync or reconciliation job); orgs moved from Professional to
+  sandbox or live; the CSP origins it allows on `/checkout` are the commonly documented ones, unverified. A missed
+  webhook is repaired by the reconciliation only at its next run (every 6 h), and an org whose subscription ended over
+  30 days ago is not asked about again; orgs moved from Professional to
   Studio by V65 have no audit rows. Without Paddle the stub stays: "Request this plan" records a request for the
   boqlet team (review D-19), there is no billing portal, and only signed stub webhooks change a subscription.
   Trials and passes end by an hourly job (review D-16), so an org may keep its plan up to an hour past the
@@ -157,15 +158,12 @@ finish, even if nobody asked.
   Getting-started emails (F13) are off until `BOQLET_ONBOARDING_EMAILS=true`, go only to orgs created after V67,
   and track no opens or clicks; some mailbox providers honour the one-click unsubscribe only with DKIM on the
   sending domain. Contact form messages reach the operator in English.
-- `syncSubscription` (pulling state from the provider) is not built and F14-AC2 (switching provider needs no
-  frontend change) is untested.
+- F14-AC2 (switching provider needs no frontend change) is untested.
 
 **Public site** (P58, P73: `/{lang}` in English, German, Serbian, Croatian, Italian, Spanish and French)
 - **The translations are AI-made and not reviewed by native speakers**: the site's pages, the blog, the legal texts
   and the German and Croatian app catalogues. Italian, Spanish and French cover the site only; the app's own
   languages are English, Serbian, German and Croatian.
-- Bosnian and Montenegrin browsers land on the Serbian site, while emails for those languages are written in
-  Croatian (ijekavian); neither has its own catalogue.
 - **Detection by country needs an edge header the pilot doesn't have yet**: Traefik sends no country, so `/`,
   `/pricing`, `/blog`, `/contact`, `/terms` and `/privacy` redirect by the browser's languages until a CDN or a GeoIP
   middleware sets one (`BOQLET_COUNTRY_HEADER`). A `/{lang}` URL is always served as it is.

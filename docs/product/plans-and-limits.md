@@ -167,7 +167,9 @@ Plan (admin console) ──► Subscription (org) ──► Entitlements (effect
 8. **Billing adapter** (D-15). `PaymentProvider`, chosen by `BOQLET_BILLING_PROVIDER` (`stub` by default, or `paddle`):
    `checkoutUrl` (empty when the provider has no hosted checkout, or no price for the plan), `portalUrl`/`hasPortal`
    (per org), `hasCheckout`, `parseWebhook` (signature over the raw body; `subscription.activated`, `.changed`,
-   `.past_due`, `.cancelled`, `pass.purchased`, or `ignored`) and `cancel`. `syncSubscription` is not built.
+   `.past_due`, `.cancelled`, `pass.purchased`, or `ignored`), `cancel`, and `syncs`/`syncSubscription` (the provider's
+   current state of the org's subscription as the event its webhook would have brought, for the reconciliation; the
+   stub has none).
    `POST /orgs/{orgId}/billing/checkout` (owner) takes a public plan (a hidden plan `404`, the current one
    `409 plan_current`) and `interval` (`month` or `year`, default `year`; ignored for a pass). With the stub, and with
    Paddle for a plan Paddle has no price for (a `contact` plan such as Enterprise), it answers `requested` and records a
@@ -239,6 +241,18 @@ portal. boqlet keeps the plan, its limits, trials and passes; Paddle only tells 
   general overview) once the org has a Paddle customer: cards, invoices, cancelling.
 - **Cancel.** When the platform admin sets the plan of an org that pays through Paddle, its subscription is cancelled
   at once (`effective_from: immediately`).
+- **Reconciliation.** A webhook Paddle never delivered (or gave up retrying) is repaired by `BillingSync`, every
+  `BOQLET_PADDLE_SYNC_POLL_MS` (6 h; first run 10 minutes after start), once across instances (an advisory lock), only
+  with Paddle. It asks about each org whose `billing_accounts` row has a subscription not `canceled`, or a customer or
+  subscription that changed in the last 30 days (a checkout touches it): `GET /subscriptions/{id}`, and when there is no
+  subscription or it is canceled, the org's newest running one under its customer (`GET /subscriptions?customer_id=…`,
+  only one whose `custom_data.orgId` is the org). The answer is mapped as the webhook is (status, price → plan and
+  period, `current_billing_period.ends_at`; a `scheduled_change` waits until Paddle carries it out) with `updated_at` as
+  the event's time and id `sync:<subscription>@<updated_at>`, and applied through the webhook's path only when
+  `updated_at` is after the last event applied for the org; the same or an older state changes and records nothing.
+  One org per half second (Paddle allows about 240 requests a minute), each in its own transaction: an org Paddle
+  refuses or whose answer isn't understood (an unknown price) is logged (never the key) and the next goes on. Outcomes
+  count in `boqlet.billing.sync` by `outcome` (`applied`, `unchanged`, `none`, `refused`, `failed`).
 
 **Settings.** Read at start (API) or per request (app). With `BOQLET_BILLING_PROVIDER=paddle` and a required one missing
 or malformed, the API refuses to start and names it (never its value).
@@ -252,6 +266,7 @@ or malformed, the API refuses to start and names it (never its value).
 | `BOQLET_PADDLE_PRICES` | api | none (required with paddle) | `planId:interval=pri_…` per subscription plan and period, `planId=pri_…` for a pass, comma-separated, e.g. `solo:month=pri_01…,solo:year=pri_01…,studio:month=…,studio:year=…,team:month=…,team:year=…,project-pass=pri_01…` |
 | `BOQLET_PADDLE_CLIENT_TOKEN` | app | none (checkout page off) | client-side token for Paddle.js (`test_…` / `live_…`); unset, `/checkout` says payment isn't set up and the CSP allows no Paddle origin |
 | `BOQLET_APP_URL` | api | (already set) | the origin `/checkout` is on |
+| `BOQLET_PADDLE_SYNC_POLL_MS` | api | `21600000` (6 h) | how often the reconciliation reads subscriptions back from Paddle |
 
 On the pilot these come from `pilot.env` as `BILLING_PROVIDER`, `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`,
 `PADDLE_ENVIRONMENT`, `PADDLE_PRICES` and `PADDLE_CLIENT_TOKEN` (`ops/pilot/compose.yaml`).

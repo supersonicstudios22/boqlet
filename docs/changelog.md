@@ -11,6 +11,7 @@ per-task rows are kept in an offline git bundle.
 
 | Dates | What |
 |---|---|
+| 2026-12-15 | **P73 follow-up**: Paddle reconciliation every 6 h through the webhook path (DEC-435); browser specs for the public site (redirects, switcher, pricing toggle, contact form, blog slugs, legal noindex, IFC check flag); Bosnian and Montenegrin read Croatian (DEC-434); localized blog link texts; CI fixes (rollback-safe pass price, contract `"off"`, test isolation). |
 | 2026-12-15 | **Public site in 7 languages** (P73, DEC-422–425): `/{lang}` in en, de, sr, hr, it, es, fr with pricing, a 9-article blog with RSS, contact form, legal texts and an IFC readiness check; hreflang, sitemap, JSON-LD; language by cookie, country, browser. German and Croatian app UI. |
 | 2026-12-15 | **Plans and Paddle** (P73, C132, DEC-426–428, V65): Free with a 30-day Studio trial, Solo, Studio, Team, a 60-day Project Pass, Enterprise; annual prices; Paddle checkout, proration, portal, cancel and signed webhooks once `BOQLET_PADDLE_*` is set. |
 | 2026-12-15 | **Legal, intake, email** (P73, C133, C135, DEC-429–431, V66–V67): drafted terms, privacy, DPA, subprocessors, trust, imprint from `BOQLET_LEGAL_*`; contact form, optional human check, attribution, cookieless analytics; getting-started emails, mail in en/sr/de/hr. |

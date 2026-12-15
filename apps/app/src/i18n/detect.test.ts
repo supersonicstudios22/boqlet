@@ -6,7 +6,8 @@ describe("the site's language for a visitor without one in the URL", () => {
     expect(acceptedLanguages("de-AT,de;q=0.9,en;q=0.5")).toEqual(["de-AT", "de", "en"]);
     expect(acceptedLanguages("en;q=0.3, fr, *;q=0.1, it;q=0")).toEqual(["fr", "en"]);
     expect(acceptedLanguages(null)).toEqual([]);
-    expect(siteLanguagesOf("sr-Latn-RS,bs;q=0.9,pt;q=0.8,en;q=0.5")).toEqual(["sr", "en"]);
+    expect(siteLanguagesOf("sr-Latn-RS,bs;q=0.9,pt;q=0.8,en;q=0.5")).toEqual(["sr", "hr", "en"]);
+    expect(siteLanguagesOf("cnr,en;q=0.5")).toEqual(["hr", "en"]);
   });
 
   it("the switcher's choice comes first", () => {
@@ -18,6 +19,7 @@ describe("the site's language for a visitor without one in the URL", () => {
     expect(detectSiteLocale({ country: "AT", acceptLanguage: "en" })).toBe("de");
     expect(detectSiteLocale({ country: "hr" })).toBe("hr");
     expect(detectSiteLocale({ country: "ME" })).toBe("sr");
+    expect(detectSiteLocale({ country: "ME", acceptLanguage: "cnr,en;q=0.5" })).toBe("hr");
     expect(detectSiteLocale({ country: "MX" })).toBe("es");
     expect(detectSiteLocale({ country: "SM" })).toBe("it");
     expect(detectSiteLocale({ country: "MC" })).toBe("fr");

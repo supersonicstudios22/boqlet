@@ -115,7 +115,7 @@ Parcourez-la avant chaque version de maquette destinée aux quantités :
 13. La configuration d'export, le schéma et la version de l'outil sont les mêmes que pour la version précédente de la maquette.
 14. Le fichier exporté a été ouvert dans une visionneuse et contrôlé par sondage avant envoi.
 
-Les réglages propres à chaque outil sont traités dans [exporting Revit to IFC for quantities](/blog/revit-ifc-export-for-quantities) et [the Archicad IFC translator for quantities](/blog/archicad-ifc-translator-for-quantities).
+Les réglages propres à chaque outil sont traités dans [export IFC depuis Revit pour le métré](/blog/revit-ifc-export-for-quantities) et [traducteur IFC d'Archicad pour le métré](/blog/archicad-ifc-translator-for-quantities).
 
 ## Pour conclure
 

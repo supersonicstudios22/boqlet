@@ -176,6 +176,8 @@ them in `billing_accounts` (V65) and the Paddle adapter reads them for checkout,
   event id once (`billing_webhook_events`) and audits it (`billing.webhook_applied`, actor `system`). With provider
   references, an event older than the last one applied for the subscription, and a lapse (past due, cancelled) of a
   subscription that isn't the org's or after the org left the provider's billing, are recorded and change nothing.
+  `BillingSync` reads each Paddle subscription back every 6 hours (`PaymentProvider.syncSubscription`) and applies
+  what a missed webhook would have changed through the same path (`BillingWebhooks.sync`), only a strictly newer state.
   Paddle's signature: `Paddle-Signature: ts=…;h1=…`, hex HMAC-SHA256 of `ts:body` with
   `BOQLET_PADDLE_WEBHOOK_SECRET`, at most five minutes old. A refusal (`unsupported_provider`, `invalid_signature`,
   `invalid_event`, including an unknown org or plan) is audited as `billing.webhook_rejected` in its own

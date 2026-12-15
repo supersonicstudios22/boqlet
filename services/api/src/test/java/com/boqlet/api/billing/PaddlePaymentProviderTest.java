@@ -296,6 +296,8 @@ class PaddlePaymentProviderTest {
         assertThat(sent).hasSize(1);
         assertThat(json(sent.getFirst()[2]).path("items").get(0).path("price_id").asString()).isEqualTo("pri_01solom");
         assertThat(json(sent.getFirst()[2]).path("customer_id").asString()).isEqualTo("ctm_known");
+        // Touched, so the reconciliation looks for this checkout's subscription.
+        assertThat(accounts.customers).containsEntry(ORG, "ctm_known");
     }
 
     @Test
@@ -369,6 +371,109 @@ class PaddlePaymentProviderTest {
         assertThat(sent).extracting(call -> call[0] + " " + call[1]).containsExactly("POST /subscriptions/sub_running/cancel");
         assertThat(json(sent.getFirst()[2])).isEqualTo(json("{\"effective_from\":\"immediately\"}"));
         assertThat(accounts.cancelled).containsExactly(ORG);
+    }
+
+    // ───────────────────────────── reconciliation ─────────────────────────────
+
+    private static final String LIST = "GET /subscriptions?customer_id=ctm_known&status=active,past_due,trialing&per_page=50";
+
+    private static String readBack(String id, String status, String price, String updatedAt, String custom) {
+        return """
+                {"id":"%s","status":"%s","customer_id":"ctm_known","updated_at":"%s",
+                 "items":[{"price":{"id":"%s","billing_cycle":{"interval":"year","frequency":1}},"quantity":1}],
+                 "billing_cycle":{"interval":"year","frequency":1},
+                 "current_billing_period":{"starts_at":"2026-12-01T00:00:00Z","ends_at":"2027-12-01T00:00:00Z"},
+                 "scheduled_change":{"action":"cancel","effective_at":"2027-12-01T00:00:00Z","resume_at":null},
+                 "custom_data":%s}
+                """.formatted(id, status, updatedAt, price, custom);
+    }
+
+    @Test
+    void theSubscriptionReadBackIsTheEventItsWebhookWouldHaveBrought() {
+        accounts.account = new PaymentProvider.Account("ctm_known", "sub_01abc", "active", "month", null);
+        replies.put("GET /subscriptions/sub_01abc",
+                new Reply(200, "{\"data\":" + readBack("sub_01abc", "active", "pri_01studioy", "2026-12-15T09:00:00.5Z", CUSTOM) + "}"));
+
+        var event = paddle().syncSubscription(ORG).orElseThrow();
+
+        assertThat(event.id()).isEqualTo("sync:sub_01abc@2026-12-15T09:00:00.500Z");
+        assertThat(event.type()).isEqualTo("subscription.changed");
+        assertThat(event.org()).isEqualTo(ORG);
+        assertThat(event.planId()).isEqualTo("studio");
+        assertThat(event.currentPeriodEnd()).isEqualTo(OffsetDateTime.parse("2027-12-01T00:00:00Z"));
+        assertThat(event.account()).isEqualTo(new PaymentProvider.Account("ctm_known", "sub_01abc", "active", "year",
+                OffsetDateTime.parse("2026-12-15T09:00:00.5Z")));
+        // A cancellation scheduled for the period's end changes nothing yet; nothing else is asked.
+        assertThat(sent).extracting(call -> call[0] + " " + call[1]).containsExactly("GET /subscriptions/sub_01abc");
+        assertThat(sent.getFirst()[2]).isNull();
+        // The same state is the same event.
+        assertThat(paddle().syncSubscription(ORG).orElseThrow().id()).isEqualTo(event.id());
+    }
+
+    @Test
+    void aReadBackStatusMapsAsAWebhooksDoes() {
+        accounts.account = new PaymentProvider.Account("ctm_known", "sub_01abc", "active", "year", null);
+        replies.put(LIST, new Reply(200, "{\"data\":[]}"));
+        for (var status : Map.of("trialing", "subscription.changed", "past_due", "subscription.past_due", "paused", "subscription.cancelled",
+                "canceled", "subscription.cancelled").entrySet()) {
+            replies.put("GET /subscriptions/sub_01abc",
+                    new Reply(200, "{\"data\":" + readBack("sub_01abc", status.getKey(), "pri_01solom", "2026-12-15T09:00:00Z", CUSTOM) + "}"));
+            assertThat(paddle().syncSubscription(ORG).orElseThrow().type()).as(status.getKey()).isEqualTo(status.getValue());
+        }
+    }
+
+    @Test
+    void aCanceledSubscriptionGivesWayToTheOrgsNewestRunningOne() {
+        accounts.account = new PaymentProvider.Account("ctm_known", "sub_old", "canceled", "year", null);
+        replies.put("GET /subscriptions/sub_old",
+                new Reply(200, "{\"data\":" + readBack("sub_old", "canceled", "pri_01studioy", "2026-12-01T00:00:00Z", CUSTOM) + "}"));
+        String another = "{\"orgId\":\"" + UUID.randomUUID() + "\"}";
+        replies.put(LIST, new Reply(200, "{\"data\":[" + readBack("sub_another", "active", "pri_01studioy", "2026-12-15T09:30:00Z", another)
+                + "," + readBack("sub_new1", "active", "pri_01solom", "2026-12-14T09:00:00Z", CUSTOM)
+                + "," + readBack("sub_new2", "trialing", "pri_01soloy", "2026-12-15T09:00:00Z", CUSTOM) + "]}"));
+
+        var event = paddle().syncSubscription(ORG).orElseThrow();
+
+        assertThat(event.account().subscriptionId()).isEqualTo("sub_new2");
+        assertThat(event.planId()).isEqualTo("solo");
+        assertThat(sent).extracting(call -> call[0] + " " + call[1]).containsExactly("GET /subscriptions/sub_old", LIST);
+    }
+
+    @Test
+    void withoutASubscriptionTheCustomerIsLookedAt() {
+        accounts.account = new PaymentProvider.Account("ctm_known", null, null, null, null);
+        replies.put(LIST, new Reply(200, "{\"data\":[]}"));
+        assertThat(paddle().syncSubscription(ORG)).isEmpty();
+        replies.put(LIST, new Reply(200, "{\"data\":[" + readBack("sub_01new", "active", "pri_01studioy", "2026-12-15T09:00:00Z", CUSTOM) + "]}"));
+        assertThat(paddle().syncSubscription(ORG).orElseThrow().type()).isEqualTo("subscription.changed");
+    }
+
+    @Test
+    void anAnswerNotUnderstoodOrARefusalIsAFailureWithoutTheKey() {
+        accounts.account = new PaymentProvider.Account("ctm_known", "sub_01abc", "active", "year", null);
+        replies.put("GET /subscriptions/sub_01abc",
+                new Reply(200, "{\"data\":" + readBack("sub_01abc", "active", "pri_01unknown", "2026-12-15T09:00:00Z", CUSTOM) + "}"));
+        assertThatThrownBy(() -> paddle().syncSubscription(ORG)).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("sub_01abc").hasMessageContaining("BOQLET_PADDLE_PRICES").hasMessageNotContaining("apikey");
+        replies.put("GET /subscriptions/sub_01abc",
+                new Reply(200, "{\"data\":" + readBack("sub_01abc", "active", "pri_01studioy", "2026-12-15T09:00:00Z",
+                        "{\"orgId\":\"" + UUID.randomUUID() + "\"}") + "}"));
+        assertThatThrownBy(() -> paddle().syncSubscription(ORG)).hasMessageContaining("another organisation");
+        replies.put("GET /subscriptions/sub_01abc", new Reply(200, "{\"data\":" + readBack("sub_01abc", "active", "pri_01studioy", "", CUSTOM) + "}"));
+        assertThatThrownBy(() -> paddle().syncSubscription(ORG)).hasMessageContaining("updated_at");
+        replies.put("GET /subscriptions/sub_01abc", new Reply(429, "{\"error\":{\"code\":\"too_many_requests\"}}"));
+        assertThatThrownBy(() -> paddle().syncSubscription(ORG)).isInstanceOf(ApiException.class);
+    }
+
+    @Test
+    void noAccountOrPaddleOffAsksNothing() {
+        assertThat(paddle().syncs()).isTrue();
+        assertThat(paddle().syncSubscription(ORG)).isEmpty();
+        var off = new PaddlePaymentProvider(PaddlePaymentProvider.Settings.OFF, null, accounts, Clock.systemUTC());
+        accounts.account = new PaymentProvider.Account("ctm_known", "sub_01abc", "active", "year", null);
+        assertThat(off.syncs()).isFalse();
+        assertThat(off.syncSubscription(ORG)).isEmpty();
+        assertThat(sent).isEmpty();
     }
 
     private static final class FakeAccounts implements PaddlePaymentProvider.Accounts {

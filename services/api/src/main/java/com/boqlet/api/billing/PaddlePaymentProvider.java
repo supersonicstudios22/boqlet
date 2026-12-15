@@ -53,6 +53,8 @@ import tools.jackson.databind.node.ObjectNode;
  *       most five minutes old. Subscription events become the core's subscription events by the subscription's status;
  *       `transaction.completed` for a pass's price becomes `pass.purchased`; anything else is `ignored` (200, audited).</li>
  *   <li><b>Portal</b>: a portal session for the org's Paddle customer. <b>Cancel</b>: ends the subscription at once.</li>
+ *   <li><b>Reconciliation</b>: the subscription read back from Paddle and mapped as its webhook would be
+ *       ({@link #syncSubscription}), for the job that repairs a missed webhook ({@link BillingSync}).</li>
  * </ul>
  *
  * The API key is sent only in the `Authorization` header and never logged.
@@ -134,7 +136,10 @@ public class PaddlePaymentProvider implements PaymentProvider {
             call("PATCH", "/subscriptions/" + segment(account.get().subscriptionId()), change);
             return Optional.of(withQuery(intent.returnUrl(), "checkout=changed"));
         }
-        String customer = account.map(Account::customerId).filter(id -> !id.isBlank()).orElseGet(() -> customer(intent));
+        String customer = account.map(Account::customerId).filter(id -> !id.isBlank()).orElse(null);
+        // A known customer is touched too: the reconciliation looks for a recent checkout's subscription (`BillingSync`).
+        if (customer != null) accounts.customer(intent.org(), customer);
+        else customer = customer(intent);
         ObjectNode transaction = JSON.createObjectNode();
         transaction.putArray("items").addObject().put("price_id", price.get()).put("quantity", 1);
         transaction.put("customer_id", customer);
@@ -208,6 +213,64 @@ public class PaddlePaymentProvider implements PaymentProvider {
         call("POST", "/subscriptions/" + segment(account.get().subscriptionId()) + "/cancel",
                 JSON.createObjectNode().put("effective_from", "immediately"));
         accounts.cancelled(org);
+    }
+
+    // ───────────────────────────── reconciliation ─────────────────────────────
+
+    @Override public boolean syncs() { return http != null; }
+
+    /**
+     * The org's subscription as Paddle has it now (`GET /subscriptions/{id}`), mapped as its webhook would be, with
+     * `updated_at` as the event's time. When the org has no subscription known, or the known one is canceled, its newest
+     * running subscription under the org's customer (`GET /subscriptions?customer_id=…`) instead, a checkout whose
+     * webhooks never came; only one whose `custom_data.orgId` is the org (one customer may pay for several orgs). A
+     * `scheduled_change` (a cancellation at the period's end) changes nothing until Paddle carries it out.
+     */
+    @Override
+    public Optional<BillingEvent> syncSubscription(UUID org) {
+        var account = accounts.find(org).orElse(null);
+        if (account == null || http == null) return Optional.empty();
+        JsonNode found = null;
+        if (account.subscriptionId() != null) found = call("GET", "/subscriptions/" + segment(account.subscriptionId()), null);
+        if ((found == null || "canceled".equals(nullable(found.path("status")))) && account.customerId() != null) {
+            JsonNode running = running(org, account.customerId());
+            if (running != null) found = running;
+        }
+        if (found == null || nullable(found.path("id")) == null) return Optional.empty();
+        String subscription = Lenient.text(found.path("id"), "");
+        try {
+            OffsetDateTime at = time(found.path("updated_at"));
+            if (at == null) throw new InvalidWebhook("invalid_event", "The subscription has no updated_at.");
+            // The same state has the same id: applied once, whichever instance or run reads it.
+            var event = subscription("sync:" + subscription + "@" + at.toInstant(), "subscription.updated", at, found);
+            if (!org.equals(event.org())) throw new InvalidWebhook("invalid_event", "The subscription is another organisation's.");
+            return Optional.of(event);
+        } catch (InvalidWebhook unmapped) {
+            throw new IllegalStateException("Paddle subscription " + subscription + ": " + unmapped.getMessage(), unmapped);
+        }
+    }
+
+    /** The org's newest running subscription under its customer, or null. */
+    private JsonNode running(UUID org, String customer) {
+        JsonNode list = call("GET", "/subscriptions?customer_id=" + URLEncoder.encode(customer, StandardCharsets.UTF_8)
+                + "&status=" + String.join(",", RUNNING.stream().sorted().toList()) + "&per_page=50", null);
+        JsonNode newest = null;
+        OffsetDateTime newestAt = null;
+        for (JsonNode subscription : list) {
+            String status = nullable(subscription.path("status"));
+            if (status == null || !RUNNING.contains(status) || !org.equals(org(subscription.path("custom_data")))) continue;
+            OffsetDateTime at;
+            try {
+                at = time(subscription.path("updated_at"));
+            } catch (InvalidWebhook malformed) {
+                at = null;
+            }
+            if (newest == null || (at != null && (newestAt == null || at.isAfter(newestAt)))) {
+                newest = subscription;
+                newestAt = at;
+            }
+        }
+        return newest;
     }
 
     // ───────────────────────────── webhooks ─────────────────────────────

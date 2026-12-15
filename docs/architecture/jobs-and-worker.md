@@ -421,6 +421,7 @@ four scheduler threads (`SchedulingConfiguration`), so a slow run of one task ne
 | Job metrics | 30 s (`BOQLET_JOB_METRICS_POLL_MS`) | queue gauges | `worker/JobMetrics.java` |
 | Limit alerts | 1 h (`BOQLET_LIMIT_ALERT_POLL_MS`) | `limit.near` / `limit.reached` notifications | `billing/LimitAlerts.java` |
 | Trials and passes | 1 h (`BOQLET_BILLING_POLL_MS`) | a subscription past `ends_at` drops to its fallback plan; notices 7 days and 1 day before and at the end | `billing/SubscriptionTerms.java` |
+| Billing reconciliation | 6 h (`BOQLET_PADDLE_SYNC_POLL_MS`), first 10 min after start | only with a provider that can be asked (Paddle): each org's subscription read back and applied through the webhook path when the provider changed it after the last event; once across instances (advisory lock), one org per 0.5 s, one org's failure counted and skipped (`boqlet.billing.sync`) ([Paddle](../product/plans-and-limits.md#paddle-payments)) | `billing/BillingSync.java` |
 | Email outbox | 3 s (`BOQLET_SMTP_POLL_MS`) | send pending email | `mail/EmailDelivery.java` |
 | Sample projects | 2 s (`BOQLET_SAMPLE_POLL_MS`) | provision a sample's BoQ once all its models are parsed | `project/SampleProjects.java` |
 | Sample fetches | 2 s (`BOQLET_SAMPLE_POLL_MS`) | fetch a catalogue sample's files from their source (P70): cached once in `system/samples/<sha256>`, accepted only on a matching SHA-256, then seeded as the project's models; retried after 1, 2, 3… minutes, five times | `project/SampleFetcher.java` |

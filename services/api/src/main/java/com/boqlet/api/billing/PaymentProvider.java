@@ -8,7 +8,8 @@ import java.util.UUID;
 /**
  * The one seam between boqlet and a payment provider (review D-15, F14 "Billing adapter"). Every
  * subscription feature (trials, passes, downgrades, plan requests) is core code; a provider only
- * hosts checkout and the customer portal and reports subscription changes by webhook. The provider
+ * hosts checkout and the customer portal and reports subscription changes by webhook (and, when it can, by being asked:
+ * {@link #syncSubscription}, a missed webhook's repair). The provider
  * in use is chosen by `BOQLET_BILLING_PROVIDER` ({@link PaymentProviders}): the {@link StubPaymentProvider}
  * (default, manual billing) or the {@link PaddlePaymentProvider} (Paddle Billing as merchant of record).
  */
@@ -36,6 +37,18 @@ public interface PaymentProvider {
 
     /** Ends the provider's subscription for the org (the platform admin moved it to manual billing). */
     void cancel(UUID org);
+
+    /** Whether {@link #syncSubscription} asks the provider (the reconciliation job, {@link BillingSync}); the stub can't. */
+    default boolean syncs() { return false; }
+
+    /**
+     * The provider's current state of the org's subscription as the event its webhook would have brought, for the
+     * reconciliation job ({@link BillingSync}): `account().eventAt()` is when the provider last changed the subscription,
+     * and the id is built from the subscription and that time, so the same state is applied once. Empty when there is
+     * nothing to compare (no provider API, no subscription there). Throws when the provider can't be asked or its answer
+     * is not understood; the job counts that and goes on with the next org.
+     */
+    default Optional<BillingEvent> syncSubscription(UUID org) { return Optional.empty(); }
 
     /** `interval`: `month` or `year`, the billing period of a subscription plan (ignored for a pass). */
     record CheckoutIntent(UUID org, String planId, UUID user, String returnUrl, String interval) {

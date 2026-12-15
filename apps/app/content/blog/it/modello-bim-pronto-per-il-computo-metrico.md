@@ -115,7 +115,7 @@ Eseguitela prima di ogni versione del modello che sarà usata per le quantità:
 13. L'impostazione di export, lo schema e la versione del software sono gli stessi della versione precedente del modello.
 14. Il file esportato è stato aperto in un visualizzatore e controllato a campione prima di essere inviato.
 
-Le impostazioni specifiche dei singoli software sono trattate in [exporting Revit to IFC for quantities](/blog/revit-ifc-export-for-quantities) e [the Archicad IFC translator for quantities](/blog/archicad-ifc-translator-for-quantities).
+Le impostazioni specifiche dei singoli software sono trattate in [esportazione IFC da Revit per le quantità](/blog/revit-ifc-export-for-quantities) e [traduttore IFC di Archicad per le quantità](/blog/archicad-ifc-translator-for-quantities).
 
 ## Conclusione
 

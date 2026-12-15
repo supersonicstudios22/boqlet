@@ -6,6 +6,8 @@ import com.boqlet.api.http.RequestContext;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -39,9 +41,37 @@ class BillingWebhooks {
         this.requests = requests;
     }
 
+    /** What applying an event did: changed the org's subscription, changed nothing (seen before, stale), or refused it. */
+    enum Outcome { APPLIED, UNCHANGED, REFUSED }
+
     /** Applies the event; false when its org or plan doesn't exist (the caller refuses it). */
     @Transactional
     boolean apply(String provider, PaymentProvider.BillingEvent event) {
+        return outcome(provider, event) != Outcome.REFUSED;
+    }
+
+    /**
+     * Applies the provider's current state of a subscription read back by the reconciliation ({@link BillingSync}) through
+     * the webhook's own path, but only when the provider changed it after the last event applied for the org: the same
+     * state, or an older one, changes nothing and records nothing.
+     */
+    @Transactional
+    Outcome sync(String provider, PaymentProvider.BillingEvent event) {
+        var account = event.account();
+        if (event.org() == null || account == null || account.eventAt() == null) return Outcome.REFUSED;
+        // Locks in apply's order: the subscription, then the account.
+        if (database.queryForList("SELECT org_id FROM subscriptions WHERE org_id = ? FOR UPDATE", UUID.class, event.org()).isEmpty()) {
+            return Outcome.REFUSED;
+        }
+        var stored = database.query("SELECT event_at FROM billing_accounts WHERE org_id = ? AND provider = ? FOR UPDATE",
+                (row, index) -> Optional.ofNullable(row.getObject(1, OffsetDateTime.class)), event.org(), provider);
+        if (!stored.isEmpty() && stored.getFirst().isPresent() && !account.eventAt().isAfter(stored.getFirst().get())) {
+            return Outcome.UNCHANGED;
+        }
+        return outcome(provider, event);
+    }
+
+    private Outcome outcome(String provider, PaymentProvider.BillingEvent event) {
         var current = database.query("SELECT plan_id, status, provider FROM subscriptions WHERE org_id = ? FOR UPDATE",
                 (row, index) -> Map.of("plan", row.getString(1), "status", row.getString(2), "provider", row.getString(3)), event.org());
         // Review D-18: a new billing period of the same plan is the renewal that brings newer terms due at renewal.
@@ -50,18 +80,18 @@ class BillingWebhooks {
                         SELECT next_plan_version IS NOT NULL AND current_period_end IS NOT NULL AND current_period_end < ?
                         FROM subscriptions WHERE org_id = ?
                         """, Boolean.class, event.currentPeriodEnd(), event.org()));
-        if (current.isEmpty()) return false;
+        if (current.isEmpty()) return Outcome.REFUSED;
         if (event.planId() != null && database.queryForObject("SELECT count(*) FROM plans WHERE id = ?", Long.class, event.planId()) == 0) {
-            return false;
+            return Outcome.REFUSED;
         }
         boolean pass = event.type().equals(PaymentProvider.BillingEvent.PASS_PURCHASED);
         Integer passDays = pass ? database.query("SELECT pass_days FROM plans WHERE id = ? AND kind = 'pass'",
                 (row, index) -> row.getInt(1), event.planId()).stream().findFirst().orElse(null) : null;
-        if (pass && passDays == null) return false;
+        if (pass && passDays == null) return Outcome.REFUSED;
         if (database.update("""
                 INSERT INTO billing_webhook_events (provider, event_id, org_id, type) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING
-                """, provider, event.id(), event.org(), event.type()) == 0) return true;
-        if (event.account() != null && !pass && !current(provider, event, current.getFirst().get("provider"))) return true;
+                """, provider, event.id(), event.org(), event.type()) == 0) return Outcome.UNCHANGED;
+        if (event.account() != null && !pass && !current(provider, event, current.getFirst().get("provider"))) return Outcome.UNCHANGED;
         switch (event.type()) {
             // QA BUG-011: a paid plan replaces a running trial or pass (review D-16). Its end and fallback go with it,
             // or the hourly job (`SubscriptionTerms`) drops the paying org to the fallback plan at that date.
@@ -105,7 +135,7 @@ class BillingWebhooks {
         data.put("planId", after);
         audit.record(new RequestContext(null, null, event.org(), null), AuditWriter.ActorKind.SYSTEM, null,
                 "billing.webhook_applied", "org", event.org(), json.object(data));
-        return true;
+        return Outcome.APPLIED;
     }
 
     /**

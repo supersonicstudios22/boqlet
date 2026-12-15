@@ -100,7 +100,7 @@ Contrôles rapides qui détectent la plupart des problèmes :
 - Totaux par étage comparés à une nomenclature exportée de l'outil de conception.
 - Une poignée d'éléments de chaque classe ouverts dans un visualiseur avant de mesurer toute la maquette.
 
-Pour le côté export, voir [Revit IFC export settings for quantities](/blog/revit-ifc-export-for-quantities) et [Archicad IFC translator settings](/blog/archicad-ifc-translator-for-quantities).
+Pour le côté export, voir [export IFC depuis Revit pour le métré](/blog/revit-ifc-export-for-quantities) et [traducteur IFC d'Archicad pour le métré](/blog/archicad-ifc-translator-for-quantities).
 
 ## Où cela mène
 

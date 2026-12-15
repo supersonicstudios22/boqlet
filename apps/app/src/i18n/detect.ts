@@ -18,7 +18,7 @@ export const COUNTRY_LANGUAGES: Readonly<Record<string, readonly SiteLocale[]>> 
   HR: ["hr"],
   RS: ["sr"],
   BA: ["sr", "hr"],
-  ME: ["sr"],
+  ME: ["sr", "hr"],
   IT: ["it"],
   SM: ["it"],
   VA: ["it"],
@@ -55,12 +55,13 @@ export function acceptedLanguages(header: string | null | undefined): string[] {
     .map((x) => x.tag);
 }
 
-/** The site languages among the browser's, in its order (`sr-Latn-RS` counts as `sr`; `bs` and `cnr` as Serbian-Croatian). */
+/** The site languages among the browser's, in its order (`sr-Latn-RS` counts as `sr`; `bs` and `cnr` as Croatian, ijekavian like
+ * them, as the emails do: MailTexts.language). */
 export function siteLanguagesOf(header: string | null | undefined): SiteLocale[] {
   const out: SiteLocale[] = [];
   for (const tag of acceptedLanguages(header)) {
     const language = tag.split(/[-_]/)[0]!.toLowerCase();
-    const site = isSiteLocale(language) ? language : language === "bs" || language === "cnr" ? "sr" : null;
+    const site = isSiteLocale(language) ? language : language === "bs" || language === "cnr" ? "hr" : null;
     if (site && !out.includes(site)) out.push(site);
   }
   return out;

@@ -129,7 +129,7 @@ Pubblichiamo i limiti perché stabiliscono fino a che punto ci si può affidare 
 5. Attivare le quantità base se l'esportatore le offre.
 6. Evitare i proxy dove esiste una classe IFC appropriata.
 
-Le impostazioni specifiche dei singoli software sono trattate in [exporting Revit to IFC for quantities](/blog/revit-ifc-export-for-quantities) e [the Archicad IFC translator for quantities](/blog/archicad-ifc-translator-for-quantities).
+Le impostazioni specifiche dei singoli software sono trattate in [esportazione IFC da Revit per le quantità](/blog/revit-ifc-export-for-quantities) e [traduttore IFC di Archicad per le quantità](/blog/archicad-ifc-translator-for-quantities).
 
 ## Conclusione
 

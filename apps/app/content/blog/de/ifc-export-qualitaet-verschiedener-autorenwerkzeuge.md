@@ -129,7 +129,7 @@ Wir veröffentlichen die Grenzen, weil sie bestimmen, wie weit Sie sich auf die 
 5. Schalten Sie die Basismengen ein, wenn Ihr Exporter sie anbietet.
 6. Vermeiden Sie Proxys, wo es eine passende IFC-Klasse gibt.
 
-Die werkzeugspezifischen Einstellungen behandeln [exporting Revit to IFC for quantities](/blog/revit-ifc-export-for-quantities) und [the Archicad IFC translator for quantities](/blog/archicad-ifc-translator-for-quantities).
+Die werkzeugspezifischen Einstellungen behandeln [Revit-IFC-Export für Mengen](/blog/revit-ifc-export-for-quantities) und [Archicad-IFC-Translator für Mengen](/blog/archicad-ifc-translator-for-quantities).
 
 ## Fazit
 

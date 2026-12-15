@@ -115,7 +115,7 @@ Gehen Sie diese Punkte vor jeder Modellversion durch, die für Mengen verwendet 
 13. Exporteinstellung, Schema und Werkzeugversion entsprechen denen der vorigen Modellversion.
 14. Die exportierte Datei wurde in einem Viewer geöffnet und stichprobenartig geprüft, bevor sie versendet wird.
 
-Die werkzeugspezifischen Einstellungen behandeln [exporting Revit to IFC for quantities](/blog/revit-ifc-export-for-quantities) und [the Archicad IFC translator for quantities](/blog/archicad-ifc-translator-for-quantities).
+Die werkzeugspezifischen Einstellungen behandeln [Revit-IFC-Export für Mengen](/blog/revit-ifc-export-for-quantities) und [Archicad-IFC-Translator für Mengen](/blog/archicad-ifc-translator-for-quantities).
 
 ## Fazit
 

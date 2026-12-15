@@ -129,7 +129,7 @@ Granice objavljujemo jer one određuju koliko se možete osloniti na rezultate.
 5. Uključite osnovne količine ako ih vaš izvoznik nudi.
 6. Izbegavajte proksije tamo gde postoji odgovarajuća IFC klasa.
 
-Podešavanja specifična za alate opisana su u člancima [exporting Revit to IFC for quantities](/blog/revit-ifc-export-for-quantities) i [the Archicad IFC translator for quantities](/blog/archicad-ifc-translator-for-quantities).
+Podešavanja specifična za alate opisana su u člancima [izvoz iz Revita u IFC za količine](/blog/revit-ifc-export-for-quantities) i [Archicad IFC translator za količine](/blog/archicad-ifc-translator-for-quantities).
 
 ## Zaključak
 

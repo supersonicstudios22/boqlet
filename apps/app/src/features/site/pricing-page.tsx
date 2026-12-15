@@ -63,7 +63,11 @@ export async function PricingPage({ lang, plans, signUpOpen, query }: { lang: Si
               const go = action(kind);
               return (
                 <li key={plan.id} className={cn(styles.plan, recommended && styles.planRecommended)} data-testid={`pricing-plan-${plan.id}`}>
-                  {recommended && <span className={styles.badge}>{t("recommended")}</span>}
+                  {recommended && (
+                    <span className={styles.badge} data-testid="pricing-recommended">
+                      {t("recommended")}
+                    </span>
+                  )}
                   <h2 className={styles.planName}>{plan.name}</h2>
                   <PlanPrice plan={plan} kind={kind} format={format} t={t} />
                   {plan.description && <p className="text-muted-foreground">{plan.description}</p>}
@@ -116,13 +120,13 @@ function PlanPrice({ plan, kind, format, t }: { plan: SitePlan; kind: PlanKind; 
   return (
     <div>
       {year && (
-        <p className={cn(styles.price, both && styles.annualOnly)}>
+        <p className={cn(styles.price, both && styles.annualOnly)} data-testid="pricing-price-year">
           <span className={styles.amount}>{money(format, year.amount, year.currency)}</span>
           <span className="text-muted-foreground">{t("perYear")}</span>
         </p>
       )}
       {month && (
-        <p className={cn(styles.price, both && styles.monthlyOnly)}>
+        <p className={cn(styles.price, both && styles.monthlyOnly)} data-testid="pricing-price-month">
           <span className={styles.amount}>{money(format, month.amount, month.currency)}</span>
           <span className="text-muted-foreground">{t("perMonth")}</span>
         </p>

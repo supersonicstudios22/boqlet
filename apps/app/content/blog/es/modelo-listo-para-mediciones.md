@@ -115,7 +115,7 @@ Repásela antes de cada versión del modelo que se vaya a usar para cantidades:
 13. La configuración de exportación, el esquema y la versión de la herramienta son los mismos que en la versión anterior del modelo.
 14. El archivo exportado se ha abierto en un visor y revisado por muestreo antes de enviarlo.
 
-Los ajustes específicos de cada herramienta se tratan en [exporting Revit to IFC for quantities](/blog/revit-ifc-export-for-quantities) y [the Archicad IFC translator for quantities](/blog/archicad-ifc-translator-for-quantities).
+Los ajustes específicos de cada herramienta se tratan en [exportación IFC desde Revit para mediciones](/blog/revit-ifc-export-for-quantities) y [traductor IFC de Archicad para mediciones](/blog/archicad-ifc-translator-for-quantities).
 
 ## Conclusión
 

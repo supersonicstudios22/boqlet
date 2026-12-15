@@ -115,7 +115,7 @@ Prođite kroz ovo pre svake verzije modela koja će se koristiti za količine:
 13. Podešavanje izvoza, šema i verzija alata iste su kao za prethodnu verziju modela.
 14. Izvezeni fajl je otvoren u pregledaču i pregledan uzorkom pre slanja.
 
-Podešavanja specifična za alate opisana su u člancima [exporting Revit to IFC for quantities](/blog/revit-ifc-export-for-quantities) i [the Archicad IFC translator for quantities](/blog/archicad-ifc-translator-for-quantities).
+Podešavanja specifična za alate opisana su u člancima [izvoz iz Revita u IFC za količine](/blog/revit-ifc-export-for-quantities) i [Archicad IFC translator za količine](/blog/archicad-ifc-translator-for-quantities).
 
 ## Zaključak
 

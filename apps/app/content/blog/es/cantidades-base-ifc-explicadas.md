@@ -100,7 +100,7 @@ Comprobaciones rápidas que detectan la mayoría de los problemas:
 - Totales por planta frente a una tabla de planificación exportada de la herramienta de autoría.
 - Unos cuantos elementos de cada clase abiertos en un visor antes de medir todo el modelo.
 
-Para el lado de la exportación, consulte [Revit IFC export settings for quantities](/blog/revit-ifc-export-for-quantities) y [Archicad IFC translator settings](/blog/archicad-ifc-translator-for-quantities).
+Para el lado de la exportación, consulte [exportación IFC desde Revit para mediciones](/blog/revit-ifc-export-for-quantities) y [traductor IFC de Archicad para mediciones](/blog/archicad-ifc-translator-for-quantities).
 
 ## Adónde lleva esto
 
