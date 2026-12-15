@@ -58,7 +58,7 @@ edited, and it sets the catalogue above again.
 
 Plan fields beside the entitlements (V65): `annual_price_amount` (the price per year, versioned with the monthly price),
 `recommended` (highlighted on the pricing and billing pages), `kind` (`subscription`, paid per month or year; `pass`, paid
-once, `pass_days` long, price period `once`; `contact`, no self-serve price: choosing it records a plan request, whatever
+once, `pass_days` long, its price shown with period `once` (stored as `month`, which earlier releases can read); `contact`, no self-serve price: choosing it records a plan request, whatever
 the provider). `GET /plans` sends them as `annualPrice`, `recommended`, `kind`, `passDays`; the platform admin edits them
 in Admin › Plans.
 

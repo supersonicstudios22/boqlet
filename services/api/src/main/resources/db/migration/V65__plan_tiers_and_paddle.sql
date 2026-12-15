@@ -13,10 +13,9 @@ ALTER TABLE plans
     ADD COLUMN kind text NOT NULL DEFAULT 'subscription' CHECK (kind IN ('subscription', 'pass', 'contact')),
     ADD COLUMN pass_days integer CHECK (pass_days BETWEEN 1 AND 3650),
     ADD CONSTRAINT plans_pass_whole CHECK ((kind = 'pass') = (pass_days IS NOT NULL));
--- A pass is paid once: its price's period is `once`, which only a pass has.
-ALTER TABLE plans DROP CONSTRAINT IF EXISTS plans_price_period_check;
-ALTER TABLE plans ADD CONSTRAINT plans_price_period_check CHECK (price_period IN ('month', 'year', 'once')),
-    ADD CONSTRAINT plans_once_is_pass CHECK (price_period IS DISTINCT FROM 'once' OR kind = 'pass');
+-- A pass is paid once, but its row keeps the period `month`, which every earlier release can read: the previous
+-- release must still list the plans after a rollback (scripts/ci-rollback-check.sh). The API shows a pass's price as
+-- paid `once` from its kind (billing/PricePeriods.java).
 
 -- The annual price is part of the terms (review D-18): versioned and mirrored like the monthly price (V39).
 ALTER TABLE plan_versions ADD COLUMN annual_price_amount numeric(14, 2);
@@ -45,7 +44,7 @@ VALUES
      '{"seats":3,"ownedOrgsPerUser":1,"activeProjects":10,"maxModelVersionMb":300,"maxModelsPerBoq":6,"processingMinutesPerMonth":2000,"auditLogRetentionDays":365,"shareLinks":true,"approvalWorkflow":true,"exportWatermark":false,"viewerSeatsFree":true,"approverSeatsFree":true}'),
     ('team', 'Team', 'For firms with several estimators and many projects at once.', true, false, 30, 499, 'month', 4990, false, 'subscription', NULL,
      '{"seats":10,"ownedOrgsPerUser":2,"activeProjects":40,"maxModelVersionMb":500,"maxModelsPerBoq":12,"processingMinutesPerMonth":8000,"auditLogRetentionDays":730,"shareLinks":true,"approvalWorkflow":true,"exportWatermark":false,"viewerSeatsFree":true,"approverSeatsFree":true}'),
-    ('project-pass', 'Project Pass', 'One project for 60 days, paid once: for a firm that needs boqlet for a single job.', true, false, 40, 249, 'once', NULL, false, 'pass', 60,
+    ('project-pass', 'Project Pass', 'One project for 60 days, paid once: for a firm that needs boqlet for a single job.', true, false, 40, 249, 'month', NULL, false, 'pass', 60,
      '{"seats":2,"ownedOrgsPerUser":1,"activeProjects":1,"maxModelVersionMb":300,"maxModelsPerBoq":6,"processingMinutesPerMonth":1000,"libraryOrgPresets":1,"auditLogRetentionDays":90,"shareLinks":true,"approvalWorkflow":true,"exportWatermark":false,"viewerSeatsFree":true}'),
     ('enterprise', 'Enterprise', 'Limits and terms agreed with your firm, billed by invoice. Talk to us.', true, false, 50, NULL, NULL, NULL, false, 'contact', NULL,
      '{"shareLinks":true,"approvalWorkflow":true,"exportWatermark":false,"viewerSeatsFree":true,"approverSeatsFree":true}')

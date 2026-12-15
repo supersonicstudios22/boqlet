@@ -89,8 +89,10 @@ class AdminReports {
                        count(*) FILTER (WHERE r.priced AND r.provider = 'manual') AS manual,
                        coalesce(sum(r.monthly) FILTER (WHERE r.priced), 0) AS revenue
                 FROM (SELECT s.status, s.provider, s.status = 'active' AND coalesce(p.price_amount, 0) > 0 AS priced,
-                             CASE p.price_period WHEN 'year' THEN p.price_amount / 12 ELSE p.price_amount END AS monthly
+                             CASE WHEN pl.kind = 'pass' THEN p.price_amount * 30 / pl.pass_days
+                                  WHEN p.price_period = 'year' THEN p.price_amount / 12 ELSE p.price_amount END AS monthly
                       FROM subscriptions s JOIN plan_versions p ON p.plan_id = s.plan_id AND p.version = s.plan_version
+                      JOIN plans pl ON pl.id = s.plan_id
                       JOIN orgs o ON o.id = s.org_id
                       WHERE o.status <> 'deleting') r
                 """, row -> {

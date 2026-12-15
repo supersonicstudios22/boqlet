@@ -4624,7 +4624,7 @@ components:
         locale: { type: [string, "null"] }
         page: { type: [string, "null"] }
         attribution: { $ref: "#/components/schemas/Attribution" }
-        humanCheck: { type: string, enum: [off, passed, unavailable], description: "whether the human check was off, passed, or skipped because its provider couldn't be reached" }
+        humanCheck: { type: string, enum: ["off", passed, unavailable], description: "whether the human check was off, passed, or skipped because its provider couldn't be reached" }
         createdAt: { type: string, format: date-time }
         handledAt: { type: [string, "null"], format: date-time }
         handledBy: { $ref: "#/components/schemas/UserRef" }

@@ -265,7 +265,7 @@ V48, V49 and V50 were never used (numbers skipped). Views are in italics.
 | V61 run_line_summaries | `run_lines.summary`: a line as a `/lines` page sends it |
 | V62 event_order_lock_at_commit | `realtime_outbox`, moved to `realtime_events` at commit (D314) |
 | V63 version_label_case | `boq_revisions.label_case_duplicate`; label unique ignoring case (BR-26) |
-| V65 plan_tiers_and_paddle | plans `annual_price_amount` (also on `plan_versions`, mirrored), `recommended`, `kind`, `pass_days`, price period `once`; the tiers upserted, Professional hidden (its orgs on Studio), Free's 30-day Studio trial; `billing_accounts` (provider references per org) |
+| V65 plan_tiers_and_paddle | plans `annual_price_amount` (also on `plan_versions`, mirrored), `recommended`, `kind`, `pass_days`, a pass's price stored with period `month` (the API shows `once` from its kind, so the previous release still reads the plans); the tiers upserted, Professional hidden (its orgs on Studio), Free's 30-day Studio trial; `billing_accounts` (provider references per org) |
 | V66 contact_messages | `contact_messages` (the public contact form; deleted after 12 months); `users.signup_attribution`, `native_setup_links.attribution` (sign-up utm_* and ref) |
 | V67 onboarding_emails | `onboarding_orgs` (the orgs in the getting-started series) and `onboarding_emails` (one row per org and step: 0, 1, 3, 5, 8, 12, 16 days); the opt-out is the `onboarding` email category in `users.notification_preferences` |
 | V68 readiness_checks | `readiness_checks` (the public IFC check: token, status, report; deleted an hour after it ends); `jobs.org_id` and `created_by` nullable for `readiness` jobs only (`jobs_owner` check) |

@@ -2,6 +2,7 @@ package com.boqlet.api.admin;
 
 import com.boqlet.api.billing.EntitlementCatalogue;
 import com.boqlet.api.billing.PlatformConfig;
+import com.boqlet.api.billing.PricePeriods;
 import com.boqlet.api.billing.SubscriptionTerms;
 import com.boqlet.api.db.Lenient;
 import com.boqlet.api.db.StoredJson;
@@ -305,7 +306,7 @@ class PlanAdministration {
             throw AdminOrganisations.invalid("invalid_body", "A pass has one price, paid once.");
         }
         if (!pass && "once".equals(period)) throw AdminOrganisations.invalid("invalid_body", "Only a pass has a price paid once.");
-        return new Values(name, description, input.visible(), position, amount, period, entitlements(input.entitlements()), reason(input.reason()),
+        return new Values(name, description, input.visible(), position, amount, PricePeriods.stored(period), entitlements(input.entitlements()), reason(input.reason()),
                 annual, Boolean.TRUE.equals(input.recommended()), kind, input.passDays());
     }
 
@@ -369,7 +370,7 @@ class PlanAdministration {
                     if (row.getString("apply") != null) version.apply(PlanVersion.ApplyEnum.fromValue(row.getString("apply")));
                     BigDecimal amount = row.getBigDecimal("price_amount");
                     if (amount != null) version.price(new PlanPrice(amount, row.getString("currency"),
-                            PlanPrice.PeriodEnum.fromValue(row.getString("price_period"))));
+                            PricePeriods.shown(row.getString("price_period"), plan.getKind() == null ? null : plan.getKind().getValue())));
                     BigDecimal annual = row.getBigDecimal("annual_price_amount");
                     if (annual != null) version.annualPrice(new PlanPrice(annual, row.getString("currency"), PlanPrice.PeriodEnum.YEAR));
                     return version;
@@ -383,7 +384,7 @@ class PlanAdministration {
                 .trialPlanId(row.getString("trial_plan_id")).trialDays((Integer) row.getObject("trial_days")).version(row.getInt("version"))
                 .createdAt(row.getObject("created_at", OffsetDateTime.class)).updatedAt(row.getObject("updated_at", OffsetDateTime.class));
         BigDecimal amount = row.getBigDecimal("price_amount");
-        if (amount != null) plan.price(new PlanPrice(amount, row.getString("currency"), PlanPrice.PeriodEnum.fromValue(row.getString("price_period"))));
+        if (amount != null) plan.price(new PlanPrice(amount, row.getString("currency"), PricePeriods.shown(row.getString("price_period"), row.getString("kind"))));
         BigDecimal annual = row.getBigDecimal("annual_price_amount");
         if (annual != null) plan.annualPrice(new PlanPrice(annual, row.getString("currency"), PlanPrice.PeriodEnum.YEAR));
         plan.recommended(row.getBoolean("recommended")).kind(PlanKind.fromValue(row.getString("kind")))

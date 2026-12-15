@@ -97,7 +97,7 @@ class PlanTiersTest {
         assertThat(((java.math.BigDecimal) plan("studio").get("annual_price_amount")).intValue()).isEqualTo(1990);
         assertThat(((java.math.BigDecimal) plan("team").get("price_amount")).intValue()).isEqualTo(499);
         assertThat(plan("studio")).containsEntry("recommended", true);
-        assertThat(plan("project-pass")).containsEntry("kind", "pass").containsEntry("pass_days", 60).containsEntry("price_period", "once")
+        assertThat(plan("project-pass")).containsEntry("kind", "pass").containsEntry("pass_days", 60).containsEntry("price_period", "month")
                 .containsEntry("annual_price_amount", null);
         assertThat(plan("enterprise")).containsEntry("kind", "contact").containsEntry("price_amount", null).containsEntry("public", true);
         // Professional is retired: hidden, kept.
@@ -152,7 +152,8 @@ class PlanTiersTest {
     }
 
     private boolean paddle(String id, String type, String plan, PaymentProvider.Account account) {
-        return webhooks.apply("paddle", new PaymentProvider.BillingEvent(id, type, org, plan,
+        // Event ids are unique per provider (the webhook dedup); this test's orgs share the database, so each gets its own.
+        return webhooks.apply("paddle", new PaymentProvider.BillingEvent(org + ":" + id, type, org, plan,
                 type.startsWith("subscription.") && plan != null ? OffsetDateTime.now(java.time.ZoneOffset.UTC).plusYears(1) : null, account));
     }
 

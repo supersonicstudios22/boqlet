@@ -164,6 +164,9 @@ class ReadinessCheckFlowTest {
 
     @Test
     void aReadinessJobIsNobodysThroughTheJobsRoutesAndSendsNoEvent() throws Exception {
+        // The other test may leave checks holding the engine's slots (at most two run at a time): start without them.
+        db.update("DELETE FROM readiness_checks");
+        db.update("DELETE FROM jobs WHERE type = 'readiness'");
         String token = start("10.0.1.1", 201);
         call(post("/api/v1/public/readiness-checks/" + token + "/complete"), "10.0.1.1", 202);
         UUID job = db.queryForObject("""

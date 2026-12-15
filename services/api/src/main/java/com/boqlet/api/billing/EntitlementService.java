@@ -75,7 +75,7 @@ public class EntitlementService {
         if (row.getBoolean("default_plan")) plan.setDefault(true);      // review C-43
         BigDecimal amount = row.getBigDecimal("price_amount");
         if (amount != null) plan.price(new PlanPrice(amount, row.getString("currency"),
-                PlanPrice.PeriodEnum.fromValue(row.getString("price_period"))));
+                PricePeriods.shown(row.getString("price_period"), row.getString("kind"))));
         BigDecimal annual = row.getBigDecimal("annual_price_amount");
         if (annual != null) plan.annualPrice(new PlanPrice(annual, row.getString("currency"), PlanPrice.PeriodEnum.YEAR));
         if (row.getBoolean("recommended")) plan.setRecommended(true);
@@ -126,13 +126,13 @@ public class EntitlementService {
         subscription.request(requests.open(org)).closedRequest(requests.closed(org)).plans(plansFor(org));
         // Review D-18: the org's own plan shows the terms of the version it is on, which may be an earlier one.
         database.query("""
-                SELECT v.entitlements::text, v.price_amount, v.price_period, c.currency, v.annual_price_amount FROM subscriptions s
+                SELECT v.entitlements::text, v.price_amount, v.price_period, c.currency, v.annual_price_amount, p.kind FROM subscriptions s
                 JOIN plan_versions v ON v.plan_id = s.plan_id AND v.version = s.plan_version
                 JOIN plans p ON p.id = s.plan_id AND p.version <> s.plan_version CROSS JOIN platform_settings c WHERE s.org_id = ?
                 """, row -> {
                     var terms = json.read(row.getString(1), Entitlements.class);
                     BigDecimal amount = row.getBigDecimal(2);
-                    var price = amount == null ? null : new PlanPrice(amount, row.getString(4), PlanPrice.PeriodEnum.fromValue(row.getString(3)));
+                    var price = amount == null ? null : new PlanPrice(amount, row.getString(4), PricePeriods.shown(row.getString(3), row.getString(6)));
                     BigDecimal annual = row.getBigDecimal(5);
                     var annualPrice = annual == null ? null : new PlanPrice(annual, row.getString(4), PlanPrice.PeriodEnum.YEAR);
                     subscription.getPlans().stream().filter(plan -> plan.getId().equals(subscription.getPlanId()))

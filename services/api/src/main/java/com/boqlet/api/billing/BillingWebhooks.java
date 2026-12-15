@@ -83,7 +83,7 @@ class BillingWebhooks {
                     UPDATE subscriptions SET plan_id = ?, status = 'active', provider = ?, trial_ends_at = NULL,
                         fallback_plan_id = CASE WHEN ends_at IS NOT NULL THEN fallback_plan_id WHEN plan_id = ? THEN ? ELSE plan_id END,
                         ends_at = CASE WHEN ends_at IS NOT NULL AND plan_id = ? THEN greatest(ends_at, now()) ELSE now() END
-                            + ? * interval '1 day',
+                            + ? * interval '24 hours',
                         updated_at = now()
                     WHERE org_id = ?
                     """, event.planId(), provider, event.planId(), entitlements.defaultPlan(), event.planId(), passDays, event.org());
