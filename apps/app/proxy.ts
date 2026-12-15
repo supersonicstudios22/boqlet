@@ -66,6 +66,11 @@ export function proxy(request: NextRequest) {
       ? NextResponse.rewrite(new URL(`${route.destination}${search}`, request.url), { request: { headers } })
       : NextResponse.next({ request: { headers } });
   if (policy) response.headers.set(policy.name, policy.value);
+  if (route.kind === "rewrite" && route.detected) {
+    // Served because nothing named a language: another visitor at the same URL is redirected, so no shared cache.
+    response.headers.set("Vary", detectionVary(countryHeader));
+    response.headers.set("Cache-Control", "private, no-store");
+  }
   if (route.kind === "rewrite" && route.uiCookie)
     response.cookies.set(LOCALE_COOKIE, route.uiCookie, { path: "/", maxAge: COOKIE_MAX_AGE_S, sameSite: "lax" });
   return response;

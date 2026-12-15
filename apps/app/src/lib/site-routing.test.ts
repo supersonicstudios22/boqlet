@@ -24,6 +24,14 @@ describe("the site's routing (proxy.ts)", () => {
     expect(siteRoute({ pathname: "/ifc-check", cookie: "de" })).toEqual({ kind: "redirect", location: "/de/ifc-check", status: 307 });
   });
 
+  it("serves the English page at / when nothing names a language, and redirects once anything does", () => {
+    expect(siteRoute({ pathname: "/" })).toEqual({ kind: "rewrite", lang: "en", destination: "/site/en", uiCookie: null, detected: true });
+    expect(siteRoute({ pathname: "/", userAgent: "Python-urllib/3.12" })).toMatchObject({ kind: "rewrite", destination: "/site/en" });
+    expect(siteRoute({ pathname: "/", acceptLanguage: "en-US" })).toEqual({ kind: "redirect", location: "/en", status: 307 });
+    expect(siteRoute({ pathname: "/", country: "FR" })).toEqual({ kind: "redirect", location: "/fr", status: 307 });
+    expect(siteRoute({ pathname: "/pricing" })).toEqual({ kind: "redirect", location: "/en/pricing", status: 307 });
+  });
+
   it("leaves / to the app's redirect when the browser was signed in, and the app's own routes alone", () => {
     expect(siteRoute({ pathname: "/", signedInHint: true })).toEqual({ kind: "pass" });
     for (const pathname of ["/acme", "/acme/projects", "/sign-in", "/app", "/trust", "/english"]) expect(siteRoute({ pathname }), pathname).toEqual({ kind: "pass" });

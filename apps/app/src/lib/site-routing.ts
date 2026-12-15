@@ -7,13 +7,15 @@ import { DEFAULT_LOCALE, isLocale, isSiteLocale, siteLocaleOfPath, type SiteLoca
  *
  * - `/{lang}` and `/{lang}/…` (a site language) are served by `app/(marketing)/site/[lang]/…`: a rewrite, with the
  *   language for `i18n/request.ts`. The URL stays as it is, for people and search engines alike.
- * - `/` (signed out), `/pricing`, `/blog`, `/contact`, `/ifc-check`, `/terms` and `/privacy` have no language: a temporary
+ * - `/` (signed out) with no language signal at all (no cookie, country or Accept-Language: a script, a monitor, the
+ *   deploy's edge check) is the English page, served where it is: nothing to detect, and its canonical URL is `/en`.
+ * - Otherwise `/` (signed out), `/pricing`, `/blog`, `/contact`, `/ifc-check`, `/terms` and `/privacy` have no language: a temporary
  *   redirect to the detected one (i18n/detect.ts). A browser with the signed-in hint gets `/` itself, which sends
  *   it to the app (`app/(marketing)/page.tsx`).
  * - `/site/{lang}/…` is the rewrite's target, never a public URL: it redirects to `/{lang}/…`.
  */
 export type SiteRoute =
-  | { kind: "rewrite"; lang: SiteLocale; destination: string; uiCookie: SiteLocale | null }
+  | { kind: "rewrite"; lang: SiteLocale; destination: string; uiCookie: SiteLocale | null; detected?: true }
   | { kind: "redirect"; location: string; status: 307 | 308 }
   | { kind: "pass" };
 
@@ -45,6 +47,8 @@ export function siteRoute(input: RoutingInput): SiteRoute {
   }
   if (pathname === "/") {
     if (signedInHint) return { kind: "pass" };
+    if (!input.cookie && !input.country && !input.acceptLanguage)
+      return { kind: "rewrite", lang: "en", destination: "/site/en", uiCookie: null, detected: true };
     return { kind: "redirect", location: `/${detectSiteLocale(input)}${search}`, status: 307 };
   }
   if (UNPREFIXED.has(pathname)) return { kind: "redirect", location: `/${detectSiteLocale(input)}${pathname}${search}`, status: 307 };
