@@ -10,6 +10,11 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
+BOQLET_FRONT_PAGES = {"https://booqlet.com/"} | {
+    f"https://booqlet.com/{lang}" for lang in ("en", "sr", "de", "hr", "it", "es", "fr")
+}
+
+
 class Title(HTMLParser):
     reading_title = False
     title = ""
@@ -27,11 +32,11 @@ class Title(HTMLParser):
             self.title += text
 
 
-def check_frontend(url, expected_url, expected_title):
+def check_frontend(url, expected_urls, expected_title):
     with urlopen(url, timeout=10) as response:
         page = Title()
         page.feed(response.read().decode("utf-8"))
-        if response.url != expected_url or not page.title.startswith(expected_title):
+        if response.url not in expected_urls or not page.title.startswith(expected_title):
             raise RuntimeError(f"{url} resolved to {response.url} with title {page.title!r}")
     print(f"{url} -> {page.title}")
 
@@ -66,7 +71,9 @@ def check_apis():
 
 
 if __name__ == "__main__":
-    check_frontend("https://narudzbe.com/", "https://narudzbe.com/", "Narudžbe")
-    check_frontend("https://www.narudzbe.com/", "https://narudzbe.com/", "Narudžbe")
-    check_frontend("https://booqlet.com/", "https://booqlet.com/", "boqlet")
+    check_frontend("https://narudzbe.com/", {"https://narudzbe.com/"}, "Narudžbe")
+    check_frontend("https://www.narudzbe.com/", {"https://narudzbe.com/"}, "Narudžbe")
+    # Boqlet's front page redirects to the visitor's language (P73); with no signals, English.
+    check_frontend("https://booqlet.com/", BOQLET_FRONT_PAGES, "boqlet")
+    check_frontend("https://booqlet.com/en/pricing", {"https://booqlet.com/en/pricing"}, "")
     check_apis()
