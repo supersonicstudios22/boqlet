@@ -25,7 +25,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx>=0.27,<1", "hypothesis>=6.100,<7", "ruff==0.17.6", "mypy==2.4.1"]
+dev = ["pytest>=8", "httpx>=0.27,<1", "hypothesis>=6.100,<7", "ruff==0.17.7", "mypy==2.4.1"]
 # Error tracking (error_tracking.py), imported only when BOQLET_SENTRY_DSN is set; the engine image has it (requirements.lock).
 sentry = ["sentry-sdk>=3.1,<4"]
 
