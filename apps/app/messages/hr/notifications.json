@@ -1,0 +1,78 @@
+{
+  "nothingUnread": "Nema nepročitanog.",
+  "open": "Otvori",
+  "kinds": {
+    "model_version_ready": "{model} v{version} je spreman",
+    "run_needs_input": "{boq}: {count, plural, one {# pitanje treba} few {# pitanja trebaju} other {# pitanja treba}} odgovor",
+    "job_failed": "{type, select, parse {{model} v{version} ({fileName}) nije se mogao obraditi{code, select, not_ifc {: nije IFC datoteka} archive_entries {: arhiva ne sadrži točno jednu IFC datoteku} unsupported_schema {: IFC verzija nije podržana} corrupt_file {: datoteka je oštećena} truncated_file {: datoteka je prekinuta} no_project {: nije cjelovit model} too_complex {: prevelik za obradu} too_large {: datoteka je prevelika} parse_timeout {: trajalo je predugo} other {}}} run {{boq}: izračun nije uspio} export_xlsx {{boq}: izvoz u Excel {file} nije uspio} other {{boq, select, other {Posao nije uspio}}}}",
+    "job_succeeded": "{type, select, run {{boq} je izračunat} export_xlsx {{file} je spreman} other {Posao je završen}}",
+    "boq_new_version_available": "{boq}: {model} v{version} je dostupan",
+    "version_saved": "{boq}: verzija {label} je spremljena",
+    "boq_confirmed": "{boq} je potvrđen",
+    "boq_reopened": "{boq} je ponovno otvoren: {reason}",
+    "revision_review_requested": "{by} traži da pregledate {boq}, verzija {revision}",
+    "revision_changes_requested": "Zatražene su promjene u {boq}, verzija {revision} ({by})",
+    "revision_approved": "Odobren je {boq}, verzija {revision} ({by})",
+    "revision_review_withdrawn": "Povučen je pregled za {boq}, verzija {revision} ({by})",
+    "project_member_added": "Dodani ste u projekt {project} ({by})",
+    "limit_near": "Vaš je paket gotovo iskorišten: {limit}, {current} od {max}",
+    "limit_reached": "Ograničenje vašeg paketa je doseženo: {limit}, {current} od {max}",
+    "limit_reached_file": "Datoteka od {current, number} MB je odbijena: vaš paket dopušta datoteke do {max, number} MB.",
+    "plan_ending": "{kind, select, trial {Vaše probno razdoblje paketa {plan}} other {Vaš paket {plan}}} završava za {days, plural, one {# dan} few {# dana} other {# dana}}; zatim prelazite na {fallback}",
+    "plan_ended": "{kind, select, trial {Vaše probno razdoblje paketa {plan}} other {Vaš paket {plan}}} je završilo: prešli ste na {fallback}. Ništa nije izbrisano.",
+    "plan_projects_locked": "{count, plural, one {# projekt je sada samo za čitanje} few {# projekta su sada samo za čitanje} other {# projekata je sada samo za čitanje}}: vaš paket dopušta {max} {max, plural, one {aktivan projekt} few {aktivna projekta} other {aktivnih projekata}}. Ništa nije izbrisano; odaberite koji ostaju za pisanje ili prijeđite na veći paket.",
+    "decision_replaced": "Promjena u projektu {project}: {count, plural, one {vaš odgovor o „{subject}” je promijenjen} few {# vaša odgovora su promijenjena} other {# vaših odgovora je promijenjeno}} ({by})",
+    "decision_proposed": "{by} predlaže „{answer}” za „{subject}” iz projekta {project}",
+    "decision_proposal_accepted": "Vaš predloženi odgovor „{answer}” za „{subject}” je prihvaćen ({by})",
+    "decision_proposal_declined": "Vaš predloženi odgovor „{answer}” za „{subject}” je odbijen ({by})",
+    "preset_submitted": "{by} šalje {preset} na odobrenje",
+    "preset_approved": "{preset} je odobren ({by}): verzija {version} je objavljena",
+    "preset_changes_requested": "{preset} je vraćen na izmjene ({by})"
+  },
+  "title": "Obavijesti",
+  "bell": "{count, plural, =0 {Obavijesti} one {Obavijesti, # nepročitana} few {Obavijesti, # nepročitane} other {Obavijesti, # nepročitanih}}",
+  "markAllRead": "Označi sve pročitanim",
+  "markRead": "Označi pročitanim",
+  "empty": "Još ništa.",
+  "all": "Sve obavijesti",
+  "unreadOnly": "Samo nepročitane",
+  "more": "Prikaži više",
+  "preferences": {
+    "title": "E-pošta",
+    "intro": "Odaberite što se šalje i e-poštom. Sve se uvijek prikazuje pod zvonom.",
+    "categories": {
+      "jobs": {
+        "label": "Poslovi",
+        "hint": "Kad izračun troškovnika ili čitanje modela ne uspije"
+      },
+      "versions": {
+        "label": "Verzije",
+        "hint": "Kad se troškovnik potvrdi ili ponovno otvori"
+      },
+      "reviews": {
+        "label": "Pregledi",
+        "hint": "Zahtjevi za pregled, odobrenja i zatražene promjene"
+      },
+      "membership": {
+        "label": "Projekti",
+        "hint": "Kad vas dodaju u projekt"
+      },
+      "limits": {
+        "label": "Ograničenja paketa",
+        "hint": "Kad se vaša organizacija približi ograničenju ili ga dosegne"
+      },
+      "onboarding": {
+        "label": "Savjeti za početak",
+        "hint": "Nekoliko kratkih poruka e-pošte u prvim tjednima s boqletom"
+      }
+    }
+  },
+  "unsubscribe": {
+    "title": "Postavke e-pošte",
+    "working": "Spremanje vašeg odabira…",
+    "done": "{category, select, onboarding {Više nećete primati savjete za početak.} other {Više nećete primati ove poruke e-pošte.}} Druge poruke, poput pozivnica i zahtjeva za pregled, nisu obuhvaćene.",
+    "undo": "Da ih ponovno uključite, otvorite postavke e-pošte svog računa.",
+    "account": "Postavke e-pošte",
+    "invalid": "Ova poveznica za odjavu ne radi. Prijavite se i isključite poruke u postavkama e-pošte svog računa."
+  }
+}

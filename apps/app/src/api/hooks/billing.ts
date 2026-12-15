@@ -35,10 +35,12 @@ export async function usageCsv(orgId: string, month: string): Promise<Blob> {
  * The subscription and the plans to choose from (S23). Owner only (`manageBilling`): pass `enabled: false` for anyone
  * else, so the page doesn't ask for what the API answers 403 (QA BUG-081).
  */
-export function useBilling(orgId: string, { enabled = true }: { enabled?: boolean } = {}) {
+export function useBilling(orgId: string, { enabled = true, awaiting = false }: { enabled?: boolean; awaiting?: boolean } = {}) {
   return useQuery({
     queryKey: keys.billing(orgId),
     enabled,
+    // Back from a payment: the provider's webhook sets the plan a moment later, so look again for a minute.
+    refetchInterval: (query) => (awaiting && query.state.dataUpdateCount < 20 ? 3_000 : false),
     queryFn: async () => (await api.GET("/orgs/{orgId}/billing", { params: { path: { orgId } } })).data!,
   });
 }
@@ -50,8 +52,8 @@ export function useBilling(orgId: string, { enabled = true }: { enabled?: boolea
 export function useCheckout(orgId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ planId, returnUrl, message }: { planId: string; returnUrl: string; message?: string }) =>
-      (await api.POST("/orgs/{orgId}/billing/checkout", { params: { path: { orgId } }, body: { planId, returnUrl, ...(message ? { message } : {}) } })).data!,
+    mutationFn: async ({ planId, returnUrl, message, interval }: { planId: string; returnUrl: string; message?: string; interval?: "month" | "year" }) =>
+      (await api.POST("/orgs/{orgId}/billing/checkout", { params: { path: { orgId } }, body: { planId, returnUrl, ...(message ? { message } : {}), ...(interval ? { interval } : {}) } })).data!,
     onSuccess: (result) => {
       if (result.outcome === "redirect" && result.url) window.location.assign(result.url);
       else void queryClient.invalidateQueries({ queryKey: keys.billing(orgId) });

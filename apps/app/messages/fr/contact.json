@@ -1,0 +1,43 @@
+{
+  "fields": {
+    "name": "Votre nom",
+    "email": "E-mail professionnel",
+    "company": "Entreprise",
+    "country": "Pays",
+    "topic": "De quoi s'agit-il ?",
+    "message": "Message"
+  },
+  "optional": "Facultatif",
+  "messageHint": "Parlez-nous de votre entreprise, des maquettes avec lesquelles vous travaillez et de ce que vous aimeriez voir. 5 000 caractères au maximum.",
+  "topics": {
+    "demo": "Une démonstration",
+    "pricing": "Prix et offres",
+    "pilot": "Rejoindre le pilote",
+    "partnership": "Partenariat",
+    "support": "Aide sur mon compte",
+    "other": "Autre chose"
+  },
+  "consent": "J'accepte que boqlet me contacte au sujet de ce message. Comment nous traitons vos données : <privacy>politique de confidentialité</privacy>.",
+  "website": "Laissez ce champ vide",
+  "send": "Envoyer le message",
+  "problems": {
+    "required": "Remplissez ce champ.",
+    "tooLong": "{max} caractères au maximum.",
+    "emailInvalid": "Saisissez une adresse e-mail du type nom@example.com.",
+    "consentRequired": "Cochez la case pour que nous puissions vous répondre.",
+    "invalid": "Vérifiez ce champ."
+  },
+  "errors": {
+    "humanCheckNeeded": "Attendez la fin de la vérification ci-dessus, puis renvoyez le formulaire.",
+    "humanCheckFailed": "La vérification n'a pas confirmé que vous êtes une personne. Refaites-la et renvoyez le formulaire.",
+    "rateLimited": "Trop de messages envoyés depuis cet endroit au cours de la dernière heure. Réessayez plus tard ou écrivez-nous par e-mail.",
+    "reload": "Le formulaire est resté ouvert trop longtemps. Renvoyez-le.",
+    "network": "Le message n'a pas pu être envoyé. Vérifiez votre connexion et réessayez.",
+    "generic": "Une erreur s'est produite et le message n'a pas été envoyé. Réessayez dans quelques minutes."
+  },
+  "sent": {
+    "title": "Message envoyé",
+    "body": "Merci, {name}. Nous vous répondrons par e-mail à {email}.",
+    "another": "Envoyer un autre message"
+  }
+}

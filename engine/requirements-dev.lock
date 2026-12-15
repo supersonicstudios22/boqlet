@@ -2,7 +2,6 @@
 # Regenerate both files as docs/development/workflow.md says.
 -r requirements.lock
 ast_serialize==0.13.1
-certifi==2026.10.23
 colorama==0.4.6 ; sys_platform == "win32"
 httpcore==1.0.9
 httpx==0.28.1

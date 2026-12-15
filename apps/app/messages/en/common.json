@@ -53,5 +53,11 @@
     "all": "{n, plural, one {# entry} other {# entries}}",
     "loadedSoFar": "{n} entries so far; more load as you scroll.",
     "loadingMore": "Loading more…"
+  },
+  "humanCheck": {
+    "label": "A quick check that you are a person, by {provider, select, turnstile {Cloudflare Turnstile} other {Friendly Captcha}}. It usually completes by itself.",
+    "loadFailed": "The check didn't load. Reload the page; if a content or script blocker is on, allow the check on this page.",
+    "failed": "The check didn't succeed. Wait a moment and it tries again, or reload the page.",
+    "needed": "Wait for the check above to complete, then send the form again."
   }
 }

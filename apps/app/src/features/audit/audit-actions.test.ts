@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import projects from "../../../messages/en/projects.json";
@@ -18,7 +18,7 @@ const files = (dir: string): string[] =>
 const PREFIX = /^"(access|admin|auth|billing|job|org|member|plan|platform|session|project|model|model_version|boq|revision|version|run|decision|line|manual_line|edits|export|preset|share_link|team|user)\.[a-z_]+"$/;
 /** Literals with an audit-like shape that are not audit actions: realtime events, notification kinds, a state. The
  * prefixes cover every family the API audits (BUG-146: `job.cancelled` and `access.denied` were outside them). */
-const NOT_ACTIONS = new Set(["boq.presence", "boq.new_version_available", "run.needs_input", "revision.review_requested", "session.revoked", "org.deleting", "export.xlsx", "boq.xlsx", "decision.replaced", "job.failed", "job.succeeded", "plan.ending", "plan.ended", "plan.projects_locked"]);
+const NOT_ACTIONS = new Set(["boq.presence", "boq.new_version_available", "run.needs_input", "revision.review_requested", "session.revoked", "org.deleting", "export.xlsx", "boq.xlsx", "decision.replaced", "job.failed", "job.succeeded", "plan.ending", "plan.ended", "plan.projects_locked", "model.ifc"]);
 
 function javaActions(): string[] {
   const out = new Set<string>();
@@ -48,8 +48,8 @@ describe("audit actions", () => {
     expect(written).toEqual(expect.arrayContaining([...actions]));
     expect(actions.filter((a) => !(AUDIT_ACTIONS as readonly string[]).includes(a))).toEqual([]);
     const messages = path.resolve(__dirname, "../../../messages");
-    // The pseudo-locale is generated from English.
-    for (const locale of readdirSync(messages).filter((l) => l !== "en-XA")) {
+    // The pseudo-locale is generated from English; the site-only languages (it, es, fr) have no app catalogue.
+    for (const locale of readdirSync(messages).filter((l) => l !== "en-XA" && existsSync(path.join(messages, l, "projects.json")))) {
       const named = (JSON.parse(readFileSync(path.join(messages, locale, "projects.json"), "utf8")) as typeof projects).activity.actions as Record<string, string>;
       expect(actions.filter((a) => !named[a.replaceAll(".", "_")]), locale).toEqual([]);
     }

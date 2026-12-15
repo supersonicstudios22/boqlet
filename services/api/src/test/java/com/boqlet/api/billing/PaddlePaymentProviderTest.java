@@ -1,0 +1,397 @@
+package com.boqlet.api.billing;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.boqlet.api.db.Lenient;
+import com.boqlet.api.http.ApiException;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+
+/**
+ * The Paddle adapter without Paddle or a database: webhook signatures, the mapping of Paddle's events to the core's,
+ * `BOQLET_PADDLE_PRICES`, the start-up checks, and the requests checkout, portal and cancel send (a recording HTTP seam).
+ */
+class PaddlePaymentProviderTest {
+    private static final String SECRET = "pdl_ntfset_paddle-provider-test-secret";
+    private static final Instant NOW = Instant.parse("2026-12-15T10:00:00Z");
+    private static final UUID ORG = UUID.fromString("0193a5d0-0000-7000-8000-0000000000a1");
+    private static final UUID USER = UUID.fromString("0193a5d0-0000-7000-8000-0000000000b1");
+    private static final String PRICES = "solo:month=pri_01solom,solo:year=pri_01soloy,studio:month=pri_01studiom,studio:year=pri_01studioy,"
+            + "project-pass=pri_01pass";
+
+    private final List<String[]> sent = new ArrayList<>();
+    private final Map<String, Reply> replies = new HashMap<>();
+    private final FakeAccounts accounts = new FakeAccounts();
+
+    private PaddlePaymentProvider paddle() {
+        var settings = PaddlePaymentProvider.Settings.of("pdl_sdbx_apikey_secret", SECRET, "sandbox", PRICES, "https://app.example.com/");
+        return new PaddlePaymentProvider(settings, (method, path, body) -> {
+            sent.add(new String[] {method, path, body});
+            var reply = replies.getOrDefault(method + " " + path, new Reply(200, "{\"data\":{}}"));
+            return new PaddlePaymentProvider.Reply(reply.status(), reply.body());
+        }, accounts, Clock.fixed(NOW, ZoneOffset.UTC));
+    }
+
+    private record Reply(int status, String body) {}
+
+    // ───────────────────────────── signatures ─────────────────────────────
+
+    private static byte[] body(String json) { return json.getBytes(StandardCharsets.UTF_8); }
+
+    private static Map<String, String> signed(String secret, byte[] body, long at) {
+        String ts = Long.toString(at);
+        return Map.of(PaddlePaymentProvider.HEADER, "ts=" + ts + ";h1=" + PaddlePaymentProvider.sign(secret, ts, body));
+    }
+
+    private String refusal(Map<String, String> headers, byte[] body) {
+        try {
+            paddle().parseWebhook(headers, body);
+        } catch (PaymentProvider.InvalidWebhook invalid) {
+            return invalid.code();
+        }
+        throw new AssertionError("accepted");
+    }
+
+    private static final String UNRELATED = "{\"event_id\":\"evt_01\",\"event_type\":\"customer.updated\",\"occurred_at\":\"2026-12-15T09:59:00Z\",\"data\":{}}";
+
+    @Test
+    void aSignatureOverTimestampColonBodyIsAccepted() throws Exception {
+        byte[] body = body(UNRELATED);
+        var event = paddle().parseWebhook(signed(SECRET, body, NOW.getEpochSecond()), body);
+        assertThat(event.isIgnored()).isTrue();
+        // The signed string is "ts:body" (Paddle's scheme), hex HMAC-SHA256 with the secret.
+        var mac = javax.crypto.Mac.getInstance("HmacSHA256");
+        mac.init(new javax.crypto.spec.SecretKeySpec("k".getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+        String expected = java.util.HexFormat.of().formatHex(mac.doFinal("1671552777:{\"a\":1}".getBytes(StandardCharsets.UTF_8)));
+        assertThat(PaddlePaymentProvider.sign("k", "1671552777", body("{\"a\":1}"))).isEqualTo(expected);
+    }
+
+    @Test
+    void anotherSecretAStaleTimestampOrAMalformedHeaderIsRefused() {
+        byte[] body = body(UNRELATED);
+        assertThat(refusal(signed("another-secret", body, NOW.getEpochSecond()), body)).isEqualTo("invalid_signature");
+        assertThat(refusal(signed(SECRET, body, NOW.getEpochSecond() - 301), body)).isEqualTo("invalid_signature");
+        assertThat(refusal(signed(SECRET, body, NOW.getEpochSecond() + 301), body)).isEqualTo("invalid_signature");
+        String ts = Long.toString(NOW.getEpochSecond());
+        String h1 = PaddlePaymentProvider.sign(SECRET, ts, body);
+        for (String header : List.of("", "ts=" + ts, "h1=" + h1, "ts=abc;h1=" + h1, "t=" + ts + ",v1=" + h1, "garbage")) {
+            assertThat(refusal(Map.of(PaddlePaymentProvider.HEADER, header), body)).as(header).isEqualTo("invalid_signature");
+        }
+        assertThat(refusal(Map.of(), body)).isEqualTo("invalid_signature");
+        // A body changed after signing.
+        assertThat(refusal(signed(SECRET, body, NOW.getEpochSecond()), body(UNRELATED + " "))).isEqualTo("invalid_signature");
+    }
+
+    @Test
+    void anyOfTwoSignaturesMayMatchWhilePaddleRotatesTheSecret() throws Exception {
+        byte[] body = body(UNRELATED);
+        String ts = Long.toString(NOW.getEpochSecond());
+        var headers = Map.of(PaddlePaymentProvider.HEADER, "ts=" + ts + ";h1=" + PaddlePaymentProvider.sign("old", ts, body)
+                + ";h1=" + PaddlePaymentProvider.sign(SECRET, ts, body).toUpperCase(java.util.Locale.ROOT));
+        assertThat(paddle().parseWebhook(headers, body).isIgnored()).isTrue();
+    }
+
+    @Test
+    void withoutASecretEveryWebhookIsRefused() {
+        var provider = new PaddlePaymentProvider(PaddlePaymentProvider.Settings.OFF, (m, p, b) -> null, accounts, Clock.systemUTC());
+        byte[] body = body(UNRELATED);
+        assertThatThrownBy(() -> provider.parseWebhook(signed("x", body, Instant.now().getEpochSecond()), body))
+                .isInstanceOf(PaymentProvider.InvalidWebhook.class);
+    }
+
+    // ───────────────────────────── event mapping ─────────────────────────────
+
+    private PaymentProvider.BillingEvent event(String json) throws PaymentProvider.InvalidWebhook {
+        byte[] body = body(json);
+        return paddle().parseWebhook(signed(SECRET, body, NOW.getEpochSecond()), body);
+    }
+
+    private String eventRefusal(String json) {
+        try {
+            event(json);
+        } catch (PaymentProvider.InvalidWebhook invalid) {
+            return invalid.code();
+        }
+        throw new AssertionError("accepted");
+    }
+
+    private static String subscription(String type, String status, String price, String custom) {
+        return """
+                {"event_id":"evt_sub_%s","event_type":"%s","occurred_at":"2026-12-15T09:58:00.123456Z","notification_id":"ntf_1",
+                 "data":{"id":"sub_01abc","status":"%s","customer_id":"ctm_01abc",
+                   "items":[{"price":{"id":"%s","billing_cycle":{"interval":"year","frequency":1}},"quantity":1}],
+                   "billing_cycle":{"interval":"year","frequency":1},
+                   "current_billing_period":{"starts_at":"2026-12-15T09:58:00Z","ends_at":"2027-12-15T09:58:00Z"},
+                   "custom_data":%s}}
+                """.formatted(type.replace('.', '_') + status, type, status, price, custom);
+    }
+
+    private static final String CUSTOM = "{\"orgId\":\"" + ORG + "\",\"planId\":\"studio\",\"interval\":\"year\",\"userId\":\"" + USER + "\"}";
+
+    @Test
+    void aNewSubscriptionActivatesItsPlanWithThePeriodEndAndTheReferences() throws Exception {
+        var event = event(subscription("subscription.created", "active", "pri_01studioy", CUSTOM));
+        assertThat(event.type()).isEqualTo("subscription.activated");
+        assertThat(event.org()).isEqualTo(ORG);
+        assertThat(event.planId()).isEqualTo("studio");
+        assertThat(event.currentPeriodEnd()).isEqualTo(OffsetDateTime.parse("2027-12-15T09:58:00Z"));
+        assertThat(event.account()).isEqualTo(new PaymentProvider.Account("ctm_01abc", "sub_01abc", "active", "year",
+                OffsetDateTime.parse("2026-12-15T09:58:00.123456Z")));
+        assertThat(event(subscription("subscription.activated", "active", "pri_01studioy", CUSTOM)).type()).isEqualTo("subscription.activated");
+        assertThat(event(subscription("subscription.resumed", "active", "pri_01studioy", CUSTOM)).type()).isEqualTo("subscription.activated");
+    }
+
+    @Test
+    void anUpdateIsAChangeAndThePriceNamesThePlanAndPeriod() throws Exception {
+        var event = event(subscription("subscription.updated", "active", "pri_01solom", CUSTOM));
+        assertThat(event.type()).isEqualTo("subscription.changed");
+        assertThat(event.planId()).isEqualTo("solo");
+        assertThat(event.account().interval()).isEqualTo("month");
+    }
+
+    @Test
+    void pastDuePausedAndCanceledAreTheCoresLapses() throws Exception {
+        assertThat(event(subscription("subscription.past_due", "past_due", "pri_01studioy", CUSTOM)).type()).isEqualTo("subscription.past_due");
+        assertThat(event(subscription("subscription.paused", "paused", "pri_01studioy", CUSTOM)).type()).isEqualTo("subscription.cancelled");
+        var cancelled = event(subscription("subscription.canceled", "canceled", "pri_01studioy", CUSTOM));
+        assertThat(cancelled.type()).isEqualTo("subscription.cancelled");
+        assertThat(cancelled.planId()).isNull();
+        // The status decides, not the event's name: an update that cancels is a cancellation.
+        assertThat(event(subscription("subscription.updated", "canceled", "pri_01studioy", CUSTOM)).type()).isEqualTo("subscription.cancelled");
+    }
+
+    @Test
+    void aPriceNotInTheMapOrNoOrganisationIsRefused() {
+        assertThat(eventRefusal(subscription("subscription.created", "active", "pri_01unknown", CUSTOM))).isEqualTo("invalid_event");
+        // A pass's price can't be a subscription's.
+        assertThat(eventRefusal(subscription("subscription.created", "active", "pri_01pass", CUSTOM))).isEqualTo("invalid_event");
+        assertThat(eventRefusal(subscription("subscription.created", "active", "pri_01studioy", "null"))).isEqualTo("invalid_event");
+        assertThat(eventRefusal(subscription("subscription.created", "active", "pri_01studioy", "{\"orgId\":\"not-a-uuid\"}"))).isEqualTo("invalid_event");
+        assertThat(eventRefusal(subscription("subscription.created", "weird", "pri_01studioy", CUSTOM))).isEqualTo("invalid_event");
+        assertThat(eventRefusal("not json")).isEqualTo("invalid_event");
+        assertThat(eventRefusal("{\"event_type\":\"subscription.created\",\"data\":{}}")).isEqualTo("invalid_event");
+    }
+
+    @Test
+    void aSubscriptionWithoutCustomDataIsFoundByItsId() throws Exception {
+        accounts.subscriptions.put("sub_01abc", ORG);
+        assertThat(event(subscription("subscription.updated", "active", "pri_01studioy", "null")).org()).isEqualTo(ORG);
+    }
+
+    private static String transaction(String subscriptionId, String price, String custom) {
+        return """
+                {"event_id":"evt_txn_1","event_type":"transaction.completed","occurred_at":"2026-12-15T09:58:00Z",
+                 "data":{"id":"txn_01pass","status":"completed","customer_id":"ctm_01abc","subscription_id":%s,
+                   "items":[{"price_id":"%s","price":{"id":"%s"},"quantity":1}],"custom_data":%s}}
+                """.formatted(subscriptionId == null ? "null" : "\"" + subscriptionId + "\"", price, price, custom);
+    }
+
+    @Test
+    void aCompletedTransactionForThePassPriceGrantsThePassOncePerTransaction() throws Exception {
+        var event = event(transaction(null, "pri_01pass", CUSTOM));
+        assertThat(event.type()).isEqualTo(PaymentProvider.BillingEvent.PASS_PURCHASED);
+        assertThat(event.id()).isEqualTo("pass:txn_01pass");
+        assertThat(event.org()).isEqualTo(ORG);
+        assertThat(event.planId()).isEqualTo("project-pass");
+        assertThat(event.account().customerId()).isEqualTo("ctm_01abc");
+        assertThat(eventRefusal(transaction(null, "pri_01pass", "{}"))).isEqualTo("invalid_event");
+    }
+
+    @Test
+    void aSubscriptionsPaymentAndUnrelatedEventsAreIgnoredNotRefused() throws Exception {
+        assertThat(event(transaction("sub_01abc", "pri_01studioy", CUSTOM)).isIgnored()).isTrue();
+        assertThat(event(transaction(null, "pri_01unknown", CUSTOM)).isIgnored()).isTrue();
+        var other = event(UNRELATED);
+        assertThat(other.isIgnored()).isTrue();
+        assertThat(other.planId()).isEqualTo("customer.updated");
+        assertThat(event(UNRELATED.replace("customer.updated", "transaction.created")).isIgnored()).isTrue();
+    }
+
+    // ───────────────────────────── settings ─────────────────────────────
+
+    @Test
+    void thePriceMapReadsPlansPeriodsAndPasses() {
+        var prices = PaddlePaymentProvider.Prices.parse(" solo:month=pri_1 , solo:year=pri_2,project-pass=pri_3,");
+        assertThat(prices.id("solo", "month")).contains("pri_1");
+        assertThat(prices.id("solo", "year")).contains("pri_2");
+        assertThat(prices.id("project-pass", null)).contains("pri_3");
+        assertThat(prices.id("studio", "year")).isEmpty();
+        assertThat(prices.plan("pri_2")).contains(new PaddlePaymentProvider.Price("solo", "year"));
+        assertThat(prices.plan("pri_3")).contains(new PaddlePaymentProvider.Price("project-pass", null));
+        for (String bad : List.of("solo", "solo:week=pri_1", "Solo:month=pri_1", "solo:month=price_1", "solo:month=pri_1,solo:month=pri_2",
+                "solo:month=pri_1,team:month=pri_1")) {
+            assertThatThrownBy(() -> PaddlePaymentProvider.Prices.parse(bad)).as(bad).isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Test
+    void choosingPaddleWithoutItsSettingsFailsTheStartNamingThemNotTheirValues() {
+        assertThatThrownBy(() -> PaddlePaymentProvider.Settings.of("", "", "", "", ""))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("BOQLET_PADDLE_API_KEY").hasMessageContaining("BOQLET_PADDLE_WEBHOOK_SECRET")
+                .hasMessageContaining("BOQLET_PADDLE_ENVIRONMENT").hasMessageContaining("BOQLET_PADDLE_PRICES").hasMessageContaining("BOQLET_APP_URL");
+        assertThatThrownBy(() -> PaddlePaymentProvider.Settings.of("key-value-123", SECRET, "live", PRICES, "https://a.example"))
+                .hasMessageContaining("sandbox or production").hasMessageNotContaining("key-value-123");
+        assertThatThrownBy(() -> PaddlePaymentProvider.Settings.of("key-value-123", SECRET, "sandbox", "solo=x", "https://a.example"))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> PaddlePaymentProvider.Settings.of("key-value-123", SECRET, "sandbox", PRICES, "https://a.example/app"))
+                .hasMessageContaining("origin");
+        assertThat(PaddlePaymentProvider.Settings.of("k", SECRET, "sandbox", PRICES, "https://a.example").apiUrl())
+                .isEqualTo("https://sandbox-api.paddle.com");
+        var production = PaddlePaymentProvider.Settings.of("key-value-123", SECRET, "production", PRICES, "https://a.example");
+        assertThat(production.apiUrl()).isEqualTo("https://api.paddle.com");
+        assertThat(production.toString()).doesNotContain("key-value-123").doesNotContain(SECRET);
+    }
+
+    @Test
+    void anotherProviderInUseLeavesPaddleOff() {
+        // The Spring constructor checks the settings only when Paddle is chosen.
+        assertThat(new PaddlePaymentProvider(null, "stub", "", "", "", "", "").id()).isEqualTo("paddle");
+    }
+
+    // ───────────────────────────── checkout, portal, cancel ─────────────────────────────
+
+    private static PaymentProvider.CheckoutIntent intent(String plan, String interval) {
+        return new PaymentProvider.CheckoutIntent(ORG, plan, USER, "https://app.example.com/acme/settings/billing", interval);
+    }
+
+    private static JsonNode json(String text) { return Lenient.mapper().readTree(text); }
+
+    @Test
+    void aFirstCheckoutFindsOrMakesTheCustomerAndOpensATransactionOnTheCheckoutPage() {
+        replies.put("GET /customers?email=owner%2Btest%40example.com", new Reply(200, "{\"data\":[]}"));
+        replies.put("POST /customers", new Reply(201, "{\"data\":{\"id\":\"ctm_new1\"}}"));
+        replies.put("POST /transactions", new Reply(201, "{\"data\":{\"id\":\"txn_01abc\",\"checkout\":{\"url\":\"https://x/?_ptxn=txn_01abc\"}}}"));
+
+        var url = paddle().checkoutUrl(intent("studio", "year"));
+
+        assertThat(url).contains("https://app.example.com/checkout?_ptxn=txn_01abc&return=%2Facme%2Fsettings%2Fbilling");
+        assertThat(sent).extracting(call -> call[0] + " " + call[1])
+                .containsExactly("GET /customers?email=owner%2Btest%40example.com", "POST /customers", "POST /transactions");
+        assertThat(json(sent.get(1)[2])).isEqualTo(json("{\"email\":\"owner+test@example.com\",\"name\":\"Olivia Owner\"}"));
+        assertThat(json(sent.get(2)[2])).isEqualTo(json("""
+                {"items":[{"price_id":"pri_01studioy","quantity":1}],"customer_id":"ctm_new1","collection_mode":"automatic",
+                 "custom_data":{"orgId":"%s","planId":"studio","userId":"%s","interval":"year"}}
+                """.formatted(ORG, USER)));
+        assertThat(accounts.customers).containsEntry(ORG, "ctm_new1");
+    }
+
+    @Test
+    void aKnownCustomerIsReusedAndTheMonthlyPriceIsChosenByTheInterval() {
+        accounts.account = new PaymentProvider.Account("ctm_known", null, null, null, null);
+        replies.put("POST /transactions", new Reply(201, "{\"data\":{\"id\":\"txn_02\"}}"));
+        assertThat(paddle().checkoutUrl(intent("solo", "month"))).isPresent();
+        assertThat(sent).hasSize(1);
+        assertThat(json(sent.getFirst()[2]).path("items").get(0).path("price_id").asString()).isEqualTo("pri_01solom");
+        assertThat(json(sent.getFirst()[2]).path("customer_id").asString()).isEqualTo("ctm_known");
+    }
+
+    @Test
+    void anExistingCustomerIsFoundByEmail() {
+        replies.put("GET /customers?email=owner%2Btest%40example.com", new Reply(200, "{\"data\":[{\"id\":\"ctm_found\"}]}"));
+        replies.put("POST /transactions", new Reply(201, "{\"data\":{\"id\":\"txn_03\"}}"));
+        paddle().checkoutUrl(intent("studio", null));
+        assertThat(sent).extracting(call -> call[0] + " " + call[1]).doesNotContain("POST /customers");
+        assertThat(json(sent.get(1)[2]).path("items").get(0).path("price_id").asString()).as("year by default").isEqualTo("pri_01studioy");
+    }
+
+    @Test
+    void aRunningSubscriptionIsChangedInPlaceWithProration() {
+        accounts.account = new PaymentProvider.Account("ctm_known", "sub_running", "active", "year", null);
+        var url = paddle().checkoutUrl(intent("solo", "year"));
+        assertThat(url).contains("https://app.example.com/acme/settings/billing?checkout=changed");
+        assertThat(sent).extracting(call -> call[0] + " " + call[1]).containsExactly("PATCH /subscriptions/sub_running");
+        assertThat(json(sent.getFirst()[2])).isEqualTo(json("""
+                {"items":[{"price_id":"pri_01soloy","quantity":1}],"proration_billing_mode":"prorated_immediately",
+                 "custom_data":{"orgId":"%s","planId":"solo","userId":"%s","interval":"year"}}
+                """.formatted(ORG, USER)));
+    }
+
+    @Test
+    void aPassIsBoughtOnceWithoutAPeriodAndNotOnTopOfARunningSubscription() {
+        accounts.account = new PaymentProvider.Account("ctm_known", "sub_old", "canceled", "year", null);
+        replies.put("POST /transactions", new Reply(201, "{\"data\":{\"id\":\"txn_pass\"}}"));
+        assertThat(paddle().checkoutUrl(intent("project-pass", "year"))).isPresent();
+        var body = json(sent.getFirst()[2]);
+        assertThat(body.path("items").get(0).path("price_id").asString()).isEqualTo("pri_01pass");
+        assertThat(body.path("custom_data").has("interval")).isFalse();
+
+        accounts.account = new PaymentProvider.Account("ctm_known", "sub_running", "active", "year", null);
+        assertThatThrownBy(() -> paddle().checkoutUrl(intent("project-pass", "year")))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getMessage()).contains("change the plan"));
+    }
+
+    @Test
+    void aPlanWithoutAPaddlePriceHasNoCheckoutSoTheCoreRecordsARequest() {
+        assertThat(paddle().checkoutUrl(intent("enterprise", "year"))).isEmpty();
+        assertThat(paddle().checkoutUrl(intent("team", "year"))).isEmpty();
+        assertThat(sent).isEmpty();
+    }
+
+    @Test
+    void paddleRefusingIsABadGatewayWithoutTheKey() {
+        accounts.account = new PaymentProvider.Account("ctm_known", null, null, null, null);
+        replies.put("POST /transactions", new Reply(400, "{\"error\":{\"type\":\"request_error\",\"code\":\"transaction_default_checkout_url_not_set\"}}"));
+        assertThatThrownBy(() -> paddle().checkoutUrl(intent("studio", "year")))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getMessage()).doesNotContain("apikey"));
+    }
+
+    @Test
+    void thePortalIsASessionForTheOrgsCustomerAndItsSubscription() {
+        assertThat(paddle().hasPortal(ORG)).isFalse();
+        assertThat(paddle().portalUrl(ORG, "https://app.example.com/back")).isEmpty();
+        accounts.account = new PaymentProvider.Account("ctm_known", "sub_running", "active", "year", null);
+        replies.put("POST /customers/ctm_known/portal-sessions",
+                new Reply(201, "{\"data\":{\"urls\":{\"general\":{\"overview\":\"https://customer-portal.paddle.com/cpl_1?token=t\"}}}}"));
+        assertThat(paddle().hasPortal(ORG)).isTrue();
+        assertThat(paddle().portalUrl(ORG, "https://app.example.com/back")).contains("https://customer-portal.paddle.com/cpl_1?token=t");
+        assertThat(json(sent.getFirst()[2])).isEqualTo(json("{\"subscription_ids\":[\"sub_running\"]}"));
+    }
+
+    @Test
+    void cancelEndsTheSubscriptionAtOnceAndMarksIt() {
+        paddle().cancel(ORG);
+        assertThat(sent).isEmpty();
+        accounts.account = new PaymentProvider.Account("ctm_known", "sub_running", "active", "year", null);
+        paddle().cancel(ORG);
+        assertThat(sent).extracting(call -> call[0] + " " + call[1]).containsExactly("POST /subscriptions/sub_running/cancel");
+        assertThat(json(sent.getFirst()[2])).isEqualTo(json("{\"effective_from\":\"immediately\"}"));
+        assertThat(accounts.cancelled).containsExactly(ORG);
+    }
+
+    private static final class FakeAccounts implements PaddlePaymentProvider.Accounts {
+        PaymentProvider.Account account;
+        final Map<UUID, String> customers = new HashMap<>();
+        final Map<String, UUID> subscriptions = new HashMap<>();
+        final List<UUID> cancelled = new ArrayList<>();
+
+        @Override public Optional<PaymentProvider.Account> find(UUID org) { return Optional.ofNullable(account); }
+
+        @Override public void customer(UUID org, String customerId) { customers.put(org, customerId); }
+
+        @Override public void cancelled(UUID org) { cancelled.add(org); }
+
+        @Override public Optional<UUID> orgOfSubscription(String subscriptionId) { return Optional.ofNullable(subscriptions.get(subscriptionId)); }
+
+        @Override public Optional<String> planKind(String planId) {
+            return Optional.ofNullable(Map.of("free", "subscription", "solo", "subscription", "studio", "subscription", "team", "subscription",
+                    "project-pass", "pass", "enterprise", "contact").get(planId));
+        }
+
+        @Override public Optional<PaddlePaymentProvider.Person> person(UUID user) {
+            return Optional.of(new PaddlePaymentProvider.Person("owner+test@example.com", "Olivia Owner"));
+        }
+    }
+}

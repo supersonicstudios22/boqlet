@@ -1,0 +1,172 @@
+{
+  "question": {
+    "unknown_name": "{placeholder, select, true {„{raw}“ ({field, select, material {Material} layer_material {Schichtmaterial} type_name {Typname} space_name {Raumname} other {{field}}}) sieht nach einem Platzhalter aus und gilt bis zu Ihrer Antwort als nicht relevant. Was ist es?} other {{general, select, true {„{raw}“ ({field, select, material {Material} layer_material {Schichtmaterial} type_name {Typname} space_name {Raumname} other {{field}}}) nennt nur ein allgemeines Material und wird bis zu Ihrer Antwort als solches gemessen. Welches Material ist es?} other {Was ist „{raw}“ ({field, select, material {Material} layer_material {Schichtmaterial} type_name {Typname} space_name {Raumname} other {{field}}})?{unmeasured, select, true { Keines seiner Bauteile hat bisher eine gemessene Menge, es hält das LV also nicht auf.} other {}}}}}}",
+    "unmatched": "{count} × {ifcClass}{named, select, true { „{name}“} other { ohne Typ}} von keiner LV-Position gemessen. Wählen Sie eine Position oder schließen Sie sie aus.",
+    "contradiction": "{count} × {ifcClass} „{typeName}“: {quantity, select, thickness {die Datei gibt {reported, number} {unit} Dicke an} other {die Datei gibt {quantity, select, volume {das Volumen} area {die Fläche} length {die Länge} other {{quantity}}} mit {reported, number} {unit} an}}; die Geometrie misst {geometry, number} {unit} ({examplePercent}{same, select, true {} other {; {minPercent} bis {maxPercent} über die {count}}}). {unitError, select, true {Der angegebene Wert sieht nach einem Einheitenfehler aus (×{scale}); bis zu Ihrer Antwort gilt der gemessene Wert.} other {Bis zu Ihrer Antwort gilt der {used, select, geometry {gemessene} other {angegebene}} Wert{joins, select, true { (ein angegebenes Volumen berücksichtigt meist Anschlüsse)} other {}}.}} Welchen sollen wir verwenden?",
+    "contradiction_external": "{count} × {ifcClass} „{typeName}“: {against, select, host {seine Wand} other {der Typname}} sagt {says, select, external {außen} other {innen}}, aber IsExternal ist {isExternal, select, true {true} other {false}}. Bis zu Ihrer Antwort entscheidet {against, select, host {sein eigenes IsExternal} other {der Typname}}. Was stimmt? Das ändert die Positionsnummer, nicht die Menge.",
+    "contradiction_material": "{count} × {ifcClass} „{typeName}“: Der Typname sagt {nameMaterial}, aber das Material ist {materials}. Bis zu Ihrer Antwort gilt das eigene Material. Welches sollen wir verwenden?",
+    "unclassified": "[{system}] Keine Positionsnummer für „{description}“.",
+    "classification_conflict": "[{system}] „{description}“: Die Regeln {rules} der Codeliste passen alle, mit gleicher Priorität {priority}.",
+    "missing_data": "Regel „{rule}“ braucht eine Menge für {name}: {reason}. Geben Sie sie in {unit} ein.",
+    "orphan_override": "Zur Änderung für „{description}“ gibt es in dieser Berechnung keine passende Position.",
+    "overlap": "{count} {ifcClass} kommen sowohl im Modell {first} als auch im Modell {second} vor (Überlappung ab {percent} %). Welches Modell soll sie liefern?",
+    "double_claim": "{count, plural, one {# Element wird} other {# Elemente werden}} (z. B. {ifcClass} „{name}“) von {ruleCount} Regeln ({rules}) für „{claim}“ beansprucht: {count, plural, one {es wird} other {sie werden}} {ruleCount}-mal gezählt. Welche Regel soll {count, plural, one {es} other {sie}} messen?",
+    "duplicate_conflict": "{ifcClass} „{name}“ ist in {count} Modellen unter einer GlobalId enthalten, und die Kopien unterscheiden sich in {fieldList}: {copyList}. Welche Kopie soll gemessen werden? Ohne Antwort gilt die Kopie {kept}.",
+    "alignment": "Das Modell {model} liegt nicht dort, wo das Modell {reference} liegt: {method, select, mapConversion {nach ihren Kartenumrechnungen (Georeferenzierung)} other {{agree} von {pairs} Elementen, die beide unter einer GlobalId enthalten, stimmen überein}}; verschiebt man {model} um ({dx, number} {lengthUnit}, {dy, number} {lengthUnit}, {dz, number} {lengthUnit}){rotated, select, true { und dreht es um {rotation, number}° um die Vertikale} other {}}, liegt es auf {reference}. Sollen sie für die Prüfungen zwischen den Modellen (Zuständigkeit, Überlappungen, Duplikate, Öffnungen, Räume) ausgerichtet werden? Die Modelle selbst werden nicht verschoben. {effect, select, some {Ausgerichtet {affected, plural, one {wird # Element, das ein Modell anstelle des anderen enthält,} other {werden # Elemente, die ein Modell anstelle des anderen enthält,}} einmal statt doppelt gezählt: Die aufgeführten Positionen ändern sich.} none {Ausgerichtet wird kein Element anders behandelt; eine Öffnung, ein Raum oder ein modellübergreifend gefundenes eingebettetes Element kann trotzdem eine Position ändern.} other {Ausgerichtet wird ein Element, das ein Modell anstelle des anderen enthält, einmal gezählt; Positionen können sich also ändern.}} Ohne Antwort werden sie wie modelliert verglichen.",
+    "stale_override": "Das Modell hat sich unter der Änderung von „{description}“ geändert: Die Engine ergab {atEditGiven, select, true {{atEdit, number} {unit}} other {keine Menge}}, als geändert wurde, und ergibt jetzt {nowGiven, select, true {{now, number} {unit}} other {keine Menge}}. Die Änderung ({editedGiven, select, true {{edited, number} {unit}} other {zu bestätigen}}) gilt weiterhin. Behalten Sie sie oder stellen Sie die Position in der Tabelle wieder her, um den neuen Wert zu übernehmen.",
+    "settings_answered": "{count} × {ifcClass} „{typeName}“: {quantity, select, thickness {Die Dicke} volume {Das Volumen} area {Die Fläche} length {Die Länge} other {{quantity}}} {answer, select, geometry {aus der Geometrie gemessen} other {laut Datei}} wird verwendet, wie die Auflösungseinstellungen Ihres Büros es vorgeben. Für dieses Projekt ändern?",
+    "settings_for_project": "{count} × {ifcClass} „{typeName}“: Die Auflösungseinstellungen Ihres Büros verwenden {quantity, select, thickness {die Dicke} volume {das Volumen} area {die Fläche} length {die Länge} other {{quantity}}} {answer, select, geometry {aus der Geometrie gemessen} other {laut Datei}}. Was soll dieses Projekt verwenden?"
+  },
+  "field": {
+    "class": "Klasse",
+    "type": "Typ",
+    "material": "Material",
+    "thickness": "Dicke",
+    "volume": "Volumen",
+    "area": "Fläche",
+    "length": "Länge",
+    "quantity": "Menge",
+    "unit": "Einheit",
+    "description": "Beschreibung",
+    "codes": "Codes",
+    "excluded": "ausgeschlossen"
+  },
+  "discipline": {
+    "architecture": "Architektur",
+    "structure": "Tragwerk",
+    "mep": "Gebäudetechnik (TGA)",
+    "infrastructure": "Infrastruktur",
+    "mixed": "gemischt",
+    "unknown": "unbekannt"
+  },
+  "layer": {
+    "decision": "Antwort",
+    "project": "Projekt",
+    "company": "Unternehmen",
+    "global": "Global"
+  },
+  "logPart": {
+    "federation_model": "{name} als {discipline} ({elements, plural, one {# Element} other {# Elemente}})",
+    "room_contact": "{room} an Seite {side} {area, number} m²"
+  },
+  "unknown_code": "{kind, select, rule {[{system}] Zuordnungsregel „{mapRuleId}“ ergibt den Code „{code}“, der nicht in der Codeliste steht.} edit {[{system}] Die Änderung, die „{description}“ auf den Code „{code}“ setzt, wird nicht angewendet: Der Code steht nicht in der Codeliste.} other {[{system}] Position „{description}“ erhielt den Code „{code}“, der nicht in der Codeliste steht.}}",
+  "mixed_line": "[{system}] „{description}“ mischt Elemente mit unterschiedlichen {fields}; Zuordnungsregel „{mapRuleId}“ hängt davon ab. Fügen Sie das Feld dem Positionsschlüssel der Regel hinzu, damit die Position sich aufteilt.",
+  "item_text_blank": "[{system}] „{description}“: kein Wert für {blankRef}.",
+  "code_check": "[{system}] „{description}“ erhielt den Code {code} von Zuordnungsregel „{mapRuleId}“, aber die Position erfüllt die Prüfung der Regel nicht ({expect}): Der Code widerspricht dem Modell. Prüfen Sie das Modell oder ändern Sie den Code der Position.",
+  "federation_storeys": "Der Geschossname „{name}“ steht in verschiedenen Modellen für unterschiedliche Höhen ({levels}).",
+  "federation_coordinates": "{first} und {second} überlappen sich räumlich nicht: unterschiedliche Koordinatensysteme? Duplikate und Überlappungen zwischen ihnen können nicht gefunden werden.",
+  "federation_overlap": "{count} {ifcClass} werden möglicherweise doppelt gezählt ({first} und {second}).",
+  "federation_unhosted": "{count, plural, one {# Tür oder Fenster hat} other {# Türen oder Fenster haben}} den Host an ein anderes Modell verloren, das an {count, plural, one {ihrer} other {ihrer}} Stelle keine Öffnung hat (die Wand ist im liefernden Modell möglicherweise nicht aufgeschnitten).",
+  "double_claim": "{count, plural, one {# Element} other {# Elemente}}: Die Regeln {rules} beanspruchen alle „{claim}“ (mögliche Doppelzählung).",
+  "double_count": "{count, plural, one {# Element wird} other {# Elemente werden}} (z. B. {ifcClass} „{name}“) von {ruleCount} Regeln ({rules}) als {family, select, count {Anzahl} length {Länge} area {Fläche} volume {Volumen} mass {Masse} other {{family}}} gemessen, die nicht angeben, was sie beanspruchen: möglicherweise doppelt gezählt. Geben Sie jeder Regel einen Anspruch oder grenzen Sie ihre Treffer ein.",
+  "implausible": "{check, select, slab_thickness {{count} × {ifcClass} „{typeName}“: {thickness, number} m dick{width, select, none {, mehr als {max, number} m} other { aber {width} m breit}}. Ist es eine Decke? Prüfen Sie die Klasse, bevor Sie es als Decke bepreisen.} slab_name {{count} × {ifcClass} „{typeName}“: Der Name enthält „{word}“. Ist es eine Decke? Prüfen Sie die Klasse, bevor Sie es als Decke bepreisen.} line_area {„{description}“: {area, number} m², mehr als die Grundfläche des Gebäudes × Geschosse ({limit, number} m²).} storey_area {Geschoss „{storey}“: {area, number} m² Deckenfläche, mehr als {factor, number} × die Grundfläche ({footprint, number} m²).} other {Ein Wert sieht unplausibel aus.}}",
+  "unhosted_opening": "{scope, select, model {{count, plural, one {# Tür oder Fenster} other {# Türen und Fenster}} in „{model}“ {count, plural, one {füllt} other {füllen}} keine Öffnung: Das Modell hat keine Öffnungen, daher wird keine Wand dadurch verringert.} other {{ifcClass} „{name}“ füllt keine Öffnung: Keine Wand wird dadurch verringert{wall, select, none {.} other { (nächste Wand: „{wall}“).}}}}",
+  "ids": "IDS „{specification}“: {count} von {applicable} {applicable, plural, one {Element erfüllt} other {Elementen erfüllen}} sie nicht{model, select, none {} other { (Modell {model})}}.",
+  "log": {
+    "parse": {
+      "model": "{fileName}: {schema}, {hasApp, select, true {{authoringApp}} other {unbekanntes Programm}}, {elements, plural, one {# Element} other {# Elemente}}, {openings, plural, one {# Öffnung} other {# Öffnungen}}, {spaces, plural, one {# Raum} other {# Räume}} (vermutete Disziplin: {disciplineGuess}{runAs, select, true {, berechnet als {discipline}} other {}})",
+      "verification": "Prüfung: {checkList}"
+    },
+    "names": {
+      "dictionaries": "Wörterbücher: {dictionaryList}{decisions, plural, =0 {} one {; # Namensantwort aus Entscheidungen} other {; # Namensantworten aus Entscheidungen}}",
+      "resolved": "{field, select, material {Material} layer_material {Schichtmaterial} type_name {Typname} space_name {Raumname} other {{field}}} „{raw}“ → {term} ({method, select, exact {exakter} startsWith {Beginnt-mit-} regex {Regex-} contains {Enthält-} other {{method}}} Treffer, Ebene {layer}, Wörterbuch {dictionary}, Eintrag {entryId}) ×{count}",
+      "unresolved": "{field, select, material {Material} layer_material {Schichtmaterial} type_name {Typname} space_name {Raumname} other {{field}}} „{raw}“ → nicht aufgelöst ×{count}",
+      "summary": "{resolved} von {total} verschiedenen Namen aufgelöst"
+    },
+    "match": {
+      "rule_set": "Regelwerk „{name}“ ({chain}): {items, plural, one {# Positionsregel} other {# Positionsregeln}}, {derived} abgeleitet, {manual} manuell",
+      "rule_set_problem": "{problem}",
+      "ids": "IDS „{specification}“: {count} von {applicable} {applicable, plural, one {Element erfüllt} other {Elementen erfüllen}} sie nicht",
+      "ids_note": "{note}",
+      "coverage": "Abdeckung: {measured} gemessen, {covered} durch übergeordnetes Bauteil oder Teile abgedeckt, {excluded} ausgeschlossen, {unmatched} ohne Zuordnung",
+      "out_of_scope": "{count, plural, one {# Element} other {# Elemente}} durch den Geltungsbereich des Regelwerks aus diesem LV ausgelassen",
+      "measured_by_parts": "{name} ({ifcClass}): Keine Regel ergibt eine Menge für das Ganze; gemessen über {parts, plural, one {# Teil} other {# Teile}}",
+      "rule_selected": "Regel „{ruleId}“ ({label}) übernimmt {count, plural, one {# Element} other {# Elemente}}",
+      "rule_disabled": "Regel „{ruleId}“ ist deaktiviert: {count, plural, one {# Element} other {# Elemente}} ausgeschlossen",
+      "double_count": "{text}"
+    },
+    "decision": {
+      "answer_applied": "Antwort angewendet: {questionId} = {answer}",
+      "line_override": "{description}: {edited, select, quantity {Menge geändert: {beforeKnown, select, true {{engineQuantity, number}} other {zu bestätigen}} → {afterKnown, select, true {{quantity, number}} other {zu bestätigen}}} other {{fieldList} geändert}}{hasReason, select, true { ({reason})} other {}}",
+      "edit_not_applied": "[{system}] Die Änderung, die „{description}“ auf den Code „{code}“ setzt, wird nicht angewendet: Der Code steht nicht in der Codeliste.",
+      "duplicate_copy": "{name}: Die Kopien unterscheiden sich ({fieldList}); die Kopie {model} wird verwendet (Antwort)",
+      "overlap_owner": "Überlappung {first} / {second} bei {count} {ifcClass}: aus {model} übernommen",
+      "overlap_both": "Überlappung {first} / {second} bei {count} {ifcClass}: beide behalten (Antwort)",
+      "alignment": "{model} wird mit {reference} {aligned, select, true {ausgerichtet verglichen, {model} um ({dx, number} {lengthUnit}, {dy, number} {lengthUnit}, {dz, number} {lengthUnit}) verschoben{rotated, select, true { und um {rotation, number}° um die Vertikale gedreht} other {}} (Antwort); das Modell selbst wird nicht verschoben} other {wie modelliert verglichen (Antwort)}}",
+      "excluded": "{count, plural, one {# Element} other {# Elemente}} durch Antworten ausgeschlossen",
+      "claim_selected": "{count, plural, one {# Element} other {# Elemente}} von {rules} für „{claim}“ beansprucht: nur von „{selected}“ gemessen (Antwort)",
+      "claim_all": "{count, plural, one {# Element} other {# Elemente}} von {rules} für „{claim}“ beansprucht: alle behalten (Antwort)",
+      "preference_applied": "Antwort nach den Auflösungseinstellungen des Büros: {questionId} = {answer}"
+    },
+    "summary": {
+      "question": "Rückfrage ({blocking, select, true {blockierend} other {Info}}): {message}",
+      "result": "{lines, plural, one {# Position} other {# Positionen}} ({flagged} markiert), {questions, plural, one {# offene Rückfrage} other {# offene Rückfragen}} ({blocking} blockierend) → {status, select, needs_input {braucht Eingaben} complete {vollständig} other {{status}}}"
+    },
+    "classify": {
+      "assigned": "[{system}] „{description}“ → {code} {title} ({source, select, item {Code von der manuellen Position geliefert} decision {Antwort oder Änderung des Benutzers} ifc {aus der IFC-Klassifikation} map {Zuordnungsregel „{mapRuleId}“} default {Standard für nicht zugeordnete Positionen} other {{source}}})",
+      "unassigned": "[{system}] „{description}“ → kein Code",
+      "summary": "[{system}] {coded} von {total} Positionen codiert"
+    },
+    "federation": {
+      "models": "Verbund: {modelList}",
+      "duplicate": "{name}: gleiche GlobalId in {count} Modellen; aus {kept} behalten, aus {dropped} verworfen",
+      "scope": "{name}: durch den Geltungsbereich von {fileName} ausgeschlossen",
+      "owner": "{name} ({ifcClass}): {fileName} ({discipline}) überlassen, das es als {match} enthält",
+      "aggregate_part": "{name} ({ifcClass}): zusammen mit der Baugruppe übernommen, zu der es gehört",
+      "detached_part": "{name}: Das übergeordnete Bauteil {parent} wurde aus {fileName} behalten; einzeln gemessen",
+      "overlap_method": "Überlappungsprüfungen zwischen Modellen: {byMesh} per Volumenschnitt{byBox, plural, =0 {} other {, # per Begrenzungsquader (kein geschlossenes Netz)}}",
+      "model_report": "{fileName} ({discipline}): {taken} von {elements} Elementen übernommen{leftToOthers, plural, =0 {} other {, # anderen Modellen überlassen}}{duplicates, plural, =0 {} one {, # doppelte GlobalId} other {, # doppelte GlobalIds}}{excludedByScope, plural, =0 {} other {, # durch Geltungsbereich ausgeschlossen}}{takenWithoutOwner, plural, =0 {} other {, # übernommen, obwohl eine andere Disziplin zuständig ist}}",
+      "aligned_storey": "Geschoss „{source}“ ({sourceElevation, number} m) von {fileName} ist „{target}“ ({targetElevation, number} m)",
+      "storey_warning": "{text}",
+      "coordinate_warning": "{text}",
+      "alignment": "{text}",
+      "alignment_checked": "{model} und {reference} teilen Koordinaten ({method, select, mapConversion {dieselbe Kartenumrechnung} other {{agree} von {pairs} Elementen, die beide enthalten, liegen an derselben Stelle}}){follows, select, true {; {model} wird mit der Ausrichtung von {reference} verglichen} other {}}",
+      "overlap": "{text}",
+      "aggregate_excluded": "{name} ({ifcClass}): Alle {omitted} seiner Teile werden anderswo gemessen oder sind ausgeschlossen; den anderen Modellen überlassen",
+      "aggregate_resummed": "{name} ({ifcClass}): {omitted, plural, one {# seiner Teile wird} other {# seiner Teile werden}} anderswo gemessen oder {omitted, plural, one {ist} other {sind}} ausgeschlossen; seine Mengen werden aus den {kept} behaltenen neu summiert",
+      "aggregate_summary": "{count, plural, one {# Baugruppe} other {# Baugruppen}} nach dem Verbund aus den behaltenen Teilen neu summiert",
+      "missing_meshes": "Keine Netze für {models}: Räume an Wänden anderer Modelle und Elemente, die durch Elemente anderer Modelle gehen, werden nicht verknüpft",
+      "linked_opening": "{name} ({ifcClass}, {fileName}) füllt Öffnung {opening} von {host} ({hostFileName}){hasOldHost, select, true {; sein eigener Host {oldHost} wird nicht übernommen} other {}}",
+      "opening_summary": "{count, plural, one {# Tür oder Fenster} other {# Türen oder Fenster}} in Öffnungen von Elementen eines anderen Modells platziert",
+      "unhosted": "{text}",
+      "room_summary": "{count, plural, one {# Element begrenzt} other {# Elemente begrenzen}} Räume eines anderen Modells",
+      "embedded": "{name} ({ifcClass}, {fileName}) durchdringt {host} ({hostFileName}): {volume, number} m³ gemeinsam",
+      "embedded_summary": "{count, plural, one {# Element durchdringt} other {# Elemente durchdringen}} Elemente eines anderen Modells (eingebettet)",
+      "embedded_failed": "{count, plural, one {# Elementpaar} other {# Elementpaare}} verschiedener Modelle {count, plural, one {konnte} other {konnten}} nicht geschnitten werden (offene oder defekte Netze), daher wird dafür nichts abgezogen: {pairList}{more, select, true { …} other {}}",
+      "missing_owner": "{count} {ifcClass} aus {fileName} ({discipline}) übernommen: {owners} ist zuständig, aber sein Modell enthält an ihrer Stelle nichts.",
+      "room_contact": "{name} ({fileName}): {contactList}",
+      "duplicate_conflict": "{text}"
+    },
+    "quantity": {
+      "skipped": "{name}: {reason}; übersprungen (onMissing: skip)",
+      "parts_volume": "{name}: Seine {parts} {breakdown, select, layer {Schicht-} material {Material-} other {{breakdown}}}Teile ergeben zusammen {total, number} m³, das Element hat {element, number} m³ (Schichtfläche × Dicke; ein ausgeklinktes oder abgestuftes Element)",
+      "element": "{name}{hasPart, select, true { [{part}]} other {}}: {calculation} → {hasQuantity, select, true {{quantity, number} {unit}} other {fehlt}}",
+      "line": "Position „{description}“: {hasQuantity, select, true {{quantity, number} {unit}} other {keine Menge (markiert)}} aus {elements, plural, one {# Element} other {# Elementen}}"
+    },
+    "derived": {
+      "disabled": "Abgeleitete Regel „{ruleId}“ deaktiviert",
+      "source": "{ruleId} aus {source}: {calculation}",
+      "no_sources": "Abgeleitete Regel „{ruleId}“ erzeugte keine Positionen (keine passenden Quellen)",
+      "line": "Position „{description}“: {hasQuantity, select, true {{quantity, number} {unit}} other {keine Menge (markiert)}}"
+    },
+    "manual": {
+      "line": "Manuelle Position „{description}“ ({kind, select, preliminary {Allgemeine Leistungen} provisional_sum {Eventualposition (Betrag)} lump_sum {Pauschale} daywork {Stundenlohnarbeiten} other {{kind}}}): {hasQuantity, select, true {{quantity, number} {unit}} other {Menge noch einzugeben}}"
+    },
+    "measure": {
+      "volume_conflict": "{name}: Geometrievolumen {geometry, number} m³ gegenüber angegebenen {reported, number} m³ ({differencePercent}). Angegebenes Volumen wird verwendet (anschlussbewusst).",
+      "unit_scale": "{name}: {quantity, select, volume {Das angegebene Volumen} area {Die angegebene Fläche} length {Die angegebene Länge} thickness {Die angegebene Dicke} other {{quantity}}} {stated, number} {unit} ({source}) sieht nach einem Einheitenfehler aus (×{scale} der Geometrie): Geometrie {geometry, number} {unit} verwendet",
+      "plausibility": "{text}",
+      "adopted": "{name}: {quantities}",
+      "embedded": "{name}: {count, plural, one {# Element durchdringt} other {# Elemente durchdringen}} es, {volume, number} m³ gemeinsam",
+      "formwork_faces": "{name}: Schalungsflächen: {faces}",
+      "room": "{name}: {quantities}; begrenzt von {boundedBy, plural, one {# Element} other {# Elementen}}",
+      "aggregate": "{name}: kein eigener Körper; {quantities}",
+      "building": "Gebäudewerte für Formeln: {hasQuantities, select, true {{quantities}} other {keine}}",
+      "building_note": "Gebäude: {note}"
+    },
+    "invariants": {
+      "violation": "Invariante: {check, select, stats_lines {Die Statistik nennt {stated} Positionen, das Ergebnis hat {actual}} stats_flagged {Die Statistik nennt {stated} markierte Positionen, das Ergebnis hat {actual}} line_sum {Position „{description}“ ist {quantity, number} {unit}, aber ihre Elemente ergeben {total, number} {unit}} double_count_unwarned {Element {id} wird von {rules} ohne Ansprüche und ohne Doppelzählungswarnung als {family} gemessen} other {{check}}}"
+    }
+  },
+  "federation_hole": "{count} {ifcClass} aus {fileName} ({discipline}) übernommen: {owners} ist zuständig, aber sein Modell enthält an ihrer Stelle nichts."
+}

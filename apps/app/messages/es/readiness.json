@@ -1,0 +1,211 @@
+{
+  "title": "Comprobación de modelos IFC para mediciones",
+  "intro": "Suba un modelo IFC y vea si está preparado para las mediciones: qué elementos llevan cantidades, materiales y tipos, qué le preguntaría un primer presupuesto de mediciones y qué corregir en la exportación. Gratis y sin cuenta.",
+  "privacy": "Su archivo se elimina en cuanto termina la comprobación, y el informe una hora después. Nadie más puede verlo.",
+  "upload": {
+    "label": "Archivo IFC",
+    "choose": "Elegir un archivo IFC",
+    "hint": "Un archivo .ifc, de hasta {maxMb} MB.",
+    "start": "Comprobar el modelo",
+    "again": "Comprobar otro modelo",
+    "uploading": "Subiendo… {pct, number, percent}",
+    "progressLabel": "Progreso de la subida"
+  },
+  "humanCheck": {
+    "label": "Confirme que es una persona",
+    "needed": "Complete primero la comprobación de arriba."
+  },
+  "status": {
+    "awaiting_upload": "Esperando el archivo…",
+    "queued": "En cola",
+    "queuedAhead": "En cola: {count, plural, one {# comprobación} other {# comprobaciones}} por delante de la suya.",
+    "processing": "Comprobando el modelo…",
+    "stage": "Comprobando el modelo: {stage}",
+    "stages": {
+      "download": "leyendo el archivo",
+      "read": "leyendo el modelo",
+      "geometry": "midiendo las formas",
+      "verify": "comprobando los datos",
+      "check": "redactando el informe",
+      "waiting_for_worker": "esperando un hueco libre"
+    },
+    "live": "Estado de la comprobación",
+    "busyNote": "El trabajo de los clientes de pago va primero, así que esto puede tardar unos minutos."
+  },
+  "errors": {
+    "not_ifc": "Solo se pueden comprobar archivos .ifc, y el archivo debe empezar como un archivo IFC (ISO-10303-21).",
+    "file_too_large": "El archivo supera los {maxMb} MB. Compruebe un modelo más pequeño o cree una cuenta para archivos más grandes.",
+    "human_check_failed": "La comprobación de que es una persona no se superó. Inténtelo de nuevo.",
+    "rate_limited": "Ha agotado las comprobaciones gratuitas de esta hora. Inténtelo de nuevo dentro de {minutes, plural, one {# minuto} other {# minutos}}.",
+    "readiness_busy": "Hay muchas comprobaciones en espera en este momento. Inténtelo de nuevo dentro de unos minutos.",
+    "not_found": "La comprobación no está disponible o su informe ya se ha eliminado.",
+    "upload": "La subida no terminó. Compruebe su conexión e inténtelo de nuevo.",
+    "too_large": "El modelo es más grande de lo que admite la comprobación.",
+    "parse_error": "No se pudo leer el modelo. Expórtelo de nuevo desde la herramienta de autoría.",
+    "corrupt_file": "El archivo está dañado. Expórtelo de nuevo desde la herramienta de autoría.",
+    "unsupported_schema": "El modelo usa un esquema IFC que la comprobación no puede leer.",
+    "engine_timeout": "La comprobación del modelo tardó demasiado. Pruebe con una parte más pequeña.",
+    "generic": "No se pudo completar la comprobación. Inténtelo de nuevo más tarde."
+  },
+  "report": {
+    "heading": "Informe de preparación",
+    "file": "{name}",
+    "summary": "{schema} · {app} · {elements, plural, one {# elemento} other {# elementos}} · {size}",
+    "unknownApp": "herramienta de autoría no indicada",
+    "expires": "Este informe se elimina a las {time}.",
+    "trades": {
+      "heading": "Preparación por oficio",
+      "intro": "Una puntuación de 0 a 100 para cada oficio, según la proporción de sus elementos que llevan cantidades base, una forma cerrada, un material, un nombre de tipo y una planta, y sobre los que una primera ejecución no pregunta nada.",
+      "structure": "Estructura y hormigón",
+      "walls": "Albañilería y muros",
+      "openings": "Puertas y ventanas",
+      "finishes": "Acabados y espacios",
+      "score": "{score} de 100",
+      "noElements": "No está en este modelo",
+      "meter": "{trade}: {score} de 100, {band}",
+      "elements": "{count, plural, one {# elemento} other {# elementos}}",
+      "bands": {
+        "good": "bueno",
+        "fair": "aceptable",
+        "poor": "deficiente"
+      },
+      "rule": "Cómo se calcula la puntuación",
+      "parts": {
+        "baseQuantities": "Cantidades base",
+        "geometry": "Forma cerrada",
+        "materials": "Material",
+        "typeNames": "Nombre de tipo",
+        "storeys": "En una planta",
+        "questions": "Ninguna pregunta abierta"
+      }
+    },
+    "fixes": {
+      "heading": "Correcciones principales",
+      "none": "No se han encontrado correcciones para este modelo.",
+      "severity": {
+        "high": "Alta",
+        "medium": "Media",
+        "low": "Baja"
+      },
+      "base_quantities": {
+        "title": "Exporte las cantidades base de IFC",
+        "body": "{count, plural, one {# elemento no tiene} other {# elementos no tienen}} ningún conjunto de cantidades base. Active las cantidades base en la configuración de exportación IFC, para que longitudes, áreas y volúmenes procedan de la herramienta de autoría y no solo de las formas."
+      },
+      "proxy_elements": {
+        "title": "Asigne a los proxies su clase IFC real",
+        "body": "{count, plural, one {# elemento se exporta} other {# elementos se exportan}} como proxy genérico. Asigne estas categorías a sus clases IFC (muro, losa, pilar…) en la exportación, para que puedan medirse por oficio."
+      },
+      "missing_materials": {
+        "title": "Asigne materiales",
+        "body": "{count, plural, one {# elemento que necesita un material no tiene} other {# elementos que necesitan un material no tienen}} ninguno. Asigne un material a muros, losas, vigas, pilares y revestimientos, y exporte los materiales y los conjuntos de capas."
+      },
+      "missing_type_names": {
+        "title": "Use tipos con nombres claros",
+        "body": "{count, plural, one {# elemento no tiene} other {# elementos no tienen}} nombre de tipo. Los nombres de tipo determinan cómo se agrupan las cantidades en partidas."
+      },
+      "unrecognised_names": {
+        "title": "Use nombres claros de materiales y tipos",
+        "body": "{count, plural, one {# nombre no se reconoce} other {# nombres no se reconocen}} en las listas de nombres integradas. En boqlet cada nombre se asigna una sola vez en un diccionario; unos nombres claros y coherentes le ahorran ese paso."
+      },
+      "no_storeys": {
+        "title": "Sitúe cada elemento en una planta",
+        "body": "{count, plural, one {# elemento no está} other {# elementos no están}} en ninguna planta. Las plantas permiten dividir un presupuesto de mediciones por niveles."
+      },
+      "open_geometry": {
+        "title": "Revise las formas que no están cerradas",
+        "body": "{count, plural, one {# forma no está cerrada} other {# formas no están cerradas}}, así que su volumen no es fiable. Las cantidades base, o unos sólidos más limpios, ayudan en este caso."
+      },
+      "orphan_openings": {
+        "title": "Huecos sin elemento anfitrión",
+        "body": "{count, plural, one {# hueco no corta} other {# huecos no cortan}} ningún elemento, así que no se puede deducir nada por ellos."
+      },
+      "unhosted_doors_windows": {
+        "title": "Puertas y ventanas fuera de los muros",
+        "body": "{count, plural, one {# puerta o ventana no rellena} other {# puertas y ventanas no rellenan}} ningún hueco, así que el muro en el que están no se reduce por ellas."
+      },
+      "open_questions": {
+        "title": "Preguntas que haría un primer presupuesto de mediciones",
+        "body": "Una primera ejecución con una plantilla inicial neutra hace {count, plural, one {# pregunta} other {# preguntas}} sobre este modelo. En boqlet cada una se responde una sola vez, y la respuesta se guarda para la siguiente versión del modelo."
+      }
+    },
+    "findings": {
+      "heading": "Qué contiene el modelo",
+      "finding": "Hallazgo",
+      "value": "Valor",
+      "baseQuantities": "Elementos con cantidades base",
+      "proxies": "Elementos proxy genéricos",
+      "materials": "Elementos que necesitan material y no lo tienen",
+      "typeNames": "Elementos sin nombre de tipo",
+      "names": "Nombres que las listas integradas no reconocen",
+      "storeys": "Plantas",
+      "withoutStorey": "Elementos sin planta",
+      "questions": "Preguntas que hace una primera ejecución",
+      "openings": "Huecos",
+      "openingsWithoutHost": "Huecos sin elemento anfitrión",
+      "openingsWithoutFilling": "Huecos sin puerta ni ventana",
+      "unhosted": "Puertas y ventanas sin hueco",
+      "countShare": "{count} ({share, number, percent})",
+      "countOf": "{count} de {total}"
+    },
+    "classes": {
+      "heading": "Elementos por clase IFC",
+      "class": "Clase IFC",
+      "count": "Elementos",
+      "withBase": "Con cantidades base",
+      "more": "Mostrar las {count} clases"
+    },
+    "names": {
+      "heading": "Nombres no reconocidos",
+      "intro": "Primero los nombres que lee alguna regla de la plantilla inicial neutra.",
+      "field": "Campo",
+      "name": "Nombre",
+      "count": "Elementos",
+      "readByRules": "Lo lee una regla",
+      "yes": "Sí",
+      "no": "No",
+      "fields": {
+        "material": "Material",
+        "layer_material": "Material de capa",
+        "type_name": "Nombre de tipo",
+        "space_name": "Nombre del espacio"
+      }
+    },
+    "questions": {
+      "heading": "Preguntas que hace una primera ejecución",
+      "kind": "Tipo",
+      "count": "Preguntas",
+      "blocking": "{count, plural, one {# de ellas debe responderse} other {# de ellas deben responderse}} antes de que el presupuesto de mediciones esté completo.",
+      "kinds": {
+        "unknown_name": "No se reconoce un nombre",
+        "missing_data": "Falta un valor",
+        "unmatched": "Ninguna regla mide el elemento",
+        "double_claim": "Dos reglas miden el mismo elemento",
+        "unclassified": "Una partida no tiene código",
+        "classification_conflict": "Los códigos no coinciden",
+        "contradiction": "El archivo se contradice",
+        "overlap": "Hay elementos superpuestos",
+        "duplicate_conflict": "Las copias de un elemento no coinciden",
+        "alignment": "Los modelos no están alineados",
+        "orphan_override": "Una partida editada ya no existe",
+        "stale_override": "Una cantidad editada ha cambiado"
+      }
+    },
+    "storeys": {
+      "heading": "Plantas",
+      "name": "Planta",
+      "elevation": "Cota (m)",
+      "elements": "Elementos",
+      "unnamed": "Planta sin nombre"
+    },
+    "guides": {
+      "ifc-base-quantities-explained": "Guía: cantidades base de IFC explicadas",
+      "revit-ifc-export-for-quantities": "Guía: cómo exportar IFC desde Revit para mediciones",
+      "archicad-ifc-translator-for-quantities": "Guía: cómo configurar el traductor IFC de Archicad para mediciones"
+    }
+  },
+  "cta": {
+    "heading": "Convierta esto en un presupuesto de mediciones",
+    "body": "En boqlet usted elige cómo medir y codificar, responde a estas preguntas una sola vez y obtiene un presupuesto de mediciones trazable hasta cada elemento.",
+    "action": "Convertirlo en presupuesto: crear una cuenta"
+  }
+}

@@ -1,0 +1,309 @@
+{
+  "noRun": "Erzeugen Sie das LV, um seine Rückfragen zu sehen.",
+  "none": "Keine Rückfragen in der aktuellen Berechnung.",
+  "summary": "Rückfragen ({unanswered, plural, =0 {alle beantwortet} one {# unbeantwortet} other {# unbeantwortet}} · {blocking} blockierend)",
+  "toolbar": "Rückfragen-Filter",
+  "listHeading": "{count, plural, one {# Rückfrage} other {# Rückfragen}}",
+  "nothingShown": "Keine Rückfragen entsprechen diesen Filtern.",
+  "toProjectDictionary": "Namensantworten auch zu den Namen dieses Projekts hinzufügen",
+  "selectAllLike": "Alle ähnlichen wählen",
+  "select": "Wählen: {question}",
+  "blocking": "Blockierend",
+  "info": "Optional",
+  "elements": "{count, plural, one {# Bauteil} other {# Bauteile}}",
+  "answeredWith": "Antwort: {answer}",
+  "changedAfterRun": "Nach dieser Berechnung beantwortet",
+  "clearedAfterRun": "Antwort nach dieser Berechnung gelöscht",
+  "suggested": "Vorgeschlagen",
+  "suggestion": "Vorgeschlagen: {value}",
+  "affects": "Betrifft {lines}{more, plural, =0 {} one { und # weitere Position} other { und # weitere Positionen}}.",
+  "affectsNone": "Seine Bauteile speisen noch keine Position.",
+  "details": "Details",
+  "statedIn": "Angegeben in {source}",
+  "elsewhere": {
+    "differs": "Anderswo anders beantwortet: {list}",
+    "answered": "In anderen Projekten beantwortet: {list}",
+    "item": "{answer} in {project}",
+    "anotherProject": "ein anderes Projekt"
+  },
+  "firm": {
+    "answer": "Die Antwort des Büros: {answer}",
+    "use": "Antwort des Büros verwenden"
+  },
+  "infoGroup": "Zur Information: {count, plural, one {# Rückfrage} other {# Rückfragen}}, deren Antwort nach den aktuellen Regeln nichts ändert",
+  "answerFor": "Antwort: {question}",
+  "dismiss": "Verwerfen",
+  "notRelevant": "Diesen Namen ignorieren",
+  "candidates": "Bedeutungen, die zu diesem Namen passen",
+  "proposals": {
+    "suggest": "Bedeutungen vorschlagen",
+    "looking": "Suche läuft …",
+    "label": "Vorgeschlagene Bedeutungen",
+    "source": {
+      "bsdd": "bSDD",
+      "ai": "Vorgeschlagen"
+    },
+    "openBsdd": "bSDD-Klasse öffnen",
+    "evidence": {
+      "bsdd": "bSDD-Klasse {name}{dictionary, select, none {} other { ({dictionary})}}{code, select, none {} other {, Code {code}}}",
+      "aiWithReason": "{confidence, number, percent} sicher: {reason}",
+      "aiConfidence": "{confidence, number, percent} sicher",
+      "aiReason": "{reason}"
+    },
+    "why": {
+      "none": "Keine Bedeutung vorgeschlagen.",
+      "notInTerms": "Keine vorgeschlagene Bedeutung steht in den Namen dieses Projekts.",
+      "bsddNothing": "bSDD hat nichts Passendes gefunden.",
+      "bsddUnavailable": "bSDD hat nicht geantwortet; versuchen Sie es später erneut.",
+      "bsddUnconfigured": "Die bSDD-Abfrage ist auf dieser Plattform nicht eingerichtet.",
+      "bsddNotAllowed": "Die bSDD-Abfrage ist auf dieser Plattform noch nicht erlaubt.",
+      "aiNothing": "Der Vorschlagsdienst hat keine Bedeutung vorgeschlagen.",
+      "aiUnavailable": "Der Vorschlagsdienst hat nicht geantwortet; versuchen Sie es später erneut.",
+      "aiUnconfigured": "Der Vorschlagsdienst ist auf dieser Plattform nicht eingerichtet.",
+      "aiNotAllowed": "Der Vorschlagsdienst ist auf dieser Plattform noch nicht erlaubt."
+    }
+  },
+  "clear": "Löschen",
+  "promoteAction": "In allen Projekten verwenden …",
+  "promoteAgain": "Erneut in allen Projekten verwenden …",
+  "filters": {
+    "kind": "Art",
+    "allKinds": "Alle Arten",
+    "show": "Anzeigen",
+    "unanswered": "Unbeantwortet",
+    "answered": "Beantwortet",
+    "all": "Alle",
+    "model": "Modell",
+    "allModels": "Alle Modelle",
+    "groupByModel": "Nach Modell gruppieren",
+    "severalModels": "Mehrere Modelle",
+    "noModel": "Kein Modell"
+  },
+  "kinds": {
+    "unknown_name": "Unbekannter Name",
+    "missing_data": "Fehlender Wert",
+    "unmatched": "Nicht gemessen",
+    "double_claim": "Doppelt gezählt",
+    "unclassified": "Keine Positionsnummer",
+    "classification_conflict": "Konflikt bei der Positionsnummer",
+    "orphan_override": "Änderung ohne Position",
+    "contradiction": "Widerspruch",
+    "overlap": "Überschneidung",
+    "duplicate_conflict": "Kopien weichen ab",
+    "alignment": "Modelle nicht ausgerichtet",
+    "stale_override": "Änderung an geändertem Modell"
+  },
+  "special": {
+    "dismissed": "belassen",
+    "flag": "Position markieren",
+    "exclude": "ausschließen"
+  },
+  "answer": {
+    "pickTerm": "Wählen Sie, was es ist …",
+    "noTerms": "Keine Bedeutung passt.",
+    "pickRule": "LV-Position wählen",
+    "pickCode": "Positionsnummer wählen",
+    "nothingFound": "Nichts passt.",
+    "exclude": "Aus dem LV ausschließen",
+    "use": "Verwenden",
+    "flag": "Position markieren",
+    "recommended": "Vorgeschlagen"
+  },
+  "bulk": {
+    "label": "Die gewählten Rückfragen beantworten",
+    "selected": "{count, plural, one {# gewählt} other {# gewählt}}",
+    "answer": "Gleiche Antwort für alle gewählten",
+    "apply": "Gleiche Antwort anwenden",
+    "promote": "In allen Projekten verwenden …",
+    "clearSelection": "Auswahl aufheben"
+  },
+  "reopen": {
+    "title": "Dies ändert freigegebene Arbeit",
+    "body": "{count, plural, one {Diese Version geht} other {Diese Versionen gehen}} zurück in den Entwurf und {count, plural, one {muss} other {müssen}} erneut eingereicht werden:",
+    "revision": "{boq}, Version {label} ({status, select, in_review {in Prüfung} approved {freigegeben} other {Entwurf}})",
+    "cancel": "Abbrechen",
+    "confirm": "Speichern und in den Entwurf setzen",
+    "replaceTitle": "{count, plural, one {Antwort eines Kollegen ersetzen?} other {# Antworten von Kollegen ersetzen?}}",
+    "replaced": "{name} hat am {date} mit „{answer}“ geantwortet.",
+    "more": "… und {count} weitere.",
+    "appliesTo": "{count, plural, one {Diese Antwort gilt für 1 LV in diesem Projekt: {boqs}.} other {Diese Antwort gilt für # LV in diesem Projekt: {boqs}{more, plural, =0 {} other { und # weitere}}.}}",
+    "replace": "Ersetzen",
+    "clearsDictionaryEntry": "Die Namensregel in den Namen dieses Projekts wird mit der Antwort entfernt, und die nächste Berechnung fragt erneut nach diesem Namen."
+  },
+  "promote": {
+    "targetNeeded": "Wählen Sie zuerst die Namen.",
+    "title": "{count, plural, one {Diese Antwort} other {# Antworten}} in allen Projekten verwenden",
+    "body": "Mit der Antwort wird eine neue Version der Namen des Büros veröffentlicht. Projekte, die deren neueste Version verwenden, kennen den Namen, ohne zu fragen. Die Antwort dieses Projekts bleibt bestehen.",
+    "none": "Ihr Büro hat noch keine eigenen Namen. Legen Sie sie zuerst in der Bibliothek an.",
+    "dictionary": "Hinzufügen zu",
+    "cancel": "Abbrechen",
+    "confirm": "In allen Projekten verwenden"
+  },
+  "proposeDialog": {
+    "title": "Diese Antwort für das Büro vorschlagen",
+    "bodyName": "Ein Bibliotheksbearbeiter entscheidet, ob sie in die Namen des Büros übernommen wird, damit jedes Projekt, das sie verwendet, den Namen kennt, ohne zu fragen.",
+    "bodyOther": "Ein Bibliotheksbearbeiter entscheidet, ob sie zur Antwort des Büros wird, die angeboten wird, sobald ein anderes Projekt dieselbe Rückfrage erhält.",
+    "note": "Warum (optional)",
+    "cancel": "Abbrechen",
+    "confirm": "Vorschlagen"
+  },
+  "decisions": {
+    "title": "Antworten",
+    "intro": "In diesem Projekt gegebene Antworten. Sie gelten für jede Berechnung jedes LV hier und für neue Modellversionen mit denselben Namen.",
+    "empty": "Noch keine Antworten. Antworten, die Sie im Tab Rückfragen eines LV geben, erscheinen hier und bleiben für neue Modellversionen erhalten.",
+    "export": "CSV exportieren",
+    "exportNothing": "Keine Antworten zum Exportieren.",
+    "kind": "Art",
+    "question": "Rückfrage",
+    "answer": "Antwort",
+    "decided": "Beantwortet",
+    "note": "Notiz",
+    "used": "Von den letzten Berechnungen verwendet",
+    "actions": "Aktionen",
+    "more": "Weitere Aktionen",
+    "termGone": "Bedeutung gibt es nicht mehr",
+    "promoted": "In allen Projekten",
+    "differs": "{count, plural, one {Weicht in # anderen Projekt ab} other {Weicht in # anderen Projekten ab}}",
+    "firmDiffers": "Die Antwort des Büros ist {answer}",
+    "propose": "Für das Büro vorschlagen …",
+    "newMeaning": "Neue Bedeutung in den Namen des Büros anlegen",
+    "promote": "In allen Projekten verwenden …",
+    "proposal": {
+      "open": "Vorgeschlagen",
+      "accepted": "Vom Büro übernommen",
+      "declined": "Vorschlag abgelehnt"
+    },
+    "history": {
+      "open": "Verlauf",
+      "title": "Antworten auf diese Rückfrage",
+      "current": "Aktuell",
+      "replaced": "Ersetzt von {name}, {when}",
+      "cleared": "Gelöscht von {name}, {when}",
+      "close": "Schließen"
+    },
+    "decidedBy": "{name}, {when}",
+    "yes": "Ja",
+    "no": "Noch nicht",
+    "edit": "Bearbeiten",
+    "editTitle": "Antwort ändern",
+    "cancel": "Abbrechen",
+    "save": "Speichern"
+  },
+  "showIn3d": "In 3D anzeigen",
+  "alike": {
+    "count": "{count, plural, one {# ähnliche} other {# ähnliche}}",
+    "answer": "Antwort für alle {count}",
+    "apply": "Alle {count} beantworten",
+    "show": "Die {count} Rückfragen anzeigen"
+  },
+  "settingsGroup": "Beantwortet durch die Auflösungseinstellungen Ihres Büros: {count, plural, one {# Rückfrage} other {# Rückfragen}}; beantworten Sie eine, um in diesem Projekt einen anderen Wert zu verwenden",
+  "complete": "Keine Rückfragen: Das LV ist vollständig.",
+  "completeNext": "Prüfen Sie als Nächstes die Tabelle und exportieren Sie sie oder speichern Sie eine Version.",
+  "openSheet": "Tabelle öffnen",
+  "openExports": "Export",
+  "applyAnswers": "{count, plural, one {# Antwort} other {# Antworten}} anwenden (erneut erzeugen)",
+  "rowMenu": "Weitere Aktionen",
+  "lead": {
+    "unknown_name": "{general, select, true {Allgemeines Material: Welches Material ist „{raw}“{field, select, material { (Material)} layer_material { (Schichtmaterial)} type_name { (Typname)} space_name { (Raumname)} other {}}?} other {Unbekannter Name: Was ist „{raw}“{field, select, material { (Material)} layer_material { (Schichtmaterial)} type_name { (Typname)} space_name { (Raumname)} other {}}?}}",
+    "unmatched": "Nicht gemessen: {count} × {ifcClass}{named, select, true { „{subject}“} other {}} {count, plural, one {fällt} other {fallen}} unter keinen LV-Posten. Welcher LV-Posten soll {count, plural, one {es} other {sie}} messen, oder soll {count, plural, one {es} other {sie}} entfallen?",
+    "contradiction": "Widerspruch: {count} × {ifcClass}{named, select, true { „{subject}“} other {}}: {quantity, select, thickness {Die in der Datei angegebene Dicke} volume {Das in der Datei angegebene Volumen} area {Die in der Datei angegebene Fläche} length {Die in der Datei angegebene Länge} other {Der in der Datei angegebene Wert}} entspricht nicht dem, was die Form ergibt. Was sollen die Positionen verwenden?",
+    "contradiction_external": "Widerspruch: {count} × {ifcClass}{named, select, true { „{subject}“} other {}}: außen oder innen? Das ändert die Positionsnummer, nicht eine Menge.",
+    "contradiction_material": "Widerspruch: {count} × {ifcClass}{named, select, true { „{subject}“} other {}}: Der Typname sagt {nameMaterial}, sein Material ist {materials}. Welches Material sollen die Positionen verwenden?",
+    "double_claim": "Doppelt gezählt: {count, plural, one {# Bauteil} other {# Bauteile}} ({ifcClass}{named, select, true { „{subject}“} other {}}) {count, plural, one {fällt} other {fallen}} unter {ruleCount, plural, =2 {beide {rules}} other {alle {rules}}}. In welcher Position {count, plural, one {soll es} other {sollen sie}} stehen?",
+    "unclassified": "Keine Positionsnummer: Welchen Code aus {system} soll „{description}“ erhalten?",
+    "classification_conflict": "Konflikt bei der Positionsnummer: Mehrere Codes aus {system} passen zu „{description}“. Welche soll es erhalten?",
+    "missing_data": "Fehlender Wert: „{rule}“ braucht eine Menge für {name}. Geben Sie sie in {unit} ein oder markieren Sie die Position.",
+    "orphan_override": "Änderung ohne Position: Die von Ihnen geänderte Position „{description}“ kommt in dieser Berechnung nicht vor, daher gilt die Änderung für nichts.",
+    "stale_override": "Änderung an geändertem Modell: „{description}“ wird anders gemessen als bei Ihrer Änderung. Änderung behalten, oder die Position in der Tabelle zurücksetzen, um den neuen Wert zu übernehmen?",
+    "overlap": "Überschneidung: {count} × {ifcClass} sind sowohl in {first} als auch in {second}. Welches Modell soll sie liefern?",
+    "duplicate_conflict": "Kopien weichen ab: {ifcClass}{named, select, true { „{subject}“} other {}} ist in {count} Modellen mit unterschiedlichen Werten. Welche Kopie soll gemessen werden?",
+    "alignment": "Modelle nicht ausgerichtet: {model} liegt nicht dort, wo {reference} liegt. Für die Prüfungen zwischen den Modellen ausrichten? Die Modelle selbst werden nicht verschoben."
+  },
+  "options": {
+    "contradiction": {
+      "reported": {
+        "label": "{quantity, select, thickness {Die in der Datei angegebene Dicke} volume {Das in der Datei angegebene Volumen} area {Die in der Datei angegebene Fläche} length {Die in der Datei angegebene Länge} other {Den in der Datei angegebenen Wert}} verwenden",
+        "result": "Die Positionen übernehmen den angegebenen Wert."
+      },
+      "geometry": {
+        "label": "{quantity, select, thickness {Die an der Form gemessene Dicke} volume {Das an der Form gemessene Volumen} area {Die an der Form gemessene Fläche} length {Die an der Form gemessene Länge} other {Den an der Form gemessenen Wert}} verwenden",
+        "result": "Die Positionen übernehmen den gemessenen Wert."
+      }
+    },
+    "contradiction_external": {
+      "name": {
+        "label": "{says, select, external {Außen} other {Innen}}, wie {against, select, host {seine Wand} other {der Typname}} sagt",
+        "result": "Legt die Positionsnummer fest; keine Menge ändert sich."
+      },
+      "property": {
+        "label": "{isExternal, select, true {Außen} other {Innen}}, wie IsExternal im Modell sagt",
+        "result": "Legt die Positionsnummer fest; keine Menge ändert sich."
+      }
+    },
+    "contradiction_material": {
+      "layers": {
+        "label": "Sein eigenes Material ({materials})",
+        "result": "Die Positionen verwenden das ihm zugewiesene Material."
+      },
+      "name": {
+        "label": "Das Material des Typnamens ({nameMaterial})",
+        "result": "Die Positionen verwenden das Material, das der Typname nennt."
+      }
+    },
+    "double_claim": {
+      "rule": {
+        "label": "Nur „{rule}“",
+        "result": "Einmal gezählt, in dieser Position; {others, plural, one {die andere Position lässt sie weg} other {die anderen Positionen lassen sie weg}}."
+      },
+      "both": {
+        "label": "Alle {ruleCount} Positionen",
+        "result": "Sie messen Verschiedenes: Jede Position behält sie."
+      }
+    },
+    "overlap": {
+      "model": {
+        "label": "Aus {model} übernehmen",
+        "result": "Die Kopien im anderen Modell entfallen."
+      },
+      "both": {
+        "label": "Beide behalten",
+        "result": "Es sind verschiedene Objekte: Beide werden gezählt."
+      }
+    },
+    "duplicate_conflict": {
+      "model": {
+        "label": "Die Kopie aus {model} verwenden",
+        "result": "Die Positionen übernehmen die Werte dieser Kopie."
+      }
+    },
+    "alignment": {
+      "align": {
+        "label": "{model} für die Prüfungen an {reference} ausrichten",
+        "result": "Ein Bauteil, das beide Modelle an derselben Stelle haben, wird einmal gezählt."
+      },
+      "keep": {
+        "label": "Wie modelliert vergleichen",
+        "result": "Nichts ändert sich."
+      }
+    },
+    "stale_override": {
+      "keep": {
+        "label": "Änderung behalten",
+        "result": "Ihre Menge bleibt. Um den neuen Wert zu übernehmen, setzen Sie die Position in der Tabelle zurück."
+      }
+    },
+    "orphan_override": {
+      "dismiss": {
+        "label": "Zur Kenntnis genommen",
+        "result": "Wird nicht erneut gefragt."
+      }
+    }
+  },
+  "result": {
+    "unknown_name": "Seine Bauteile werden als das gemessen, was Sie wählen, in jedem LV dieses Projekts.",
+    "unmatched": "Die gewählte Position misst sie; „Aus dem LV ausschließen“ lässt sie weg.",
+    "missing_data": "Die Zahl wird zur Menge der Position; „Position markieren“ lässt sie als zu prüfen markiert.",
+    "unclassified": "Die Position erhält die gewählte Positionsnummer.",
+    "classification_conflict": "Die Position erhält die gewählte Positionsnummer."
+  }
+}

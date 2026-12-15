@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "title": "{appName}: troškovnici i izmjera količina iz IFC modela",
+    "description": "Troškovnici iz IFC modela, izmjereni na način vaše tvrtke. Svaki broj pokazuje svoju formulu i elemente modela iz kojih potječe, a nova verzija modela ponovno se izmjeri za nekoliko minuta.",
+    "keywords": "IFC, BIM, troškovnik, predmjer, izmjera količina, BIM izmjera količina, IFC izmjera količina, predmjer i predračun, procjena troškova, kalkulacija gradnje",
+    "appCategory": "Izmjera količina i troškovnici"
+  },
+  "nav": {
+    "home": "{appName}, početna"
+  },
+  "rail": {
+    "s0": "00",
+    "s1": "01",
+    "s2": "02",
+    "s3": "03",
+    "s4": "04",
+    "s5": "05",
+    "s6": "06"
+  },
+  "hero": {
+    "label": "IFC → troškovnik · troškovnici iz modela",
+    "title": "Troškovnici iz IFC modela. Svaki broj pokazuje kako je dobiven.",
+    "lead": "Izmjerite model na način svoje tvrtke, ponovite izračun za nekoliko minuta kad se projekt promijeni i obranite svaku stavku.",
+    "seeHow": "Pogledajte kako radi",
+    "toAccess": "Kako do pristupa",
+    "area": "267,16 m²",
+    "elements": "12 elemenata",
+    "sample": "Pogledajte primjer troškovnika"
+  },
+  "what": {
+    "label": "01 — Što je to",
+    "title": "Izmjera koja pokazuje svoj postupak.",
+    "lead": "{appName} čita IFC model i sastavlja troškovnik kakav bi sastavio kalkulant, a zatim pokazuje kako je došao do svakog broja.",
+    "items": {
+      "traceable": {
+        "title": "Svaki broj je sljediv",
+        "body": "Otvorite bilo koju količinu: formula, vrijednosti koje je koristila i elementi modela iz kojih potječe."
+      },
+      "asks": {
+        "title": "Pita umjesto da pogađa",
+        "body": "Zid s dvije debljine, naziv koji ne poznaje: pita vas, jednom. Odgovor se pamti za sljedeći put."
+      },
+      "rules": {
+        "title": "Pravila vaše tvrtke",
+        "body": "Mjerite onako kako mjeri vaša tvrtka. Pravila, šifre stavki i opisi vaši su podaci, s verzijama, i možete ih mijenjati."
+      },
+      "revisions": {
+        "title": "Revizije su jeftine",
+        "body": "Nova verzija modela koristi sve dosadašnje odgovore. Ponovna izmjera traje nekoliko minuta, a promjene su navedene stavku po stavku."
+      }
+    }
+  },
+  "how": {
+    "label": "02 — Kako radi",
+    "title": "Ulaz: model. Izlaz: količine.",
+    "step": "Korak {n}",
+    "steps": {
+      "upload": {
+        "title": "Prenesite model",
+        "body": "IFC datoteka iz bilo kojeg alata za modeliranje. Modeli više struka mogu činiti jedan troškovnik."
+      },
+      "measure": {
+        "title": "Odaberite način mjerenja",
+        "body": "Odaberite skup pravila i klasifikaciju. Alat mjeri svaki element prema njima."
+      },
+      "answer": {
+        "title": "Odgovorite na ono što ne može znati",
+        "body": "Nejasni nazivi i vrijednosti postaju kratka pitanja, svako s predloženim odgovorom."
+      },
+      "export": {
+        "title": "Izvezite i podijelite",
+        "body": "Odjeljci, međuzbrojevi i trag svake stavke, kao proračunska tablica ili poveznica. Uredite tablicu i vratite promjene natrag."
+      }
+    }
+  },
+  "calc": {
+    "label": "03 — Kako je izračunato",
+    "title": "Odaberite bilo koju stavku. Vidite odakle potječe.",
+    "caption": "Primjeri stavki troškovnika",
+    "columns": {
+      "code": "Šifra",
+      "description": "Opis",
+      "qty": "Kol.",
+      "unit": "Jed. mj.",
+      "source": "Izvor"
+    },
+    "rows": {
+      "wall": "Zid, vanjski – opeka na bloku, 417 mm",
+      "footing": "Temeljna traka, 900 × 300",
+      "slab": "Ploča na tlu, 127 mm",
+      "formwork": "Oplata zidova, obje strane",
+      "site": "Organizacija gradilišta"
+    },
+    "units": {
+      "m2": "m²",
+      "m3": "m³",
+      "item": "kpl."
+    },
+    "derived": "Izvedeno",
+    "toConfirm": "Za potvrdu",
+    "heading": "Kako je izračunato",
+    "gross": "Površina, bruto, 12 elemenata",
+    "openings": "Minus 26 otvora, svi odbijeni",
+    "rounded": "Zaokruženo prema skupu pravila",
+    "result": "267,16 m²",
+    "amount": "{value} m²",
+    "formula": "Formula: area (main, gross) − openings[all]",
+    "footnote": "Stavke iz stvarnog modela zgrade. Na njemu se izmjera podudara s ručno izrađenim troškovnikom, stavku po stavku."
+  },
+  "notes": {
+    "label": "04 — Opće napomene",
+    "title": "Jasno o tome što radi.",
+    "number": "{n}.",
+    "items": {
+      "modelled": "Mjeri ono što je u modelu. Radovi koji nisu modelirani, poput zemljanih radova, žbukanja ili skela, ulaze u troškovnik samo ako ih vaša pravila izvode ili ih sami dodate.",
+      "standards": "Ne isporučuje pravila ni tekstove nijednog standarda i nikada ne tvrdi da je troškovnik u skladu s nekim od njih. Svoja pravila donosite sami.",
+      "formats": "Čita IFC2x3 i IFC4. Ispitano na modelima iz 30 alata za modeliranje.",
+      "draft": "Rezultat je nacrt koji provjerava i odobrava stručna osoba."
+    }
+  },
+  "limits": {
+    "label": "05 — Što (još) ne radi",
+    "title": "Što (još) ne radi.",
+    "items": {
+      "takeoff2d": "Nema izmjere iz 2D nacrta ili PDF-a. Mjeri ono što je modelirano; za ostalo dodajete ručne stavke.",
+      "prices": "Nema baze cijena. Daje količine; cijene su vaše.",
+      "draft": "Rezultat je nacrt koji provjerava i odobrava stručna osoba.",
+      "gaeb": "Još nema izvoza u GAEB. Troškovnik izlazi kao Excel radna knjiga ili poveznica za dijeljenje."
+    }
+  },
+  "access": {
+    "label": "06 — Pristup",
+    "title": "Izmjerite svoj sljedeći model uz {appName}.",
+    "openBody": "{appName} je u zatvorenom pilot-programu, a registracija je otvorena. Stvorite račun s poslovnom adresom e-pošte i poslat ćemo vam poveznicu za početak.",
+    "openAction": "Stvorite račun",
+    "closedBody": "{appName} je u zatvorenom pilot-programu i računi se za sada otvaraju na poziv. Ako ste pozvani, otvorite poveznicu iz e-pošte ili se prijavite.",
+    "closedAction": "Prijava",
+    "lines": "Svaka stavka sljediva do modela",
+    "pricing": "Pogledajte cijene",
+    "contact": "Razgovarajte s nama"
+  }
+}

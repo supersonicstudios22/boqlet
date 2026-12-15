@@ -40,6 +40,21 @@ class FormTokensTest {
     }
 
     @Test
+    void aTokenIsForOneFormOnly() {
+        String contact = at(ISSUED).issue(FormTokens.CONTACT);
+        assertThat(at(ISSUED.plusSeconds(10)).check(FormTokens.CONTACT, contact)).isEqualTo(FormTokens.Verdict.PERSON);
+        assertThat(at(ISSUED.plusSeconds(1)).check(FormTokens.CONTACT, contact)).isEqualTo(FormTokens.Verdict.TOO_FAST);
+        assertThatThrownBy(() -> at(ISSUED.plusSeconds(10)).check(contact))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.body().code()).isEqualTo("invalid_form"));
+        String signUp = at(ISSUED).issue();
+        assertThat(at(ISSUED.plusSeconds(10)).check(FormTokens.SIGN_UP, signUp)).isEqualTo(FormTokens.Verdict.PERSON);
+        assertThatThrownBy(() -> at(ISSUED.plusSeconds(10)).check(FormTokens.CONTACT, signUp))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.body().code()).isEqualTo("invalid_form"));
+        assertThat(at(ISSUED).available()).isTrue();
+        assertThat(new FormTokens("", Clock.systemUTC()).available()).isFalse();
+    }
+
+    @Test
     void withoutASigningSecretThereIsNoToken() {
         var none = new FormTokens("", Clock.systemUTC());
         assertThat(none.issue()).isNull();

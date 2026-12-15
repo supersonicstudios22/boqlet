@@ -17,6 +17,7 @@
         <openapi-generator.version>7.28.0</openapi-generator.version>
         <aws-sdk.version>2.59.15</aws-sdk.version>
         <errorprone.version>2.53.0</errorprone.version>
+        <sentry.version>8.68.0</sentry.version>
     </properties>
     <dependencies>
         <dependency>
@@ -81,6 +82,18 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-micrometer-tracing-opentelemetry</artifactId>
+        </dependency>
+        <!-- Error tracking (Sentry's SDK for Spring Boot 4, plus its Logback appender for ERROR lines). Inert unless
+             BOQLET_SENTRY_DSN is set; observability.ErrorTracking scrubs every event (docs/operations/pilot.md). -->
+        <dependency>
+            <groupId>io.sentry</groupId>
+            <artifactId>sentry-spring-boot-4-starter</artifactId>
+            <version>${sentry.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.sentry</groupId>
+            <artifactId>sentry-logback</artifactId>
+            <version>${sentry.version}</version>
         </dependency>
         <!-- Spring Boot 4 runs Flyway only with this starter: flyway-core on the class path is no longer enough. -->
         <dependency>

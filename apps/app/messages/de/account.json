@@ -1,0 +1,54 @@
+{
+  "home": "{appName} Startseite",
+  "title": "Konto",
+  "profile": "Profil",
+  "name": "Name",
+  "nameTooLong": "Ein Name hat höchstens {max} Zeichen. Kürzen Sie ihn zum Speichern.",
+  "email": "E-Mail",
+  "emailHint": "Ändern Sie sie bei Ihrem Anmeldeanbieter.",
+  "language": "Sprache",
+  "languages": {
+    "en": "English",
+    "sr": "Srpski (latinica)",
+    "de": "Deutsch",
+    "hr": "Hrvatski",
+    "en-XA": "Pseudo-locale (layout testing)"
+  },
+  "save": "Speichern",
+  "saved": "Gespeichert",
+  "orgs": "Meine Organisationen",
+  "noOrgs": "Sie gehören keiner Organisation an.",
+  "leave": "Verlassen",
+  "orgMenu": "Mehr für {name}",
+  "twoStepHold": {
+    "required": "Eine Organisation, der Sie angehören, verlangt die Zwei-Schritt-Anmeldung. Schalten Sie sie hier ein, um fortzufahren: Bis dahin öffnet sich nichts anderes in der App.",
+    "link": "Zur Zwei-Schritt-Anmeldung",
+    "done": "Die Zwei-Schritt-Anmeldung ist an. Bewahren Sie Ihre Wiederherstellungscodes sicher auf und fahren Sie dann fort.",
+    "continue": "Weiter"
+  },
+  "twoStep": {
+    "title": "Zwei-Schritt-Anmeldung",
+    "off": "Aus. Zur Anmeldung genügt Ihr Passwort.",
+    "on": "An: Die Anmeldung fragt nach dem Code aus Ihrer Authenticator-App. {left, plural, one {# Wiederherstellungscode} other {# Wiederherstellungscodes}} übrig.",
+    "start": "Zwei-Schritt-Anmeldung einschalten",
+    "addKey": "Fügen Sie diesen Schlüssel einer Authenticator-App hinzu (jede App, die sechsstellige Codes erzeugt) und geben Sie dann den angezeigten Code ein.",
+    "openInApp": "In einer Authenticator-App auf diesem Gerät öffnen",
+    "code": "Code",
+    "confirm": "Einschalten",
+    "codesIntro": "Ihre Wiederherstellungscodes: Jeder meldet Sie einmal an, falls Sie die App verlieren. Bewahren Sie sie sicher auf; sie werden nur jetzt angezeigt.",
+    "codeOrRecovery": "Aktueller Code oder ein Wiederherstellungscode",
+    "regenerate": "Neue Wiederherstellungscodes",
+    "disable": "Ausschalten"
+  },
+  "delete": {
+    "title": "Mein Konto löschen",
+    "body": "Meldet Sie ab und entfernt Ihre Anmeldung, Ihre Mitgliedschaften und Ihre Benachrichtigungen. Was Sie getan haben, bleibt in den Aufzeichnungen der Organisationen (Entscheidungen, Änderungen, Prüfprotokoll) unter dem Namen „Gelöschter Benutzer“ erhalten. Ihre E-Mail-Adresse wird wieder frei. Dies kann nicht rückgängig gemacht werden.",
+    "open": "Mein Konto löschen…",
+    "confirmTitle": "Konto löschen?",
+    "confirmBody": "Geben Sie zur Bestätigung Ihre E-Mail-Adresse ein.",
+    "typeEmail": "Ihre E-Mail-Adresse",
+    "ownerOf": "Sie sind der einzige Inhaber von {orgs}. Machen Sie dort zuerst jemand anderen zum Inhaber oder löschen Sie die Organisation.",
+    "cancel": "Abbrechen",
+    "confirm": "Konto löschen"
+  }
+}

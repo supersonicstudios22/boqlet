@@ -1,0 +1,63 @@
+{
+  "reasonNeeded": "Geben Sie zuerst eine Begründung an.",
+  "nameNeeded": "Geben Sie zuerst einen Namen an.",
+  "durationMinutes": "{n, plural, one {# Minute} other {# Minuten}}",
+  "durationHours": "{n, plural, one {# Stunde} other {# Stunden}}",
+  "durationDays": "{n, plural, one {# Tag} other {# Tage}}",
+  "toasts": "Benachrichtigungen",
+  "pasteCut": "Der eingefügte Text war länger als {max, number} Zeichen: Das Ende wurde weggelassen.",
+  "loading": "Wird geladen …",
+  "retry": "Erneut versuchen",
+  "optionalLabel": "{label} (optional)",
+  "close": "Schließen",
+  "cancel": "Abbrechen",
+  "ok": "OK",
+  "noChanges": "Keine Änderungen zu speichern.",
+  "alreadyFirst": "Bereits an erster Stelle.",
+  "alreadyLast": "Bereits an letzter Stelle.",
+  "number": {
+    "format": "„{typed}“ ist keine Zahl im Format des Büros. Schreiben Sie sie so: {example}.",
+    "negative": "Geben Sie eine Zahl ab null ein.",
+    "tooLarge": "Geben Sie eine Zahl unter {below} ein."
+  },
+  "fileSize": {
+    "B": "{n} B",
+    "KB": "{n} KB",
+    "MB": "{n} MB",
+    "GB": "{n} GB"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Nicht gefunden",
+    "body": "Diese Seite existiert nicht, oder Sie haben keinen Zugriff darauf.",
+    "home": "Zur Startseite"
+  },
+  "error": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "Die Seite konnte nicht angezeigt werden. Versuchen Sie es erneut; falls das Problem bestehen bleibt, laden Sie die Seite neu."
+  },
+  "home": {
+    "title": "IFC → BoQ",
+    "noOrg": "Sie gehören noch keiner Organisation an."
+  },
+  "roles": {
+    "owner": "Inhaber",
+    "admin": "Administrator",
+    "library_editor": "Bibliotheksbearbeiter",
+    "member": "Mitglied"
+  },
+  "metricOnly": "Mengen werden in imperialen Einheiten (ft, ft², yd³, lb, tn) angezeigt und exportiert; Regeln und Bearbeitungen behalten ihre eigenen Einheiten.",
+  "scrollableTable": "Tabelle, seitlich scrollbar",
+  "virtualRows": {
+    "label": "Liste, scrollbar",
+    "all": "{n, plural, one {# Eintrag} other {# Einträge}}",
+    "loadedSoFar": "Bisher {n} Einträge; beim Scrollen werden weitere geladen.",
+    "loadingMore": "Weitere werden geladen …"
+  },
+  "humanCheck": {
+    "label": "Eine kurze Prüfung, dass Sie ein Mensch sind, durch {provider, select, turnstile {Cloudflare Turnstile} other {Friendly Captcha}}. Sie läuft meist von selbst ab.",
+    "loadFailed": "Die Prüfung wurde nicht geladen. Laden Sie die Seite neu; ist ein Inhalts- oder Skriptblocker aktiv, erlauben Sie die Prüfung auf dieser Seite.",
+    "failed": "Die Prüfung war nicht erfolgreich. Warten Sie einen Moment, dann versucht sie es erneut, oder laden Sie die Seite neu.",
+    "needed": "Warten Sie, bis die Prüfung oben abgeschlossen ist, und senden Sie das Formular dann erneut."
+  }
+}

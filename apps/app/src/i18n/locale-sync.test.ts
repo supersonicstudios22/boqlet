@@ -8,7 +8,8 @@ describe("the UI language follows the account (review D-08)", () => {
     expect(uiLocaleOf("sr-Latn-RS")).toBe("sr");
     expect(uiLocaleOf("en-GB")).toBe("en");
     expect(uiLocaleOf("en-XA")).toBe("en-XA");
-    expect(uiLocaleOf("de")).toBeNull();
+    expect(uiLocaleOf("de-AT")).toBe("de");
+    expect(uiLocaleOf("it")).toBeNull();
     expect(uiLocaleOf(undefined)).toBeNull();
   });
   it("reads the language cookie", () => {

@@ -1,0 +1,16 @@
+{
+  "terms": "Nutzungsbedingungen",
+  "privacy": "Datenschutzerklärung",
+  "version": "Version {version}, veröffentlicht am {date}",
+  "placeholder": "Dieser Text ist noch nicht veröffentlicht. Bis dahin erfragen Sie die für Ihr Konto geltenden Bedingungen beim boqlet-Team.",
+  "loading": "Der Text wird geladen…",
+  "unavailable": "Der Text kann gerade nicht geladen werden. Versuchen Sie es gleich noch einmal.",
+  "otherDocument": "Siehe auch: <link>{document}</link>",
+  "accept": "Ich akzeptiere die <terms>Nutzungsbedingungen</terms> und habe die <privacy>Datenschutzerklärung</privacy> gelesen.",
+  "acceptRequired": "Akzeptieren Sie die Nutzungsbedingungen, um Ihr Konto anzulegen.",
+  "updatedTitle": "Die Nutzungsbedingungen haben sich geändert",
+  "updatedBody": "Bitte lesen Sie die neuen <terms>Nutzungsbedingungen</terms> (Version {version}) und akzeptieren Sie sie, um boqlet weiter zu nutzen. Die <privacy>Datenschutzerklärung</privacy> beschreibt, wie mit Ihren Daten umgegangen wird.",
+  "acceptUpdated": "Akzeptieren und fortfahren",
+  "signOut": "Abmelden",
+  "changedSince": "Die Bedingungen wurden aktualisiert, während Sie sie gelesen haben. Öffnen Sie sie erneut, um die neue Version zu sehen."
+}

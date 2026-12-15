@@ -5,10 +5,11 @@ import com.boqlet.api.db.StoredJson;
 import com.boqlet.api.extension.CoreModules;
 import com.boqlet.api.identity.LinkTokens;
 import com.boqlet.api.org.Invitations;
+import jakarta.mail.internet.InternetAddress;
 import java.net.URI;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +19,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -33,12 +35,14 @@ class EmailDelivery {
     private final LinkTokens links;
     private final CoreModules modules;
     private final TransactionTemplate transactions;
+    private final Onboarding onboarding;
+    private final EmailUnsubscribes unsubscribes;
     private final String app;
     private final String from;
 
     EmailDelivery(JdbcTemplate database, StoredJson json, ObjectProvider<JavaMailSender> sender, Invitations invitations, LinkTokens links,
-                  CoreModules modules, TransactionTemplate transactions, @Value("${BOQLET_APP_URL:http://localhost:3000}") String app,
-                  @Value("${BOQLET_SMTP_FROM:}") String from) {
+                  CoreModules modules, TransactionTemplate transactions, Onboarding onboarding, EmailUnsubscribes unsubscribes,
+                  @Value("${BOQLET_APP_URL:http://localhost:3000}") String app, @Value("${BOQLET_SMTP_FROM:}") String from) {
         this.database = database;
         this.json = json;
         this.sender = sender;
@@ -46,6 +50,8 @@ class EmailDelivery {
         this.links = links;
         this.modules = modules;
         this.transactions = transactions;
+        this.onboarding = onboarding;
+        this.unsubscribes = unsubscribes;
         this.app = app.replaceAll("/+$", "");
         this.from = from;
     }
@@ -80,20 +86,37 @@ class EmailDelivery {
                 case "account_exists" -> accountExists(item);
                 case "plan_request" -> planRequest(item);
                 case "support_message" -> supportMessage(item);
+                case "contact_message" -> ContactMessageEmail.text(database, app, item.entity());
                 case "module" -> moduleMail(item);
+                case "onboarding" -> onboardingMail(item);
                 default -> null;
             };
             if (text == null) {
                 database.update("UPDATE email_outbox SET canceled_at = now() WHERE id = ?", item.id());
                 return true;
             }
-            var message = new SimpleMailMessage();
-            message.setFrom(from);
-            message.setTo(item.email());
-            message.setSubject(text.subject());
-            message.setText(text.body());
-            if (text.replyTo() != null) message.setReplyTo(text.replyTo());
-            mail.send(message);
+            if (text.fromName() == null && text.headers().isEmpty()) {
+                var message = new SimpleMailMessage();
+                message.setFrom(from);
+                message.setTo(item.email());
+                message.setSubject(text.subject());
+                message.setText(text.body());
+                if (text.replyTo() != null) message.setReplyTo(text.replyTo());
+                mail.send(message);
+            } else {
+                // A sender's name or extra headers (the onboarding emails' List-Unsubscribe): a MIME message, in UTF-8.
+                mail.send(message -> {
+                    var helper = new MimeMessageHelper(message, false, "UTF-8");
+                    var address = new InternetAddress(from, true);
+                    if (text.fromName() != null) address.setPersonal(text.fromName(), "UTF-8");
+                    helper.setFrom(address);
+                    helper.setTo(item.email());
+                    helper.setSubject(text.subject());
+                    helper.setText(text.body(), false);
+                    if (text.replyTo() != null) helper.setReplyTo(text.replyTo());
+                    for (var header : text.headers().entrySet()) message.setHeader(header.getKey(), header.getValue());
+                });
+            }
             database.update("UPDATE email_outbox SET sent_at = now(), attempts = attempts + 1 WHERE id = ?", item.id());
         } catch (MailException | IllegalArgumentException failure) {
             // Review D-57: refused for good (a 5xx reply, an address that can't be one): not retried, counted as a bounce.
@@ -138,33 +161,18 @@ class EmailDelivery {
                     String role = row.getString("role");
                     String expiry = row.getObject("expires_at", OffsetDateTime.class).format(DateTimeFormatter.ISO_LOCAL_DATE);
                     String link = app + "/invite/" + invitations.deliveryToken(item.entity(), nonce);
-                    if (serbian(row.getString("locale"))) return new Text(inviter + " vas poziva u " + name + " na boqlet-u",
-                            inviter + " vas poziva da se pridružite organizaciji " + name + " na boqlet-u, kao " + roleSr(role) + ".\n\n"
-                            + "boqlet pravi predmer iz modela zgrade (IFC), sa količinama koje tim može da proveri.\n\n"
-                            + "Prihvatite poziv: " + link + "\n\nPoziv važi do " + expiry + ".");
-                    return new Text(inviter + " invited you to " + name + " on boqlet",
-                            inviter + " invited you to join " + name + " on boqlet as " + roleEn(role) + ".\n\n"
-                            + "boqlet turns building models (IFC) into bills of quantities your team can check.\n\n"
-                            + "Accept the invitation: " + link + "\n\nThe invitation expires on " + expiry + ".");
+                    var t = MailTexts.of(row.getString("locale"));
+                    return new Text(t.text("invitation.subject", "inviter", inviter, "org", name),
+                            t.text("invitation.body", "inviter", inviter, "org", name, "role", role(t, role), "link", link, "expiry", expiry));
                 }, item.entity(), item.org(), nonce, item.email()).stream().findFirst().orElse(null);
     }
 
-    private static String roleEn(String role) {
-        return switch (role) {
-            case "owner" -> "an owner";
-            case "admin" -> "an admin";
-            case "library_editor" -> "a library editor";
-            default -> "a member";
-        };
-    }
-
-    private static String roleSr(String role) {
-        return switch (role) {
-            case "owner" -> "vlasnik";
-            case "admin" -> "administrator";
-            case "library_editor" -> "urednik biblioteke";
-            default -> "član";
-        };
+    /** An org role in words ("an owner"); an unknown one reads as a member. */
+    static String role(MailTexts t, String role) {
+        return t.text(switch (role) {
+            case "owner", "admin", "library_editor" -> "role." + role;
+            default -> "role.member";
+        });
     }
 
     /**
@@ -172,24 +180,14 @@ class EmailDelivery {
      * a used link or an expired one sends nothing. The token is derived again from the nonce.
      */
     private Text accountLink(Item item) {
-        boolean sr = serbian(Lenient.text(item.payload().path("locale"), ""));
+        var t = MailTexts.of(Lenient.text(item.payload().path("locale"), ""));
         return database.query("""
                 SELECT purpose FROM native_setup_links WHERE email = ? AND nonce = ? AND expires_at > now()
                 """, (row, index) -> {
                     boolean reset = row.getString(1).equals("reset");
                     String link = app + "/sign-up?token=" + links.token(item.entity()) + (reset ? "&reset=1" : "");
-                    if (reset) return sr
-                            ? new Text("Nova lozinka | boqlet", "Izaberite novu lozinku: " + link + "\n\nLink važi jedan sat. "
-                                    + "Nova lozinka vas odjavljuje sa uređaja na kome ste prijavljeni.\n\n"
-                                    + "Ako niste vi tražili promenu, zanemarite ovu poruku: lozinka ostaje ista.")
-                            : new Text("Reset your password | boqlet", "Choose a new password: " + link + "\n\nThe link works for one hour. "
-                                    + "Setting a new password signs your account out where it is signed in.\n\n"
-                                    + "If you didn't ask for this, ignore this email: your password stays as it is.");
-                    return sr
-                            ? new Text("Napravite nalog | boqlet", "Postavite lozinku i napravite nalog na boqlet-u: " + link
-                                    + "\n\nLink važi jedan sat. Ako niste tražili nalog, zanemarite ovu poruku.")
-                            : new Text("Create your account | boqlet", "Set a password to create your boqlet account: " + link
-                                    + "\n\nThe link works for one hour. If you didn't ask for an account, ignore this email.");
+                    String kind = reset ? "reset" : "signup";
+                    return new Text(t.text(kind + ".subject"), t.text(kind + ".body", "link", link));
                 }, item.email(), item.entity()).stream().findFirst().orElse(null);
     }
 
@@ -209,12 +207,8 @@ class EmailDelivery {
 
     /** Someone asked to sign up with an address that has an account (P57): say so, never with a token. */
     private Text accountExists(Item item) {
-        if (serbian(Lenient.text(item.payload().path("locale"), ""))) return new Text("Već imate nalog | boqlet",
-                "Neko je zatražio novi nalog na boqlet-u sa ovom adresom, a ona već ima nalog.\n\nPrijava: " + app + "/sign-in"
-                + "\nZaboravljena lozinka: " + app + "/reset-password\n\nAko to niste bili vi, zanemarite ovu poruku.");
-        return new Text("You already have an account | boqlet",
-                "Someone asked to create a boqlet account with this address, and it already has one.\n\nSign in: " + app + "/sign-in"
-                + "\nForgot your password? " + app + "/reset-password\n\nIf this wasn't you, ignore this email.");
+        var t = MailTexts.of(Lenient.text(item.payload().path("locale"), ""));
+        return new Text(t.text("exists.subject"), t.text("exists.body", "app", app));
     }
 
     /**
@@ -231,21 +225,16 @@ class EmailDelivery {
                 LEFT JOIN users u ON u.id = r.user_id
                 WHERE r.id = ? AND r.org_id = ? AND r.handled_at IS NULL
                 """, (row, index) -> {
-                    boolean sr = serbian(row.getString("locale"));
-                    String who = row.getString("person") == null ? (sr ? "Vlasnik" : "An owner")
+                    var t = MailTexts.of(row.getString("locale"));
+                    String who = row.getString("person") == null ? t.text("planRequest.owner")
                             : row.getString("person") + " (" + row.getString("email") + ")";
                     String message = row.getString("message");
                     String link = app + "/admin/orgs/" + item.org();
-                    if (sr) return new Text("Zahtev za plan: " + row.getString("org") + " traži " + row.getString("plan") + " | boqlet",
-                            who + " traži plan " + row.getString("plan") + " za organizaciju " + row.getString("org")
-                            + " (sada: " + row.getString("current_plan") + ")."
-                            + (message == null ? "" : "\n\nPoruka: " + message)
-                            + "\n\nPostavite plan u administraciji: " + link);
-                    return new Text("Plan request: " + row.getString("org") + " asks for " + row.getString("plan") + " | boqlet",
-                            who + " asked for the " + row.getString("plan") + " plan for " + row.getString("org")
-                            + " (now on " + row.getString("current_plan") + ")."
-                            + (message == null ? "" : "\n\nMessage: " + message)
-                            + "\n\nSet the plan in the admin console: " + link);
+                    return new Text(t.text("planRequest.subject", "org", row.getString("org"), "plan", row.getString("plan")),
+                            t.text("planRequest.body", "who", who, "plan", row.getString("plan"), "org", row.getString("org"),
+                                    "current", row.getString("current_plan"))
+                            + (message == null ? "" : "\n\n" + t.text("planRequest.message", "message", message))
+                            + "\n\n" + t.text("planRequest.link", "link", link));
                 }, item.email(), item.entity(), item.org()).stream().findFirst().orElse(null);
     }
 
@@ -261,19 +250,16 @@ class EmailDelivery {
                 LEFT JOIN orgs o ON o.id = m.org_id LEFT JOIN subscriptions s ON s.org_id = m.org_id
                 WHERE m.id = ? AND m.handled_at IS NULL
                 """, (row, index) -> {
-                    boolean sr = serbian(row.getString("locale"));
+                    var t = MailTexts.of(row.getString("locale"));
                     String who = row.getString("name") + " (" + row.getString("email") + ")";
                     String org = row.getString("org");
                     String page = row.getString("page");
                     String inbox = app + "/admin/support";
-                    if (sr) return new Text("Podrška: " + row.getString("subject") + " | boqlet",
-                            who + (org == null ? "" : ", organizacija " + org + " (plan " + row.getString("plan_id") + ")") + ", piše:\n\n"
-                            + row.getString("body") + (page == null ? "" : "\n\nStranica: " + app + page)
-                            + "\n\nOdgovorite na ovu poruku i odgovor stiže pošiljaocu. Sanduče podrške: " + inbox, row.getString("email"));
-                    return new Text("Support: " + row.getString("subject") + " | boqlet",
-                            who + (org == null ? "" : " of " + org + " (plan " + row.getString("plan_id") + ")") + " wrote:\n\n"
-                            + row.getString("body") + (page == null ? "" : "\n\nPage: " + app + page)
-                            + "\n\nReply to this email to answer them. The support inbox: " + inbox, row.getString("email"));
+                    return new Text(t.text("support.subject", "subject", row.getString("subject")),
+                            (org == null ? t.text("support.from", "who", who)
+                                    : t.text("support.fromOrg", "who", who, "org", org, "plan", row.getString("plan_id")))
+                            + "\n\n" + row.getString("body") + (page == null ? "" : "\n\n" + t.text("support.page", "url", app + page))
+                            + "\n\n" + t.text("support.reply", "inbox", inbox), row.getString("email"));
                 }, item.email(), item.entity()).stream().findFirst().orElse(null);
     }
 
@@ -344,97 +330,83 @@ class EmailDelivery {
         return database.query("""
                 SELECT o.name, u.locale FROM orgs o JOIN memberships m ON m.org_id = o.id
                 JOIN users u ON u.id = m.user_id WHERE o.id = ? AND o.status = 'deleting' AND u.email = ? AND u.deleted_at IS NULL
-                """, (row, index) -> serbian(row.getString("locale"))
-                    ? new Text("Organizacija se briše | boqlet", "Zatraženo je brisanje organizacije " + row.getString("name") + ".")
-                    : new Text("Organisation being deleted | boqlet", "Deletion was requested for " + row.getString("name") + "."),
+                """, (row, index) -> {
+                    var t = MailTexts.of(row.getString("locale"));
+                    return new Text(t.text("orgDeleted.subject"), t.text("orgDeleted.body", "org", row.getString("name")));
+                },
                 item.org(), item.email()).stream().findFirst().orElse(null);
     }
 
     private Text notificationText(JsonNode data, String url, String locale) {
         String kind = Lenient.text(data.path("kind"));
-        boolean sr = serbian(locale);
+        var t = MailTexts.of(locale);
         var template = modules.emailTemplates().get(kind);
         if (template != null) {
             var rendered = template.render().apply(locale, data.path("params"));
-            return withLinks(rendered.subject(), rendered.body(), url, sr);
+            return withLinks(rendered.subject(), rendered.body(), url, t);
         }
-        var text = wording(kind, data.path("params"), sr);
-        return withLinks(text.subject(), text.body(), url, sr);
+        var text = wording(kind, data.path("params"), t.language());
+        return withLinks(text.subject(), text.body(), url, t);
     }
 
-    /** A core notification's subject and body, before the links (review C-49; G-009 for the BoQ and review emails). */
-    static Text wording(String kind, JsonNode params, boolean sr) {
-        String subject = switch (kind) {
-            case "job.failed" -> sr ? "Obrada nije uspela" : "Processing failed";
-            case "model_version.ready" -> sr ? "Model je spreman" : "Your model is ready";
-            case "boq.confirmed" -> sr ? "Predmer je potvrđen" : "A BoQ was confirmed";
-            case "boq.reopened" -> sr ? "Predmer je ponovo otvoren" : "A BoQ was reopened";
-            case "revision.review_requested" -> sr ? "Predmer čeka vaš pregled" : "A BoQ is ready for your review";
-            case "revision.changes_requested" -> sr ? "Zatražene su izmene predmera" : "Changes were requested on a BoQ";
-            case "revision.approved" -> sr ? "Predmer je odobren" : "A BoQ was approved";
-            case "project_member.added" -> sr ? "Dodati ste na projekat" : "You were added to a project";
-            case "limit.near" -> sr ? "Približavate se ograničenju plana" : "You're approaching a plan limit";
-            case "limit.reached" -> sr ? "Dostignuto je ograničenje plana" : "A plan limit was reached";
-            case "plan.ending" -> sr ? "Vaš plan uskoro ističe" : "Your plan ends soon";
-            case "plan.ended" -> sr ? "Vaš plan je istekao" : "Your plan has ended";
-            default -> sr ? "Imate novo obaveštenje" : "You have a new notification";
-        };
+    /** A core notification's subject and body, before the links, in an email language (review C-49; G-009 for the BoQ and review emails). */
+    static Text wording(String kind, JsonNode params, String language) {
+        var t = MailTexts.of(language);
+        String subject = t.text(switch (kind) {
+            case "job.failed", "model_version.ready", "boq.confirmed", "boq.reopened", "revision.review_requested",
+                 "revision.changes_requested", "revision.approved", "project_member.added", "limit.near", "limit.reached",
+                 "plan.ending", "plan.ended" -> "subject." + kind;
+            default -> "subject.default";
+        });
         // Review C-49: the subject names what it is about and the project; the body says what happened to it.
         String about = about(params);
         String project = Lenient.text(params.path("project"), "");
         String fullSubject = subject + (about.isEmpty() ? "" : ": " + about) + (project.isEmpty() ? "" : " · " + project);
         String body = switch (kind) {
-            case "job.failed" -> about.isEmpty() ? subject + "."
-                    : (sr ? about + " nije obrađen" : about + " could not be processed")
-                      + (reason(Lenient.text(params.path("code"), ""), sr).isEmpty() ? "." : ": " + reason(Lenient.text(params.path("code"), ""), sr) + ".");
-            case "model_version.ready" -> about.isEmpty() ? subject + "." : (sr ? about + " je spreman za predmer." : about + " is ready for a BoQ.");
+            case "job.failed" -> {
+                if (about.isEmpty()) yield subject + ".";
+                String reason = reason(Lenient.text(params.path("code"), ""), language);
+                yield t.text("body.job.failed", "about", about) + (reason.isEmpty() ? "." : ": " + reason + ".");
+            }
+            case "model_version.ready" -> about.isEmpty() ? subject + "." : t.text("body.model_version.ready", "about", about);
             // Review D-16: which plan, when, and what the org drops to.
-            case "plan.ending" -> sr
-                    ? (Lenient.text(params.path("kind")).equals("trial") ? "Probni period plana " : "Plan ") + Lenient.text(params.path("plan"))
-                      + " ističe za " + Lenient.asLong(params.path("days")) + " d. (" + Lenient.text(params.path("endsAt")).substring(0, 10)
-                      + ", UTC); zatim prelazite na " + Lenient.text(params.path("fallback")) + "."
-                    : "Your " + Lenient.text(params.path("plan")) + (Lenient.text(params.path("kind")).equals("trial") ? " trial" : " plan")
-                      + " ends in " + Lenient.asLong(params.path("days")) + (Lenient.asLong(params.path("days")) == 1 ? " day" : " days")
-                      + " (" + Lenient.text(params.path("endsAt")).substring(0, 10) + ", UTC); then you are on "
-                      + Lenient.text(params.path("fallback")) + ". To keep it, ask for the plan on the billing page.";
-            case "plan.ended" -> sr
-                    ? (Lenient.text(params.path("kind")).equals("trial") ? "Probni period plana " : "Plan ") + Lenient.text(params.path("plan"))
-                      + " je istekao: sada koristite " + Lenient.text(params.path("fallback")) + ". Ništa nije obrisano."
-                    : "Your " + Lenient.text(params.path("plan")) + (Lenient.text(params.path("kind")).equals("trial") ? " trial" : " plan")
-                      + " has ended: you are now on " + Lenient.text(params.path("fallback")) + ". Nothing was deleted.";
-            default -> reviewed(kind, Lenient.text(params.path("by"), ""), sr, subject) + fullSubject.substring(subject.length()) + ".";
+            case "plan.ending" -> {
+                long days = Lenient.asLong(params.path("days"));
+                yield t.text("body.plan.ending." + term(params) + (days == 1 ? ".one" : ".other"), "plan", Lenient.text(params.path("plan")),
+                        "days", days, "date", Lenient.text(params.path("endsAt")).substring(0, 10), "fallback", Lenient.text(params.path("fallback")));
+            }
+            case "plan.ended" -> t.text("body.plan.ended." + term(params), "plan", Lenient.text(params.path("plan")),
+                    "fallback", Lenient.text(params.path("fallback")));
+            default -> reviewed(kind, Lenient.text(params.path("by"), ""), t, subject) + fullSubject.substring(subject.length()) + ".";
         };
         // G-009: a review request says how many questions are open (an older notice has no count and says nothing).
         JsonNode open = params.path("openQuestions");
         if (open.isNumber()) {
             long count = Lenient.asLong(open);
-            body += "\n\n" + (sr ? (count == 0 ? "Nema otvorenih pitanja." : "Otvorenih pitanja: " + count + ".")
-                    : (count == 0 ? "No questions open." : count + (count == 1 ? " question open." : " questions open.")));
+            body += "\n\n" + t.text(count == 0 ? "questions.none" : count == 1 ? "questions.one" : "questions.other", "count", count);
         }
         String message = Lenient.text(params.path("message"), "");
-        if (!message.isBlank()) body += "\n\n" + (sr ? "Poruka: " : "Message: ") + message;
+        if (!message.isBlank()) body += "\n\n" + t.text("notification.message", "message", message);
         // QA BUG-079: what the reviewer wrote when asking for changes (or approving), so the email says what to change.
         String comment = Lenient.text(params.path("comment"), "");
-        if (!comment.isBlank()) body += "\n\n" + (sr ? "Komentar: " : "Comment: ") + comment;
+        if (!comment.isBlank()) body += "\n\n" + t.text("notification.comment", "comment", comment);
         return new Text(fullSubject, body);
+    }
+
+    /** A plan notice is about a trial or a plan (review D-16). */
+    private static String term(JsonNode params) {
+        return Lenient.text(params.path("kind")).equals("trial") ? "trial" : "plan";
     }
 
     /**
      * The first sentence of a body that is the subject unless the notice says who did it (QA BUG-079): a review
      * email names who asks and who decided, as the bell does; any other notice keeps its subject.
-     * Serbian keeps to forms that don't depend on the person's gender.
+     * Serbian and Croatian keep to forms that don't depend on the person's gender.
      */
-    private static String reviewed(String kind, String by, boolean sr, String subject) {
+    private static String reviewed(String kind, String by, MailTexts t, String subject) {
         if (by.isBlank()) return subject;
-        return sr ? switch (kind) {
-            case "revision.review_requested" -> by + " traži vaš pregled predmera";
-            case "revision.changes_requested" -> by + " traži izmene predmera";
-            case "revision.approved" -> "Predmer je odobren (" + by + ")";
-            default -> subject;
-        } : switch (kind) {
-            case "revision.review_requested" -> by + " asks you to review a BoQ";
-            case "revision.changes_requested" -> by + " requested changes on a BoQ";
-            case "revision.approved" -> by + " approved a BoQ";
+        return switch (kind) {
+            case "revision.review_requested", "revision.changes_requested", "revision.approved" -> t.text("by." + kind, "by", by);
             default -> subject;
         };
     }
@@ -452,33 +424,54 @@ class EmailDelivery {
         return boq + (boq.isEmpty() || revision.isEmpty() ? "" : " " + revision);
     }
 
-    /** A failed version's reason in a few words (the app's `models.status.short`). */
-    static String reason(String code, boolean sr) {
-        return switch (code) {
-            case "not_ifc" -> sr ? "nije IFC datoteka" : "not an IFC file";
-            case "archive_entries" -> sr ? "arhiva nema tačno jedan IFC" : "archive without exactly one IFC";
-            case "unsupported_schema" -> sr ? "IFC verzija nije podržana" : "IFC version not supported";
-            case "corrupt_file" -> sr ? "datoteka je oštećena" : "file damaged";
-            case "truncated_file" -> sr ? "datoteka je prekinuta" : "file cut short";
-            case "no_project" -> sr ? "nije ceo model" : "not a whole model";
-            case "too_complex" -> sr ? "prevelik za obradu" : "too large to process";
-            case "too_large" -> sr ? "datoteka je prevelika" : "file too large";
-            case "parse_timeout" -> sr ? "obrada je trajala predugo" : "took too long";
-            default -> "";
-        };
+    /** A failed version's reason in a few words (the app's `models.status.short`), in an email language; "" for another code. */
+    static String reason(String code, String language) {
+        var t = MailTexts.of(language);
+        return code.matches("[a-z_]+") && t.has("reason." + code) ? t.text("reason." + code) : "";
     }
 
-    private Text withLinks(String subject, String body, String url, boolean sr) {
-        return new Text(subject + " | boqlet", body + "\n\n" + (sr ? "Otvori u boqlet-u: " : "Open in boqlet: ")
-                + app + url + "\n\n" + (sr ? "Podešavanja e-pošte: " : "Email preferences: ") + app + "/account");
+    private Text withLinks(String subject, String body, String url, MailTexts t) {
+        return new Text(subject + " | boqlet", body + "\n\n" + t.text("links.open", "url", app + url)
+                + "\n\n" + t.text("links.preferences", "url", app + "/account"));
     }
 
-    private static boolean serbian(String locale) {
-        return locale != null && Locale.forLanguageTag(locale).getLanguage().equals("sr");
+    /**
+     * A getting-started email (`Onboarding`), rendered when it sends: only while the emails are on, the org is active,
+     * the person still owns it and hasn't opted out; from the sender's name, replies to the onboarding reply-to, with
+     * the one-click unsubscribe link in the body and in `List-Unsubscribe` (RFC 8058).
+     */
+    private Text onboardingMail(Item item) {
+        if (!onboarding.enabled() || !unsubscribes.available()) return null;
+        int step = Lenient.asInt(item.payload().path("step"));
+        String variant = Lenient.text(item.payload().path("variant"), "");
+        UUID user;
+        try {
+            user = UUID.fromString(Lenient.text(item.payload().path("userId")));
+        } catch (IllegalArgumentException malformed) {
+            return null;
+        }
+        String replyTo = onboarding.replyTo();
+        String sender = onboarding.senderName();
+        return database.query("""
+                SELECT u.name, u.locale, o.name AS org, o.slug
+                FROM users u JOIN orgs o ON o.id = ? AND o.status = 'active'
+                JOIN memberships m ON m.org_id = o.id AND m.user_id = u.id AND m.role = 'owner'
+                WHERE u.id = ? AND u.deleted_at IS NULL AND lower(u.email) = lower(?)
+                  AND coalesce((u.notification_preferences->>'onboarding')::boolean, true)
+                """, (row, index) -> {
+                    String token = unsubscribes.token(user, "onboarding");
+                    var text = OnboardingMail.render(MailTexts.of(row.getString("locale")), step, variant, row.getString("name"),
+                            row.getString("org"), app, row.getString("slug"), sender, app + "/unsubscribe/" + token);
+                    return new Text(text.subject(), text.body(), replyTo, sender.isEmpty() ? null : sender, Map.of(
+                            "List-Unsubscribe", "<" + app + "/api/v1/public/email-unsubscribe/" + token + ">",
+                            "List-Unsubscribe-Post", "List-Unsubscribe=One-Click"));
+                }, item.org(), user, item.email()).stream().findFirst().orElse(null);
     }
 
     private record Item(UUID id, UUID org, String kind, UUID entity, String email, JsonNode payload, int attempts) {}
-    record Text(String subject, String body, String replyTo) {
+    /** An email's words; `fromName` (the sender's display name) and `headers` only where an email needs them. */
+    record Text(String subject, String body, String replyTo, String fromName, Map<String, String> headers) {
+        Text(String subject, String body, String replyTo) { this(subject, body, replyTo, null, Map.of()); }
         Text(String subject, String body) { this(subject, body, null); }
     }
 }

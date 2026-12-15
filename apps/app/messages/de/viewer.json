@@ -1,0 +1,106 @@
+{
+  "title": "3D-Ansicht",
+  "loading": "{name} wird geladen…",
+  "elements": "{count, plural, one {# Element} other {# Elemente}}",
+  "shown": "{shown} von {total} angezeigt",
+  "failed": "{name} konnte nicht geladen werden.",
+  "noWebgl": "Dieser Browser kann die 3D-Ansicht nicht darstellen (WebGL ist aus oder nicht unterstützt). Stattdessen werden die Elemente des Modells aufgelistet: Wählen Sie eines, um die Positionen zu sehen, die es speist.",
+  "elementList": "Die Elemente des Modells",
+  "models": "Modelle",
+  "colour": "Farbe",
+  "modes": {
+    "type": "Nach Elementtyp",
+    "coverage": "Abdeckung",
+    "code": "Positionsgruppe",
+    "source": "Quelle",
+    "edited": "Bearbeitet",
+    "model": "Modell",
+    "changes": "Änderungen"
+  },
+  "system": "Codeliste",
+  "storey": "Geschoss",
+  "allStoreys": "Alle Geschosse",
+  "fit": "Einpassen",
+  "isolate": "Isolieren",
+  "hide": "Ausblenden",
+  "isolateReason": "Wählen Sie Elemente aus, um sie zu isolieren.",
+  "hideReason": "Wählen Sie Elemente im Modell aus, um sie auszublenden.",
+  "showAll": "Alle zeigen",
+  "section": "Schnittbox",
+  "sectionAxes": {
+    "x": "Ost–West",
+    "y": "Oben–unten",
+    "z": "Nord–Süd"
+  },
+  "sectionFrom": "{axis} von",
+  "sectionTo": "{axis} bis",
+  "clearSelection": "Auswahl aufheben",
+  "legend": {
+    "coverage": {
+      "measured": "Gemessen",
+      "coveredByParent": "Vom übergeordneten Element abgedeckt",
+      "excluded": "Ausgeschlossen",
+      "unmatched": "Nicht gemessen (eine Rückfrage)"
+    },
+    "source": {
+      "measured": "Gemessen",
+      "derived": "Nur in berechneten Positionen",
+      "edited": "In einer bearbeiteten Position"
+    },
+    "code": {
+      "none": "Keine Position"
+    },
+    "edited": {
+      "edited": "In einer bearbeiteten Position",
+      "unedited": "Nicht bearbeitet"
+    },
+    "changes": {
+      "added": "Hinzugefügt",
+      "changed": "Geändert",
+      "removed": "Entfernt (aus der älteren Version)"
+    }
+  },
+  "line": "Position",
+  "lineElements": "{count, plural, one {# Element dieser Position} other {# Elemente dieser Position}}",
+  "moreElements": "{count, plural, one {# weiteres Element} other {# weitere Elemente}} nicht aufgelistet",
+  "focusElements": "{count, plural, one {# Element angezeigt} other {# Elemente angezeigt}}",
+  "element": {
+    "title": "Element",
+    "class": "Elementklasse (IFC)",
+    "name": "Name",
+    "type": "Typ",
+    "material": "Material",
+    "filterBy": "Nur {value} zeigen, hier und in der Tabelle",
+    "unfilter": "Filter {value} entfernen",
+    "storey": "Geschoss",
+    "model": "Modell",
+    "status": "Status",
+    "lines": "Positionen, die es speist",
+    "noLines": "Dieses Element speist keine Position.",
+    "share": "Freigeben",
+    "statuses": {
+      "measured": "Gemessen",
+      "excluded": "Ausgeschlossen",
+      "unmatched": "Nicht zugeordnet",
+      "covered_by_parent": "Vom übergeordneten Element abgedeckt"
+    },
+    "globalId": "GlobalId"
+  },
+  "picked": "{elements, plural, one {# Element} other {# Elemente}} ausgewählt · {lines, plural, one {# Position} other {# Positionen}}",
+  "openInSheet": "In der Tabelle öffnen",
+  "showIn3d": "In 3D zeigen",
+  "shortcuts": "Umschalt+Ziehen wählt im Rahmen aus · Esc hebt auf · F zeigt alles · H blendet aus · I isoliert",
+  "changedLines": {
+    "title": "Seine Positionen, vorher und nachher",
+    "none": "Dieses Element speist in keiner der beiden Berechnungen eine Position.",
+    "change": {
+      "added": "Neue Position",
+      "removed": "Position entfernt",
+      "changed": "Geändert",
+      "unchanged": "Unverändert"
+    },
+    "beforeAfter": "{before} → {after} {unit}",
+    "delta": "Δ {delta}"
+  },
+  "legendCaption": "Was die Farben bedeuten. Klicken Sie auf eine, um nur diese Elemente zu zeigen."
+}

@@ -1,0 +1,43 @@
+{
+  "fields": {
+    "name": "Ihr Name",
+    "email": "Geschäftliche E-Mail",
+    "company": "Unternehmen",
+    "country": "Land",
+    "topic": "Worum geht es?",
+    "message": "Nachricht"
+  },
+  "optional": "Optional",
+  "messageHint": "Erzählen Sie uns von Ihrem Büro, den Modellen, mit denen Sie arbeiten, und was Sie sehen möchten. Bis zu 5.000 Zeichen.",
+  "topics": {
+    "demo": "Eine Demo",
+    "pricing": "Preise und Tarife",
+    "pilot": "Teilnahme am Pilotbetrieb",
+    "partnership": "Partnerschaft",
+    "support": "Hilfe zu meinem Konto",
+    "other": "Etwas anderes"
+  },
+  "consent": "Ich bin einverstanden, dass boqlet mich zu dieser Nachricht kontaktiert. Wie wir mit Ihren Angaben umgehen: <privacy>Datenschutzerklärung</privacy>.",
+  "website": "Dieses Feld leer lassen",
+  "send": "Nachricht senden",
+  "problems": {
+    "required": "Füllen Sie dieses Feld aus.",
+    "tooLong": "Verwenden Sie höchstens {max} Zeichen.",
+    "emailInvalid": "Geben Sie eine E-Mail-Adresse wie name@example.com ein.",
+    "consentRequired": "Setzen Sie das Häkchen, damit wir Ihnen antworten dürfen.",
+    "invalid": "Prüfen Sie dieses Feld."
+  },
+  "errors": {
+    "humanCheckNeeded": "Warten Sie, bis die Prüfung oben abgeschlossen ist, und senden Sie das Formular dann erneut.",
+    "humanCheckFailed": "Die Prüfung hat nicht bestätigt, dass Sie ein Mensch sind. Schließen Sie sie erneut ab und senden Sie das Formular.",
+    "rateLimited": "Zu viele Nachrichten von hier in der letzten Stunde. Versuchen Sie es später erneut oder schreiben Sie uns per E-Mail.",
+    "reload": "Das Formular war zu lange geöffnet. Senden Sie es erneut.",
+    "network": "Die Nachricht konnte nicht gesendet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "generic": "Etwas ist schiefgelaufen, und die Nachricht wurde nicht gesendet. Versuchen Sie es in einigen Minuten erneut."
+  },
+  "sent": {
+    "title": "Nachricht gesendet",
+    "body": "Vielen Dank, {name}. Wir antworten per E-Mail an {email}.",
+    "another": "Weitere Nachricht senden"
+  }
+}

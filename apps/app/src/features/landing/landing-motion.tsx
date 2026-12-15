@@ -1,9 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useSession } from "@/auth";
-import { APP_HOME } from "@/auth/AuthAdapter";
 import styles from "./landing.module.css";
 
 /** Where a section counts as seen: a little above the bottom edge, so it draws while it is in view. */
@@ -18,17 +15,10 @@ const DRAWN = styles.drawn ?? "drawn";
  * motion) and draws each section once, the first time it enters the viewport (`.drawn`). Until it runs the
  * page is fully drawn, so a server render or a visit without JavaScript never misses a line.
  *
- * It also sends a signed-in visitor to the app when the server didn't (a hint the server's redirect missed).
- * Without the hint nobody is asked: the visitor is signed out as far as this page goes (QA BUG-053).
+ * A signed-in visitor is sent to the app by `/` on the server (the signed-in hint); the landing page at `/{lang}` is
+ * the site, which anyone may read, so it asks nobody about a session (QA BUG-053).
  */
 export function LandingMotion() {
-  const router = useRouter();
-  const session = useSession("hinted");
-
-  useEffect(() => {
-    if (session.status === "authenticated") router.replace(APP_HOME);
-  }, [session.status, router]);
-
   // You are here (P66): the station whose section crosses a line 40 % down the viewport gets `data-active`, so its
   // tick on the rail turns purple. A colour, not a movement: it runs with reduced motion too.
   useEffect(() => {

@@ -73,6 +73,7 @@ export const keys = {
   adminPlans: () => ["adminPlans"] as const,
   adminSettings: () => ["adminSettings"] as const,
   adminSupport: (status: string) => ["adminSupport", status] as const,
+  adminContact: (status: string) => ["adminContact", status] as const,
   adminAnnouncements: () => ["adminAnnouncements"] as const,
   announcements: () => ["announcements"] as const,
   presence: (boqId: string) => ["presence", boqId] as const,

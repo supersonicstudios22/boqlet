@@ -11,6 +11,9 @@ import { useHydrated } from "@/components/hydration";
 import { useSignUpOpen } from "../sign-up-open";
 import { emailProblem, type EmailProblem } from "../email-check";
 import { PageLoading } from "@/components/page-loading";
+import { HumanCheckWidget } from "@/features/human-check/human-check-widget";
+import { useHumanCheck } from "@/features/human-check/human-check-context";
+import { attributionFrom } from "@/lib/attribution";
 
 /**
  * Public sign-up and self-service password reset (P57): the person asks for a link by email, and
@@ -87,7 +90,12 @@ function BackToSignIn({ label = "back" }: { label?: "back" | "haveAccount" }) {
 function LinkRequest({ kind }: { kind: "sign-up" | "reset" }) {
   const t = useTranslations("auth.native");
   const te = useTranslations("errors");
+  const th = useTranslations("common.humanCheck");
   const locale = useLocale();
+  // The human check, when the operator configured one (security.md "Human check"): its answer goes with the sign-up.
+  const humanCheck = useHumanCheck().config !== null && kind === "sign-up";
+  const [challenge, setChallenge] = useState("");
+  const [resetSignal, setResetSignal] = useState(0);
   const hydrated = useHydrated();
   const query = useSearchParams();
   const [busy, setBusy] = useState(false);
@@ -119,17 +127,31 @@ function LinkRequest({ kind }: { kind: "sign-up" | "reset" }) {
       (form.elements.namedItem("email") as HTMLInputElement | null)?.focus();
       return;
     }
+    if (humanCheck && !challenge) {
+      setError(th("needed"));
+      return;
+    }
     setBusy(true);
     setError("");
     try {
       const response =
         kind === "sign-up"
-          ? await post("/auth/sign-up", { email, locale, website: String(data.get("website") ?? ""), formToken: formToken.current ?? "" })
+          ? await post("/auth/sign-up", {
+              email,
+              locale,
+              website: String(data.get("website") ?? ""),
+              formToken: formToken.current ?? "",
+              ...(humanCheck ? { challengeResponse: challenge } : {}),
+              // Where the visitor came from, from this page's own URL (utm_*, ref); no cookies.
+              attribution: attributionFrom(query),
+            })
           : await post("/auth/password-reset", { email });
       if (response.ok) {
         setSent(email);
         return;
       }
+      // Each answer of the human check is good for one submission.
+      if (humanCheck) setResetSignal((n) => n + 1);
       const failure = (await response.json().catch(() => ({}))) as { code?: string; message?: string };
       const known = failure.code ? `codes.${failure.code}` : null;
       setError(known && te.has(known) ? te(known) : (failure.message ?? t("retry")));
@@ -169,6 +191,7 @@ function LinkRequest({ kind }: { kind: "sign-up" | "reset" }) {
             {t("website")} <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
           </label>
         )}
+        {humanCheck && <HumanCheckWidget onToken={setChallenge} resetSignal={resetSignal} />}
         {error && (
           <p role="alert" className="text-error">
             {error}

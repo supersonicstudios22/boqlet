@@ -34,6 +34,7 @@ import { LIMITS } from "@/lib/limits";
 import { InlineError } from "@/components/errors/inline-error";
 import { LoadingLines } from "@/components/loading";
 import { useLimitName } from "@/i18n/limits";
+import { attributionLabel } from "@/lib/attribution";
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -157,6 +158,7 @@ export function AdminOrgDetailView({ orgId }: { orgId: string }) {
               <TableHead>{t("role")}</TableHead>
               <TableHead>{t("lastActive")}</TableHead>
               <TableHead>{t("activeSession")}</TableHead>
+              <TableHead>{t("signUpSource")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -167,6 +169,7 @@ export function AdminOrgDetailView({ orgId }: { orgId: string }) {
                 <TableCell>{m.role}</TableCell>
                 <TableCell>{date(m.lastActiveAt, true)}</TableCell>
                 <TableCell>{m.activeSession ? t("yes") : t("no")}</TableCell>
+                <TableCell>{attributionLabel(m.signUpAttribution) || "—"}</TableCell>
               </TableRow>
             ))}
           </TableBody>

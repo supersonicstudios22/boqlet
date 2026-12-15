@@ -5,6 +5,12 @@ name: boqlet-pilot
 x-engine-environment: &engine-environment
   ENGINE_STORAGE: presigned
   ENGINE_MAX_MODEL_MB: ${MAX_UPLOAD_MIB:-512}
+  # Error tracking (docs/operations/pilot.md "Observability"): off while SENTRY_DSN_ENGINE is empty. The engine
+  # containers have no route out (they parse untrusted files), so events reach Sentry only if the operator gives them one.
+  BOQLET_SENTRY_DSN: ${SENTRY_DSN_ENGINE:-}
+  BOQLET_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+  BOQLET_SENTRY_RELEASE: ${PILOT_RELEASE:-}
+  BOQLET_SENTRY_SAMPLE_RATE: ${SENTRY_SAMPLE_RATE:-1.0}
 
 x-service: &service
   restart: unless-stopped
@@ -74,9 +80,59 @@ services:
       BOQLET_CSP: ${WEB_CSP:-report-only}
       # The landing page's canonical URL and Open Graph image (review G-045): the same origin the API allows.
       BOQLET_APP_URL: https://booqlet.com
+      # The public site's pages read the plans, the legal texts' versions and the support address on the server,
+      # straight from the API on the ingress network (apps/app/src/lib/server-api.ts).
+      BOQLET_API_INTERNAL_URL: http://boqlet-api:8080
+      # The site's language detection by country: the header the edge sets (none today: Traefik sends no country;
+      # without it the browser's languages decide). Set when a CDN or a GeoIP middleware in front adds one.
+      BOQLET_COUNTRY_HEADER: ${WEB_COUNTRY_HEADER:-cf-ipcountry}
+      # Optional: a public share link to a sample BoQ for the landing page's "See a sample BoQ".
+      BOQLET_DEMO_SHARE_URL: ${WEB_DEMO_SHARE_URL:-}
+      # The legal texts' details ({{companyName}} …, apps/app/src/features/site/placeholders.ts); unset shows a marker.
+      BOQLET_LEGAL_COMPANY_NAME: ${LEGAL_COMPANY_NAME:-}
+      BOQLET_LEGAL_COMPANY_ADDRESS: ${LEGAL_COMPANY_ADDRESS:-}
+      BOQLET_LEGAL_COMPANY_REGISTRATION: ${LEGAL_COMPANY_REGISTRATION:-}
+      BOQLET_LEGAL_COMPANY_TAX_ID: ${LEGAL_COMPANY_TAX_ID:-}
+      BOQLET_LEGAL_MANAGING_DIRECTOR: ${LEGAL_MANAGING_DIRECTOR:-}
+      BOQLET_LEGAL_CONTACT_EMAIL: ${LEGAL_CONTACT_EMAIL:-}
+      BOQLET_LEGAL_PRIVACY_EMAIL: ${LEGAL_PRIVACY_EMAIL:-}
+      BOQLET_LEGAL_SECURITY_EMAIL: ${LEGAL_SECURITY_EMAIL:-}
+      BOQLET_LEGAL_PHONE: ${LEGAL_PHONE:-}
+      BOQLET_LEGAL_EU_REPRESENTATIVE: ${LEGAL_EU_REPRESENTATIVE:-}
+      BOQLET_LEGAL_UK_REPRESENTATIVE: ${LEGAL_UK_REPRESENTATIVE:-}
+      BOQLET_LEGAL_HOSTING_PROVIDER: ${LEGAL_HOSTING_PROVIDER:-}
+      BOQLET_LEGAL_HOSTING_LOCATION: ${LEGAL_HOSTING_LOCATION:-}
+      BOQLET_LEGAL_BACKUP_LOCATION: ${LEGAL_BACKUP_LOCATION:-}
+      BOQLET_LEGAL_EMAIL_PROVIDER: ${LEGAL_EMAIL_PROVIDER:-}
+      BOQLET_LEGAL_GOVERNING_LAW: ${LEGAL_GOVERNING_LAW:-}
+      BOQLET_LEGAL_JURISDICTION: ${LEGAL_JURISDICTION:-}
+      BOQLET_LEGAL_EFFECTIVE_DATE: ${LEGAL_EFFECTIVE_DATE:-}
+      BOQLET_LEGAL_LIABILITY_CAP: ${LEGAL_LIABILITY_CAP:-}
+      # `live` shows the repository's legal texts; until then the pages say they are being prepared (unindexed).
+      BOQLET_LEGAL_TEXTS: ${LEGAL_TEXTS:-}
+      # Server errors to Sentry (docs/operations/pilot.md "Observability"); off while SENTRY_DSN_APP is empty.
+      BOQLET_SENTRY_DSN_APP: ${SENTRY_DSN_APP:-}
+      BOQLET_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+      BOQLET_SENTRY_RELEASE: ${PILOT_RELEASE:-}
+      BOQLET_SENTRY_SAMPLE_RATE: ${SENTRY_SAMPLE_RATE:-1.0}
+      # Optional, off unless set (docs/architecture/security.md): the public forms' human check (the same provider
+      # and site key as the API's) and cookieless web analytics on the public pages.
+      BOQLET_HUMAN_CHECK: ${HUMAN_CHECK:-off}
+      BOQLET_HUMAN_CHECK_SITE_KEY: ${HUMAN_CHECK_SITE_KEY:-}
+      BOQLET_HUMAN_CHECK_ENDPOINT: ${HUMAN_CHECK_ENDPOINT:-}
+      BOQLET_ANALYTICS_SCRIPT_URL: ${ANALYTICS_SCRIPT_URL:-}
+      BOQLET_ANALYTICS_DOMAIN: ${ANALYTICS_DOMAIN:-}
+      # The public IFC readiness check (docs/product/readiness-check.md): the page is mounted only when it is on.
+      BOQLET_READINESS_CHECK: ${READINESS_CHECK:-false}
+      BOQLET_READINESS_MAX_MB: ${READINESS_MAX_MB:-50}
+      # Paddle.js on /checkout (docs/product/plans-and-limits.md "Paddle"): unset, the page says payment isn't set up.
+      BOQLET_PADDLE_CLIENT_TOKEN: ${PADDLE_CLIENT_TOKEN:-}
+      BOQLET_PADDLE_ENVIRONMENT: ${PADDLE_ENVIRONMENT:-}
     networks:
       ingress:
         aliases: [boqlet-web]
+      # Only for error tracking's HTTPS calls to Sentry; the app makes no other outbound call.
+      outbound:
     mem_limit: 768m
 
   api:
@@ -102,6 +158,24 @@ services:
       BOQLET_SMTP_FROM: ${SMTP_FROM:-}
       BOQLET_SMTP_USERNAME: ${SMTP_USERNAME:-}
       BOQLET_SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      # Getting-started emails to people who create an org themselves (F13); off unless set to true.
+      BOQLET_ONBOARDING_EMAILS: ${ONBOARDING_EMAILS:-false}
+      BOQLET_ONBOARDING_SENDER_NAME: ${ONBOARDING_SENDER_NAME:-}
+      BOQLET_ONBOARDING_REPLY_TO: ${ONBOARDING_REPLY_TO:-}
+      # The public forms' human check (off unless set; security.md "Human check") and where contact form
+      # messages are emailed (empty: the support address).
+      BOQLET_HUMAN_CHECK: ${HUMAN_CHECK:-off}
+      BOQLET_HUMAN_CHECK_SITE_KEY: ${HUMAN_CHECK_SITE_KEY:-}
+      BOQLET_HUMAN_CHECK_SECRET: ${HUMAN_CHECK_SECRET:-}
+      BOQLET_HUMAN_CHECK_ENDPOINT: ${HUMAN_CHECK_ENDPOINT:-}
+      BOQLET_CONTACT_TO: ${CONTACT_TO:-}
+      # Billing (docs/product/plans-and-limits.md "Paddle"): stub (plan requests) until BILLING_PROVIDER=paddle and the
+      # PADDLE_* values are set; with paddle and one missing, the API refuses to start.
+      BOQLET_BILLING_PROVIDER: ${BILLING_PROVIDER:-stub}
+      BOQLET_PADDLE_API_KEY: ${PADDLE_API_KEY:-}
+      BOQLET_PADDLE_WEBHOOK_SECRET: ${PADDLE_WEBHOOK_SECRET:-}
+      BOQLET_PADDLE_ENVIRONMENT: ${PADDLE_ENVIRONMENT:-}
+      BOQLET_PADDLE_PRICES: ${PADDLE_PRICES:-}
       BOQLET_S3_BUCKET: boqlet-pilot
       BOQLET_S3_REGION: us-east-1
       BOQLET_S3_ENDPOINT: http://storage:8333
@@ -118,10 +192,24 @@ services:
       BOQLET_ENGINE_HTTP_CONCURRENCY: ${ENGINE_HTTP_CONCURRENCY:-1}
       BOQLET_ENGINE_JOB_TIMEOUT: PT${ENGINE_QUEUE_JOB_TIMEOUT_SECONDS:-1800}S
       BOQLET_MAX_UPLOAD_MIB: ${MAX_UPLOAD_MIB:-512}
+      # The public IFC readiness check (docs/product/readiness-check.md): off unless READINESS_CHECK=true.
+      BOQLET_READINESS_CHECK: ${READINESS_CHECK:-false}
+      BOQLET_READINESS_MAX_MB: ${READINESS_MAX_MB:-50}
+      BOQLET_READINESS_PER_HOUR: ${READINESS_PER_HOUR:-3}
+      BOQLET_READINESS_MAX_CONCURRENT: ${READINESS_MAX_CONCURRENT:-2}
       # BE-025: JSON logs (requestId, userId, orgId, jobId, trace ids) and Prometheus metrics on the
-      # internal network (the ingress routes /api/v1 only). Alerts are log lines (alert.firing).
+      # internal network (the ingress routes /api/v1 only). Alerts are log lines (alert.firing), and also go to a
+      # webhook and/or email when ALERT_WEBHOOK_URL / ALERT_EMAIL are set (docs/operations/pilot.md "Observability").
       BOQLET_LOG_FORMAT: ecs
       BOQLET_MANAGEMENT_ENDPOINTS: health,prometheus
+      BOQLET_ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      BOQLET_ALERT_EMAIL: ${ALERT_EMAIL:-}
+      BOQLET_ALERT_REPEAT_MINUTES: ${ALERT_REPEAT_MINUTES:-60}
+      # Error tracking: off while SENTRY_DSN_API is empty.
+      BOQLET_SENTRY_DSN: ${SENTRY_DSN_API:-}
+      BOQLET_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+      BOQLET_SENTRY_RELEASE: ${PILOT_RELEASE:-}
+      BOQLET_SENTRY_SAMPLE_RATE: ${SENTRY_SAMPLE_RATE:-1.0}
     networks:
       database:
       backend:

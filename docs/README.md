@@ -23,7 +23,8 @@ docs/
     features-boq.md            F03–F09, F12, F18: models, runs, questions, the BoQ sheet, viewer, versions, review, exports
     features-accounts-and-admin.md  F01, F02, F13, F15, F19: accounts, orgs and projects, notifications, i18n, admin
     library-and-setup.md       F10, F16: rule sets, classifications, dictionaries, the setup wizard; using the editors
-    plans-and-limits.md        plans, entitlements, limits, usage and billing (F14)
+    plans-and-limits.md        plans, entitlements, limits, usage, billing and Paddle (F14)
+    readiness-check.md         the public IFC quantity readiness check on the site (/{lang}/ifc-check)
     pricing-module.md          the optional pricing module (F11, F17, F20): built, off by default, no further work planned
     screens.md                 every route and screen (S-ids)
     known-limitations.md       what isn't built or is approximate (kept current)

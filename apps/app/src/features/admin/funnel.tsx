@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { useAdminFunnel, useAdminMeasures, type AdminFunnelStep } from "@/api/hooks/admin";
+import { useAdminFunnel, useAdminMeasures, type AdminFunnel, type AdminFunnelStep } from "@/api/hooks/admin";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PeriodSelect, usePeriod } from "./period-select";
 import { InlineError } from "@/components/errors/inline-error";
@@ -105,10 +105,40 @@ export function AdminFunnelView() {
               </Table>
             </Panel>
           )}
+          {(funnel.data.signUpSources ?? []).length > 0 && <SignUpSources sources={funnel.data.signUpSources ?? []} />}
         </>
       )}
       <Measures period={period.period} duration={duration} />
     </div>
+  );
+}
+
+/** Where the period's sign-ups came from (their sign-up page's utm_source, else ref; no cookies). */
+function SignUpSources({ sources }: { sources: NonNullable<AdminFunnel["signUpSources"]> }) {
+  const t = useTranslations("admin.funnel.sources");
+  const format = useFormatter();
+  return (
+    <Panel title={t("title")} flush data-testid="funnel-sources">
+      <p className="max-w-prose px-3 py-2 text-muted-foreground">{t("intro")}</p>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("source")}</TableHead>
+            <TableHead className="text-right">{t("accounts")}</TableHead>
+            <TableHead className="text-right">{t("orgs")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {sources.map((s) => (
+            <TableRow key={s.source ?? ""}>
+              <TableCell className={s.source ? undefined : "text-muted-foreground"}>{s.source ?? t("none")}</TableCell>
+              <TableCell className="data text-right">{format.number(s.accounts)}</TableCell>
+              <TableCell className="data text-right">{format.number(s.orgsCreated)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Panel>
   );
 }
 

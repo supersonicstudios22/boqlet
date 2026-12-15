@@ -18,8 +18,8 @@ The worker is `worker.py` (job execution, `JOB_TYPES`, `CONTRACT = "1"`), `rpc.p
 ```json
 {
   "jobId": "uuid",
-  "type": "parse | run | preview | diff | export_xlsx | import_boq_edits",
-  "orgId": "uuid",
+  "type": "parse | run | preview | diff | export_xlsx | import_boq_edits | readiness",
+  "orgId": "uuid (absent for a readiness check: it belongs to no organisation)",
   "input": { "...per type..." },
   "outputPrefix": "orgs/{orgId}/…/attempt-N/",
   "attempt": 1,
@@ -62,6 +62,7 @@ signed PUT URL for each fixed name its type writes under its `outputPrefix`:
 | diff | `diff.json.gz` |
 | export_xlsx | `export.<ext>` of its format (`xlsx`, `csv`, `pdf`, `ifc`; the dimension sheet is `xlsx`) |
 | import_boq_edits | `edits.json.gz` |
+| readiness | nothing (the report is the job's output) |
 
 The engine serves the job from them (`SignedUrlStorage` in `storage.py`, through `granted()` in
 `worker.execute`); a key outside them fails the job `storage_denied`, not retried. The rpcs that read a
@@ -165,6 +166,15 @@ Input: `fileKey`, `boqId`, `resultKey`, and optionally the caller's current line
 checks the proposed edits against the current lines; a keyed row that is missing or cleared is an
 exclusion. Data cells are editable under sheet protection; Excel may ask to unprotect the sheet to move
 or delete rows that hold a locked key.
+
+### readiness
+The public readiness check ([readiness check](../product/readiness-check.md)): no organisation, no project, no
+starter. Input: `{ "sourceKey": "readiness/{id}/source.ifc", "fileName": "model.ifc", "maxBytes": 50000000 }` (the
+visitor's file name never reaches the worker). The worker parses the file as a `parse` does (same checks and error
+codes, `too_large` above `maxBytes`), runs the illustrative default preset on it and returns
+`{ "report": ReadinessReport }` (`readiness.report`, validated against `readiness-report.schema.json`); it writes
+nothing. Stages: `download`, `read`, `geometry`, `verify`, `check`. Runs in a child process like a parse
+(`ISOLATED`), in the model pool, at most two attempts.
 
 The pricing module has no engine jobs: it writes and reads its workbooks in Java
 (`pricing/RequestWorkbook.java`, `OfferImport.java`, `PricebookImport.java`) and uses the engine only
@@ -271,6 +281,7 @@ both transports. A job that has started keeps its slot until it ends.
 | 5 | an upload's parse (`Jobs.UPLOAD`) |
 | 7 | the Excel written when a version is saved (`Jobs.SAVED_VERSION_EXPORT`: nobody pressed Export, so it waits behind every queued run and parse; QA BUG-047, D324) |
 | 9 | a new sample project's parse and first run (`Jobs.BACKGROUND`, so sign-ups never hold up a firm's upload; QA BUG-046) |
+| 10 | the public readiness check (`Jobs.READINESS`); besides, at most `BOQLET_READINESS_MAX_CONCURRENT` (2) of them are queued or running at a time (`ReadinessChecks.dispatch`) |
 
 ## Versioning and validation
 
@@ -309,6 +320,7 @@ overwrites another. `{id}` is a fresh id where the table names none.
 | `orgs/{orgId}/imports/lines/{id}` | the API, for the `lines-read` rpc (`LineImports`) | deleted when the read answers |
 | `orgs/{orgId}/templates/{id}/{slug}.xlsx`; `system/templates/{id}/{slug}.xlsx` for system presets | the API, a preset's Excel template (`LibraryFiles`) | deleted after a day |
 | `orgs/{orgId}/data-exports/{id}/boqlet-{slug}-{date}.zip` | the API, an org's data export (`OrgDataExports`, review D-48) | 7 days |
+| `readiness/{checkId}/incoming`, then `source.ifc` | the browser (signed PUT for the declared size, at most `BOQLET_READINESS_MAX_MB`); the API seals it on `complete` | deleted when the check ends; the check one hour later (`ReadinessChecks.purge`); anything under `readiness/` after 25 h |
 | `internal/code-lists/{userId}/{id}`, `internal/pricebooks/{userId}/{id}` | the API, for the `codelist-read` rpc (`LibraryFiles`; the pricing module's `Pricebooks`) | deleted when the read answers |
 
 Expiry and deletion run in `maintenance/Maintenance.java`. Deleting an org deletes everything under
@@ -413,6 +425,7 @@ four scheduler threads (`SchedulingConfiguration`), so a slow run of one task ne
 | Sample projects | 2 s (`BOQLET_SAMPLE_POLL_MS`) | provision a sample's BoQ once all its models are parsed | `project/SampleProjects.java` |
 | Sample fetches | 2 s (`BOQLET_SAMPLE_POLL_MS`) | fetch a catalogue sample's files from their source (P70): cached once in `system/samples/<sha256>`, accepted only on a matching SHA-256, then seeded as the project's models; retried after 1, 2, 3… minutes, five times | `project/SampleFetcher.java` |
 | Org data exports | 15 s (`BOQLET_ORG_EXPORT_POLL_MS`) | pick up queued exports and put back those whose writer went away | `org/OrgDataExports.java` |
-| Alerts | 1 min (`BOQLET_ALERT_POLL_MS`) | alert thresholds as log lines | `maintenance/AlertMonitor.java` |
+| Alerts | 1 min (`BOQLET_ALERT_POLL_MS`) | alert thresholds as log lines, and to a webhook and/or email when set (`AlertDelivery`) | `maintenance/AlertMonitor.java` |
 | Sign-in housekeeping | 1 h | delete old rate-limit windows, expired set-up links and SSO sign-in states | `http/RateLimits`, `identity/NativeCredentials`, `identity/sso/SsoSignIn` |
+| Readiness checks | 2 s (`BOQLET_READINESS_POLL_MS`) dispatch, 1 min (`BOQLET_READINESS_PURGE_POLL_MS`) purge | give waiting checks an engine slot (at most `BOQLET_READINESS_MAX_CONCURRENT`); delete checks, their jobs and files an hour after they end, abandoned uploads after an hour, anything after a day | `readiness/ReadinessChecks.java` |
 | Module tasks | per module | each module's `scheduledTasks()`, once across instances (an advisory lock per task); the pricing module closes offer requests past their deadline every 5 min | `extension/ModuleTasks.java` |

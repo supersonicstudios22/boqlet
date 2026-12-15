@@ -52,13 +52,34 @@ export function priceKind(p: Pick<Plan, "price" | "default">): "price" | "free" 
   return p.default ? "free" : "onRequest";
 }
 
+/** `?checkout=success` (back from Paddle's checkout) or `?checkout=changed` (a plan changed in place), else null. */
+export function checkoutNotice(search: string = typeof window === "undefined" ? "" : window.location.search): "success" | "changed" | null {
+  const returned = new URLSearchParams(search).get("checkout");
+  return returned === "success" || returned === "changed" ? returned : null;
+}
+
+/**
+ * The price a plan card leads with for the chosen billing period, and the other one beside it: per year (with the
+ * monthly price as the other) or per month (with the yearly one); a pass's one payment; a plan with one price shows it.
+ */
+export function shownPrices(p: Pick<Plan, "price" | "annualPrice">, period: "month" | "year"): { main?: Plan["price"]; other?: Plan["price"] } {
+  if (p.price?.period === "once" || !p.annualPrice) return { main: p.price };
+  if (!p.price) return { main: p.annualPrice };
+  return period === "year" ? { main: p.annualPrice, other: p.price } : { main: p.price, other: p.annualPrice };
+}
+
 /** S23 (owner): current plan, status, limits with usage, change plan (checkout), manage billing (portal). F14. */
 export function BillingSettings() {
   const t = useTranslations("settings.billing");
   const format = useFormatter();
   const message = useErrorMessage();
   const { org, can } = useOrg();
-  const billing = useBilling(org.id, { enabled: can("manageBilling") });
+  // Back from Paddle's checkout (`/checkout`) or a plan change in place: a notice, and the plan is read again until it shows.
+  // (Read once from the address; the page shows nothing of it before the billing record has loaded.)
+  const [notice] = useState(checkoutNotice);
+  const billing = useBilling(org.id, { enabled: can("manageBilling"), awaiting: notice !== null });
+  // A subscription plan is paid per year unless the owner picks month (the default the API takes too).
+  const [period, setPeriod] = useState<"month" | "year">("year");
   const entitlements = useEntitlements(org.id);
   const checkout = useCheckout(org.id);
   const portal = usePortal(org.id);
@@ -70,7 +91,15 @@ export function BillingSettings() {
   const limits = entitlements.data.limits as Record<string, number | boolean | undefined>;
   const usage = entitlements.data.usage as Record<string, number | undefined>;
   const free = freeSeatRoles(limits);
-  const here = () => window.location.href;
+  const here = () => {
+    // Without an earlier notice in the address, so the one that comes back is the only one.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("checkout");
+    return url.toString();
+  };
+  const yearly = (billing.data.plans ?? []).some((p) => p.annualPrice && p.kind !== "pass");
+  const money = (price: NonNullable<Plan["price"]>) =>
+    t("price", { amount: format.number(price.amount, { style: "currency", currency: price.currency }), period: price.period });
   const value = (key: string, raw: unknown) => {
     const v = planLimit(key, raw);
     return typeof v === "boolean" ? (v ? t("yes") : t("no")) : typeof v === "number" ? t(`units.${key}`, { n: format.number(v) }) : t("unlimited");
@@ -102,6 +131,11 @@ export function BillingSettings() {
           </span>
         )}
         {billing.data.currentPeriodEnd && <span className="text-muted-foreground">{t("renews", { date: format.dateTime(new Date(billing.data.currentPeriodEnd), { dateStyle: "medium" }) })}</span>}
+        {billing.data.interval && (
+          <span className="text-muted-foreground" data-testid="billing-interval">
+            {t("billedEvery", { period: billing.data.interval })}
+          </span>
+        )}
         {/* Review D-18: the platform admin published newer terms of this plan for the org's next renewal. */}
         {billing.data.nextPlanVersion && (
           <span className="text-muted-foreground" data-testid="plan-next-terms">
@@ -109,6 +143,12 @@ export function BillingSettings() {
           </span>
         )}
       </Panel>
+
+      {notice && (
+        <p role="status" className="max-w-2xl" data-testid="checkout-notice" data-notice={notice}>
+          {t(notice === "success" ? "checkoutSuccess" : "checkoutChanged")}
+        </p>
+      )}
 
       <Panel title={t("limits")} bodyClassName="flex flex-col gap-3">
         <dl className="grid max-w-2xl gap-2">
@@ -137,7 +177,21 @@ export function BillingSettings() {
         )}
       </Panel>
 
-      <Panel title={t("change")} bodyClassName="flex flex-col gap-3">
+      <Panel
+        title={t("change")}
+        end={
+          yearly ? (
+            <div role="group" aria-label={t("periodLabel")} className="flex gap-1" data-testid="billing-period">
+              {(["year", "month"] as const).map((value) => (
+                <Button key={value} size="sm" variant="outline" aria-pressed={period === value} onClick={() => setPeriod(value)} data-testid={`billing-period-${value}`}>
+                  {t(value === "year" ? "periodYear" : "periodMonth")}
+                </Button>
+              ))}
+            </div>
+          ) : undefined
+        }
+        bodyClassName="flex flex-col gap-3"
+      >
         {/*
           P69: one plan per row, as wide as the page (13 limits in a 200 px card were too dense to read): the name,
           the price, what it is for and its action on the left; its limits and features in two labelled groups.
@@ -146,6 +200,9 @@ export function BillingSettings() {
           {(billing.data.plans ?? []).map((p: Plan) => {
             const isCurrent = p.id === billing.data.planId;
             const e = p.entitlements as Record<string, unknown>;
+            const prices = shownPrices(p, period);
+            // Enterprise and other plans without a self-serve price are asked for, whatever the provider.
+            const ask = !billing.data.checkout || p.kind === "contact";
             const group = (label: string, keys: readonly string[]) => (
               <div className="flex min-w-0 flex-col gap-2">
                 <h4 className="label-caps text-muted-foreground">{label}</h4>
@@ -168,37 +225,55 @@ export function BillingSettings() {
                 className={cn(
                   "grid gap-x-8 gap-y-5 rounded-[var(--radius)] border border-border bg-background p-5 md:grid-cols-[minmax(12rem,15rem)_1fr]",
                   isCurrent && "border-[var(--link)] shadow-[inset_3px_0_0_var(--link)]",
+                  p.recommended && !isCurrent && "border-foreground",
                 )}
                 data-testid="plan-card"
                 data-plan={p.id}
+                data-recommended={p.recommended ? "" : undefined}
               >
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-col gap-1">
-                    <h3 className="text-title font-semibold text-foreground-strong">{p.name}</h3>
-                    {/* The price as the platform admin set it, in the platform currency (P57); shown only, not charged (D7). */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-title font-semibold text-foreground-strong">{p.name}</h3>
+                      {p.recommended && (
+                        <StatusTag kind="confirmed" data-testid="plan-recommended">
+                          {t("recommended")}
+                        </StatusTag>
+                      )}
+                    </div>
+                    {/* The price as the platform admin set it, in the platform currency (P57); what is charged is the payment provider's price. */}
                     <p className="font-mono text-foreground-strong" data-testid="plan-price">
-                      {priceKind(p) === "price"
-                        ? t("price", { amount: format.number(p.price!.amount, { style: "currency", currency: p.price!.currency }), period: p.price!.period })
-                        : priceKind(p) === "free"
-                          ? t("free")
-                          : t("noPrice")}
+                      {priceKind({ ...p, price: prices.main }) === "price" ? money(prices.main!) : priceKind({ ...p, price: prices.main }) === "free" ? t("free") : t("noPrice")}
                     </p>
+                    {prices.other && (
+                      <p className="font-mono text-muted-foreground" data-testid="plan-price-other">
+                        {t("orPrice", { price: money(prices.other) })}
+                      </p>
+                    )}
+                    {p.kind === "pass" && p.passDays && <p className="text-muted-foreground" data-testid="plan-pass-days">{t("passDays", { days: p.passDays })}</p>}
                   </div>
                   {p.description && <p className="text-muted-foreground">{p.description}</p>}
-                  {/* Review C-53: one primary per screen; no plan is recommended, so every Choose is secondary. */}
+                  {/* Review C-53: one primary per screen: the recommended plan's Choose; every other is secondary. */}
                   {/* The plan the firm is on has a label, not an action that is off (QA BUG-126). */}
                   <div className="mt-auto pt-1">
                     {isCurrent ? (
                       <StatusTag kind="working" data-testid="current-plan">
                         {t("current")}
                       </StatusTag>
-                    ) : billing.data.checkout ? (
-                      <Button variant="outline" disabled={checkout.isPending} loading={checkout.isPending && checkout.variables?.planId === p.id} onClick={() => checkout.mutate({ planId: p.id, returnUrl: here() })} data-testid="choose-plan">
-                        {t("choose")}
+                    ) : !ask ? (
+                      <Button
+                        variant={p.recommended ? "default" : "outline"}
+                        disabled={checkout.isPending}
+                        loading={checkout.isPending && checkout.variables?.planId === p.id}
+                        onClick={() => checkout.mutate({ planId: p.id, returnUrl: here(), ...(p.kind === "pass" ? {} : { interval: period }) })}
+                        data-testid="choose-plan"
+                      >
+                        {t(p.kind === "pass" ? "buyPass" : "choose")}
                       </Button>
                     ) : (
                       <RequestPlan
                         plan={p}
+                        contact={p.kind === "contact"}
                         requested={billing.data.request?.planId === p.id}
                         pending={checkout.isPending}
                         onRequest={(message) => checkout.mutateAsync({ planId: p.id, returnUrl: here(), message })}
@@ -259,7 +334,7 @@ export function BillingSettings() {
  * Review D-19: without a checkout page (manual billing) a plan is asked for: an optional message for the
  * boqlet team, who are emailed and set the plan. Asking again for the plan already asked for changes nothing.
  */
-function RequestPlan({ plan, requested, pending, onRequest }: { plan: Plan; requested: boolean; pending: boolean; onRequest: (message: string) => Promise<unknown> }) {
+function RequestPlan({ plan, contact = false, requested, pending, onRequest }: { plan: Plan; contact?: boolean; requested: boolean; pending: boolean; onRequest: (message: string) => Promise<unknown> }) {
   const t = useTranslations("settings.billing");
   const tc = useTranslations("common");
   const [open, setOpen] = useState(false);
@@ -267,7 +342,7 @@ function RequestPlan({ plan, requested, pending, onRequest }: { plan: Plan; requ
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
       <DialogTrigger render={<Button variant="outline" disabled={requested || pending} aria-describedby={requested ? "plan-requested" : undefined} data-testid="choose-plan" />}>
-        {requested ? t("requestSent") : t("request")}
+        {requested ? t("requestSent") : t(contact ? "contactUs" : "request")}
       </DialogTrigger>
       <DialogContent data-testid="request-plan-dialog">
         <form
@@ -284,8 +359,8 @@ function RequestPlan({ plan, requested, pending, onRequest }: { plan: Plan; requ
           }}
         >
           <DialogHeader>
-            <DialogTitle>{t("requestTitle", { plan: plan.name })}</DialogTitle>
-            <DialogDescription>{t("requestBody")}</DialogDescription>
+            <DialogTitle>{t(contact ? "contactTitle" : "requestTitle", { plan: plan.name })}</DialogTitle>
+            <DialogDescription>{t(contact ? "contactBody" : "requestBody")}</DialogDescription>
           </DialogHeader>
           <Field id={`request-${plan.id}`} label={t("requestMessage")} hint={t("requestMessageHint")}>
             <Textarea

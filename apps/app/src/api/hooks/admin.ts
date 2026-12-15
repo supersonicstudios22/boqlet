@@ -21,6 +21,8 @@ export type PlanImpact = Schemas["PlanImpact"];
 export type PlatformSettings = Schemas["PlatformSettings"];
 export type OpsLink = Schemas["OpsLink"];
 export type SupportMessage = Schemas["SupportMessage"];
+export type ContactMessage = Schemas["ContactMessage"];
+export type Attribution = Schemas["Attribution"];
 export type AdminAnnouncement = Schemas["Announcement"];
 export type AnnouncementInput = Schemas["AnnouncementInput"];
 
@@ -278,6 +280,24 @@ export function useAdminHandleSupportMessage() {
     mutationFn: async ({ messageId, handled }: { messageId: string; handled: boolean }) =>
       (await api.PATCH("/admin/support-messages/{messageId}", { params: { path: { messageId } }, body: { handled } })).data!,
     onSuccess: () => client.invalidateQueries({ queryKey: ["adminSupport"] }),
+  });
+}
+
+/** Messages from the public contact form (open, handled or all), newest first. Every read is audited: no refetch on focus. */
+export function useAdminContactMessages(status: "open" | "handled" | "all") {
+  return useQuery({
+    queryKey: keys.adminContact(status),
+    queryFn: async () => (await api.GET("/admin/contact-messages", { params: { query: { status } } })).data!,
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useAdminHandleContactMessage() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ messageId, handled }: { messageId: string; handled: boolean }) =>
+      (await api.PATCH("/admin/contact-messages/{messageId}", { params: { path: { messageId } }, body: { handled } })).data!,
+    onSuccess: () => client.invalidateQueries({ queryKey: ["adminContact"] }),
   });
 }
 

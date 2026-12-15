@@ -33,11 +33,14 @@ class MeController implements MeApi {
     private final LegalDocuments legal;
     private final AccountDeletion deletion;
     private final boolean secureCookie;
+    private final boolean onboardingEmails;
 
     MeController(IdentityService identities, JdbcTemplate database, ObjectMapper json, OrgAccess orgs, CoreModules modules,
                  LegalDocuments legal, AccountDeletion deletion,
-                 @org.springframework.beans.factory.annotation.Value("${boqlet.auth.secure-cookie:true}") boolean secureCookie) {
+                 @org.springframework.beans.factory.annotation.Value("${boqlet.auth.secure-cookie:true}") boolean secureCookie,
+                 @org.springframework.beans.factory.annotation.Value("${BOQLET_ONBOARDING_EMAILS:false}") boolean onboardingEmails) {
         this.deletion = deletion;
+        this.onboardingEmails = onboardingEmails;
         this.secureCookie = secureCookie;
         this.identities = identities;
         this.database = database;
@@ -213,6 +216,8 @@ class MeController implements MeApi {
 
     private Set<String> categories() {
         var categories = new java.util.HashSet<>(CATEGORIES);
+        // The getting-started tips (F13): a choice only while the server sends them.
+        if (onboardingEmails) categories.add("onboarding");
         modules.emailTemplates().values().forEach(template -> categories.add(template.category()));
         return categories;
     }

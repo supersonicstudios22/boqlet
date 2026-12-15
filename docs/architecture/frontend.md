@@ -69,35 +69,54 @@ use the full-strength `ring-ring` focus ring (not `ring-ring/30`), and the destr
 - The app is behind authentication and is data-heavy. Pages are **client components that fetch
   through TanStack Query**. Server Components are used for layouts, static chrome and the
   public pages (sign-in shell, invitation previews, the landing page).
-- **The landing page (`/`, P58)** is server-rendered; its only client code (`landing-motion.tsx`)
-  draws the sections in once and sends a signed-in visitor on. The session cookie is scoped to
+- **The public site (`/{lang}/…`, P58).** Landing page, pricing, blog, contact, the IFC readiness check and the
+  legal texts in the site languages (`SITE_LOCALES`: en, de, sr, hr, it, es, fr), server-rendered under `app/(marketing)/site/[lang]/`
+  (`src/features/site/`). `proxy.ts` rewrites `/{lang}/…` there with the language in a request header that
+  `i18n/request.ts` reads (`<html lang>` follows), and redirects `/` (signed out), `/pricing`, `/blog`, `/contact`,
+  `/ifc-check`, `/terms` and `/privacy` to the visitor's language (`src/lib/site-routing.ts`, `src/i18n/detect.ts`: the
+  switcher's cookie, the country header, `Accept-Language`, English; crawlers always English). The blog and the
+  legal texts are Markdown files in `apps/app/content/` (`content.ts`: front matter, `{{placeholders}}` from
+  `BOQLET_LEGAL_*`; `markdown.tsx`: the site's renderer), read from disk at run time and shipped in the standalone
+  build (`outputFileTracingIncludes`). The pricing page, the legal versions and the contact address are read from
+  the API on the server (`src/lib/server-api.ts`, `BOQLET_API_INTERNAL_URL`). Client code: the landing page's
+  draw-in (`landing-motion.tsx`), its sign-up action, the language links, the contact page's form
+  (`src/features/contact/contact-form.tsx`; `?topic=` preselects its topic, `features/contact/topics.ts`) and the
+  IFC readiness check (`/{lang}/ifc-check`, `src/features/readiness/site-readiness-check.tsx`), which is mounted, linked
+  in the header and footer and listed in the sitemap only while `BOQLET_READINESS_CHECK=true` (read at run time;
+  otherwise the page is not found). Both forms take the human check's widget from the root layout's
+  `HumanCheckProvider` when a provider is configured, and ask for no answer when none is. The site's layout
+  (`app/(marketing)/site/[lang]/layout.tsx`) renders the web analytics tag (`src/features/analytics/`, when
+  `BOQLET_ANALYTICS_*` is set), so it is on the public site only, never in the signed-in app. The session cookie is scoped to
   `/api/v1`, so the server can't see it on `/`: the native adapter keeps a readable hint cookie,
   `boqlet-signed-in` (`src/auth/signed-in-hint.ts`), set when a session is found and cleared when
   none is, and set by every sign-in before it opens the next page. With the hint, `/` redirects to
-  `/app` on the server. Without it, the pages for signed-out visitors (`/`, sign-in, sign-up, reset, an
-  invitation) take the visitor as signed out and don't ask the API (`useSession("hinted")`, P62: the
-  question's 401 is an error in the browser's console); the app's own pages always ask. The hint is not
-  a credential: `/app` checks the real session as every page does.
-  Its search metadata (`src/features/landing/landing-metadata.ts`): title, description, keywords,
-  index/follow, canonical URL, Open Graph and Twitter cards (the image is
-  `app/(marketing)/opengraph-image.tsx`), schema.org JSON-LD (WebSite, Organization,
-  WebApplication), and `app/robots.ts` and `app/sitemap.ts`, which open only the public pages to
-  crawlers. Every URL in them is on `BOQLET_APP_URL`, read at run time.
+  `/app` on the server; `/{lang}` is the site for everyone. Without it, the pages for signed-out visitors (the site,
+  sign-in, sign-up, reset, an invitation) take the visitor as signed out and don't ask the API
+  (`useSession("hinted")`, P62: the question's 401 is an error in the browser's console); the app's own pages always
+  ask. The hint is not a credential: `/app` checks the real session as every page does.
+  Search (`src/features/site/seo.ts`, `pages.ts`): per page title, description, canonical URL (the page's own, or
+  English's in a language the page isn't written in), hreflang for every language it is written in with English as
+  `x-default`, Open Graph and Twitter cards (the image is `/{lang}/og-image.png`), schema.org JSON-LD
+  (SoftwareApplication with the plans as offers on the landing page, BlogPosting and BreadcrumbList on posts), an
+  RSS feed per language (`/{lang}/blog/rss.xml`), and `app/robots.ts` and `app/sitemap.ts`, which open only the
+  site to crawlers and list every language's URL. Every URL in them is on `BOQLET_APP_URL`, read at run time.
 - **No Next.js route handlers with business logic.** Next serves the UI. The API is a separate
   service on the same domain: the client calls `NEXT_PUBLIC_API_BASE_URL` (default `/api/v1`);
   in development the route handler `app/api/v1/[...path]/route.ts` (`src/api/proxy.ts`) passes
   `/api/v1/*` to `API_PROXY_TARGET` (default the local Java API, `http://localhost:8080`) and answers
   `503 api_unavailable` when it can't be reached (TF-183); in production the edge routes `/api/v1`
-  to the API (the handler answers only when `API_PROXY_TARGET` is set). The only other route handler is
-  `app/csp-report/route.ts`, which logs Content-Security-Policy violation reports and stores nothing.
-- The Next proxy (`apps/app/proxy.ts`, Next 16's name for middleware) only sets the Content-Security-Policy with a
-  fresh nonce on every page ([security](security.md#web-security)). It does no auth: each page asks for the session.
+  to the API (the handler answers only when `API_PROXY_TARGET` is set). The other route handlers are
+  `app/csp-report/route.ts`, which logs Content-Security-Policy violation reports and stores nothing, and the
+  site's feed and shared image (`/{lang}/blog/rss.xml`, `/{lang}/og-image.png`).
+- The Next proxy (`apps/app/proxy.ts`, Next 16's name for middleware) routes the public site's languages (above) and
+  sets the Content-Security-Policy with a fresh nonce on every page ([security](security.md#web-security)). It does
+  no auth: each page asks for the session.
 
 ## Folder structure
 
 ```text
 apps/app/
-  proxy.ts                             # Content-Security-Policy per page (see Rendering model)
+  proxy.ts                             # the site's languages and the Content-Security-Policy per page (see Rendering model)
   app/
     layout.tsx, robots.ts, sitemap.ts
     (marketing)/page.tsx               # `/`: the public landing page (P58); a signed-in browser goes to /app

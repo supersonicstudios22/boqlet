@@ -1,18 +1,19 @@
 import { expect, test } from "./fixtures";
 import { APP, PASSWORD, createOrg, cspViolations, hydrated, newAccount, newPerson, resetAuthLimits, setPublicSignUp, signInWithForm, useSession } from "./helpers";
 
-/** P58: the public landing page at `/`, and signed-in visitors going straight to the app (`/app`). */
+/** P58: the public landing page at `/{lang}` (`/` sends a visitor there), and signed-in visitors going straight to the app (`/app`). */
 
 test.afterAll(async () => {
   await setPublicSignUp(false);
 });
 
-test("P58: signed out, / is the landing page with Sign in, and its links lead on", async ({ page }) => {
+test("P58: signed out, / sends to the landing page in the browser's language, with Sign in, and its links lead on", async ({ page }) => {
   const violations = await cspViolations(page.context());
   await page.goto("/");
   await hydrated(page);
-  await expect(page).toHaveURL(new RegExp(`^${APP}/?$`));
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quantities you can check.");
+  await expect(page).toHaveURL(new RegExp(`^${APP}/en$`));
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bills of quantities from IFC models. Every number shows its work.");
   await expect(page.getByRole("table", { name: "Sample bill of quantities lines" })).toBeVisible();
   // One primary action per screen (P55): the header offers only "Sign in" (review L-07).
   await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
@@ -20,9 +21,10 @@ test("P58: signed out, / is the landing page with Sign in, and its links lead on
   // The sample sheet scrolls sideways on a phone, so the keyboard can reach it (review L-08).
   await expect(page.getByRole("region", { name: "Sample bill of quantities lines" })).toHaveAttribute("tabindex", "0");
   // G-045: the canonical URL and a shared image that loads (the origin is BOQLET_APP_URL; in development the local app).
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https?:\/\/[^/]+\/?$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https?:\/\/[^/]+\/en$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", /\/en$/);
   const image = new URL((await page.locator('meta[property="og:image"]').getAttribute("content"))!);
-  expect(image.pathname).toMatch(/^\/opengraph-image/);
+  expect(image.pathname).toBe("/en/og-image.png");
   const served = await page.request.get(image.pathname + image.search);
   expect(served.status()).toBe(200);
   expect(served.headers()["content-type"]).toBe("image/png");
@@ -35,7 +37,7 @@ test("P66: signed-out pages stay light with the OS in dark mode and the saved th
   const context = await browser.newContext({ colorScheme: "dark" });
   await context.addInitScript(() => localStorage.setItem("boqlet-theme", "dark"));
   const page = await context.newPage();
-  for (const path of ["/", "/sign-in", "/privacy"]) {
+  for (const path of ["/en", "/sign-in", "/en/privacy"]) {
     await page.goto(path);
     await hydrated(page);
     await expect(page.locator("html"), path).not.toHaveClass(/\bdark\b/);
@@ -54,7 +56,7 @@ test("P66: signed-out pages look the same, pixel for pixel, with the OS light, t
     const context = await browser.newContext({ colorScheme: scheme, reducedMotion: "reduce", viewport: { width: 1280, height: 800 } });
     if (saved) await context.addInitScript((theme) => localStorage.setItem("boqlet-theme", theme), saved);
     const page = await context.newPage();
-    for (const path of ["/", "/sign-in", "/reset-password", "/terms"]) {
+    for (const path of ["/en", "/sign-in", "/reset-password", "/en/terms"]) {
       await page.goto(path);
       await hydrated(page);
       // The legal text and the support address arrive after load: shoot the settled page.
@@ -97,7 +99,7 @@ test("P58, P62: signed in, / opens the app: the server sends a browser with the 
   page.on("request", (r) => void (/\/api\/v1\/(auth\/session|sessions\/current)(\?|$)/.test(r.url()) && asked.push(r.url())));
   await useSession(page.context(), person, { hint: false });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quantities you can check.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bills of quantities from IFC models. Every number shows its work.");
   await hydrated(page);
   expect(asked).toEqual([]);
   await page.goto("/app");
@@ -123,7 +125,7 @@ test("P58: a sign-in without a returnTo opens the app, and a session that has en
   await hydrated(page);
   await expect.poll(async () => (await page.context().cookies()).some((c) => c.name === "boqlet-signed-in")).toBe(false);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quantities you can check.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bills of quantities from IFC models. Every number shows its work.");
 });
 
 test("P56, P65: after a sign-in the logo's fold plays once over the app and gives way by itself; a reload doesn't play it again", async ({ page }) => {

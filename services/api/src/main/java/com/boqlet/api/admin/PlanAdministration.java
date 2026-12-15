@@ -35,6 +35,7 @@ class PlanAdministration {
     private static final String SELECT = """
             SELECT p.id, p.name, p.description, p.public, p.default_plan, p.position, p.price_amount, p.price_period,
                    p.entitlements::text, p.created_at, p.updated_at, s.currency, p.trial_plan_id, p.trial_days, p.version,
+                   p.annual_price_amount, p.recommended, p.kind, p.pass_days,
                    (SELECT count(*) FROM subscriptions x JOIN orgs o ON o.id = x.org_id
                     WHERE x.plan_id = p.id AND o.status <> 'deleting') AS org_count
             FROM plans p CROSS JOIN platform_settings s
@@ -77,17 +78,19 @@ class PlanAdministration {
         String id = request.getId();
         if (id == null || !id.matches("[a-z0-9][a-z0-9-]{0,62}") || id.equals("new")) throw AdminOrganisations.invalid("invalid_body", "Use lowercase letters, digits and dashes for the plan id.");
         var input = new Input(request.getName(), request.getDescription(), request.getPublic(), request.getDefaultPlan(),
-                request.getPosition(), request.getPrice(), request.getEntitlements(), request.getReason());
+                request.getPosition(), request.getPrice(), request.getEntitlements(), request.getReason(), request.getAnnualPrice(),
+                request.getRecommended(), request.getKind(), request.getPassDays());
         var values = validate(input);
         lockPlans();
         var trial = trial(id, request.getTrialPlanId().orElse(null), request.getTrialDays().orElse(null));
         try {
             database.update("""
                     INSERT INTO plans (id, name, description, public, default_plan, position, price_amount, price_period, entitlements,
-                                       trial_plan_id, trial_days)
-                    VALUES (?, ?, ?, ?, false, ?, ?, ?, CAST(? AS jsonb), ?, ?)
+                                       trial_plan_id, trial_days, annual_price_amount, recommended, kind, pass_days)
+                    VALUES (?, ?, ?, ?, false, ?, ?, ?, CAST(? AS jsonb), ?, ?, ?, ?, ?, ?)
                     """, id, values.name(), values.description(), values.visible(), values.position(), values.amount(), values.period(),
-                    values.entitlements().toString(), trial.plan(), trial.days());
+                    values.entitlements().toString(), trial.plan(), trial.days(), values.annual(), values.recommended(), values.kind(),
+                    values.passDays());
         } catch (DuplicateKeyException taken) {
             throw new ApiException(HttpStatus.CONFLICT, "plan_exists", "A plan with this id exists.", Map.of());
         }
@@ -101,7 +104,8 @@ class PlanAdministration {
     @Transactional
     AdminPlan update(UUID actor, String id, AdminPlanInput request) {
         var input = new Input(request.getName(), request.getDescription(), request.getPublic(), request.getDefaultPlan(),
-                request.getPosition(), request.getPrice(), request.getEntitlements(), request.getReason());
+                request.getPosition(), request.getPrice(), request.getEntitlements(), request.getReason(), request.getAnnualPrice(),
+                request.getRecommended(), request.getKind(), request.getPassDays());
         var values = validate(input);
         lockPlans();
         var before = require(id);
@@ -110,14 +114,17 @@ class PlanAdministration {
         // Review D-18: new terms (entitlements or price) are a new version of the plan; the rest is edited in place.
         boolean terms = !Boolean.TRUE.equals(database.queryForObject("""
                 SELECT entitlements = CAST(? AS jsonb) AND price_amount IS NOT DISTINCT FROM ? AND price_period IS NOT DISTINCT FROM ?
+                    AND annual_price_amount IS NOT DISTINCT FROM ?
                 FROM plans WHERE id = ?
-                """, Boolean.class, values.entitlements().toString(), values.amount(), values.period(), id));
+                """, Boolean.class, values.entitlements().toString(), values.amount(), values.period(), values.annual(), id));
         String apply = request.getApply() == null ? "now" : request.getApply().getValue();
         database.update("""
                 UPDATE plans SET name = ?, description = ?, public = ?, position = ?, price_amount = ?, price_period = ?,
-                    entitlements = CAST(? AS jsonb), trial_plan_id = ?, trial_days = ?, version = version + ?, updated_at = now() WHERE id = ?
+                    entitlements = CAST(? AS jsonb), trial_plan_id = ?, trial_days = ?, annual_price_amount = ?, recommended = ?, kind = ?,
+                    pass_days = ?, version = version + ?, updated_at = now() WHERE id = ?
                 """, values.name(), values.description(), values.visible(), values.position(), values.amount(), values.period(),
-                values.entitlements().toString(), trial.plan(), trial.days(), terms ? 1 : 0, id);
+                values.entitlements().toString(), trial.plan(), trial.days(), values.annual(), values.recommended(), values.kind(),
+                values.passDays(), terms ? 1 : 0, id);
         if (Boolean.TRUE.equals(input.defaultPlan()) && !before.getDefaultPlan()) makeDefault(id);
         if (terms) publish(actor, id, apply);
         var after = require(id);
@@ -259,10 +266,11 @@ class PlanAdministration {
     }
 
     private record Input(String name, String description, Boolean visible, Boolean defaultPlan, Integer position,
-                         AdminPlanPriceInput price, Map<String, Object> entitlements, String reason) {}
+                         AdminPlanPriceInput price, Map<String, Object> entitlements, String reason, BigDecimal annual, Boolean recommended,
+                         PlanKind kind, Integer passDays) {}
 
     private record Values(String name, String description, boolean visible, int position, BigDecimal amount, String period,
-                          ObjectNode entitlements, String reason) {}
+                          ObjectNode entitlements, String reason, BigDecimal annual, boolean recommended, String kind, Integer passDays) {}
 
     private record Org(Map<String, BigDecimal> use, ObjectNode overrides, ObjectNode current) {}
 
@@ -284,7 +292,21 @@ class PlanAdministration {
             if (input.price().getPeriod() == null) throw AdminOrganisations.invalid("invalid_body", "Say whether the price is per month or per year.");
             period = input.price().getPeriod().getValue();
         }
-        return new Values(name, description, input.visible(), position, amount, period, entitlements(input.entitlements()), reason(input.reason()));
+        BigDecimal annual = input.annual();
+        if (annual != null && (annual.signum() < 0 || annual.compareTo(BigDecimal.valueOf(1_000_000_000)) > 0 || annual.stripTrailingZeros().scale() > 2)) {
+            throw AdminOrganisations.invalid("invalid_body", "Enter a price per year of 0 or more, with at most two decimals.");
+        }
+        // A pass is paid once and lasts its days; a subscription or contact plan has no days and no one-off price.
+        String kind = input.kind() == null ? "subscription" : input.kind().getValue();
+        boolean pass = kind.equals("pass");
+        if (pass != (input.passDays() != null)) throw AdminOrganisations.invalid("invalid_body", "A pass needs its days (1 to 3650); other plans have none.");
+        if (pass && (input.passDays() < 1 || input.passDays() > 3650)) throw AdminOrganisations.invalid("invalid_body", "A pass lasts 1 to 3650 days.");
+        if (pass && ((period != null && !period.equals("once")) || annual != null)) {
+            throw AdminOrganisations.invalid("invalid_body", "A pass has one price, paid once.");
+        }
+        if (!pass && "once".equals(period)) throw AdminOrganisations.invalid("invalid_body", "Only a pass has a price paid once.");
+        return new Values(name, description, input.visible(), position, amount, period, entitlements(input.entitlements()), reason(input.reason()),
+                annual, Boolean.TRUE.equals(input.recommended()), kind, input.passDays());
     }
 
     /** Only the catalogue's keys, each with a valid value; null leaves a key out (unlimited, or a feature off). */
@@ -335,7 +357,7 @@ class PlanAdministration {
     /** Review D-18: every version of the plan's terms, newest first, with the orgs on it and those moving to it at renewal. */
     private AdminPlan withVersions(AdminPlan plan) {
         return plan.versions(database.query("""
-                SELECT v.version, v.entitlements::text, v.price_amount, v.price_period, v.apply, v.created_at, c.currency,
+                SELECT v.version, v.entitlements::text, v.price_amount, v.price_period, v.apply, v.created_at, c.currency, v.annual_price_amount,
                        (SELECT count(*) FROM subscriptions s JOIN orgs o ON o.id = s.org_id
                         WHERE s.plan_id = v.plan_id AND s.plan_version = v.version AND o.status <> 'deleting') AS orgs,
                        (SELECT count(*) FROM subscriptions s JOIN orgs o ON o.id = s.org_id
@@ -348,6 +370,8 @@ class PlanAdministration {
                     BigDecimal amount = row.getBigDecimal("price_amount");
                     if (amount != null) version.price(new PlanPrice(amount, row.getString("currency"),
                             PlanPrice.PeriodEnum.fromValue(row.getString("price_period"))));
+                    BigDecimal annual = row.getBigDecimal("annual_price_amount");
+                    if (annual != null) version.annualPrice(new PlanPrice(annual, row.getString("currency"), PlanPrice.PeriodEnum.YEAR));
                     return version;
                 }, plan.getId()));
     }
@@ -360,6 +384,10 @@ class PlanAdministration {
                 .createdAt(row.getObject("created_at", OffsetDateTime.class)).updatedAt(row.getObject("updated_at", OffsetDateTime.class));
         BigDecimal amount = row.getBigDecimal("price_amount");
         if (amount != null) plan.price(new PlanPrice(amount, row.getString("currency"), PlanPrice.PeriodEnum.fromValue(row.getString("price_period"))));
+        BigDecimal annual = row.getBigDecimal("annual_price_amount");
+        if (annual != null) plan.annualPrice(new PlanPrice(annual, row.getString("currency"), PlanPrice.PeriodEnum.YEAR));
+        plan.recommended(row.getBoolean("recommended")).kind(PlanKind.fromValue(row.getString("kind")))
+                .passDays((Integer) row.getObject("pass_days"));
         return plan;
     }
 
@@ -371,6 +399,10 @@ class PlanAdministration {
         data.put("defaultPlan", plan.getDefaultPlan());
         data.put("position", plan.getPosition());
         data.put("price", plan.getPrice() == null ? null : Map.of("amount", plan.getPrice().getAmount(), "period", plan.getPrice().getPeriod().getValue()));
+        data.put("annualPrice", plan.getAnnualPrice() == null ? null : plan.getAnnualPrice().getAmount());
+        data.put("recommended", plan.getRecommended());
+        data.put("kind", plan.getKind() == null ? null : plan.getKind().getValue());
+        data.put("passDays", plan.getPassDays().orElse(null));
         data.put("entitlements", json.object(plan.getEntitlements()));
         data.put("trialPlanId", plan.getTrialPlanId().orElse(null));
         data.put("trialDays", plan.getTrialDays().orElse(null));

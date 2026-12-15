@@ -1,0 +1,43 @@
+{
+  "fields": {
+    "name": "Your name",
+    "email": "Work email",
+    "company": "Company",
+    "country": "Country",
+    "topic": "What is it about?",
+    "message": "Message"
+  },
+  "optional": "Optional",
+  "messageHint": "Tell us about your firm, the models you work with and what you would like to see. Up to 5,000 characters.",
+  "topics": {
+    "demo": "A demo",
+    "pricing": "Prices and plans",
+    "pilot": "Joining the pilot",
+    "partnership": "Partnership",
+    "support": "Help with my account",
+    "other": "Something else"
+  },
+  "consent": "I agree that boqlet may contact me about this message. How we handle your details: <privacy>privacy notice</privacy>.",
+  "website": "Leave this field empty",
+  "send": "Send message",
+  "problems": {
+    "required": "Fill in this field.",
+    "tooLong": "Use at most {max} characters.",
+    "emailInvalid": "Enter an email address like name@example.com.",
+    "consentRequired": "Tick the box so we may answer you.",
+    "invalid": "Check this field."
+  },
+  "errors": {
+    "humanCheckNeeded": "Wait for the check above to complete, then send the form again.",
+    "humanCheckFailed": "The check didn't confirm that you are a person. Complete it again and send the form.",
+    "rateLimited": "Too many messages from here in the last hour. Try again later, or write to us by email.",
+    "reload": "The form was open too long. Send it again.",
+    "network": "The message couldn't be sent. Check your connection and try again.",
+    "generic": "Something went wrong and the message wasn't sent. Try again in a few minutes."
+  },
+  "sent": {
+    "title": "Message sent",
+    "body": "Thank you, {name}. We will answer by email at {email}.",
+    "another": "Send another message"
+  }
+}

@@ -22,14 +22,16 @@ import org.springframework.web.bind.annotation.RestController;
 @ConditionalOnProperty(name = "BOQLET_NATIVE_AUTH", havingValue = "true")
 class NativeAuthController {
     private static final java.util.regex.Pattern EMAIL = java.util.regex.Pattern.compile("[^@\\s]+@[^@\\s]+\\.[^@\\s]+");
+    /** Sign-ups a source address may ask for in 15 minutes while the human check's provider can't be reached. */
+    static final int UNCHECKED_SIGN_UPS_PER_SOURCE = 3;
     private final NativeCredentials credentials;
     private final PlatformConfig platform;
     private final FormTokens forms;
-    private final HumanCheck humans;
+    private final HumanVerification humans;
     private final com.boqlet.api.identity.sso.SsoConnections sso;
     private final boolean secure;
 
-    NativeAuthController(NativeCredentials credentials, PlatformConfig platform, FormTokens forms, HumanCheck humans,
+    NativeAuthController(NativeCredentials credentials, PlatformConfig platform, FormTokens forms, HumanVerification humans,
                          com.boqlet.api.identity.sso.SsoConnections sso, @Value("${boqlet.auth.secure-cookie:true}") boolean secure) {
         this.sso = sso;
         this.credentials = credentials;
@@ -51,7 +53,9 @@ class NativeAuthController {
     /**
      * Public sign-up (P57). 202 whether or not anything is sent, so the answer doesn't tell which
      * addresses have accounts; a filled honeypot (website), a form sent within 3 seconds of its token
-     * being issued (measured by the server, review D-12) or a failed human check sends nothing.
+     * being issued (measured by the server, review D-12) or a failed human check sends nothing. While the human
+     * check's provider can't be reached, a source address gets 3 sign-ups in 15 minutes instead of 20
+     * (`HumanVerification`). The page's `utm_*` and `ref` (`attribution`) go with the link to the new account.
      */
     @PostMapping("/sign-up")
     ResponseEntity<Void> signUp(@RequestBody SignUp body, HttpServletRequest request) {
@@ -63,11 +67,21 @@ class NativeAuthController {
                 || (body.challengeResponse() != null && body.challengeResponse().length() > 4000)) {
             throw IdentityService.failure(HttpStatus.BAD_REQUEST, "invalid_body", "Enter your email.");
         }
+        String attribution = body.attribution() == null ? null : Attributions.json(body.attribution().utmSource(),
+                body.attribution().utmMedium(), body.attribution().utmCampaign(), body.attribution().utmContent(), body.attribution().ref());
         // The browser's own `elapsedMs` is not trusted any more: the token says when the form was issued.
         boolean tooFast = forms.check(body.formToken()) == FormTokens.Verdict.TOO_FAST;
-        boolean bot = (body.website() != null && !body.website().isEmpty()) || tooFast
-                || !humans.passes(body.challengeResponse(), request.getRemoteAddr());
-        if (!bot) credentials.requestSignUp(email, body.locale());
+        boolean bot = (body.website() != null && !body.website().isEmpty()) || tooFast;
+        if (!bot) {
+            var human = humans.verify("sign_up", body.challengeResponse(), request.getRemoteAddr());
+            if (human == HumanVerification.Outcome.UNCHECKED) {
+                String unchecked = "sign-up-unchecked:" + NativeCredentials.hash(request.getRemoteAddr());
+                credentials.requireUnder(unchecked, UNCHECKED_SIGN_UPS_PER_SOURCE);
+                credentials.count(unchecked);
+            }
+            bot = human == HumanVerification.Outcome.FAILED;
+        }
+        if (!bot) credentials.requestSignUp(email, body.locale(), attribution);
         return ResponseEntity.accepted().header(HttpHeaders.CACHE_CONTROL, "no-store").build();
     }
 
@@ -216,7 +230,9 @@ class NativeAuthController {
 
     record SignIn(String email, String password, String deviceLabel, boolean takeover, String code, boolean askTakeover,
                   boolean askCode) {}
-    record SignUp(String email, String locale, String website, Long elapsedMs, String formToken, String challengeResponse) {}
+    record SignUp(String email, String locale, String website, Long elapsedMs, String formToken, String challengeResponse,
+                  SignUpAttribution attribution) {}
+    record SignUpAttribution(String utmSource, String utmMedium, String utmCampaign, String utmContent, String ref) {}
     record Reset(String email) {}
     record Setup(String token, String password, String name, Boolean signIn, String deviceLabel, Boolean acceptTerms,
                  Integer termsVersion) {}

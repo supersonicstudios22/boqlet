@@ -1607,7 +1607,7 @@ export interface components {
             name: string;
             email?: string;
         };
-        /** @description The engine's job types: parse, run, preview, diff, export_xlsx, import_boq_edits (`names` is an rpc, not a job; no module adds a job type) */
+        /** @description The engine's job types: parse, run, preview, diff, export_xlsx, import_boq_edits, readiness (the public readiness check's, never listed or read through `/jobs`; `names` is an rpc, not a job; no module adds a job type) */
         JobType: string;
         /** @enum {string} */
         JobStatus: "queued" | "running" | "succeeded" | "failed" | "cancelled";

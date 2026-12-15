@@ -79,7 +79,8 @@ class BillingController implements BillingApi {
             throw new ApiException(HttpStatus.CONFLICT, "plan_current", "The organisation is on this plan.", Map.of());
         }
         var provider = providers.current();
-        var page = provider.checkoutUrl(new PaymentProvider.CheckoutIntent(org, request.getPlanId(), actor, returnUrl));
+        String interval = request.getInterval() == null ? "year" : request.getInterval().getValue();
+        var page = provider.checkoutUrl(new PaymentProvider.CheckoutIntent(org, request.getPlanId(), actor, returnUrl, interval));
         if (page.isPresent()) return ResponseEntity.ok(new CheckoutResult(CheckoutResult.OutcomeEnum.REDIRECT).url(page.get()));
         var at = requests.record(org, request.getPlanId(), actor, provider.id(), request.getMessage());
         return ResponseEntity.ok(new CheckoutResult(CheckoutResult.OutcomeEnum.REQUESTED).requestedAt(at));
@@ -111,6 +112,11 @@ class BillingController implements BillingApi {
             event = adapter.get().parseWebhook(headers, raw);
         } catch (PaymentProvider.InvalidWebhook invalid) {
             throw refused(provider, invalid.code(), invalid.getMessage());
+        }
+        // An event the provider sends that boqlet doesn't act on: 200, or the provider sends it again for days.
+        if (event.isIgnored()) {
+            webhooks.ignored(provider, event);
+            return ResponseEntity.ok().build();
         }
         if (!webhooks.apply(provider, event)) throw refused(provider, "invalid_event", "The event's organisation or plan does not exist.");
         return ResponseEntity.ok().build();

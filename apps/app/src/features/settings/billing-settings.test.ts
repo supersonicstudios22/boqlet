@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { LISTED, planLimit, priceKind } from "./billing-settings";
+import { checkoutNotice, LISTED, planLimit, priceKind, shownPrices } from "./billing-settings";
 
 /** Review C-43: the plan cards list every limit the API enforces, and the free plan says "Free". */
 const catalogue = readFileSync(path.resolve(__dirname, "../../../../../services/api/src/main/java/com/boqlet/api/billing/EntitlementCatalogue.java"), "utf8");
@@ -32,5 +32,24 @@ describe("billing settings", () => {
     expect(priceKind({ price: { amount: 0, currency: "EUR", period: "month" } })).toBe("free");
     expect(priceKind({ price: { amount: 49, currency: "EUR", period: "month" }, default: true })).toBe("price");
     expect(priceKind({})).toBe("onRequest");
+  });
+
+  it("leads with the chosen period's price and shows the other beside it; a pass or a single price shows alone", () => {
+    const month = { amount: 199, currency: "EUR", period: "month" as const };
+    const year = { amount: 1990, currency: "EUR", period: "year" as const };
+    expect(shownPrices({ price: month, annualPrice: year }, "year")).toEqual({ main: year, other: month });
+    expect(shownPrices({ price: month, annualPrice: year }, "month")).toEqual({ main: month, other: year });
+    expect(shownPrices({ price: month }, "year")).toEqual({ main: month });
+    expect(shownPrices({ annualPrice: year }, "month")).toEqual({ main: year });
+    const once = { amount: 249, currency: "EUR", period: "once" as const };
+    expect(shownPrices({ price: once }, "year")).toEqual({ main: once });
+    expect(shownPrices({}, "year")).toEqual({ main: undefined });
+  });
+
+  it("reads the notice the checkout comes back with, and nothing else", () => {
+    expect(checkoutNotice("?checkout=success")).toBe("success");
+    expect(checkoutNotice("?x=1&checkout=changed")).toBe("changed");
+    expect(checkoutNotice("?checkout=other")).toBeNull();
+    expect(checkoutNotice("")).toBeNull();
   });
 });

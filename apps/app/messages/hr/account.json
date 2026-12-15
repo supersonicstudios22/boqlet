@@ -1,0 +1,54 @@
+{
+  "home": "{appName}, početna",
+  "title": "Račun",
+  "profile": "Profil",
+  "name": "Ime",
+  "nameTooLong": "Ime može imati najviše {max} znakova. Skratite ga da biste spremili.",
+  "email": "E-pošta",
+  "emailHint": "Promijenite je kod svog pružatelja prijave.",
+  "language": "Jezik",
+  "languages": {
+    "en": "English",
+    "sr": "Srpski (latinica)",
+    "de": "Deutsch",
+    "hr": "Hrvatski",
+    "en-XA": "Pseudo-locale (layout testing)"
+  },
+  "save": "Spremi",
+  "saved": "Spremljeno",
+  "orgs": "Moje organizacije",
+  "noOrgs": "Niste ni u jednoj organizaciji.",
+  "leave": "Napusti",
+  "orgMenu": "Više za {name}",
+  "twoStepHold": {
+    "required": "Organizacija kojoj pripadate zahtijeva dvostupanjsku prijavu. Uključite je ovdje da biste nastavili: do tada se ništa drugo u aplikaciji ne otvara.",
+    "link": "Idi na dvostupanjsku prijavu",
+    "done": "Dvostupanjska prijava je uključena. Spremite kodove za oporavak na sigurno mjesto, a zatim nastavite.",
+    "continue": "Nastavi"
+  },
+  "twoStep": {
+    "title": "Dvostupanjska prijava",
+    "off": "Isključeno. Za prijavu je potrebna samo lozinka.",
+    "on": "Uključeno: prijava traži kôd iz vaše aplikacije za provjeru autentičnosti. Preostalo: {left, plural, one {# kôd za oporavak} few {# koda za oporavak} other {# kodova za oporavak}}.",
+    "start": "Uključi dvostupanjsku prijavu",
+    "addKey": "Dodajte ovaj ključ u aplikaciju za provjeru autentičnosti (bilo koju koja stvara šesteroznamenkaste kodove), a zatim unesite kôd koji prikazuje.",
+    "openInApp": "Otvori u aplikaciji za provjeru autentičnosti na ovom uređaju",
+    "code": "Kôd",
+    "confirm": "Uključi",
+    "codesIntro": "Vaši kodovi za oporavak: svaki vas prijavljuje jednom ako izgubite aplikaciju. Spremite ih na sigurno mjesto; prikazuju se samo sada.",
+    "codeOrRecovery": "Trenutačni kôd ili kôd za oporavak",
+    "regenerate": "Novi kodovi za oporavak",
+    "disable": "Isključi"
+  },
+  "delete": {
+    "title": "Izbriši moj račun",
+    "body": "Odjavljuje vas i uklanja vašu prijavu, članstva i obavijesti. Ono što ste učinili ostaje u evidenciji organizacija (odluke, izmjene, dnevnik promjena) pod imenom „Izbrisani korisnik”. Vaša adresa e-pošte postaje slobodna. Ovo se ne može poništiti.",
+    "open": "Izbriši moj račun…",
+    "confirmTitle": "Izbrisati vaš račun?",
+    "confirmBody": "Upišite svoju adresu e-pošte za potvrdu.",
+    "typeEmail": "Vaša adresa e-pošte",
+    "ownerOf": "Vi ste jedini vlasnik: {orgs}. Prvo tamo postavite nekog drugog za vlasnika ili izbrišite organizaciju.",
+    "cancel": "Odustani",
+    "confirm": "Izbriši račun"
+  }
+}

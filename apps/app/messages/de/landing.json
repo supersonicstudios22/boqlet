@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "title": "{appName}: Leistungsverzeichnisse und Mengenermittlung aus IFC-Modellen",
+    "description": "Leistungsverzeichnisse aus IFC-Modellen, gemessen nach den Regeln Ihres Büros. Jede Zahl zeigt ihre Formel und die Modellelemente dahinter, und eine neue Modellversion ist in Minuten neu gemessen.",
+    "keywords": "IFC, BIM, Leistungsverzeichnis, LV, Mengenermittlung, BIM-Mengenermittlung, IFC-Mengenermittlung, Massenermittlung, Kostenermittlung, Baukalkulation",
+    "appCategory": "Mengenermittlung und Leistungsverzeichnisse"
+  },
+  "nav": {
+    "home": "{appName}, Startseite"
+  },
+  "rail": {
+    "s0": "00",
+    "s1": "01",
+    "s2": "02",
+    "s3": "03",
+    "s4": "04",
+    "s5": "05",
+    "s6": "06"
+  },
+  "hero": {
+    "label": "IFC → LV · Leistungsverzeichnisse aus dem Modell",
+    "title": "Leistungsverzeichnisse aus IFC-Modellen. Jede Zahl zeigt ihren Rechenweg.",
+    "lead": "Messen Sie Ihr Modell nach den Regeln Ihres Büros, berechnen Sie es bei Planänderungen in Minuten neu und vertreten Sie jede Position.",
+    "seeHow": "So funktioniert es",
+    "toAccess": "So erhalten Sie Zugang",
+    "area": "267,16 m²",
+    "elements": "12 Bauteile",
+    "sample": "Beispiel-LV ansehen"
+  },
+  "what": {
+    "label": "01 — Was es ist",
+    "title": "Eine Messengine, die ihren Rechenweg zeigt.",
+    "lead": "{appName} liest ein IFC-Modell und schreibt das Leistungsverzeichnis, das ein Kostenplaner schreiben würde, und zeigt dann, wie jede Zahl entstanden ist.",
+    "items": {
+      "traceable": {
+        "title": "Jede Zahl ist nachvollziehbar",
+        "body": "Öffnen Sie eine beliebige Menge: die Formel, die verwendeten Werte und die Bauteile im Modell, aus denen sie stammt."
+      },
+      "asks": {
+        "title": "Es fragt nach, statt zu raten",
+        "body": "Eine Wand mit zwei Dicken, ein unbekannter Name: Es fragt Sie, einmal. Die Antwort bleibt für das nächste Mal erhalten."
+      },
+      "rules": {
+        "title": "Die Regeln Ihres Büros",
+        "body": "Messen Sie so, wie Ihr Büro misst. Regeln, Positionsnummern und Texte sind Ihre Daten, versioniert und bearbeitbar."
+      },
+      "revisions": {
+        "title": "Fortschreibungen kosten wenig",
+        "body": "Eine neue Modellversion übernimmt jede Antwort. Die Neuberechnung dauert Minuten, und die Änderungen werden Position für Position aufgelistet."
+      }
+    }
+  },
+  "how": {
+    "label": "02 — So funktioniert es",
+    "title": "Modell rein. Mengen raus.",
+    "step": "Schritt {n}",
+    "steps": {
+      "upload": {
+        "title": "Modell hochladen",
+        "body": "Eine IFC-Datei aus jedem Autorenwerkzeug. Mehrere Fachmodelle können ein LV bilden."
+      },
+      "measure": {
+        "title": "Wählen, wie Sie messen",
+        "body": "Wählen Sie ein Regelwerk und eine Klassifikation. Die Engine misst jedes Bauteil danach."
+      },
+      "answer": {
+        "title": "Beantworten, was es nicht entscheiden kann",
+        "body": "Unklare Namen und Werte werden zu kurzen Rückfragen, jede mit einer vorgeschlagenen Antwort."
+      },
+      "export": {
+        "title": "Exportieren und teilen",
+        "body": "Abschnitte, Zwischensummen und die Herkunft jeder Position, als Tabelle oder als Link. Bearbeiten Sie die Tabelle und übernehmen Sie die Änderungen wieder."
+      }
+    }
+  },
+  "calc": {
+    "label": "03 — Wie gerechnet wird",
+    "title": "Wählen Sie eine Position. Sehen Sie, woher sie kommt.",
+    "caption": "Beispielpositionen eines Leistungsverzeichnisses",
+    "columns": {
+      "code": "Pos.-Nr.",
+      "description": "Beschreibung",
+      "qty": "Menge",
+      "unit": "Einheit",
+      "source": "Herkunft"
+    },
+    "rows": {
+      "wall": "Wand, außen – Ziegel vor Block, 417 mm",
+      "footing": "Streifenfundament, 900 × 300",
+      "slab": "Bodenplatte, 127 mm",
+      "formwork": "Wandschalung, beidseitig",
+      "site": "Baustelleneinrichtung"
+    },
+    "units": {
+      "m2": "m²",
+      "m3": "m³",
+      "item": "psch."
+    },
+    "derived": "Abgeleitet",
+    "toConfirm": "Zu bestätigen",
+    "heading": "Wie gerechnet wird",
+    "gross": "Fläche, brutto, aus 12 Bauteilen",
+    "openings": "Abzüglich 26 Öffnungen, alle abgezogen",
+    "rounded": "Gerundet nach Regelwerk",
+    "result": "267,16 m²",
+    "amount": "{value} m²",
+    "formula": "Formel: area (main, gross) − openings[all]",
+    "footnote": "Positionen aus einem echten Gebäudemodell. Darauf stimmt die Engine Position für Position mit einem von Hand ermittelten Leistungsverzeichnis überein."
+  },
+  "notes": {
+    "label": "04 — Allgemeine Hinweise",
+    "title": "Klar darüber, was es tut.",
+    "number": "{n}.",
+    "items": {
+      "modelled": "Es misst, was im Modell ist. Nicht modellierte Leistungen wie Erdarbeiten, Putz oder Gerüste stehen nur im LV, wenn Ihre Regeln sie ableiten oder Sie sie ergänzen.",
+      "standards": "Es liefert keine Regeln oder Texte einer Norm mit und behauptet nie, dass ein LV einer Norm entspricht. Ihre eigenen bringen Sie mit.",
+      "formats": "Liest IFC2x3 und IFC4. Getestet mit Modellen aus 30 Autorenwerkzeugen.",
+      "draft": "Das Ergebnis ist ein Entwurf, den eine fachkundige Person prüft und freigibt."
+    }
+  },
+  "limits": {
+    "label": "05 — Was es (noch) nicht kann",
+    "title": "Was es (noch) nicht kann.",
+    "items": {
+      "takeoff2d": "Keine Mengenermittlung aus 2D-Plänen oder PDF. Es misst, was modelliert ist; den Rest ergänzen Sie als manuelle Positionen.",
+      "prices": "Keine Preisdatenbank. Es liefert Mengen; die Preise sind Ihre.",
+      "draft": "Das Ergebnis ist ein Entwurf, den eine fachkundige Person prüft und freigibt.",
+      "gaeb": "Noch kein GAEB-Export. Ein LV geht als Excel-Arbeitsmappe oder als Freigabelink hinaus."
+    }
+  },
+  "access": {
+    "label": "06 — Zugang",
+    "title": "Messen Sie Ihr nächstes Modell mit {appName}.",
+    "openBody": "{appName} ist in einem privaten Pilotbetrieb, und die Registrierung ist offen. Legen Sie mit Ihrer geschäftlichen E-Mail ein Konto an, und wir senden Ihnen einen Link zum Start.",
+    "openAction": "Konto anlegen",
+    "closedBody": "{appName} ist in einem privaten Pilotbetrieb, und Konten werden vorerst nur auf Einladung angelegt. Wenn Sie eingeladen wurden, öffnen Sie den Link in Ihrer E-Mail oder melden Sie sich an.",
+    "closedAction": "Anmelden",
+    "lines": "Jede Position bis ins Modell nachvollziehbar",
+    "pricing": "Preise ansehen",
+    "contact": "Sprechen Sie mit uns"
+  }
+}

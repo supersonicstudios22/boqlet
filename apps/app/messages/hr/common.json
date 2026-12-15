@@ -1,0 +1,63 @@
+{
+  "reasonNeeded": "Prvo navedite razlog.",
+  "nameNeeded": "Prvo upišite naziv.",
+  "durationMinutes": "{n, plural, one {# minuta} few {# minute} other {# minuta}}",
+  "durationHours": "{n, plural, one {# sat} few {# sata} other {# sati}}",
+  "durationDays": "{n, plural, one {# dan} few {# dana} other {# dana}}",
+  "toasts": "Obavijesti",
+  "pasteCut": "Zalijepljeni tekst bio je dulji od {max, number} znakova: kraj je izostavljen.",
+  "loading": "Učitavanje…",
+  "retry": "Pokušaj ponovno",
+  "optionalLabel": "{label} (neobavezno)",
+  "close": "Zatvori",
+  "cancel": "Odustani",
+  "ok": "U redu",
+  "noChanges": "Nema promjena za spremanje.",
+  "alreadyFirst": "Već je prvi.",
+  "alreadyLast": "Već je zadnji.",
+  "number": {
+    "format": "„{typed}“ nije broj u formatu tvrtke. Napišite ga ovako: {example}.",
+    "negative": "Unesite broj nula ili veći.",
+    "tooLarge": "Unesite broj manji od {below}."
+  },
+  "fileSize": {
+    "B": "{n} B",
+    "KB": "{n} KB",
+    "MB": "{n} MB",
+    "GB": "{n} GB"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Nije pronađeno",
+    "body": "Ova stranica ne postoji ili nemate pristup do nje.",
+    "home": "Idi na početnu stranicu"
+  },
+  "error": {
+    "title": "Nešto je pošlo po zlu",
+    "body": "Stranicu nije bilo moguće prikazati. Pokušajte ponovno; ako se ponavlja, ponovno učitajte stranicu."
+  },
+  "home": {
+    "title": "IFC → BoQ",
+    "noOrg": "Još niste ni u jednoj organizaciji."
+  },
+  "roles": {
+    "owner": "Vlasnik",
+    "admin": "Administrator",
+    "library_editor": "Urednik knjižnice",
+    "member": "Član"
+  },
+  "metricOnly": "Količine se prikazuju i izvoze u imperijalnim jedinicama (ft, ft², yd³, lb, tn); pravila i izmjene zadržavaju vlastite jedinice.",
+  "scrollableTable": "Tablica, pomiče se vodoravno",
+  "virtualRows": {
+    "label": "Popis, pomiče se",
+    "all": "{n, plural, one {# unos} few {# unosa} other {# unosa}}",
+    "loadedSoFar": "Do sada {n} unosa; više se učitava dok pomičete.",
+    "loadingMore": "Učitavanje još…"
+  },
+  "humanCheck": {
+    "label": "Kratka provjera da ste osoba, putem usluge {provider, select, turnstile {Cloudflare Turnstile} other {Friendly Captcha}}. Obično se završi sama.",
+    "loadFailed": "Provjera se nije učitala. Ponovno učitajte stranicu; ako je uključen blokator sadržaja ili skripti, dopustite provjeru na ovoj stranici.",
+    "failed": "Provjera nije uspjela. Pričekajte trenutak da se ponovi ili ponovno učitajte stranicu.",
+    "needed": "Pričekajte da se provjera iznad završi, a zatim ponovno pošaljite obrazac."
+  }
+}

@@ -171,7 +171,12 @@
     "invalid_domain": "Unesite domen, na primer example.com.",
     "request_not_open": "Ovaj zahtev za plan je već obrađen ili zatvoren.",
     "version_latest": "Najnovija verzija modela ne može da se arhivira; prvo otpremite noviju.",
-    "upload_resume_mismatch": "Izabrana datoteka nije datoteka ove verzije."
+    "upload_resume_mismatch": "Izabrana datoteka nije datoteka ove verzije.",
+    "billing_provider_error": "Pružalac plaćanja nije odgovorio. Pokušajte ponovo za trenutak; ništa nije naplaćeno.",
+    "subscription_active": "Ova organizacija već ima aktivnu pretplatu. Promenite plan umesto kupovine propusnice.",
+    "file_too_large": "Datoteka je veća nego što ova provera prihvata.",
+    "human_check_failed": "Provera da ste čovek nije prošla. Pokušajte ponovo.",
+    "readiness_busy": "Trenutno radi mnogo provera. Pokušajte ponovo za nekoliko minuta."
   },
   "quantityBelow": "Unesite broj manji od {below, number}.",
   "formulaUnread": "Formula ručne stavke {id} ne može da se pročita: {formula} ({problem}). Ispravite je i sačuvajte ponovo. Ništa nije sačuvano.",

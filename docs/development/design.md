@@ -436,9 +436,12 @@ besides its colour; the 3D viewer has a non-3D alternative list.
   forbids text in JSX. Catalogues are `apps/app/messages/{locale}/{namespace}.json`, one file per
   namespace, the same keys in every locale. A new namespace is added to `NAMESPACES` in
   `apps/app/src/i18n/config.ts` and as `messages/en/<name>.json`.
-- **Locales** (F15): `en` (the source), `sr` (Serbian, Latin script, review D-08) and `en-XA`, a
-  pseudo-locale generated from `en` before dev and build (`apps/app/scripts/pseudo-locale.mjs`; accented,
-  about 30 % longer, git-ignored), offered only outside production, for layout tests.
+- **Locales** (F15): the app's (`LOCALES`) are `en` (the source), `sr` (Serbian, Latin script, review D-08),
+  `de`, `hr` (Croatian) and `en-XA`, a pseudo-locale generated from `en` before dev and build
+  (`apps/app/scripts/pseudo-locale.mjs`; accented, about 30 % longer, git-ignored), offered only outside
+  production, for layout tests. The public site's (`SITE_LOCALES`) add `it`, `es` and `fr`, which have only the
+  site's namespaces (`landing`, `site`, `legal`). A namespace a locale has no file for, and a key a file lacks, read
+  in English. Language names are written in their own language (`LANGUAGE_NAMES`), the same in every UI language.
 - **Check a translation:** `node apps/app/scripts/check-locale.mjs sr [namespace...]` compares it with
   English: the same keys, ICU arguments, rich-text tags and `select` options; a `plural` keeps `other` and
   may add its language's categories. The unit test `src/__tests__/locale-catalogues.test.ts` runs it too.

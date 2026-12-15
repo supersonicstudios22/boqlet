@@ -22,9 +22,11 @@ class AdminSupport {
     private final Announcements announcements;
     private final AdminOrganisations audit;
     private final com.boqlet.api.billing.PlanRequests planRequests;
+    private final com.boqlet.api.support.ContactMessages contactMessages;
 
     AdminSupport(SupportMessages messages, Announcements announcements, AdminOrganisations audit,
-                 com.boqlet.api.billing.PlanRequests planRequests) {
+                 com.boqlet.api.billing.PlanRequests planRequests, com.boqlet.api.support.ContactMessages contactMessages) {
+        this.contactMessages = contactMessages;
         this.planRequests = planRequests;
         this.messages = messages;
         this.announcements = announcements;
@@ -37,6 +39,15 @@ class AdminSupport {
         var data = new LinkedHashMap<String, Object>();
         message.getOrgId().ifPresent(org -> { if (org != null) data.put("orgId", org.toString()); });
         audit.record(actor, null, handled ? "admin.support_handled" : "admin.support_reopened", "support_message", id, data);
+        return message;
+    }
+
+    /** A contact form message handled (or open again), audited without its text or the sender's address. */
+    @Transactional
+    com.boqlet.contract.model.ContactMessage handleContact(UUID actor, UUID id, boolean handled) {
+        var message = contactMessages.handle(actor, id, handled);
+        audit.record(actor, null, handled ? "admin.contact_handled" : "admin.contact_reopened", "contact_message", id,
+                Map.of("topic", message.getTopic().getValue()));
         return message;
     }
 

@@ -1,74 +1,40 @@
 import type { CSSProperties, ReactNode } from "react";
 import { TriangleAlert } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { DimensionRule } from "@/components/dimension-rule";
-import { Logo, Wordmark } from "@/components/shell/logo";
+import { Logo } from "@/components/shell/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { APP_NAME } from "@/config";
+import type { SiteLocale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import { AccessAction } from "./access-action";
 import { LandingMotion } from "./landing-motion";
 import styles from "./landing.module.css";
 
-export const SIGN_IN_HREF = "/sign-in";
-
 /** A stagger step for the draw-in (landing.module.css reads `--delay`). */
 const delay = (seconds: number) => ({ "--delay": `${seconds}s` }) as CSSProperties;
 
 /**
- * The public landing page at `/` (P58): what boqlet is, then how it works, for people who have never seen
+ * The public landing page at `/{lang}` (P58): what boqlet is, then how it works, for people who have never seen
  * the app. The running dimension (P59) in the new brand (P66, docs/design/marketing/plan.md): one fixed light
  * look, Inter with mono labels, ink hairlines, purple only for actions and the section you are in, and one grey
- * band that shows the BoQ sheet as the app draws it (P68; dark until then). Server-rendered; `LandingMotion` and `AccessAction` are the
- * only client code.
+ * band that shows the BoQ sheet as the app draws it (P68). The site's header and footer are around it
+ * (site/site-shell.tsx). Server-rendered; `LandingMotion` and `AccessAction` are the only client code.
+ * `sampleUrl`: a public share link to a sample BoQ (`BOQLET_DEMO_SHARE_URL`), shown in the hero when set.
  */
-export function LandingPage() {
-  const t = useTranslations("shell");
+export function LandingPage({ lang, sampleUrl }: { lang: SiteLocale; sampleUrl?: string }) {
   return (
-    <div className={styles.page} data-landing>
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-1 focus:left-2 focus:z-50 focus:inline-flex focus:min-h-10 focus:items-center focus:border focus:border-border focus:bg-background focus:px-3"
-      >
-        {t("skipToContent")}
-      </a>
+    <main id="main" className={styles.frame} data-landing>
       <LandingMotion />
-      <Header />
-      <main id="main" className={styles.frame}>
-        <div className={styles.rail} aria-hidden />
-        <Hero />
-        <WhatItIs />
-        <HowItWorks />
-        <HowItIsCalculated />
-        <GeneralNotes />
-        <Access />
-      </main>
-      <Footer year={new Date().getFullYear()} />
-    </div>
-  );
-}
-
-/** The header: the wordmark on the rail's line, two anchors, and "Sign in". The page's one primary action is in the hero. */
-function Header() {
-  const t = useTranslations("landing.nav");
-  return (
-    <header className={cn(styles.edges, "mx-auto flex max-w-[1200px] items-center justify-between gap-4 py-5")}>
-      <Link href="/" aria-label={t("home", { appName: APP_NAME })} className="block">
-        <Wordmark className="text-[22px] sm:text-[24px]" />
-      </Link>
-      <nav aria-label={t("label")} className="flex items-center gap-x-7">
-        <a href="#what" className="hidden text-muted-foreground hover:text-foreground min-[721px]:inline">
-          {t("what")}
-        </a>
-        <a href="#how" className="hidden text-muted-foreground hover:text-foreground min-[721px]:inline">
-          {t("how")}
-        </a>
-        <Link href={SIGN_IN_HREF} className={cn(buttonVariants({ variant: "outline" }), "px-4")} data-testid="landing-sign-in">
-          {t("signIn")}
-        </Link>
-      </nav>
-    </header>
+      <div className={styles.rail} aria-hidden />
+      <Hero sampleUrl={sampleUrl} />
+      <WhatItIs />
+      <HowItWorks />
+      <HowItIsCalculated />
+      <GeneralNotes />
+      <Limits />
+      <Access lang={lang} />
+    </main>
   );
 }
 
@@ -91,7 +57,7 @@ function Eyebrow({ children, className }: { children: string; className?: string
   return <p className={cn("label-caps text-muted-foreground", className)}>{children}</p>;
 }
 
-function Hero() {
+function Hero({ sampleUrl }: { sampleUrl?: string }) {
   const t = useTranslations("landing");
   return (
     <section className={cn(styles.section, styles.hero)} aria-labelledby="landing-title" data-station>
@@ -112,6 +78,11 @@ function Hero() {
             <a href="#access" className={cn(buttonVariants({ variant: "outline" }), "px-5")} data-testid="landing-to-access">
               {t("hero.toAccess")}
             </a>
+            {sampleUrl && (
+              <a href={sampleUrl} className={cn(buttonVariants({ variant: "outline" }), "px-5")} data-testid="landing-sample">
+                {t("hero.sample")}
+              </a>
+            )}
           </div>
         </div>
         <HeroDrawing area={t("hero.area")} elements={t("hero.elements")} />
@@ -406,18 +377,52 @@ function GeneralNotes() {
   );
 }
 
+const LIMITS = ["takeoff2d", "prices", "draft", "gaeb"] as const;
+
+/** What boqlet doesn't do (yet): said as plainly as what it does, before anyone signs up. */
+function Limits() {
+  const t = useTranslations("landing");
+  return (
+    <section id="limits" className={cn(styles.section, styles.notesSection, "flex flex-wrap gap-10")} data-draw data-station>
+      <RailMarks label={t("rail.s5")} />
+      <div className="flex flex-[1_1_300px] flex-col gap-4">
+        <Eyebrow>{t("limits.label")}</Eyebrow>
+        <h2 className={cn(styles.display, styles.h2Notes)}>{t("limits.title")}</h2>
+      </div>
+      <ul className="flex flex-[2_1_460px] flex-col border-t border-foreground">
+        {LIMITS.map((key) => (
+          <li key={key} className="flex gap-5 border-b border-border py-4">
+            <span className="font-mono text-[13px] leading-[1.6] text-muted-foreground" aria-hidden>
+              —
+            </span>
+            <span>{t(`limits.items.${key}`)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /**
  * The close: how to get an account, worded for whether public sign-up is open (`AccessAction`), and the end of
  * the running dimension, which turns at the rail's foot into the purple line under the action.
  */
-function Access() {
+function Access({ lang }: { lang: SiteLocale }) {
   const t = useTranslations("landing");
   return (
     <section id="access" className={cn(styles.section, styles.accessSection, "flex flex-col items-start gap-6")} data-draw data-station>
-      <RailMarks label={t("rail.s5")} />
+      <RailMarks label={t("rail.s6")} />
       <Eyebrow>{t("access.label")}</Eyebrow>
       <h2 className={cn(styles.display, styles.h2Final)}>{t("access.title", { appName: APP_NAME })}</h2>
       <AccessAction />
+      <p className="flex flex-wrap gap-x-6 gap-y-2">
+        <a href={`/${lang}/pricing`} className="text-link underline-offset-4 hover:underline" data-testid="landing-pricing">
+          {t("access.pricing")}
+        </a>
+        <a href={`/${lang}/contact`} className="text-link underline-offset-4 hover:underline" data-testid="landing-contact">
+          {t("access.contact")}
+        </a>
+      </p>
       <div className={styles.finalLine} aria-hidden>
         <span className={cn(styles.finalLabel, styles.rise)} style={delay(0.9)}>
           {t("access.lines")}
@@ -426,41 +431,5 @@ function Access() {
         <span className={styles.finalTick} />
       </div>
     </section>
-  );
-}
-
-/** A drawing's title block, on the same left edge as the rail. */
-function Footer({ year }: { year: number }) {
-  const t = useTranslations("landing.footer");
-  const cells = [
-    ["drawing", "drawingValue"],
-    ["sheet", "sheetValue"],
-    ["scale", "scaleValue"],
-  ] as const;
-  return (
-    <footer className={cn(styles.edges, "mx-auto max-w-[1200px] pt-14 pb-10")}>
-      <div className={styles.titleBlock}>
-        <div className={cn(styles.titleCell, styles.titleWide)}>
-          <Wordmark className="self-start text-[24px]" />
-        </div>
-        {cells.map(([label, value]) => (
-          <div key={label} className={styles.titleCell}>
-            <span className="label-caps text-muted-foreground">{t(label)}</span>
-            <span className="font-mono text-[13px]">{t(value)}</span>
-          </div>
-        ))}
-        <div className={styles.titleCell}>
-          <span className="label-caps text-muted-foreground">{t("copyright")}</span>
-          {/* The product name keeps its lowercase (design.md "Brand"). */}
-          <span className="font-mono text-[13px]">{t("copyrightValue", { year: String(year), appName: APP_NAME })}</span>
-        </div>
-        <div className={cn(styles.titleCell, styles.titleWide)}>
-          <span className="label-caps text-muted-foreground">{t("account")}</span>
-          <Link href={SIGN_IN_HREF} className="self-start text-link underline-offset-4 hover:underline">
-            {t("signIn")}
-          </Link>
-        </div>
-      </div>
-    </footer>
   );
 }

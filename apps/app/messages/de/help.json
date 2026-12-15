@@ -1,0 +1,124 @@
+{
+  "menu": "Hilfe",
+  "guide": "Anleitung",
+  "measuring": "Wie boqlet misst",
+  "howTo": "Wie kann ich …",
+  "gettingStarted": "Erste Schritte",
+  "contact": "Support kontaktieren",
+  "outline": "Auf dieser Seite",
+  "supportLine": "Brauchen Sie Hilfe? Schreiben Sie an <link>{email}</link>.",
+  "supportLineNone": "Brauchen Sie Hilfe? Fragen Sie das boqlet-Team oder die Kollegin bzw. den Kollegen, die oder der Sie eingeladen hat.",
+  "helpLink": "Hilfe zu dieser Seite",
+  "terms": "Nutzungsbedingungen",
+  "privacy": "Datenschutz",
+  "guideTitle": "Anleitung",
+  "guideIntro": "Eine kurze Anleitung, wie Sie mit boqlet ein Leistungsverzeichnis erstellen, von den Modellen bis zur Excel-Datei, die Sie versenden.",
+  "measuringTitle": "Wie boqlet misst",
+  "measuringIntro": "Woher jede Zahl in einem LV stammt und was boqlet tut, wenn das Modell es nicht sagt.",
+  "howToTitle": "Wie kann ich …",
+  "howToIntro": "Kurze Anleitungen zu dem, was neue boqlet-Nutzer am häufigsten fragen, jeweils mit dem Ort zum Klicken.",
+  "sections": {
+    "gettingStarted": {
+      "title": "Erste Schritte",
+      "body": "Die Checkliste **Erste Schritte** auf Ihrem Dashboard und in der Projektübersicht führt Sie von einem Modell zu einer Excel-Datei, die Sie versenden können: Modell hinzufügen, LV erzeugen, die blockierenden Rückfragen beantworten, eine Position öffnen, eine Position nach Ihren Vorstellungen lesen lassen, eine Version speichern oder exportieren. Jeder Schritt hakt sich selbst ab, wenn er erledigt ist.\n\nKurze **Tipps** zeigen beim ersten Öffnen einer Ansicht auf das Bedienelement, das Sie verwenden sollten. Jeder erscheint nur einmal; **Tipps nicht anzeigen** schaltet sie ab."
+    },
+    "start": {
+      "title": "Start: Modelle und ein Projekt",
+      "body": "Ein **Projekt** enthält die Modelle eines Gebäudes: Architektur, Tragwerk, Haustechnik. Laden Sie die IFC-Datei jeder Fachdisziplin als **Modell** hoch; ein neuer Export derselben Datei ist eine neue **Version** dieses Modells, und boqlet vergleicht die Versionen für Sie.\n\nBeim ersten Mal fragt die **Einrichtung**, wie Ihr Büro misst, codiert und benennt. Die vorgeschlagene Einrichtung ist ein Klick: Sie misst, was das Modell enthält, mit neutralen Antworten, die Sie später in der **Bibliothek** ändern können."
+    },
+    "line": {
+      "title": "Wie eine Position entsteht",
+      "body": "Jede LV-Position entsteht in vier Schritten, immer in dieser Reihenfolge:\n\n1. **Namen** (Wörterbuch): was ein Name im Modell bedeutet. „Beton C25“ ist Beton; „Door CI30 double“ kann Ihren Türtyp „Tür T2“ bedeuten.\n2. **Messregeln** (Regelwerk): welche Bauteile zu welcher LV-Position werden, wie sie gemessen und abgezogen werden, wie sie in Positionen aufgeteilt werden und was jede Position sagt.\n3. **Codeliste** (Klassifikation): welche Positionsnummer jede Position erhält und welchen Codetext Sie drucken. Sie ändert nie eine Menge.\n4. **Ihre Änderungen** in diesem LV: ein geänderter Text, eine geänderte Einheit oder Menge, die erhalten bleibt, wenn sich das Modell ändert.\n\nÖffnen Sie eine Position und sehen Sie unter **Woher diese Position kommt** nach: Text, Positionsnummer, Einheit und Menge nennen jeweils den Schritt, der sie bestimmt hat, mit einem Link, um sie dort zu ändern. **Umbenennen …** fragt, ob der neue Text nur für dieses LV, für jedes LV mit diesem Modelltyp oder für jede Position mit dieser Positionsnummer gilt."
+    },
+    "library": {
+      "title": "Der Standard Ihres Büros: die Bibliothek",
+      "body": "Die **Bibliothek** hält den Standard Ihres Büros einmal für alle Projekte, in drei Teilen:\n\n- **Messregeln** bestimmen die Zahlen. Beginnen Sie mit **Wie modelliert** und beantworten Sie nur die Fragen, die Ihr Regelwerk anders beantwortet (Wände in m³, Öffnungen über 0,5 m² abgezogen …). Fertige Antworten stehen vorn; eine Formel tippen Sie selten.\n- Die **Codeliste** liefert Positionsnummern und Texte. Importieren Sie Ihre Liste aus Excel und lassen Sie dann mit **Codes vorschlagen** vorschlagen, welche Position jede LV-Position erhält.\n- **Namen** sagen, was die Namen Ihrer Modelle bedeuten. Öffnen Sie **Namen im Modell**, wählen Sie ein Modell und geben Sie den wichtigen Namen eine Bedeutung.\n\nJeder Teil ist ein Entwurf, bis Sie ihn **veröffentlichen**; LV behalten die Version, die sie verwendet haben, bis Sie sie auf die neue umstellen. Die **geführte Einrichtung** führt durch alle drei; jeder Teil lässt sich außerdem als Excel-Arbeitsmappe herunterladen, die Sie ausfüllen und wieder hochladen können."
+    },
+    "questions": {
+      "title": "Rückfragen",
+      "body": "boqlet fragt nach, wenn das Modell eine Zahl nicht bestimmen kann: ein Bauteil, das keine Regel misst, ein Name, den es nicht kennt, zwei Quellen, die sich widersprechen (die Menge der Datei und die Geometrie), ein fehlender Wert.\n\n- **Blockierende** Rückfragen verhindern, dass das LV vollständig ist, bis jemand sie beantwortet.\n- Jede Rückfrage nennt, welche Positionen sie betrifft und was jede Antwort bewirken würde.\n- Eine Antwort ist eine **Entscheidung**: Sie wird mit Urheber und Zeitpunkt protokolliert und für die nächste Modellversion wiederverwendet."
+    },
+    "boq": {
+      "title": "Die LV-Tabelle",
+      "body": "Jede Position zeigt ihre Menge, ihre Einheit, ihren Code und ihre Beschreibung. Öffnen Sie eine Position, um zu sehen, **wie sie berechnet wird**: die Formel, die eingeflossenen Werte und die Bauteile dahinter, die Sie in der 3D-Ansicht anzeigen können.\n\nSie können eine Position ändern (eine Änderung wird markiert und über Berechnungen hinweg beibehalten), Positionen für Leistungen hinzufügen, die nicht im Modell sind, und die Tabelle nach Code, Geschoss oder Messart gruppieren."
+    },
+    "versions": {
+      "title": "Versionen, Prüfung und Weitergabe",
+      "body": "Speichern Sie eine **Version** des LV, wenn es versandbereit ist; ist die Freigabe aktiviert, gibt zuerst ein Prüfer sie frei. Der Tab **Änderungen** vergleicht zwei Berechnungen oder Versionen Position für Position.\n\nEin **Freigabelink** zeigt jemandem ohne Konto ein LV, nur lesend. Exporte gehen nach Excel, im Arbeits- oder im Ausgabelayout."
+    },
+    "billing": {
+      "title": "Tarife und Limits",
+      "body": "Der Tarif Ihrer Organisation legt ihre Limits fest: Plätze, aktive Projekte, Modellgröße, Verarbeitungsminuten und Funktionen wie Freigabelinks und Freigabe. **Einstellungen, Abrechnung** zeigt jedes Limit und wie viel davon verbraucht ist. Ist ein Limit erreicht, sagt die Aktion es, bevor sie startet; das Archivieren eines Projekts gibt seinen Platz frei. Um den Tarif zu ändern, kontaktieren Sie den Support."
+    },
+    "support": {
+      "title": "Hilfe erhalten",
+      "body": "Verwenden Sie **Hilfe** in der oberen Leiste für diese Anleitung und die Support-Adresse. Nennen Sie beim Schreiben, welches Projekt und welches LV Sie meinen und was Sie erwartet haben."
+    },
+    "sources": {
+      "title": "Zwei Quellen für jede Menge",
+      "body": "Ein IFC-Modell kann Mengen enthalten, die das Autorenwerkzeug geschrieben hat (seine Mengensätze), und es enthält immer Geometrie. boqlet liest beides. Stimmen sie überein, wird die Menge der Datei verwendet. Weichen sie um mehr als eine kleine Toleranz voneinander ab, misst boqlet die Geometrie, empfiehlt den plausiblen Wert und fragt Sie, welchen es verwenden soll; die Position bleibt markiert, bis Sie antworten."
+    },
+    "rules": {
+      "title": "Regeln wählen aus, sie messen nicht",
+      "body": "Ein **Regelwerk** entscheidet, welche Bauteile zu welchen Positionen werden, in welcher Einheit, was abgezogen wird und wie Positionen aufgeteilt werden. Es wählt und kombiniert nur die gemessenen Werte; es erfindet nie eine Zahl. Jede Formel wird an der Position gezeigt, die sie erzeugt."
+    },
+    "nothing": {
+      "title": "Nichts wird stillschweigend weggelassen",
+      "body": "Ein Bauteil, das keine Regel misst, wird zur Rückfrage, nicht zur fehlenden Position. Ein fehlender Wert wird zur markierten Position oder zur Rückfrage. Jede Entscheidung steht im Protokoll, mit ihrem Urheber."
+    },
+    "codes": {
+      "title": "Codes ändern nie eine Zahl",
+      "body": "Eine **Klassifikation** gibt Positionen ihre Codes und Gruppen. Sie zu ändern ändert, wie das LV gegliedert ist, nie eine Menge."
+    },
+    "limits": {
+      "title": "Was boqlet nicht wissen kann",
+      "body": "boqlet misst, was modelliert ist. Leistungen, die nicht im Modell sind (Bauhilfsmaßnahmen, Baustelleneinrichtung, Posten unterhalb des Detaillierungsgrads des Modells), werden als eigene Positionen hinzugefügt. Ein fehlerhaftes Modell ergibt ein LV, das genauso fehlerhaft ist: Prüfen Sie die Rückfragen und die Plausibilitätswarnungen, bevor Sie es versenden."
+    },
+    "rename": {
+      "title": "Eine Position anders lesen lassen",
+      "body": "Öffnen Sie die Position in der Tabelle und wählen Sie unter **Woher diese Position kommt** **Umbenennen …**:\n\n- **Nur in diesem LV**: am schnellsten; bleibt bei Modelländerungen erhalten, gilt aber nur hier.\n- **Jedes LV: dieser Typ**: Der Typname des Modells erhält Ihren Namen in den **Namen** des Büros, und die LV-Position druckt ihn fortan (Bibliotheksbearbeiter).\n- **Jede Position mit dieser Positionsnummer**: ändert den Codetext in Ihrer **Codeliste**.\n\nErzeugen Sie dann erneut."
+    },
+    "wallsVolume": {
+      "title": "Wände in m³ messen",
+      "body": "**Bibliothek › Messregeln** › die Regeln Ihres Büros › **Ihre Antworten** › Wände: Stellen Sie *Wandeinheit* auf *m³ (Volumen)*. Beobachten Sie die Vorschau, dann **Veröffentlichen**. Ein LV, das die ältere Version verwendet, bietet unter **Eingaben** an, auf die neue umzustellen; erzeugen Sie dann erneut."
+    },
+    "openings": {
+      "title": "Öffnungen über 0,5 m² abziehen",
+      "body": "Stellen Sie in Ihren Messregeln unter **Ihre Antworten** › Öffnungen und Abzüge *Abzug von Wandöffnungen* auf *Öffnungen über einer Größe vollständig abziehen* und *Größengrenze für Wandöffnungen* auf 0,5 m². Jede Antwort nennt, welche LV-Positionen sie ändert (**Verwendet von**)."
+    },
+    "itemList": {
+      "title": "Meine Codeliste aus Excel übernehmen",
+      "body": "**Bibliothek › Codelisten** › Ihre Codeliste › **Codes** › **Aus Excel oder CSV importieren**: Wählen Sie das Blatt und die Spalten für Code, Titel und Beschreibung. Auch die LV-Arbeitsmappe eines Auftraggebers funktioniert."
+    },
+    "itemNumbers": {
+      "title": "Positionen Positionsnummern geben",
+      "body": "In der Codeliste führt **Welchen Code jede Position erhält** jeden LV-Posten auf. Klicken Sie auf **Codes vorschlagen** und übernehmen Sie die Vorschläge einzeln oder alle auf einmal, oder wählen Sie für eine Zeile einen Code. Zeilen ohne Zuordnung erscheinen unter „Nicht klassifiziert“."
+    },
+    "teachName": {
+      "title": "boqlet einen Namen beibringen",
+      "body": "Beantworten Sie die Rückfrage zum Namen unter **Rückfragen** eines LV; **In allen Projekten verwenden …** übernimmt die Antwort in die Namen des Büros. Oder öffnen Sie **Bibliothek › Namen › Namen im Modell**, wählen Sie ein Modell und eine Bedeutung je Name; wählen Sie mehrere, um ihnen eine Bedeutung zu geben, oder eine Regel für jeden Namen, der mit denselben Wörtern beginnt."
+    },
+    "notModelled": {
+      "title": "Leistungen hinzufügen, die nicht im Modell sind",
+      "body": "boqlet misst, was die Modelle enthalten. Ergänzen Sie den Rest (Baustelleneinrichtung, Eventualpositionen, Posten unterhalb der Detaillierung des Modells) mit **+ Position** in der Tabelle: eine Zahl oder ein Anteil einer anderen Position."
+    },
+    "share": {
+      "title": "Das LV versenden",
+      "body": "**Version speichern** friert das LV so ein, wie es ist; **Exporte** liefert die Excel-Datei zum Versand (*Zum Versenden*) oder die Arbeitsmappe; **Teilen** erzeugt einen schreibgeschützten Link für einen Auftraggeber, ohne Konto."
+    }
+  },
+  "contactPage": {
+    "title": "Support kontaktieren",
+    "intro": "Schreiben Sie an die Menschen, die boqlet betreiben. Wir antworten per E-Mail an {email}.",
+    "org": "Betrifft",
+    "noOrg": "Keine bestimmte Organisation",
+    "subject": "Betreff",
+    "message": "Nachricht",
+    "messageHint": "Was Sie getan haben, was Sie erwartet haben und was passiert ist. Senden Sie niemals ein Passwort.",
+    "send": "Senden",
+    "sendNeeded": "Schreiben Sie einen Betreff und eine Nachricht, um sie zu senden.",
+    "sent": "Gesendet. Wir antworten per E-Mail an {email}.",
+    "another": "Weitere Nachricht schreiben",
+    "orEmail": "Sie können auch an <link>{email}</link> schreiben."
+  }
+}

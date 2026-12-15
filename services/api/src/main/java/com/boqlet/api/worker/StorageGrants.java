@@ -51,7 +51,9 @@ public class StorageGrants {
             "preview", List.of("result.json.gz", "preview.json", "diff.json.gz", "compare/result.json.gz"),
             "diff", List.of("diff.json.gz"),
             "export_xlsx", List.of(),
-            "import_boq_edits", List.of("edits.json.gz"));
+            "import_boq_edits", List.of("edits.json.gz"),
+            // The readiness check's report is the job's output: it writes nothing.
+            "readiness", List.of());
 
     /** The rpcs that read a stored object, and the request field that names it. */
     static final Map<String, String> RPC_READS = Map.of("names", "parsedKey", "scope-preview", "parsedKey", "codelist-read", "fileKey",
@@ -118,7 +120,7 @@ public class StorageGrants {
     static Set<String> reads(String type, JsonNode input) {
         var keys = new LinkedHashSet<String>();
         switch (checked(type)) {
-            case "parse" -> add(keys, input, "sourceKey");
+            case "parse", "readiness" -> add(keys, input, "sourceKey");
             case "run", "preview" -> input.path("models").forEach(model -> add(keys, model, "parsedKey", "meshesKey"));
             case "diff" -> {
                 add(keys, input, "fromResultKey", "toResultKey");

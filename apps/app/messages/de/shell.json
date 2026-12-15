@@ -1,0 +1,131 @@
+{
+  "skipToContent": "Zum Inhalt springen",
+  "mainNav": "Hauptnavigation",
+  "openNav": "Menü",
+  "nav": {
+    "dashboard": "Übersicht",
+    "projects": "Projekte",
+    "library": "Bibliothek",
+    "team": "Team",
+    "settings": "Einstellungen"
+  },
+  "theme": {
+    "label": "Darstellung",
+    "current": "Darstellung: {value}",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "Wie das System"
+  },
+  "home": "{appName} Startseite",
+  "user": {
+    "menu": "Kontomenü",
+    "signOut": "Abmelden",
+    "account": "Konto",
+    "admin": "Plattformadministrator"
+  },
+  "palette": {
+    "open": "Suchen oder springen zu…",
+    "title": "Suche und Befehle",
+    "description": "Finden Sie ein Projekt, LV, Modell, einen Bibliothekseintrag oder eine Seite, eine Position nach Text oder Code, ein Bauteil nach GlobalId, oder führen Sie hier eine Aktion aus. {key} öffnet dies von überall.",
+    "placeholder": "Projekte, LV, Positionen, Codes, GlobalIds, Modelle, Bibliothekseinträge, Seiten…",
+    "results": "Ergebnisse",
+    "inProject": "in {project}",
+    "inBoq": "in {boq} · {project}",
+    "archived": "archiviert",
+    "empty": "Nichts passt zu „{q}“.",
+    "searching": "Suche läuft…",
+    "error": "Die Suche hat nicht geantwortet. Seiten und Aktionen funktionieren weiterhin.",
+    "groups": {
+      "actions": "Hier",
+      "project": "Projekte",
+      "boq": "LV",
+      "line": "Positionen",
+      "element": "Bauteile",
+      "model": "Modelle",
+      "preset": "Bibliothek",
+      "pages": "Seiten"
+    },
+    "presetKinds": {
+      "rule_set": "Messregeln",
+      "classification": "Codeliste",
+      "dictionary": "Namen",
+      "federation": "Einstellungen zur Zusammenführung",
+      "resolution": "Einstellungen zur Auflösung"
+    },
+    "pages": {
+      "dashboard": "Übersicht",
+      "projects": "Projekte",
+      "newProject": "Neues Projekt",
+      "library": "Bibliothek",
+      "general": "Einstellungen: Allgemein",
+      "members": "Einstellungen: Mitglieder",
+      "billing": "Einstellungen: Abrechnung",
+      "usage": "Einstellungen: Nutzung",
+      "shares": "Einstellungen: Freigabelinks",
+      "audit": "Einstellungen: Prüfprotokoll",
+      "account": "Ihr Konto",
+      "notifications": "Benachrichtigungen"
+    }
+  },
+  "plan": {
+    "projectsLocked": "{count, plural, one {# Projekt ist} other {# Projekte sind}} schreibgeschützt: Der Tarif erlaubt {max} aktive {max, plural, one {Projekt} other {Projekte}}. Nichts wurde gelöscht.",
+    "projectsWhat": "Um zu wählen, welche bearbeitbar bleiben, archivieren Sie ein nicht mehr benötigtes Projekt und machen Sie ein schreibgeschütztes in dessen Einstellungen wieder bearbeitbar. Ein größerer Tarif macht alle wieder bearbeitbar.",
+    "seatsOver": "Die Organisation nutzt {used} von {max} {max, plural, one {Platz} other {Plätzen}}.",
+    "seatsWhat": "Einladungen, die einen Platz brauchen, warten, bis einer frei ist: Entfernen Sie ein Mitglied oder wechseln Sie zu einem größeren Tarif.",
+    "billing": "Tarife und Abrechnung"
+  },
+  "breadcrumb": "Brotkrumennavigation",
+  "announcements": {
+    "label": "Hinweise",
+    "more": "Mehr",
+    "dismiss": "Ausblenden",
+    "levels": {
+      "info": "Information",
+      "warning": "Warnung",
+      "critical": "Wichtig"
+    }
+  },
+  "dismiss": "Ausblenden",
+  "rail": {
+    "label": "Navigation",
+    "expand": "Seitenleiste erweitern",
+    "collapse": "Einklappen"
+  },
+  "closeNav": "Menü schließen",
+  "shortcuts": {
+    "title": "Tastenkürzel",
+    "intro": "Buchstaben wirken nicht, solange Sie in ein Feld tippen.",
+    "open": "Tastenkürzel",
+    "everywhere": "Überall",
+    "workspace": "Im LV-Arbeitsbereich",
+    "keys": {
+      "palette": {
+        "key": "Strg+K oder ⌘K",
+        "does": "Projekt, LV, Modell oder Seite finden oder eine Aktion ausführen"
+      },
+      "rail": {
+        "key": "[",
+        "does": "Seitenleiste ein- oder ausklappen"
+      },
+      "goDashboard": {
+        "key": "g dann d",
+        "does": "Zur Übersicht gehen"
+      },
+      "goProjects": {
+        "key": "g dann p",
+        "does": "Zu den Projekten gehen"
+      },
+      "goLibrary": {
+        "key": "g dann l",
+        "does": "Zur Bibliothek gehen"
+      },
+      "help": {
+        "key": "?",
+        "does": "Diese Liste anzeigen"
+      }
+    }
+  },
+  "navHints": {
+    "library": "Messregeln, Codelisten, Namen"
+  }
+}

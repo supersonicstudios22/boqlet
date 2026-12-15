@@ -1,0 +1,16 @@
+{
+  "terms": "Términos de uso",
+  "privacy": "Aviso de privacidad",
+  "version": "Versión {version}, publicada el {date}",
+  "placeholder": "Este texto aún no se ha publicado. Hasta entonces, pida al equipo de boqlet los términos que se aplican a su cuenta.",
+  "loading": "Cargando el texto…",
+  "unavailable": "El texto no se puede cargar en este momento. Inténtelo de nuevo en unos instantes.",
+  "otherDocument": "Véase también: <link>{document}</link>",
+  "accept": "Acepto los <terms>términos de uso</terms> y he leído el <privacy>aviso de privacidad</privacy>.",
+  "acceptRequired": "Acepte los términos de uso para crear su cuenta.",
+  "updatedTitle": "Los términos de uso han cambiado",
+  "updatedBody": "Lea los nuevos <terms>términos de uso</terms> (versión {version}) y acéptelos para seguir usando boqlet. El <privacy>aviso de privacidad</privacy> explica cómo se tratan sus datos.",
+  "acceptUpdated": "Aceptar y continuar",
+  "signOut": "Cerrar sesión",
+  "changedSince": "Los términos se actualizaron mientras los leía. Ábralos de nuevo para ver la nueva versión."
+}

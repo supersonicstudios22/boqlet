@@ -1,0 +1,106 @@
+{
+  "title": "3D prikaz",
+  "loading": "Učitavanje: {name}…",
+  "elements": "{count, plural, one {# element} few {# elementa} other {# elemenata}}",
+  "shown": "Prikazano {shown} od {total}",
+  "failed": "{name} se nije mogao učitati.",
+  "noWebgl": "Ovaj preglednik ne može crtati 3D prikaz (WebGL je isključen ili nije podržan). Umjesto toga navedeni su elementi modela: odaberite jedan da vidite stavke koje puni.",
+  "elementList": "Elementi modela",
+  "models": "Modeli",
+  "colour": "Boja",
+  "modes": {
+    "type": "Po tipu elementa",
+    "coverage": "Pokrivenost",
+    "code": "Grupa stavki",
+    "source": "Izvor",
+    "edited": "Uređeno",
+    "model": "Model",
+    "changes": "Promjene"
+  },
+  "system": "Popis šifri",
+  "storey": "Etaža",
+  "allStoreys": "Sve etaže",
+  "fit": "Prilagodi",
+  "isolate": "Izoliraj",
+  "hide": "Sakrij",
+  "isolateReason": "Odaberite elemente da ih izolirate.",
+  "hideReason": "Odaberite elemente u modelu da ih sakrijete.",
+  "showAll": "Prikaži sve",
+  "section": "Okvir presjeka",
+  "sectionAxes": {
+    "x": "Istok–zapad",
+    "y": "Gore–dolje",
+    "z": "Sjever–jug"
+  },
+  "sectionFrom": "{axis} od",
+  "sectionTo": "{axis} do",
+  "clearSelection": "Poništi odabir",
+  "legend": {
+    "coverage": {
+      "measured": "Izmjereno",
+      "coveredByParent": "Pokriveno nadređenim elementom",
+      "excluded": "Isključeno",
+      "unmatched": "Nije izmjereno (pitanje)"
+    },
+    "source": {
+      "measured": "Izmjereno",
+      "derived": "Samo u izračunatim stavkama",
+      "edited": "U uređenoj stavci"
+    },
+    "code": {
+      "none": "Bez stavke"
+    },
+    "edited": {
+      "edited": "U uređenoj stavci",
+      "unedited": "Nije uređeno"
+    },
+    "changes": {
+      "added": "Dodano",
+      "changed": "Promijenjeno",
+      "removed": "Uklonjeno (iz starije verzije)"
+    }
+  },
+  "line": "Stavka",
+  "lineElements": "{count, plural, one {# element ove stavke} few {# elementa ove stavke} other {# elemenata ove stavke}}",
+  "moreElements": "{count, plural, one {# element više} few {# elementa više} other {# elemenata više}} nije navedeno",
+  "focusElements": "{count, plural, one {prikazan # element} few {prikazana # elementa} other {prikazano # elemenata}}",
+  "element": {
+    "title": "Element",
+    "class": "Klasa elementa (IFC)",
+    "name": "Naziv",
+    "type": "Tip",
+    "material": "Materijal",
+    "filterBy": "Prikaži samo {value}, ovdje i u tablici",
+    "unfilter": "Ukloni filtar {value}",
+    "storey": "Etaža",
+    "model": "Model",
+    "status": "Status",
+    "lines": "Stavke koje puni",
+    "noLines": "Ovaj element ne puni nijednu stavku.",
+    "share": "Dijeli",
+    "statuses": {
+      "measured": "Izmjereno",
+      "excluded": "Isključeno",
+      "unmatched": "Neusklađeno",
+      "covered_by_parent": "Pokriveno nadređenim elementom"
+    },
+    "globalId": "GlobalId"
+  },
+  "picked": "{elements, plural, one {odabran # element} few {odabrana # elementa} other {odabrano # elemenata}} · {lines, plural, one {# stavka} few {# stavke} other {# stavki}}",
+  "openInSheet": "Otvori u tablici",
+  "showIn3d": "Prikaži u 3D-u",
+  "shortcuts": "Shift + povlačenje odabire okvirom · Esc poništava · F uokviruje · H skriva · I izolira",
+  "changedLines": {
+    "title": "Njegove stavke, prije i poslije",
+    "none": "Ovaj element ne puni nijednu stavku ni u jednom izračunu.",
+    "change": {
+      "added": "Nova stavka",
+      "removed": "Stavka uklonjena",
+      "changed": "Promijenjeno",
+      "unchanged": "Nepromijenjeno"
+    },
+    "beforeAfter": "{before} → {after} {unit}",
+    "delta": "Δ {delta}"
+  },
+  "legendCaption": "Što boje znače. Kliknite jednu da prikažete samo te elemente."
+}

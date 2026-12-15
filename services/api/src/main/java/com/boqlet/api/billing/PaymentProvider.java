@@ -9,8 +9,8 @@ import java.util.UUID;
  * The one seam between boqlet and a payment provider (review D-15, F14 "Billing adapter"). Every
  * subscription feature (trials, passes, downgrades, plan requests) is core code; a provider only
  * hosts checkout and the customer portal and reports subscription changes by webhook. The provider
- * in use is chosen by `BOQLET_BILLING_PROVIDER` ({@link PaymentProviders}); only the
- * {@link StubPaymentProvider} exists (a real provider is out of scope, DEC-04).
+ * in use is chosen by `BOQLET_BILLING_PROVIDER` ({@link PaymentProviders}): the {@link StubPaymentProvider}
+ * (default, manual billing) or the {@link PaddlePaymentProvider} (Paddle Billing as merchant of record).
  */
 public interface PaymentProvider {
     /** The id in `/webhooks/billing/{provider}` and `subscriptions.provider`. */
@@ -25,6 +25,9 @@ public interface PaymentProvider {
     /** Whether {@link #portalUrl} can answer, for the billing page (`Subscription.portal`). */
     boolean hasPortal();
 
+    /** Whether {@link #portalUrl} can answer for this org (a provider's portal needs the org's customer there). */
+    default boolean hasPortal(UUID org) { return hasPortal(); }
+
     /** Whether {@link #checkoutUrl} gives a page; without, the billing page asks for the plan (`Subscription.checkout`, review D-19). */
     boolean hasCheckout();
 
@@ -34,13 +37,41 @@ public interface PaymentProvider {
     /** Ends the provider's subscription for the org (the platform admin moved it to manual billing). */
     void cancel(UUID org);
 
-    record CheckoutIntent(UUID org, String planId, UUID user, String returnUrl) {}
+    /** `interval`: `month` or `year`, the billing period of a subscription plan (ignored for a pass). */
+    record CheckoutIntent(UUID org, String planId, UUID user, String returnUrl, String interval) {
+        public CheckoutIntent(UUID org, String planId, UUID user, String returnUrl) {
+            this(org, planId, user, returnUrl, "year");
+        }
+    }
 
     /**
      * A subscription change. `type`: `subscription.activated`, `subscription.changed` (plan and period),
-     * `subscription.past_due`, `subscription.cancelled` (the org goes back to the default plan).
+     * `subscription.past_due`, `subscription.cancelled` (the org goes back to the default plan),
+     * `pass.purchased` (the org gets the pass plan `planId` for its `passDays`, review D-16), or `ignored`: an
+     * event the provider sends that boqlet does not act on (answered 200 so the provider doesn't retry, audited).
+     * `account`: the provider's references the event reports (customer, subscription), or null (the stub).
      */
-    record BillingEvent(String id, String type, UUID org, String planId, OffsetDateTime currentPeriodEnd) {}
+    record BillingEvent(String id, String type, UUID org, String planId, OffsetDateTime currentPeriodEnd, Account account) {
+        public static final String IGNORED = "ignored";
+        public static final String PASS_PURCHASED = "pass.purchased";
+
+        public BillingEvent(String id, String type, UUID org, String planId, OffsetDateTime currentPeriodEnd) {
+            this(id, type, org, planId, currentPeriodEnd, null);
+        }
+
+        /** An event the provider sent that boqlet does not act on; `planId` carries the provider's event type. */
+        public static BillingEvent ignored(String id, String providerType) {
+            return new BillingEvent(id, IGNORED, null, providerType, null, null);
+        }
+
+        public boolean isIgnored() { return IGNORED.equals(type); }
+    }
+
+    /**
+     * The provider's references for an org (`billing_accounts`): its customer, its subscription, that subscription's
+     * status as the provider names it, its billing period, and when the provider says the event happened.
+     */
+    record Account(String customerId, String subscriptionId, String status, String interval, OffsetDateTime eventAt) {}
 
     /** A webhook that is not the provider's or not understood; `code` is the API's error code. */
     final class InvalidWebhook extends Exception {

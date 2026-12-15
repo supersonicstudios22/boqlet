@@ -41,14 +41,16 @@ public final class NativeIdentityFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String path = com.boqlet.api.http.RequestPaths.of(request);
         String method = request.getMethod();
-        if (path.startsWith("/api/v1/") && !path.startsWith("/api/v1/webhooks/billing/") && !com.boqlet.api.http.RequestPaths.scim(path)) {
+        if (path.startsWith("/api/v1/") && !path.startsWith("/api/v1/webhooks/billing/") && !com.boqlet.api.http.RequestPaths.scim(path)
+                && !("POST".equals(method) && com.boqlet.api.http.RequestPaths.unsubscribe(path))) {
             boolean admin = path.startsWith("/api/v1/admin/");
             try {
                 if (!SAFE.contains(method) && !origin.equals(request.getHeader("Origin"))) {
                     throw IdentityService.failure(HttpStatus.FORBIDDEN, "invalid_origin", "Request must come from Boqlet.");
                 }
                 boolean publicRead = com.boqlet.api.http.RequestPaths.publicRead(request);
-                boolean loginAction = "POST".equals(method) && com.boqlet.api.http.RequestPaths.authAction(path);
+                boolean loginAction = "POST".equals(method) && (com.boqlet.api.http.RequestPaths.authAction(path)
+                        || com.boqlet.api.http.RequestPaths.publicAction(path));
                 if (!publicRead && !loginAction) {
                     var cookie = WebUtils.getCookie(request, SessionController.COOKIE);
                     Login login = credentials.session(cookie == null ? null : cookie.getValue());

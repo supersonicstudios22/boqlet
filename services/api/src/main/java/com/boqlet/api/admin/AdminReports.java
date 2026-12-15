@@ -153,7 +153,15 @@ class AdminReports {
             }
             steps.add(step);
         }
-        return new AdminFunnel().steps(steps).cohorts(cohorts.entrySet().stream().map(entry ->
+        // Where the period's sign-ups came from (their page's utm_source, else ref; no cookies), with how many made an org.
+        var sources = database.query("""
+                SELECT coalesce(u.signup_attribution->>'utmSource', u.signup_attribution->>'ref') AS source, count(*) AS accounts,
+                       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM memberships m WHERE m.user_id = u.id AND m.role = 'owner')) AS orgs
+                FROM users u WHERE u.deleted_at IS NULL AND u.auth_subject NOT LIKE 'system:%' AND u.created_at >= ? AND u.created_at < ?
+                GROUP BY 1 ORDER BY accounts DESC, source NULLS LAST LIMIT 20
+                """, (row, index) -> new AdminFunnelSignUpSourcesInner(row.getInt("accounts"), row.getInt("orgs"))
+                .source(row.getString("source")), beginning(period.start()), beginning(period.end()));
+        return new AdminFunnel().steps(steps).signUpSources(sources).cohorts(cohorts.entrySet().stream().map(entry ->
                 new AdminFunnelCohortsInner().week(entry.getKey()).counts(Arrays.stream(entry.getValue()).boxed().toList())).toList());
     }
 

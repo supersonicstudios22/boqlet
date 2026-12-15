@@ -1,0 +1,78 @@
+{
+  "nothingUnread": "Nichts ungelesen.",
+  "open": "Öffnen",
+  "kinds": {
+    "model_version_ready": "{model} v{version} ist bereit",
+    "run_needs_input": "{boq}: {count, plural, one {# Rückfrage braucht} other {# Rückfragen brauchen}} eine Antwort",
+    "job_failed": "{type, select, parse {{model} v{version} ({fileName}) konnte nicht verarbeitet werden{code, select, not_ifc {: keine IFC-Datei} archive_entries {: das Archiv enthält nicht genau eine IFC-Datei} unsupported_schema {: IFC-Version nicht unterstützt} corrupt_file {: Datei beschädigt} truncated_file {: Datei abgeschnitten} no_project {: kein vollständiges Modell} too_complex {: zu groß zur Verarbeitung} too_large {: Datei zu groß} parse_timeout {: hat zu lange gedauert} other {}}} run {{boq}: Berechnung fehlgeschlagen} export_xlsx {{boq}: der Excel-Export {file} ist fehlgeschlagen} other {{boq, select, other {Ein Auftrag ist fehlgeschlagen}}}}",
+    "job_succeeded": "{type, select, run {{boq} wurde berechnet} export_xlsx {{file} ist bereit} other {Ein Auftrag ist abgeschlossen}}",
+    "boq_new_version_available": "{boq}: {model} v{version} ist verfügbar",
+    "version_saved": "{boq}: Version {label} wurde gespeichert",
+    "boq_confirmed": "{boq} wurde bestätigt",
+    "boq_reopened": "{boq} wurde wieder geöffnet: {reason}",
+    "revision_review_requested": "{by} bittet Sie, {boq}, Version {revision}, zu prüfen",
+    "revision_changes_requested": "{by} hat Änderungen an {boq}, Version {revision}, angefordert",
+    "revision_approved": "{by} hat {boq}, Version {revision}, freigegeben",
+    "revision_review_withdrawn": "{by} hat die Prüfung von {boq}, Version {revision}, zurückgezogen",
+    "project_member_added": "{by} hat Sie zu {project} hinzugefügt",
+    "limit_near": "Ihr Tarif ist fast ausgeschöpft: {limit}, {current} von {max}",
+    "limit_reached": "Das Limit Ihres Tarifs ist erreicht: {limit}, {current} von {max}",
+    "limit_reached_file": "Eine Datei mit {current, number} MB wurde abgelehnt: Ihr Tarif erlaubt Dateien bis {max, number} MB.",
+    "plan_ending": "{kind, select, trial {Ihr Testzeitraum für {plan}} other {Ihr Tarif {plan}}} endet in {days, plural, one {# Tag} other {# Tagen}}; danach gilt {fallback}",
+    "plan_ended": "{kind, select, trial {Ihr Testzeitraum für {plan}} other {Ihr Tarif {plan}}} ist beendet: Es gilt {fallback}. Nichts wurde gelöscht.",
+    "plan_projects_locked": "{count, plural, one {# Projekt ist} other {# Projekte sind}} jetzt schreibgeschützt: Ihr Tarif erlaubt {max} aktive {max, plural, one {Projekt} other {Projekte}}. Nichts wurde gelöscht; wählen Sie, welche bearbeitbar bleiben, oder wechseln Sie zu einem größeren Tarif.",
+    "decision_replaced": "{by} hat {count, plural, one {Ihre Antwort zu „{subject}“} other {# Ihrer Antworten}} in {project} geändert",
+    "decision_proposed": "{by} hat „{answer}“ für „{subject}“ aus {project} vorgeschlagen",
+    "decision_proposal_accepted": "{by} hat Ihre vorgeschlagene Antwort „{answer}“ für „{subject}“ angenommen",
+    "decision_proposal_declined": "{by} hat Ihre vorgeschlagene Antwort „{answer}“ für „{subject}“ abgelehnt",
+    "preset_submitted": "{by} hat {preset} zur Freigabe eingereicht",
+    "preset_approved": "{by} hat {preset} freigegeben: Version {version} ist veröffentlicht",
+    "preset_changes_requested": "{by} hat {preset} zur Änderung zurückgegeben"
+  },
+  "title": "Benachrichtigungen",
+  "bell": "{count, plural, =0 {Benachrichtigungen} other {Benachrichtigungen, # ungelesen}}",
+  "markAllRead": "Alle als gelesen markieren",
+  "markRead": "Als gelesen markieren",
+  "empty": "Noch nichts.",
+  "all": "Alle Benachrichtigungen",
+  "unreadOnly": "Nur ungelesene",
+  "more": "Mehr anzeigen",
+  "preferences": {
+    "title": "E-Mail",
+    "intro": "Wählen Sie, was zusätzlich per E-Mail gesendet wird. Alles erscheint immer unter der Glocke.",
+    "categories": {
+      "jobs": {
+        "label": "Aufträge",
+        "hint": "Wenn die Berechnung eines LV oder das Lesen eines Modells fehlschlägt"
+      },
+      "versions": {
+        "label": "Versionen",
+        "hint": "Wenn ein LV bestätigt oder wieder geöffnet wird"
+      },
+      "reviews": {
+        "label": "Prüfungen",
+        "hint": "Prüfanfragen, Freigaben und angeforderte Änderungen"
+      },
+      "membership": {
+        "label": "Projekte",
+        "hint": "Wenn Sie zu einem Projekt hinzugefügt werden"
+      },
+      "limits": {
+        "label": "Tariflimits",
+        "hint": "Wenn Ihre Organisation ein Limit fast oder ganz erreicht"
+      },
+      "onboarding": {
+        "label": "Tipps für den Einstieg",
+        "hint": "Einige kurze E-Mails in Ihren ersten Wochen mit boqlet"
+      }
+    }
+  },
+  "unsubscribe": {
+    "title": "E-Mail-Einstellungen",
+    "working": "Ihre Auswahl wird gespeichert…",
+    "done": "{category, select, onboarding {Sie erhalten keine Tipps für den Einstieg mehr.} other {Sie erhalten diese E-Mails nicht mehr.}} Andere E-Mails, etwa Einladungen und Prüfanfragen, sind nicht betroffen.",
+    "undo": "Um sie wieder einzuschalten, öffnen Sie die E-Mail-Einstellungen Ihres Kontos.",
+    "account": "E-Mail-Einstellungen",
+    "invalid": "Dieser Abmeldelink funktioniert nicht. Melden Sie sich an und schalten Sie die E-Mails in den E-Mail-Einstellungen Ihres Kontos aus."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "fields": {
+    "name": "Su nombre",
+    "email": "Correo profesional",
+    "company": "Empresa",
+    "country": "País",
+    "topic": "¿De qué se trata?",
+    "message": "Mensaje"
+  },
+  "optional": "Opcional",
+  "messageHint": "Háblenos de su estudio, de los modelos con los que trabaja y de lo que le gustaría ver. Hasta 5.000 caracteres.",
+  "topics": {
+    "demo": "Una demostración",
+    "pricing": "Precios y planes",
+    "pilot": "Unirse al piloto",
+    "partnership": "Colaboración",
+    "support": "Ayuda con mi cuenta",
+    "other": "Otro asunto"
+  },
+  "consent": "Acepto que boqlet se ponga en contacto conmigo sobre este mensaje. Cómo tratamos sus datos: <privacy>aviso de privacidad</privacy>.",
+  "website": "Deje este campo vacío",
+  "send": "Enviar mensaje",
+  "problems": {
+    "required": "Rellene este campo.",
+    "tooLong": "Use como máximo {max} caracteres.",
+    "emailInvalid": "Introduzca una dirección de correo como nombre@example.com.",
+    "consentRequired": "Marque la casilla para que podamos responderle.",
+    "invalid": "Revise este campo."
+  },
+  "errors": {
+    "humanCheckNeeded": "Espere a que termine la comprobación de arriba y vuelva a enviar el formulario.",
+    "humanCheckFailed": "La comprobación no confirmó que sea una persona. Complétela de nuevo y envíe el formulario.",
+    "rateLimited": "Demasiados mensajes desde aquí en la última hora. Inténtelo más tarde o escríbanos por correo electrónico.",
+    "reload": "El formulario estuvo abierto demasiado tiempo. Vuelva a enviarlo.",
+    "network": "No se pudo enviar el mensaje. Compruebe su conexión e inténtelo de nuevo.",
+    "generic": "Algo salió mal y el mensaje no se envió. Inténtelo de nuevo dentro de unos minutos."
+  },
+  "sent": {
+    "title": "Mensaje enviado",
+    "body": "Gracias, {name}. Le responderemos por correo electrónico a {email}.",
+    "another": "Enviar otro mensaje"
+  }
+}

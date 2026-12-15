@@ -247,6 +247,7 @@
       "admin_plan_requests_listed": "Viewed the plan requests (platform admin)",
       "billing_webhook_applied": "The payment provider changed the plan",
       "billing_webhook_rejected": "A payment-provider webhook was refused",
+      "billing_webhook_ignored": "A payment-provider event was received and not acted on",
       "org_suspended": "Suspended the organisation (platform admin)",
       "org_reactivated": "Reactivated the organisation (platform admin)",
       "user_deleted": "Deleted their account",
@@ -312,7 +313,11 @@
       "admin_support_reopened": "Opened a support message again (platform admin)",
       "admin_announcement_created": "Published an announcement (platform admin)",
       "admin_announcement_updated": "Changed an announcement (platform admin)",
-      "admin_announcement_deleted": "Deleted an announcement (platform admin)"
+      "admin_announcement_deleted": "Deleted an announcement (platform admin)",
+      "admin_contact_listed": "Viewed the contact form messages (platform admin)",
+      "admin_contact_handled": "Marked a contact form message handled (platform admin)",
+      "admin_contact_reopened": "Opened a contact form message again (platform admin)",
+      "human_check_unavailable": "The human check's provider couldn't be reached; a form was let through"
     },
     "unknownAction": "Another change",
     "subject": "“{name}”"

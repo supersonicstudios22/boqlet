@@ -23,13 +23,14 @@ class AdminUsers {
 
     List<AdminUserRow> list(String query, int limit, int offset) {
         return database.query("""
-                SELECT u.id, u.name, u.email, u.created_at,
+                SELECT u.id, u.name, u.email, u.created_at, u.signup_attribution::text AS attribution,
                     (SELECT max(created_at) FROM sessions s WHERE s.user_id = u.id) AS last_sign_in
                 FROM users u WHERE u.deleted_at IS NULL AND u.auth_subject NOT LIKE 'system:%' AND
                     (strpos(lower(concat_ws(' ', u.name, u.email)), lower(?)) > 0 OR ? = '')
                 ORDER BY lower(u.name), u.id LIMIT ? OFFSET ?
                 """, (row, index) -> new AdminUserRow(row.getObject("id", UUID.class), row.getString("name"), row.getString("email"))
-                .lastSignInAt(AdminOrganisations.time(row, "last_sign_in")).createdAt(AdminOrganisations.time(row, "created_at")),
+                .lastSignInAt(AdminOrganisations.time(row, "last_sign_in")).createdAt(AdminOrganisations.time(row, "created_at"))
+                .signUpAttribution(com.boqlet.api.identity.Attributions.read(row.getString("attribution"))),
                 query, query, limit, offset).stream().map(user ->
                     user.orgs(memberships(user.getId())).activeSession(active(user.getId()))).toList();
     }

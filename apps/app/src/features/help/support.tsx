@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { siteLocaleOf } from "@/i18n/config";
 import { API_BASE_URL } from "@/config";
 
 /** `GET /support` (review D-11): the platform's support address, or null while none is set. */
@@ -37,11 +38,12 @@ export function SupportLine({ className }: { className?: string }) {
 /** The small links under the sign-in pages and public pages: terms, privacy, help (reviews D-10, D-11). */
 export function PublicFooterLinks() {
   const t = useTranslations("help");
+  const site = siteLocaleOf(useLocale());
   const email = useSupportEmail().data;
   return (
     <nav className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground" data-testid="public-footer">
-      <Link className="hover:underline" href="/terms">{t("terms")}</Link>
-      <Link className="hover:underline" href="/privacy">{t("privacy")}</Link>
+      <Link className="hover:underline" href={`/${site}/terms`}>{t("terms")}</Link>
+      <Link className="hover:underline" href={`/${site}/privacy`}>{t("privacy")}</Link>
       {email && <a className="hover:underline" href={`mailto:${email}`}>{t("contact")}</a>}
     </nav>
   );

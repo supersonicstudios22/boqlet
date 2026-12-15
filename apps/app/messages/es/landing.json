@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "title": "{appName}: presupuestos de mediciones y mediciones a partir de modelos IFC",
+    "description": "Presupuestos de mediciones a partir de modelos IFC, medidos como mide su estudio. Cada número muestra su fórmula y los elementos del modelo de los que procede, y una nueva versión del modelo se vuelve a medir en minutos.",
+    "keywords": "IFC, BIM, presupuesto de mediciones, mediciones, mediciones BIM, mediciones IFC, extracción de cantidades, medición y presupuesto, estimación de costes, presupuestos de obra",
+    "appCategory": "Mediciones y presupuestos de mediciones"
+  },
+  "nav": {
+    "home": "{appName}, inicio"
+  },
+  "rail": {
+    "s0": "00",
+    "s1": "01",
+    "s2": "02",
+    "s3": "03",
+    "s4": "04",
+    "s5": "05",
+    "s6": "06"
+  },
+  "hero": {
+    "label": "IFC → mediciones · presupuestos de mediciones desde el modelo",
+    "title": "Presupuestos de mediciones a partir de modelos IFC. Cada número muestra su cálculo.",
+    "lead": "Mida su modelo como mide su estudio, vuelva a calcularlo en minutos cuando cambie el diseño y justifique cada partida.",
+    "seeHow": "Ver cómo funciona",
+    "toAccess": "Cómo obtener acceso",
+    "area": "267,16 m²",
+    "elements": "12 elementos",
+    "sample": "Ver un presupuesto de ejemplo"
+  },
+  "what": {
+    "label": "01 — Qué es",
+    "title": "Un motor de medición que muestra su cálculo.",
+    "lead": "{appName} lee un modelo IFC y redacta el presupuesto de mediciones que haría un técnico de mediciones, y luego muestra cómo obtuvo cada número.",
+    "items": {
+      "traceable": {
+        "title": "Cada número es trazable",
+        "body": "Abra cualquier cantidad: la fórmula, los valores que usó y los elementos del modelo de los que procede."
+      },
+      "asks": {
+        "title": "Pregunta en lugar de adivinar",
+        "body": "Un muro con dos espesores, un nombre que no conoce: se lo pregunta a usted, una sola vez. La respuesta se guarda para la próxima vez."
+      },
+      "rules": {
+        "title": "Las reglas de su estudio",
+        "body": "Mida como mide su estudio. Las reglas, los códigos de partida y los textos son sus datos, versionados y editables."
+      },
+      "revisions": {
+        "title": "Las revisiones salen baratas",
+        "body": "Una nueva versión del modelo reutiliza todas las respuestas. Volver a medir lleva minutos, y los cambios se listan partida por partida."
+      }
+    }
+  },
+  "how": {
+    "label": "02 — Cómo funciona",
+    "title": "Entra el modelo. Salen las cantidades.",
+    "step": "Paso {n}",
+    "steps": {
+      "upload": {
+        "title": "Suba el modelo",
+        "body": "Un archivo IFC de cualquier herramienta de autoría. Varios modelos de distintas disciplinas pueden formar un solo presupuesto."
+      },
+      "measure": {
+        "title": "Elija cómo medir",
+        "body": "Elija un conjunto de reglas y una clasificación. El motor mide cada elemento según ellas."
+      },
+      "answer": {
+        "title": "Responda lo que no puede decidir",
+        "body": "Los nombres y valores poco claros se convierten en preguntas breves, cada una con una respuesta sugerida."
+      },
+      "export": {
+        "title": "Exporte y comparta",
+        "body": "Capítulos, subtotales y el rastro de cada partida, como hoja de cálculo o como enlace. Edite la hoja de cálculo e importe los cambios de vuelta."
+      }
+    }
+  },
+  "calc": {
+    "label": "03 — Cómo se calcula",
+    "title": "Elija cualquier partida. Vea de dónde sale.",
+    "caption": "Partidas de ejemplo de un presupuesto de mediciones",
+    "columns": {
+      "code": "Código",
+      "description": "Descripción",
+      "qty": "Cant.",
+      "unit": "Ud.",
+      "source": "Origen"
+    },
+    "rows": {
+      "wall": "Muro exterior – ladrillo sobre bloque, 417 mm",
+      "footing": "Zapata corrida, 900 × 300",
+      "slab": "Losa, solera de 127 mm sobre terreno",
+      "formwork": "Encofrado de muros, ambas caras",
+      "site": "Implantación de obra e instalaciones de bienestar"
+    },
+    "units": {
+      "m2": "m²",
+      "m3": "m³",
+      "item": "ud."
+    },
+    "derived": "Derivada",
+    "toConfirm": "Por confirmar",
+    "heading": "Cómo se calcula",
+    "gross": "Área bruta de 12 elementos",
+    "openings": "Menos 26 huecos, todos deducidos",
+    "rounded": "Redondeado según el conjunto de reglas",
+    "result": "267,16 m²",
+    "amount": "{value} m²",
+    "formula": "Fórmula: área (principal, bruta) − huecos[todos]",
+    "footnote": "Partidas de un modelo de edificio real. En él, el motor coincide partida por partida con un presupuesto de mediciones hecho a mano."
+  },
+  "notes": {
+    "label": "04 — Notas generales",
+    "title": "Claro sobre lo que hace.",
+    "number": "{n}.",
+    "items": {
+      "modelled": "Mide lo que está en el modelo. Los trabajos que no están modelados, como movimiento de tierras, enlucidos o andamios, solo figuran en el presupuesto si sus reglas los derivan o si usted los añade.",
+      "standards": "No incluye reglas ni textos de ninguna norma y nunca afirma que un presupuesto cumpla una. Usted aporta las suyas.",
+      "formats": "Lee IFC2x3 e IFC4. Probado con modelos de 30 herramientas de autoría.",
+      "draft": "El resultado es un borrador que revisa y aprueba una persona cualificada."
+    }
+  },
+  "limits": {
+    "label": "05 — Lo que (aún) no hace",
+    "title": "Lo que (aún) no hace.",
+    "items": {
+      "takeoff2d": "No hay mediciones en 2D ni sobre PDF. Mide lo que está modelado; el resto lo añade usted como partidas manuales.",
+      "prices": "No hay base de precios. Produce cantidades; los precios los pone usted.",
+      "draft": "El resultado es un borrador que revisa y aprueba una persona cualificada.",
+      "gaeb": "Aún no exporta a GAEB. Un presupuesto sale como libro de Excel o como enlace para compartir."
+    }
+  },
+  "access": {
+    "label": "06 — Acceso",
+    "title": "Mida su próximo modelo con {appName}.",
+    "openBody": "{appName} está en un piloto privado y el registro está abierto. Cree una cuenta con su correo profesional y le enviaremos un enlace para empezar.",
+    "openAction": "Crear una cuenta",
+    "closedBody": "{appName} está en un piloto privado y, por ahora, las cuentas se crean por invitación. Si le han invitado, abra el enlace de su correo o inicie sesión.",
+    "closedAction": "Iniciar sesión",
+    "lines": "Cada partida trazable hasta el modelo",
+    "pricing": "Ver precios",
+    "contact": "Hable con nosotros"
+  }
+}

@@ -44,14 +44,42 @@ settings; keep it out of archives, shell output and support logs) and maps its k
 
 | Service | Main variables |
 |---|---|
-| `boqlet-web` | `BOQLET_CSP` (from `WEB_CSP`), `BOQLET_STORAGE_ORIGIN` (the Content-Security-Policy, D101); `BOQLET_APP_URL` (canonical URL, Open Graph image, robots.txt and sitemap). In development `API_PROXY_TARGET` (where the app forwards `/api/v1`); `NEXT_PUBLIC_API_BASE_URL` (default `/api/v1`) |
-| `api` | `BOQLET_JDBC_URL`, `BOQLET_DB_USER`, `BOQLET_DB_PASSWORD`; `BOQLET_NATIVE_AUTH`, `BOQLET_APP_URL`, `BOQLET_INVITATION_SECRET`; `BOQLET_S3_*` and `AWS_*`; `BOQLET_ENGINE_TRANSPORT`, `BOQLET_ENGINE_HTTP_URL`, `BOQLET_ENGINE_MODEL_POOL`, `BOQLET_ENGINE_GENERAL_POOL`, `BOQLET_ENGINE_JOB_TIMEOUT`, `BOQLET_WORKER_TOKEN`; `BOQLET_SMTP_*` (from `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`); `BOQLET_MAX_UPLOAD_MIB`; `BOQLET_LOG_FORMAT`, `BOQLET_MANAGEMENT_ENDPOINTS` |
+| `boqlet-web` | `BOQLET_CSP` (from `WEB_CSP`), `BOQLET_STORAGE_ORIGIN` (the Content-Security-Policy, D101); `BOQLET_APP_URL` (canonical URL, Open Graph image, robots.txt and sitemap); `BOQLET_PADDLE_CLIENT_TOKEN`, `BOQLET_PADDLE_ENVIRONMENT` (from `PADDLE_CLIENT_TOKEN`, `PADDLE_ENVIRONMENT`: Paddle.js on `/checkout`); `BOQLET_SENTRY_DSN_APP` (from `SENTRY_DSN_APP`) and the shared `BOQLET_SENTRY_*` ([error tracking](#error-tracking-alert-destination-and-uptime)); optional, off unless set: `BOQLET_HUMAN_CHECK`, `BOQLET_HUMAN_CHECK_SITE_KEY`, `BOQLET_HUMAN_CHECK_ENDPOINT` (from `HUMAN_CHECK`, `HUMAN_CHECK_SITE_KEY`, `HUMAN_CHECK_ENDPOINT`) and `BOQLET_ANALYTICS_SCRIPT_URL`, `BOQLET_ANALYTICS_DOMAIN` (from `ANALYTICS_SCRIPT_URL`, `ANALYTICS_DOMAIN`; [security](../architecture/security.md#human-check)); `BOQLET_API_INTERNAL_URL` (the API from the web server, for the public site's plans, legal versions and support address); `BOQLET_COUNTRY_HEADER` (from `WEB_COUNTRY_HEADER`), `BOQLET_DEMO_SHARE_URL` (from `WEB_DEMO_SHARE_URL`) and `BOQLET_LEGAL_*` (from `LEGAL_*`; `BOQLET_LEGAL_TEXTS=live` shows the repository's legal texts, set only after review): the public site, see [The public site](#the-public-site); `BOQLET_READINESS_CHECK`, `BOQLET_READINESS_MAX_MB` (from `READINESS_CHECK`, `READINESS_MAX_MB`: the public IFC check's page, [readiness check](../product/readiness-check.md)). In development `API_PROXY_TARGET` (where the app forwards `/api/v1`); `NEXT_PUBLIC_API_BASE_URL` (default `/api/v1`) |
+| `api` | `BOQLET_JDBC_URL`, `BOQLET_DB_USER`, `BOQLET_DB_PASSWORD`; `BOQLET_NATIVE_AUTH`, `BOQLET_APP_URL`, `BOQLET_INVITATION_SECRET`; `BOQLET_S3_*` and `AWS_*`; `BOQLET_ENGINE_TRANSPORT`, `BOQLET_ENGINE_HTTP_URL`, `BOQLET_ENGINE_MODEL_POOL`, `BOQLET_ENGINE_GENERAL_POOL`, `BOQLET_ENGINE_JOB_TIMEOUT`, `BOQLET_WORKER_TOKEN`; `BOQLET_SMTP_*` (from `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`); `BOQLET_MAX_UPLOAD_MIB`; `BOQLET_LOG_FORMAT`, `BOQLET_MANAGEMENT_ENDPOINTS`; billing `BOQLET_BILLING_PROVIDER` and `BOQLET_PADDLE_*` (from `BILLING_PROVIDER`, `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_ENVIRONMENT`, `PADDLE_PRICES`; [Paddle](../product/plans-and-limits.md#paddle-payments)); `BOQLET_ALERT_WEBHOOK_URL`, `BOQLET_ALERT_EMAIL`, `BOQLET_ALERT_REPEAT_MINUTES` (from `ALERT_*`); `BOQLET_SENTRY_DSN` (from `SENTRY_DSN_API`) and the shared `BOQLET_SENTRY_*`; optional: `BOQLET_HUMAN_CHECK`, `BOQLET_HUMAN_CHECK_SITE_KEY`, `BOQLET_HUMAN_CHECK_SECRET`, `BOQLET_HUMAN_CHECK_ENDPOINT` (from `HUMAN_CHECK*`), `BOQLET_CONTACT_TO` (from `CONTACT_TO`) |
 | `engine` | `ENGINE_STORAGE=presigned`, `ENGINE_MAX_MODEL_MB`, `BOQLET_WORKER_TOKEN`, `BOQLET_PARSE_MEMORY_MB` |
-| `queue`, `queue-interactive` | `ENGINE_QUEUE_DSN`, `ENGINE_QUEUE_POOL`, `ENGINE_QUEUE_TYPES`, `ENGINE_QUEUE_CONCURRENCY`, `ENGINE_QUEUE_JOB_TIMEOUT_SECONDS`, `ENGINE_LOG_FORMAT`, `BOQLET_PARSE_MEMORY_MB`, `BOQLET_KERNEL_THREADS` |
+| `queue`, `queue-interactive` | `ENGINE_QUEUE_DSN`, `ENGINE_QUEUE_POOL`, `ENGINE_QUEUE_TYPES`, `ENGINE_QUEUE_CONCURRENCY`, `ENGINE_QUEUE_JOB_TIMEOUT_SECONDS`, `ENGINE_LOG_FORMAT`, `BOQLET_PARSE_MEMORY_MB`, `BOQLET_KERNEL_THREADS`; `BOQLET_SENTRY_DSN` (from `SENTRY_DSN_ENGINE`, also on `engine`) and the shared `BOQLET_SENTRY_*` |
 
 `BOQLET_ENGINE_JOB_TIMEOUT` (the API) must not be shorter than `ENGINE_QUEUE_JOB_TIMEOUT_SECONDS` (the
 workers), because the URLs are signed for the API's limit; both come from `ENGINE_QUEUE_JOB_TIMEOUT_SECONDS`
 in `compose.yaml`.
+
+## The public site
+
+booqlet.com/{lang} (`en`, `de`, `sr`, `hr`, `it`, `es`, `fr`) is the public site: landing page, pricing, blog,
+contact and the legal texts, rendered by `boqlet-web` from `apps/app/content/` and the message catalogues. `/`,
+`/pricing`, `/blog`, `/contact`, `/terms` and `/privacy` redirect (307) to the visitor's language: the switcher's
+cookie `boqlet-site-locale` (one year, set only when the visitor picks a language), else the visitor's **country**
+from a request header, else the browser's `Accept-Language`, else English; crawlers always get English. The country
+is read from the request and never stored or logged.
+
+- **Country header.** `BOQLET_COUNTRY_HEADER` (pilot: `WEB_COUNTRY_HEADER`, default `cf-ipcountry`, Cloudflare's).
+  The pilot's edge is Traefik straight from DNS, which sends no country, so detection falls back to
+  `Accept-Language` until the operator puts a CDN in front (Cloudflare adds `CF-IPCountry`) or a GeoIP middleware
+  on the `boqlet-web` router that sets a two-letter ISO country header, and names it here. The edge must
+  overwrite, never pass through, a client's own header of that name.
+- **Legal details.** The legal texts' placeholders (`{{companyName}}` and the rest,
+  `apps/app/src/features/site/placeholders.ts`) come from `LEGAL_*` in `pilot.env` (`LEGAL_COMPANY_NAME` →
+  `BOQLET_LEGAL_COMPANY_NAME`, …; the list is in `compose.yaml`). An unset required value shows as
+  `[name not set]` on the page; an optional one (`{{phone?}}`) drops its line. Then publish the terms and the
+  privacy notice in the admin console with "Insert the default text", so the version people accept is the text
+  the site shows.
+- **Legal texts go live by a switch.** The repository's texts are drafts that state EU hosting, hourly off-host
+  encrypted backups and restore tests. The site shows them only with `LEGAL_TEXTS=live` (`BOQLET_LEGAL_TEXTS`); until
+  then `/terms` and `/privacy` show the admin-published version, if any, and every legal page says the text is being
+  prepared (not indexed, not in the sitemap). Switch it on after a lawyer's review and once every statement in them
+  is true (backups installed with the off-host copy, hosting as stated).
+- **Sample BoQ.** `WEB_DEMO_SHARE_URL`: a public share link (`https://…` or `/s/…`) for the landing page's
+  "See a sample BoQ"; unset hides the button.
 
 ## Environments and migrations
 
@@ -308,11 +336,57 @@ Logs, metrics, alerts and API traces (BE-025). The Compose settings (`BOQLET_LOG
 | Logs | `docker compose logs api queue` | JSON (ECS) from the API: one `com.boqlet.api.access` line per request (method, path, status, `durationMs`), every line with `requestId`, `userId`, `orgId`, `jobId` and trace ids where known. The queue worker's JSON lines carry `jobId`, `jobType`, `attempt`, `jobStatus`, `durationMs`. Follow a job across both by `jobId` |
 | Metrics | `GET http://api:8080/actuator/prometheus`, internal network only | `http_server_requests`; queue depth and oldest wait per pool (`boqlet_jobs_*`); `boqlet_jobs_duration` by type, status and size class; `boqlet_runs_ingestion`; `boqlet_sse_connections`; `boqlet_limits_hits`; `hikaricp_*` |
 | Traces | OpenTelemetry through Micrometer, API only | Exported only when `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` is set; sampling `BOQLET_TRACING_SAMPLING` (default 1.0). The app and the engine have none |
-| Alerts | log lines | `AlertMonitor`, every minute in each API instance: `queue_wait` > 300 s (the oldest due job a person waits for; background jobs such as the sample project's don't count), `job_failure_rate` > 5 % in the last hour (from 20 jobs), `api_5xx_rate` > 1 % in 5 min (from 100 requests), `db_connections` > 80 % of the pool, `storage_errors` (a probe). WARN `alert.firing <name>`, INFO `alert.resolved <name>`, gauge `boqlet_alerts_firing{alert}`. No destination yet: `docker compose logs api \| grep alert.firing` |
-| Error tracking | none | Needs an account (operator checklist) |
+| Alerts | log lines; a webhook and/or email when set | `AlertMonitor`, every minute in each API instance: `queue_wait` > 300 s (the oldest due job a person waits for; background jobs such as the sample project's don't count), `job_failure_rate` > 5 % in the last hour (from 20 jobs), `api_5xx_rate` > 1 % in 5 min (from 100 requests), `db_connections` > 80 % of the pool, `storage_errors` (a probe). WARN `alert.firing <name>`, INFO `alert.resolved <name>`, gauge `boqlet_alerts_firing{alert}`; `docker compose logs api \| grep alert.firing`. Delivery: [below](#error-tracking-alert-destination-and-uptime) |
+| Error tracking | Sentry, when a DSN is set | API, web server and engine workers, each off until its DSN is set; ERROR lines and unhandled errors only, scrubbed: [below](#error-tracking-alert-destination-and-uptime) |
+| Uptime | an external monitor (the operator's) | `https://booqlet.com/sign-in` (the web app) and `https://booqlet.com/api/v1/plans` (the API and its database): [below](#error-tracking-alert-destination-and-uptime) |
 | Ops links | Admin console › Settings › Ops dashboards | Up to ten named links; the console's health page lists them beside failed jobs, refused billing webhooks and email bounces |
 | Email bounces | Admin console › Health | Mail the SMTP server refused for good in the last 30 days (not retried). Bounces reported later go to the `SMTP_FROM` mailbox, which boqlet doesn't read |
 | Org data exports | the `api` container's temp directory, then `orgs/<org>/data-exports/` in storage | Written to temp disk (as large as the firm's models, briefly), stored 7 days, one at a time per API instance. A failure logs `Organisation export <id> failed.` |
+
+### Error tracking, alert destination and uptime
+
+Everything here is off until its variable is set in `pilot.env` (the keys below; `compose.yaml` maps them), and
+each takes effect when the service is recreated (`up -d --no-deps api boqlet-web` and so on). None of them is
+needed for the app to run, and a failing destination never fails a request or a job.
+
+**Error tracking (Sentry, EU region).** Create an organisation in Sentry's EU region (data stored in the EU, ingest
+host `*.ingest.de.sentry.io`) and three projects: `boqlet-api` (Java / Spring Boot), `boqlet-app` (Node.js) and
+`boqlet-engine` (Python). Set their DSNs as `SENTRY_DSN_API`, `SENTRY_DSN_APP` and `SENTRY_DSN_ENGINE`; optionally
+`SENTRY_ENVIRONMENT` (default `production`) and `SENTRY_SAMPLE_RATE` (share of error events sent, 0 to 1, default
+1.0). The release is the deployed commit (`PILOT_RELEASE`), so an error names the build it came from.
+
+| Part | Variable in the container | What is sent |
+|---|---|---|
+| API | `BOQLET_SENTRY_DSN` | Sentry's Spring Boot 4 starter and its Logback appender, configured only with a DSN (`ErrorTrackingEnvironment`): ERROR log lines (every unhandled request failure is one) and uncaught exceptions. No performance tracing, no default PII, no request body; `ErrorTracking` drops the user, headers, cookies and the query (method and path only, tokens in the path masked) and masks emails, bearer tokens, JWTs, signed-URL parameters and long tokens in every message, exception text, tag and context. The request, org and job ids stay (tags), the user's id in the log context. Breadcrumbs are WARN lines, masked the same way |
+| Web server | `BOQLET_SENTRY_DSN_APP` | Server errors only (`instrumentation.ts`, `onRequestError`): one envelope POST per error with the error's type, masked message and stack, the route and the request's method and masked path. No Sentry SDK and nothing in the browser bundle; at most 30 events a minute per process, 3 s timeout |
+| Engine | `BOQLET_SENTRY_DSN` | `sentry-sdk` (in the image; imported only with a DSN), in the worker and in each job's own process: ERROR lines and uncaught exceptions. No model data: no local variables, exception texts and log arguments replaced (only ids and numbers kept), no breadcrumbs; the full text stays in the worker's log under the same `jobId` |
+
+The engine containers (`engine`, `queue`, `queue-interactive`) have no route out of the host's internal networks,
+on purpose: they parse untrusted files. Their DSN only reports once the operator gives them one (an `outbound`
+network in a Compose override), a trade-off for the owner; until then failed jobs show in the admin console's
+health page and the `job_failure_rate` alert. `api` and `boqlet-web` are on `outbound`.
+
+**Alert destination.** `ALERT_WEBHOOK_URL`: the API POSTs JSON `{title, severity, details, at, text, alert, state,
+value, threshold}` (`severity` `critical` for `api_5xx_rate` and `storage_errors`, else `warning`; `info` when
+resolved), so a Slack or Mattermost incoming webhook shows `text` as it is; for ntfy, Discord, Teams or a pager, put
+a relay that maps the JSON in between. `ALERT_EMAIL`: comma-separated addresses, sent directly over the API's SMTP
+settings (`SMTP_*` and `SMTP_FROM` must be set), not through the email outbox, so an alert about the database still
+goes out. The same alert goes out at most once per `ALERT_REPEAT_MINUTES` (default 60), repeated as "Still firing"
+after that while it lasts, and a "Resolved" message follows when it clears (only for a firing message that was
+sent). Timeouts: 5 s to connect and 10 s per call for the webhook, 5 s for SMTP; a failure is a WARN line without
+the webhook's URL. The state is in memory per API instance: a restart may send a firing alert again, and two API
+instances would each send.
+
+**Uptime.** Point an external monitor (any HTTPS uptime service, every 1 to 5 minutes) at:
+
+| URL | Expect | Covers |
+|---|---|---|
+| `https://booqlet.com/sign-in` | `200` | The edge, TLS and the web container |
+| `https://booqlet.com/api/v1/plans` | `200`, JSON | The edge, the API and its database (a public read of the plan list) |
+
+`https://booqlet.com/api/v1/auth/session` (`200 {"signedIn":false}` without a cookie) answers without the
+database, if the monitor should tell the two apart. The API's own readiness (`/actuator/health/readiness`) stays
+internal (`check-private.sh`).
 
 ## Backups
 
@@ -336,7 +410,7 @@ versioning for `uploads/`, `runs/`, `exports/`; parse artifacts can be recompute
 Steps only someone with access to the host, the repository's GitHub settings or the owner's accounts can
 take (D208). When one is done, remove it here and add a [changelog](../changelog.md) row with the date in
 the same commit. Until then the defaults stay: report-only CSP, the bSDD lookup and name suggestions not
-allowed, the Serbian catalogue offered, alerts as log lines.
+allowed, the Serbian catalogue offered, alerts as log lines only, no error tracking.
 
 **On the host (`/srv/boqlet`)**
 
@@ -356,8 +430,12 @@ allowed, the Serbian catalogue offered, alerts as log lines.
       `auth.booqlet.com` A record. Review N-32. Then a commit removes `IDENTITY_DB_PASSWORD`
       (`prepare-state.sh`, `compose.yaml`) and `boqlet_identity` (`init-db.sh`, `check-private.sh`).
       Review N-154.
-- [ ] When the owner chooses the accounts: an alert destination, an error tracker and an OTLP collector
-      (`MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT`). Review D-56.
+- [ ] When the owner chooses the accounts: point `/srv/boqlet/current` at a release whose `compose.yaml` maps the
+      `SENTRY_*` and `ALERT_*` keys; create the Sentry projects in the EU region and set `SENTRY_DSN_API`,
+      `SENTRY_DSN_APP` (and `SENTRY_DSN_ENGINE` if the owner gives the engine containers a route out); set
+      `ALERT_WEBHOOK_URL` and/or `ALERT_EMAIL`; recreate `api` and `boqlet-web`; add the two uptime URLs to an
+      external monitor ([Error tracking, alert destination and uptime](#error-tracking-alert-destination-and-uptime)).
+      An OTLP collector (`MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT`) stays open. Review D-56.
 
 **GitHub (repository settings)**
 
@@ -371,9 +449,10 @@ allowed, the Serbian catalogue offered, alerts as log lines.
 
 **The owner's input (never written by an agent)**
 
-- [ ] The terms and privacy texts: write them and publish version 1 in the admin console (Settings › Legal
-      texts); every account accepts on its next sign-in. Until then `/terms` and `/privacy` show
-      placeholders and the console warns before sign-up is opened. Review N-79.
+- [ ] The terms and privacy texts: check the repository's texts (`apps/app/content/legal/`), set the `LEGAL_*`
+      details in `pilot.env`, and publish version 1 in the admin console (Settings › Legal texts, "Insert the
+      default text"); every account accepts on its next sign-in. Until then the console warns before sign-up is
+      opened. Review N-79.
 - [ ] bSDD and name suggestions: read bSDD's terms before allowing the bSDD lookup; choose the suggester
       (`BOQLET_NAME_SUGGESTER_URL`) and review its data protection before allowing name suggestions. Both
       are allowed in the admin console (Settings › Name lookups, off by default; D210); only then can an

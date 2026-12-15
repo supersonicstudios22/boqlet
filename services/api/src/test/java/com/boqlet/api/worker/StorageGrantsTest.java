@@ -101,7 +101,7 @@ class StorageGrantsTest {
     @Test
     void everyEngineJobTypeHasAGrantAndAnUnknownTypeIsRefused() throws Exception {
         // engine/ifc_boq/worker.py JOB_TYPES
-        for (String type : List.of("parse", "run", "preview", "diff", "export_xlsx", "import_boq_edits")) {
+        for (String type : List.of("parse", "run", "preview", "diff", "export_xlsx", "import_boq_edits", "readiness")) {
             assertThat(grants.job(type, json("{}"), "p/", grants.httpTtl())).containsKeys("get", "put", "expiresAt");
         }
         assertThatThrownBy(() -> grants.job("compile", json("{}"), "p/", grants.httpTtl()))
@@ -166,5 +166,14 @@ class StorageGrantsTest {
     void aQueuedJobIsSignedForItsNextAttempt() {
         assertThat(Jobs.Attempt.attemptPrefix("orgs/o/models/v/p/", 2)).isEqualTo("orgs/o/models/v/p/attempt-2/");
         assertThat(Jobs.Attempt.attemptPrefix("orgs/o/models/v/p//", 1)).isEqualTo("orgs/o/models/v/p/attempt-1/");
+    }
+
+    @Test
+    void aReadinessCheckReadsItsFileAndWritesNothing() throws Exception {
+        var grant = grants.job("readiness", json("""
+                {"sourceKey":"readiness/c/source.ifc","fileName":"model.ifc","maxBytes":50000000}"""),
+                "readiness/c/attempt-1", grants.queueTtl());
+        assertThat(table(grant, "get")).containsOnlyKeys("readiness/c/source.ifc");
+        assertThat(table(grant, "put")).isEmpty();
     }
 }

@@ -9,6 +9,8 @@ import com.boqlet.contract.model.Entitlements;
 import com.boqlet.contract.model.EntitlementsResponse;
 import com.boqlet.contract.model.EntitlementsResponseUsage;
 import com.boqlet.contract.model.Plan;
+import com.boqlet.contract.model.BillingInterval;
+import com.boqlet.contract.model.PlanKind;
 import com.boqlet.contract.model.PlanPrice;
 import com.boqlet.contract.model.Subscription;
 import com.boqlet.contract.model.UsageResponse;
@@ -45,7 +47,8 @@ public class EntitlementService {
     }
 
     private static final String PLAN_ROWS = """
-            SELECT p.id, p.name, p.description, p.entitlements::text, p.price_amount, p.price_period, p.default_plan, s.currency
+            SELECT p.id, p.name, p.description, p.entitlements::text, p.price_amount, p.price_period, p.default_plan, s.currency,
+                   p.annual_price_amount, p.recommended, p.kind, p.pass_days
             FROM plans p CROSS JOIN platform_settings s
             """;
 
@@ -73,6 +76,11 @@ public class EntitlementService {
         BigDecimal amount = row.getBigDecimal("price_amount");
         if (amount != null) plan.price(new PlanPrice(amount, row.getString("currency"),
                 PlanPrice.PeriodEnum.fromValue(row.getString("price_period"))));
+        BigDecimal annual = row.getBigDecimal("annual_price_amount");
+        if (annual != null) plan.annualPrice(new PlanPrice(annual, row.getString("currency"), PlanPrice.PeriodEnum.YEAR));
+        if (row.getBoolean("recommended")) plan.setRecommended(true);
+        plan.kind(PlanKind.fromValue(row.getString("kind")));
+        if (row.getObject("pass_days") != null) plan.passDays(row.getInt("pass_days"));
         return plan;
     }
 
@@ -107,20 +115,28 @@ public class EntitlementService {
                         .currentPeriodEnd(row.getObject("current_period_end", OffsetDateTime.class))
                         .endsAt(row.getObject("ends_at", OffsetDateTime.class)).fallbackPlanId(row.getString("fallback_plan_id"))
                         .planVersion(row.getInt("plan_version")).nextPlanVersion((Integer) row.getObject("next_plan_version"))
-                        .portal(providers.current().hasPortal()).checkout(providers.current().hasCheckout()), org);
+                        .checkout(providers.current().hasCheckout()), org);
+        subscription.portal(providers.current().hasPortal(org));
+        // The billing period of the provider's subscription the org pays with (`billing_accounts`, V65).
+        database.query("""
+                SELECT a.interval FROM billing_accounts a JOIN subscriptions s ON s.org_id = a.org_id AND s.provider = a.provider
+                WHERE a.org_id = ? AND a.interval IS NOT NULL AND a.status IN ('active', 'past_due', 'trialing')
+                """, row -> { subscription.interval(BillingInterval.fromValue(row.getString(1))); }, org);
         // Read after the row, not inside its mapper: a query there holds a second connection (QA BUG-004).
         subscription.request(requests.open(org)).closedRequest(requests.closed(org)).plans(plansFor(org));
         // Review D-18: the org's own plan shows the terms of the version it is on, which may be an earlier one.
         database.query("""
-                SELECT v.entitlements::text, v.price_amount, v.price_period, c.currency FROM subscriptions s
+                SELECT v.entitlements::text, v.price_amount, v.price_period, c.currency, v.annual_price_amount FROM subscriptions s
                 JOIN plan_versions v ON v.plan_id = s.plan_id AND v.version = s.plan_version
                 JOIN plans p ON p.id = s.plan_id AND p.version <> s.plan_version CROSS JOIN platform_settings c WHERE s.org_id = ?
                 """, row -> {
                     var terms = json.read(row.getString(1), Entitlements.class);
                     BigDecimal amount = row.getBigDecimal(2);
                     var price = amount == null ? null : new PlanPrice(amount, row.getString(4), PlanPrice.PeriodEnum.fromValue(row.getString(3)));
+                    BigDecimal annual = row.getBigDecimal(5);
+                    var annualPrice = annual == null ? null : new PlanPrice(annual, row.getString(4), PlanPrice.PeriodEnum.YEAR);
                     subscription.getPlans().stream().filter(plan -> plan.getId().equals(subscription.getPlanId()))
-                            .forEach(plan -> plan.entitlements(terms).price(price));
+                            .forEach(plan -> plan.entitlements(terms).price(price).annualPrice(annualPrice));
                 }, org);
         return subscription;
     }

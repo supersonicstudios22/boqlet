@@ -1,0 +1,211 @@
+{
+  "title": "IFC-Reifeprüfung für die Mengenermittlung",
+  "intro": "Laden Sie ein IFC-Modell hoch und sehen Sie, wie bereit es für die Mengenermittlung ist: welche Bauteile Mengen, Materialien und Typen tragen, was ein erstes Leistungsverzeichnis Sie fragen würde und was im Export zu korrigieren ist. Kostenlos, ohne Konto.",
+  "privacy": "Ihre Datei wird gelöscht, sobald die Prüfung endet, und der Bericht eine Stunde später. Niemand sonst kann ihn sehen.",
+  "upload": {
+    "label": "IFC-Datei",
+    "choose": "IFC-Datei auswählen",
+    "hint": "Eine .ifc-Datei, bis zu {maxMb} MB.",
+    "start": "Modell prüfen",
+    "again": "Weiteres Modell prüfen",
+    "uploading": "Wird hochgeladen… {pct, number, percent}",
+    "progressLabel": "Fortschritt des Hochladens"
+  },
+  "humanCheck": {
+    "label": "Bestätigen Sie, dass Sie ein Mensch sind",
+    "needed": "Schließen Sie zuerst die Prüfung oben ab."
+  },
+  "status": {
+    "awaiting_upload": "Warten auf die Datei…",
+    "queued": "In der Warteschlange",
+    "queuedAhead": "In der Warteschlange: {count, plural, one {# Prüfung} other {# Prüfungen}} vor Ihrer.",
+    "processing": "Das Modell wird geprüft…",
+    "stage": "Das Modell wird geprüft: {stage}",
+    "stages": {
+      "download": "Datei wird gelesen",
+      "read": "Modell wird gelesen",
+      "geometry": "Formen werden gemessen",
+      "verify": "Daten werden geprüft",
+      "check": "Bericht wird geschrieben",
+      "waiting_for_worker": "Warten auf einen freien Platz"
+    },
+    "live": "Status der Prüfung",
+    "busyNote": "Aufträge zahlender Kunden haben Vorrang, daher kann dies einige Minuten dauern."
+  },
+  "errors": {
+    "not_ifc": "Nur .ifc-Dateien können geprüft werden, und die Datei muss wie eine IFC-Datei beginnen (ISO-10303-21).",
+    "file_too_large": "Die Datei ist größer als {maxMb} MB. Prüfen Sie ein kleineres Modell oder legen Sie für größere Dateien ein Konto an.",
+    "human_check_failed": "Die Menschlichkeitsprüfung wurde nicht bestanden. Versuchen Sie es erneut.",
+    "rate_limited": "Sie haben die kostenlosen Prüfungen für diese Stunde aufgebraucht. Versuchen Sie es in {minutes, plural, one {# Minute} other {# Minuten}} erneut.",
+    "readiness_busy": "Gerade warten viele Prüfungen. Versuchen Sie es in einigen Minuten erneut.",
+    "not_found": "Die Prüfung ist nicht verfügbar, oder ihr Bericht wurde bereits gelöscht.",
+    "upload": "Das Hochladen wurde nicht abgeschlossen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "too_large": "Das Modell ist größer, als die Prüfung annimmt.",
+    "parse_error": "Das Modell konnte nicht gelesen werden. Exportieren Sie es erneut aus dem Autorenwerkzeug.",
+    "corrupt_file": "Die Datei ist beschädigt. Exportieren Sie sie erneut aus dem Autorenwerkzeug.",
+    "unsupported_schema": "Das Modell verwendet ein IFC-Schema, das die Prüfung nicht lesen kann.",
+    "engine_timeout": "Die Prüfung des Modells hat zu lange gedauert. Versuchen Sie es mit einem kleineren Teil davon.",
+    "generic": "Die Prüfung konnte nicht abgeschlossen werden. Versuchen Sie es später erneut."
+  },
+  "report": {
+    "heading": "Reifebericht",
+    "file": "{name}",
+    "summary": "{schema} · {app} · {elements, plural, one {# Bauteil} other {# Bauteile}} · {size}",
+    "unknownApp": "Autorenwerkzeug nicht angegeben",
+    "expires": "Dieser Bericht wird um {time} gelöscht.",
+    "trades": {
+      "heading": "Reife nach Gewerk",
+      "intro": "Ein Wert von 0 bis 100 je Gewerk, aus dem Anteil seiner Bauteile, die Basismengen, eine geschlossene Form, ein Material, einen Typnamen und ein Geschoss haben und zu denen eine erste Berechnung keine Rückfrage stellt.",
+      "structure": "Tragwerk und Beton",
+      "walls": "Mauerwerk und Wände",
+      "openings": "Türen und Fenster",
+      "finishes": "Ausbau und Räume",
+      "score": "{score} von 100",
+      "noElements": "Nicht in diesem Modell",
+      "meter": "{trade}: {score} von 100, {band}",
+      "elements": "{count, plural, one {# Bauteil} other {# Bauteile}}",
+      "bands": {
+        "good": "gut",
+        "fair": "mittel",
+        "poor": "schwach"
+      },
+      "rule": "Wie der Wert entsteht",
+      "parts": {
+        "baseQuantities": "Basismengen",
+        "geometry": "Geschlossene Form",
+        "materials": "Material",
+        "typeNames": "Typname",
+        "storeys": "Auf einem Geschoss",
+        "questions": "Keine offene Rückfrage"
+      }
+    },
+    "fixes": {
+      "heading": "Wichtigste Korrekturen",
+      "none": "Für dieses Modell wurden keine Korrekturen gefunden.",
+      "severity": {
+        "high": "Hoch",
+        "medium": "Mittel",
+        "low": "Niedrig"
+      },
+      "base_quantities": {
+        "title": "IFC-Basismengen exportieren",
+        "body": "{count, plural, one {# Bauteil hat} other {# Bauteile haben}} keinen Basismengensatz. Schalten Sie in den IFC-Exporteinstellungen die Basismengen ein, damit Längen, Flächen und Volumen aus dem Autorenwerkzeug kommen und nicht nur aus den Formen."
+      },
+      "proxy_elements": {
+        "title": "Proxys ihre echte IFC-Klasse geben",
+        "body": "{count, plural, one {# Bauteil ist} other {# Bauteile sind}} als generischer Proxy exportiert. Ordnen Sie diese Kategorien im Export ihren IFC-Klassen zu (Wand, Decke, Stütze …), damit sie nach Gewerk gemessen werden können."
+      },
+      "missing_materials": {
+        "title": "Materialien zuweisen",
+        "body": "{count, plural, one {# Bauteil, das ein Material braucht, hat} other {# Bauteile, die ein Material brauchen, haben}} keines. Geben Sie Wänden, Decken, Balken, Stützen und Bekleidungen ein Material und exportieren Sie Materialien und Schichtaufbauten."
+      },
+      "missing_type_names": {
+        "title": "Typen mit klaren Namen verwenden",
+        "body": "{count, plural, one {# Bauteil hat} other {# Bauteile haben}} keinen Typnamen. Über Typnamen werden Mengen zu Positionen gruppiert."
+      },
+      "unrecognised_names": {
+        "title": "Klare Material- und Typnamen verwenden",
+        "body": "{count, plural, one {# Name wird} other {# Namen werden}} von den eingebauten Namenslisten nicht erkannt. In boqlet ordnen Sie jeden Namen einmal in einem Namenswörterbuch zu; klare, einheitliche Namen ersparen diesen Schritt."
+      },
+      "no_storeys": {
+        "title": "Jedes Bauteil einem Geschoss zuordnen",
+        "body": "{count, plural, one {# Bauteil liegt} other {# Bauteile liegen}} auf keinem Geschoss. Über Geschosse lässt sich ein Leistungsverzeichnis nach Ebenen aufteilen."
+      },
+      "open_geometry": {
+        "title": "Nicht geschlossene Formen prüfen",
+        "body": "{count, plural, one {# Form ist} other {# Formen sind}} nicht geschlossen, daher ist ihr Volumen nicht verlässlich. Basismengen oder sauberere Volumenkörper helfen hier."
+      },
+      "orphan_openings": {
+        "title": "Öffnungen ohne Wirtsbauteil",
+        "body": "{count, plural, one {# Öffnung schneidet} other {# Öffnungen schneiden}} kein Bauteil, daher kann für sie nichts abgezogen werden."
+      },
+      "unhosted_doors_windows": {
+        "title": "Türen und Fenster außerhalb von Wänden",
+        "body": "{count, plural, one {# Tür oder Fenster füllt} other {# Türen und Fenster füllen}} keine Öffnung, daher wird die Wand, in der sie sitzen, nicht um sie verringert."
+      },
+      "open_questions": {
+        "title": "Rückfragen, die ein erstes Leistungsverzeichnis stellen würde",
+        "body": "Eine erste Berechnung mit einer neutralen Startvorlage stellt zu diesem Modell {count, plural, one {# Rückfrage} other {# Rückfragen}}. In boqlet beantworten Sie jede einmal, und die Antwort bleibt für die nächste Modellversion erhalten."
+      }
+    },
+    "findings": {
+      "heading": "Was das Modell enthält",
+      "finding": "Befund",
+      "value": "Wert",
+      "baseQuantities": "Bauteile mit Basismengen",
+      "proxies": "Generische Proxy-Bauteile",
+      "materials": "Bauteile, die ein Material brauchen, aber keines haben",
+      "typeNames": "Bauteile ohne Typnamen",
+      "names": "Namen, die die eingebauten Listen nicht erkennen",
+      "storeys": "Geschosse",
+      "withoutStorey": "Bauteile auf keinem Geschoss",
+      "questions": "Rückfragen einer ersten Berechnung",
+      "openings": "Öffnungen",
+      "openingsWithoutHost": "Öffnungen ohne Wirtsbauteil",
+      "openingsWithoutFilling": "Öffnungen ohne Tür oder Fenster",
+      "unhosted": "Türen und Fenster in keiner Öffnung",
+      "countShare": "{count} ({share, number, percent})",
+      "countOf": "{count} von {total}"
+    },
+    "classes": {
+      "heading": "Bauteile nach IFC-Klasse",
+      "class": "IFC-Klasse",
+      "count": "Bauteile",
+      "withBase": "Mit Basismengen",
+      "more": "Alle {count} Klassen anzeigen"
+    },
+    "names": {
+      "heading": "Nicht erkannte Namen",
+      "intro": "Zuerst die Namen, die eine Regel der neutralen Startvorlage liest.",
+      "field": "Feld",
+      "name": "Name",
+      "count": "Bauteile",
+      "readByRules": "Von einer Regel gelesen",
+      "yes": "Ja",
+      "no": "Nein",
+      "fields": {
+        "material": "Material",
+        "layer_material": "Schichtmaterial",
+        "type_name": "Typname",
+        "space_name": "Raumname"
+      }
+    },
+    "questions": {
+      "heading": "Rückfragen einer ersten Berechnung",
+      "kind": "Art",
+      "count": "Rückfragen",
+      "blocking": "{count, plural, one {# davon muss beantwortet werden} other {# davon müssen beantwortet werden}}, bevor das Leistungsverzeichnis vollständig ist.",
+      "kinds": {
+        "unknown_name": "Ein Name wird nicht erkannt",
+        "missing_data": "Ein Wert fehlt",
+        "unmatched": "Keine Regel misst das Bauteil",
+        "double_claim": "Zwei Regeln messen dasselbe Bauteil",
+        "unclassified": "Eine Position hat keine Positionsnummer",
+        "classification_conflict": "Positionsnummern widersprechen sich",
+        "contradiction": "Die Datei widerspricht sich",
+        "overlap": "Bauteile überschneiden sich",
+        "duplicate_conflict": "Kopien eines Bauteils weichen voneinander ab",
+        "alignment": "Modelle sind nicht ausgerichtet",
+        "orphan_override": "Eine bearbeitete Position ist weggefallen",
+        "stale_override": "Eine bearbeitete Menge hat sich verändert"
+      }
+    },
+    "storeys": {
+      "heading": "Geschosse",
+      "name": "Geschoss",
+      "elevation": "Höhe (m)",
+      "elements": "Bauteile",
+      "unnamed": "Unbenanntes Geschoss"
+    },
+    "guides": {
+      "ifc-base-quantities-explained": "Anleitung: IFC-Basismengen erklärt",
+      "revit-ifc-export-for-quantities": "Anleitung: IFC-Export aus Revit für die Mengenermittlung",
+      "archicad-ifc-translator-for-quantities": "Anleitung: den Archicad-IFC-Translator für die Mengenermittlung einrichten"
+    }
+  },
+  "cta": {
+    "heading": "Daraus ein LV machen",
+    "body": "In boqlet wählen Sie, wie gemessen und codiert wird, beantworten diese Rückfragen einmal und erhalten ein Leistungsverzeichnis, das sich bis zu jedem Bauteil nachvollziehen lässt.",
+    "action": "Daraus ein LV machen: Konto anlegen"
+  }
+}

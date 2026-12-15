@@ -191,7 +191,9 @@ shared contract suite (`tests/contract`, [testing](../testing/README.md)) checks
   in, `200` either way; it grants nothing, D321), `GET /plans`, `GET /invitations/{token}` (`404` for a
   token that is no invitation) and `GET /invitations/{token}/state` (the same question answered `200`
   either way, `found: false`, D322), `GET /legal/{kind}` (terms and privacy notice, review D-10),
-  `GET /support` (D-11), `/public/shares/{token}/*` (F18) and `POST /webhooks/billing/{provider}`.
+  `GET /support` (D-11), `/public/shares/{token}/*` (F18), `GET` and `POST /contact` (the site's contact form, C133),
+  `/public/readiness-checks` (C134), `POST /public/email-unsubscribe/{token}` (C135) and
+  `POST /webhooks/billing/{provider}` (`stub` or `paddle`).
   `tests/contract/auth.test.ts` checks that every other operation answers `401` without a session.
 
 ### Identifiers and URLs

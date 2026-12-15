@@ -25,6 +25,9 @@ const MODULE_AREAS: string[] = MODULE_PRICING === "1" ? ["vendor"] : [];
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // The site's texts (content/blog, content/legal) are read from disk at run time (src/features/site/content.ts):
+  // the standalone build carries the folder, beside the server, for every route that may read it.
+  outputFileTracingIncludes: { "/**": ["./content/**/*.md"] },
   // A second dev server beside `npm run dev:app` (the browser smoke against Java, playwright.java.config.ts) builds in its own folder.
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   env: { MODULE_PRICING },

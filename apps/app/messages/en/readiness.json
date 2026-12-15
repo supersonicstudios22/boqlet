@@ -1,0 +1,211 @@
+{
+  "title": "IFC quantity readiness check",
+  "intro": "Upload one IFC model and see how ready it is for quantity takeoff: which elements carry quantities, materials and types, what a first bill of quantities would ask you, and what to fix in the export. Free, without an account.",
+  "privacy": "Your file is deleted as soon as the check ends and the report one hour later. Nobody else can see it.",
+  "upload": {
+    "label": "IFC file",
+    "choose": "Choose an IFC file",
+    "hint": "One .ifc file, up to {maxMb} MB.",
+    "start": "Check the model",
+    "again": "Check another model",
+    "uploading": "Uploading… {pct, number, percent}",
+    "progressLabel": "Upload progress"
+  },
+  "humanCheck": {
+    "label": "Confirm you are human",
+    "needed": "Complete the check above first."
+  },
+  "status": {
+    "awaiting_upload": "Waiting for the file…",
+    "queued": "In the queue",
+    "queuedAhead": "In the queue: {count, plural, one {# check} other {# checks}} ahead of yours.",
+    "processing": "Checking the model…",
+    "stage": "Checking the model: {stage}",
+    "stages": {
+      "download": "reading the file",
+      "read": "reading the model",
+      "geometry": "measuring the shapes",
+      "verify": "checking the data",
+      "check": "writing the report",
+      "waiting_for_worker": "waiting for a free slot"
+    },
+    "live": "Check status",
+    "busyNote": "Paying customers' work goes first, so this can take a few minutes."
+  },
+  "errors": {
+    "not_ifc": "Only .ifc files can be checked, and the file must start like an IFC file (ISO-10303-21).",
+    "file_too_large": "The file is larger than {maxMb} MB. Check a smaller model, or create an account for larger files.",
+    "human_check_failed": "The human check did not pass. Try again.",
+    "rate_limited": "You have used the free checks for this hour. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+    "readiness_busy": "Many checks are waiting right now. Try again in a few minutes.",
+    "not_found": "The check is not available, or its report has already been deleted.",
+    "upload": "The upload did not finish. Check your connection and try again.",
+    "too_large": "The model is larger than the check accepts.",
+    "parse_error": "The model could not be read. Export it again from the authoring tool.",
+    "corrupt_file": "The file is damaged. Export it again from the authoring tool.",
+    "unsupported_schema": "The model uses an IFC schema the check cannot read.",
+    "engine_timeout": "The model took too long to check. Try a smaller part of it.",
+    "generic": "The check could not be completed. Try again later."
+  },
+  "report": {
+    "heading": "Readiness report",
+    "file": "{name}",
+    "summary": "{schema} · {app} · {elements, plural, one {# element} other {# elements}} · {size}",
+    "unknownApp": "authoring tool not named",
+    "expires": "This report is deleted at {time}.",
+    "trades": {
+      "heading": "Readiness by trade",
+      "intro": "A score from 0 to 100 for each trade, from the share of its elements that carry base quantities, a closed shape, a material, a type name and a storey, and that a first run asks nothing about.",
+      "structure": "Structure and concrete",
+      "walls": "Masonry and walls",
+      "openings": "Doors and windows",
+      "finishes": "Finishes and rooms",
+      "score": "{score} of 100",
+      "noElements": "Not in this model",
+      "meter": "{trade}: {score} of 100, {band}",
+      "elements": "{count, plural, one {# element} other {# elements}}",
+      "bands": {
+        "good": "good",
+        "fair": "fair",
+        "poor": "poor"
+      },
+      "rule": "How the score is made",
+      "parts": {
+        "baseQuantities": "Base quantities",
+        "geometry": "Closed shape",
+        "materials": "Material",
+        "typeNames": "Type name",
+        "storeys": "On a storey",
+        "questions": "No open question"
+      }
+    },
+    "fixes": {
+      "heading": "Top fixes",
+      "none": "No fixes found for this model.",
+      "severity": {
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      },
+      "base_quantities": {
+        "title": "Export the IFC base quantities",
+        "body": "{count, plural, one {# element has} other {# elements have}} no base quantity set. Turn on base quantities in the IFC export settings, so lengths, areas and volumes come from the authoring tool and not only from the shapes."
+      },
+      "proxy_elements": {
+        "title": "Give proxies their real IFC class",
+        "body": "{count, plural, one {# element is} other {# elements are}} exported as a generic proxy. Map these categories to their IFC classes (wall, slab, column…) in the export, so they can be measured by trade."
+      },
+      "missing_materials": {
+        "title": "Assign materials",
+        "body": "{count, plural, one {# element that needs a material has} other {# elements that need a material have}} none. Give walls, slabs, beams, columns and coverings a material, and export materials and layer sets."
+      },
+      "missing_type_names": {
+        "title": "Use types with clear names",
+        "body": "{count, plural, one {# element has} other {# elements have}} no type name. Type names are how quantities are grouped into lines."
+      },
+      "unrecognised_names": {
+        "title": "Use clear material and type names",
+        "body": "{count, plural, one {# name is} other {# names are}} not recognised by the built-in name lists. In boqlet you map each name once in a dictionary; clear, consistent names save that step."
+      },
+      "no_storeys": {
+        "title": "Place every element on a storey",
+        "body": "{count, plural, one {# element is} other {# elements are}} on no storey. Storeys let a bill of quantities be split by level."
+      },
+      "open_geometry": {
+        "title": "Check shapes that are not closed",
+        "body": "{count, plural, one {# shape is} other {# shapes are}} not closed, so their volume cannot be trusted. Base quantities, or cleaner solids, help here."
+      },
+      "orphan_openings": {
+        "title": "Openings without a host",
+        "body": "{count, plural, one {# opening cuts} other {# openings cut}} no element, so nothing can be deducted for them."
+      },
+      "unhosted_doors_windows": {
+        "title": "Doors and windows outside walls",
+        "body": "{count, plural, one {# door or window fills} other {# doors and windows fill}} no opening, so the wall they sit in is not reduced for them."
+      },
+      "open_questions": {
+        "title": "Questions a first bill of quantities would ask",
+        "body": "A first run with a neutral starting preset asks {count, plural, one {# question} other {# questions}} about this model. In boqlet you answer each once, and the answer is kept for the next model version."
+      }
+    },
+    "findings": {
+      "heading": "What the model holds",
+      "finding": "Finding",
+      "value": "Value",
+      "baseQuantities": "Elements with base quantities",
+      "proxies": "Generic proxy elements",
+      "materials": "Elements that need a material but have none",
+      "typeNames": "Elements without a type name",
+      "names": "Names the built-in lists don't recognise",
+      "storeys": "Storeys",
+      "withoutStorey": "Elements on no storey",
+      "questions": "Questions a first run asks",
+      "openings": "Openings",
+      "openingsWithoutHost": "Openings without a host",
+      "openingsWithoutFilling": "Openings without a door or window",
+      "unhosted": "Doors and windows in no opening",
+      "countShare": "{count} ({share, number, percent})",
+      "countOf": "{count} of {total}"
+    },
+    "classes": {
+      "heading": "Elements by IFC class",
+      "class": "IFC class",
+      "count": "Elements",
+      "withBase": "With base quantities",
+      "more": "Show all {count} classes"
+    },
+    "names": {
+      "heading": "Names not recognised",
+      "intro": "The names first, that a rule of the neutral starting preset reads.",
+      "field": "Field",
+      "name": "Name",
+      "count": "Elements",
+      "readByRules": "Read by a rule",
+      "yes": "Yes",
+      "no": "No",
+      "fields": {
+        "material": "Material",
+        "layer_material": "Layer material",
+        "type_name": "Type name",
+        "space_name": "Room name"
+      }
+    },
+    "questions": {
+      "heading": "Questions a first run asks",
+      "kind": "Kind",
+      "count": "Questions",
+      "blocking": "{count, plural, one {# of them must be answered} other {# of them must be answered}} before the bill of quantities is complete.",
+      "kinds": {
+        "unknown_name": "A name is not recognised",
+        "missing_data": "A value is missing",
+        "unmatched": "No rule measures the element",
+        "double_claim": "Two rules measure the same element",
+        "unclassified": "A line has no code",
+        "classification_conflict": "Codes disagree",
+        "contradiction": "The file contradicts itself",
+        "overlap": "Elements overlap",
+        "duplicate_conflict": "Copies of an element disagree",
+        "alignment": "Models are not aligned",
+        "orphan_override": "An edited line is gone",
+        "stale_override": "An edited quantity moved"
+      }
+    },
+    "storeys": {
+      "heading": "Storeys",
+      "name": "Storey",
+      "elevation": "Elevation (m)",
+      "elements": "Elements",
+      "unnamed": "Unnamed storey"
+    },
+    "guides": {
+      "ifc-base-quantities-explained": "Guide: IFC base quantities explained",
+      "revit-ifc-export-for-quantities": "Guide: exporting IFC from Revit for quantities",
+      "archicad-ifc-translator-for-quantities": "Guide: setting up the Archicad IFC translator for quantities"
+    }
+  },
+  "cta": {
+    "heading": "Turn this into a BoQ",
+    "body": "In boqlet you choose how to measure and code, answer these questions once, and get a bill of quantities you can trace to every element.",
+    "action": "Turn this into a BoQ: create an account"
+  }
+}

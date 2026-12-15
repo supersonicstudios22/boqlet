@@ -24,10 +24,13 @@ class AdminController implements AdminApi {
     private final AdminSupport support;
     private final com.boqlet.api.support.SupportMessages supportMessages;
     private final com.boqlet.api.support.Announcements announcements;
+    private final com.boqlet.api.support.ContactMessages contactMessages;
 
     AdminController(AdminOrganisations orgs, AdminUsers users, AdminReports reports, PlanAdministration plans,
                     com.boqlet.api.billing.PlanRequests planRequests, AdminSupport support,
-                    com.boqlet.api.support.SupportMessages supportMessages, com.boqlet.api.support.Announcements announcements) {
+                    com.boqlet.api.support.SupportMessages supportMessages, com.boqlet.api.support.Announcements announcements,
+                    com.boqlet.api.support.ContactMessages contactMessages) {
+        this.contactMessages = contactMessages;
         this.planRequests = planRequests;
         this.support = support;
         this.supportMessages = supportMessages;
@@ -93,6 +96,19 @@ class AdminController implements AdminApi {
     @Override
     public ResponseEntity<SupportMessage> adminUpdateSupportMessage(UUID message, AdminUpdateSupportMessageRequest request) {
         return ok(support.handle(actor(), message, Boolean.TRUE.equals(request.getHandled())));
+    }
+
+    /** Messages from the public contact form; reading them is audited like every admin read (P54 Q59). */
+    @Override
+    public ResponseEntity<List<ContactMessage>> adminListContactMessages(String status) {
+        var messages = contactMessages.list(status);
+        viewed("admin.contact_listed", "platform", null, Map.of("status", Objects.toString(status, "open"), "count", messages.size()));
+        return ok(messages);
+    }
+
+    @Override
+    public ResponseEntity<ContactMessage> adminUpdateContactMessage(UUID message, AdminUpdateSupportMessageRequest request) {
+        return ok(support.handleContact(actor(), message, Boolean.TRUE.equals(request.getHandled())));
     }
 
     @Override

@@ -1,16 +1,12 @@
 {
   "meta": {
     "title": "{appName}: bills of quantities and quantity takeoff from IFC models",
-    "description": "Turn IFC building models into a measured, coded bill of quantities. BIM quantity takeoff where every number shows its formula and the model elements behind it.",
+    "description": "Bills of quantities from IFC models, measured your firm's way. Every number shows its formula and the model elements behind it, and a new model version is re-measured in minutes.",
     "keywords": "IFC, BIM, bill of quantities, BoQ, quantity takeoff, BIM quantity takeoff, IFC quantity takeoff, quantity surveying, cost estimating, construction estimating",
     "appCategory": "Quantity takeoff and bills of quantities"
   },
   "nav": {
-    "label": "Main",
-    "home": "{appName}, home",
-    "what": "What it is",
-    "how": "How it works",
-    "signIn": "Sign in"
+    "home": "{appName}, home"
   },
   "rail": {
     "s0": "00",
@@ -18,16 +14,18 @@
     "s2": "02",
     "s3": "03",
     "s4": "04",
-    "s5": "05"
+    "s5": "05",
+    "s6": "06"
   },
   "hero": {
     "label": "IFC → BoQ · bills of quantities from the model",
-    "title": "Quantities you can check.",
-    "lead": "Drop in a building model, choose how you measure, and get a bill of quantities ready to export and share. Every number shows its formula and the elements behind it.",
+    "title": "Bills of quantities from IFC models. Every number shows its work.",
+    "lead": "Measure your model your firm's way, re-run it in minutes when the design changes, and defend every line.",
     "seeHow": "See how it works",
     "toAccess": "How to get access",
     "area": "267.16 m²",
-    "elements": "12 elements"
+    "elements": "12 elements",
+    "sample": "See a sample BoQ"
   },
   "what": {
     "label": "01 — What it is",
@@ -120,25 +118,25 @@
       "draft": "The result is a draft that a qualified person checks and approves."
     }
   },
+  "limits": {
+    "label": "05 — What it doesn't do (yet)",
+    "title": "What it doesn't do (yet).",
+    "items": {
+      "takeoff2d": "No 2D or PDF takeoff. It measures what is modelled; you add manual lines for the rest.",
+      "prices": "No price database. It produces quantities; the prices are yours.",
+      "draft": "The output is a draft that a qualified person checks and approves.",
+      "gaeb": "No GAEB export yet. A BoQ goes out as an Excel workbook or a share link."
+    }
+  },
   "access": {
-    "label": "05 — Access",
+    "label": "06 — Access",
     "title": "Measure your next model with {appName}.",
     "openBody": "{appName} is in a private pilot, and sign-up is open. Create an account with your work email, and we'll send you a link to start.",
     "openAction": "Create an account",
     "closedBody": "{appName} is in a private pilot, and accounts are made by invitation for now. If you were invited, open the link in your email or sign in.",
     "closedAction": "Sign in",
-    "lines": "Every line traceable to the model"
-  },
-  "footer": {
-    "drawing": "Drawing",
-    "drawingValue": "IFC → BoQ",
-    "sheet": "Sheet",
-    "sheetValue": "01 of 01",
-    "scale": "Scale",
-    "scaleValue": "1 : 1",
-    "copyright": "©",
-    "copyrightValue": "{year} {appName}",
-    "account": "Account",
-    "signIn": "Sign in"
+    "lines": "Every line traceable to the model",
+    "pricing": "See pricing",
+    "contact": "Talk to us"
   }
 }

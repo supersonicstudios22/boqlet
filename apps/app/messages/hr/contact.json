@@ -1,0 +1,43 @@
+{
+  "fields": {
+    "name": "Vaše ime",
+    "email": "Poslovna e-pošta",
+    "company": "Tvrtka",
+    "country": "Država",
+    "topic": "O čemu se radi?",
+    "message": "Poruka"
+  },
+  "optional": "Neobavezno",
+  "messageHint": "Recite nam nešto o svojoj tvrtki, modelima s kojima radite i što biste željeli vidjeti. Najviše 5.000 znakova.",
+  "topics": {
+    "demo": "Demonstracija",
+    "pricing": "Cijene i paketi",
+    "pilot": "Pridruživanje pilotu",
+    "partnership": "Partnerstvo",
+    "support": "Pomoć s mojim računom",
+    "other": "Nešto drugo"
+  },
+  "consent": "Slažem se da me boqlet kontaktira u vezi s ovom porukom. Kako postupamo s vašim podacima: <privacy>obavijest o privatnosti</privacy>.",
+  "website": "Ostavite ovo polje praznim",
+  "send": "Pošalji poruku",
+  "problems": {
+    "required": "Ispunite ovo polje.",
+    "tooLong": "Upotrijebite najviše {max} znakova.",
+    "emailInvalid": "Unesite adresu e-pošte poput ime@example.com.",
+    "consentRequired": "Označite okvir kako bismo vam mogli odgovoriti.",
+    "invalid": "Provjerite ovo polje."
+  },
+  "errors": {
+    "humanCheckNeeded": "Pričekajte da se provjera iznad završi, a zatim ponovno pošaljite obrazac.",
+    "humanCheckFailed": "Provjera nije potvrdila da ste osoba. Ponovite je i pošaljite obrazac.",
+    "rateLimited": "Previše poruka odavde u posljednjih sat vremena. Pokušajte ponovno kasnije ili nam pišite e-poštom.",
+    "reload": "Obrazac je bio predugo otvoren. Pošaljite ga ponovno.",
+    "network": "Poruku nije bilo moguće poslati. Provjerite vezu i pokušajte ponovno.",
+    "generic": "Nešto je pošlo po zlu i poruka nije poslana. Pokušajte ponovno za nekoliko minuta."
+  },
+  "sent": {
+    "title": "Poruka je poslana",
+    "body": "Hvala, {name}. Odgovorit ćemo e-poštom na {email}.",
+    "another": "Pošalji još jednu poruku"
+  }
+}

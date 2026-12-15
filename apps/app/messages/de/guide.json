@@ -1,0 +1,43 @@
+{
+  "tipLabel": "Tipp",
+  "gotIt": "Verstanden",
+  "tipsOff": "Keine Tipps anzeigen",
+  "tips": {
+    "projectUpload": { "title": "Beginnen Sie mit Ihren Modellen", "body": "Exportieren Sie jede Fachdisziplin aus Ihrem Autorenwerkzeug als IFC und legen Sie sie hier ab. Das Lesen eines Modells dauert einige Minuten." },
+    "boqNextStep": { "title": "Ihr nächster Schritt steht immer hier", "body": "Diese Schaltfläche ändert sich mit dem LV: berechnen, Rückfragen beantworten, Version speichern, bestätigen." },
+    "questionsFirst": { "title": "boqlet fragt, statt zu raten", "body": "Beantworten Sie, was das Modell nicht entscheiden kann. Antworten bleiben erhalten und werden für jede neue Modellversion wieder verwendet." },
+    "questionsApply": { "title": "Antworten gelten bei der nächsten Berechnung", "body": "Beantworten Sie beliebig viele und berechnen Sie dann einmal erneut, um sie in der Tabelle zu sehen." },
+    "sheetLine": { "title": "Jede Zahl erklärt sich selbst", "body": "Öffnen Sie eine Position, um zu sehen, wie sie berechnet wurde: die Formel, die Werte und die Bauteile dahinter." },
+    "sheetEdit": { "title": "Eine Position hier ändern", "body": "Doppelklicken Sie auf eine Beschreibung, Einheit oder Menge, um sie in diesem LV zu ändern. Ihre Änderungen bleiben erhalten, wenn sich das Modell ändert." },
+    "lineOrigin": { "title": "Woher diese Position kommt", "body": "Text, Positionsnummer und Einheit zeigen jeweils ihre Herkunft und wo man sie für alle LV ändert." },
+    "libraryStandard": { "title": "Der Standard Ihres Büros in drei Teilen", "body": "Messregeln bestimmen die Zahlen, die Codeliste die Positionsnummern und Texte, Namen die Bedeutung der Namen in Ihren Modellen. Beginnen Sie mit dem ersten." },
+    "rulesAnswer": { "title": "Beantworten Sie nur, was abweicht", "body": "Jede Frage hat eine neutrale Antwort. Ändern Sie die, die Ihr Regelwerk anders vorsieht, und beobachten Sie in der Vorschau, wie sich die Positionen ändern." },
+    "itemsImport": { "title": "Bringen Sie Ihre Codeliste mit", "body": "Importieren Sie Ihre Positionsnummern und Texte aus Excel und lassen Sie boqlet vorschlagen, welche Position jede LV-Position erhält." },
+    "namesMeaning": { "title": "Sagen Sie einmal, was ein Name bedeutet", "body": "Wählen Sie eine Bedeutung für einen Material- oder Typnamen aus Ihrem Modell. Jedes Projekt versteht ihn danach." }
+  },
+  "checklist": {
+    "title": "Erste Schritte",
+    "intro": "Vom Modell zu einer Excel-Datei, die Sie versenden können. Schritte haken sich von selbst ab.",
+    "progress": "{done} von {total}",
+    "hide": "Ausblenden",
+    "done": "(erledigt)",
+    "notDone": "(offen)",
+    "stepNumber": "{n}.",
+    "steps": {
+      "model": { "title": "Modell hinzufügen", "body": "Laden Sie Ihre IFC-Dateien hoch oder importieren Sie zum Ausprobieren ein Beispielprojekt.", "go": "Hochladen" },
+      "generate": { "title": "LV berechnen", "body": "Sobald ein Modell gelesen ist, berechnen Sie ein LV mit der Einrichtung Ihres Büros. Danach können Sie alles ändern.", "go": "Berechnen" },
+      "answer": { "title": "Blockierende Rückfragen beantworten", "body": "boqlet fragt nach dem, was das Modell nicht entscheiden kann. Beantworten Sie die Fragen und berechnen Sie dann erneut.", "go": "Beantworten" },
+      "openLine": { "title": "Eine Position öffnen", "body": "Sehen Sie, wie eine Menge berechnet wurde und welche Bauteile dahinterstehen.", "go": "Tabelle öffnen" },
+      "rename": { "title": "Eine Position nach Ihrem Wortlaut gestalten", "body": "Benennen Sie eine Position um oder geben Sie Positionen Ihre Positionsnummern. Das Detail einer Position zeigt, wo man sie für alle LV ändert.", "go": "Tabelle öffnen" },
+      "share": { "title": "Version speichern oder Excel exportieren", "body": "Speichern Sie eine Version zum Versenden oder exportieren Sie das LV nach Excel.", "go": "Exporte" },
+      "standard": { "title": "Standard Ihres Büros einrichten", "body": "Ihre Messregeln, Codeliste und Namen, einmal für alle Projekte.", "go": "Bibliothek" }
+    }
+  },
+  "help": {
+    "title": "Erste Schritte",
+    "intro": "Die Checkliste und die Tipps, die Sie durch Ihr erstes LV führen.",
+    "showChecklist": "Checkliste anzeigen",
+    "showTips": "Tipps erneut anzeigen",
+    "tipsShown": "Tipps sind an. Jeder Tipp erscheint noch einmal."
+  }
+}

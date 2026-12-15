@@ -252,6 +252,7 @@ repository is public since 2026-12-04, so it could return (`.github/workflows/co
 | buildingSMART samples | `fixtures/ifc/buildingsmart` (CC BY 4.0) | parse edge cases, schemas, units |
 | Federated pairs | NBU Medical Clinic architecture + structure (downloads; [ifc-corpus-catalogue.md](ifc-corpus-catalogue.md)) | federation, performance |
 | Workbooks to import | made by `tests/support/edit_boq_xlsx.py` from exported BoQs | the edits import |
+| New orgs start on Free | `services/api/src/test/resources/db/migration/afterMigrate__suites_start_on_free.sql` (a test-only Flyway callback; `tests/support/local-provision.mjs` does the same on the local stack) takes V65's 30-day Studio trial off the default plan, so the orgs the Java tests and the suites make start on Free as their limit checks expect | every Java test context; `PlanTiersTest` skips it (`spring.flyway.skip-default-callbacks`) to test the seeded trial |
 
 ## Definition of done (every change)
 

@@ -1,0 +1,75 @@
+{
+  "suspended": "Ova je organizacija suspendirana. I dalje možete pregledavati i izvoziti sve, ali ništa se ne može mijenjati i nijedan troškovnik se ne izračunava. Obratite se podršci za ponovnu aktivaciju.",
+  "switcher": {
+    "label": "Organizacije",
+    "trigger": "{name}, promijeni organizaciju",
+    "current": "Trenutačna organizacija",
+    "create": "Nova organizacija"
+  },
+  "start": {
+    "pick": "Odaberite organizaciju"
+  },
+  "onboarding": {
+    "step": "BR. 01 — VAŠA TVRTKA",
+    "title": "Izradite svoju organizaciju",
+    "intro": "Prostor vaše tvrtke za projekte, modele i troškovnike. Kolege možete pozvati iz Postavke › Članovi kad vaš paket to dopušta.",
+    "name": "Naziv organizacije",
+    "slug": "Web adresa",
+    "slugHint": "Web adresa vaše organizacije: {address}",
+    "change": "Promijeni",
+    "slugNeeded": "Odaberite web adresu: 3 do 40 malih slova a–z, znamenki i crtica.",
+    "slugTaken": "Ta je adresa zauzeta. Odaberite drugu.",
+    "slugInvalid": "Koristite 3 do 40 malih slova, znamenki i crtica.",
+    "currency": "Valuta",
+    "country": "Država",
+    "units": "Jedinice",
+    "metric": "Metričke",
+    "imperial": "Imperijalne",
+    "optional": "Neobavezno",
+    "create": "Izradi organizaciju",
+    "nameMissing": "Unesite naziv svoje organizacije."
+  },
+  "inviteStep": {
+    "step": "BR. 02 — VAŠ TIM",
+    "title": "Pozovite kolege",
+    "intro": "Dobivaju e-poštu s poveznicom za pridruživanje. Vaš paket ima mjesta za još {seats, plural, one {# osobu} few {# osobe} other {# osoba}}; više ih možete pozvati poslije iz Postavke › Članovi.",
+    "email": "Kolega {n}: e-pošta",
+    "role": "Kolega {n}: uloga",
+    "emailPlaceholder": "name@example.com",
+    "more": "Dodaj još jednog",
+    "sent": "Pozivnica poslana na {email}",
+    "send": "Pošalji pozivnice",
+    "continue": "Nastavi",
+    "skip": "Preskoči za sada",
+    "emailInvalid": "Unesite adresu e-pošte poput name@example.com."
+  },
+  "codes": {
+    "country": "Država",
+    "currency": "Valuta",
+    "notSet": "Nije postavljeno",
+    "countryPlaceholder": "Upišite državu",
+    "currencyPlaceholder": "Upišite valutu",
+    "none": "Ništa ne odgovara. Upišite naziv ili kôd."
+  },
+  "invite": {
+    "loading": "Učitavanje pozivnice…",
+    "notFound": "Ova poveznica pozivnice ne postoji. Zatražite novu.",
+    "label": "POZIVNICA",
+    "title": "Pridružite se: {org}",
+    "body": "Ova je pozivnica za {email}, u ulozi: {role}.",
+    "bodyFrom": "Pozivnica za {email} od: {inviter}, u ulozi: {role}.",
+    "createIntro": "Odaberite svoje ime i lozinku da izradite račun i pridružite se.",
+    "createAndJoin": "Izradi račun i pridruži se",
+    "haveAccount": "Već imam račun",
+    "signInFirst": "Prijavite se ili registrirajte s tom adresom e-pošte da biste prihvatili.",
+    "signIn": "Prijavi se i prihvati",
+    "mismatch": "Prijavljeni ste kao {signedIn}, ali pozivnica je za {invited}. Prijavite se s tom adresom da biste prihvatili.",
+    "otherAccount": "Prijavi se drugim računom",
+    "accept": "Prihvati i pridruži se",
+    "status": {
+      "accepted": "Ova je pozivnica već prihvaćena.",
+      "revoked": "Ova je pozivnica povučena. Zatražite novu.",
+      "expired": "Ova je pozivnica istekla. Zatražite novu."
+    }
+  }
+}

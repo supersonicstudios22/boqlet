@@ -83,10 +83,10 @@ describe("F14 entitlements and billing", () => {
     expect(mails[0]!.subject).toContain("Team");
 
     // Another plan replaces the open request; the platform admin setting the plan handles it.
-    await ask("professional");
+    await ask("studio");
     const detail = async () => (await pat.GET("/admin/orgs/{orgId}", { params: { path: { orgId: org.id } } })).data!;
-    expect((await detail()).planRequests!.map((r) => [r.planId, r.handledAt === null])).toEqual([["professional", true], ["team", false]]);
-    await setPlan(owner, org.id, "professional");
+    expect((await detail()).planRequests!.map((r) => [r.planId, r.handledAt === null])).toEqual([["studio", true], ["team", false]]);
+    await setPlan(owner, org.id, "studio");
     expect((await billing()).request).toBeUndefined();
     expect((await detail()).planRequests!.every((r) => r.handledAt !== null)).toBe(true);
     expect((await pat.GET("/admin/plan-requests")).data!.some((r) => r.orgId === org.id)).toBe(false);

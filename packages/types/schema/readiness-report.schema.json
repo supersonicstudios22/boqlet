@@ -1,0 +1,469 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/ReadinessReport",
+  "definitions": {
+    "ReadinessReport": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "const": "1"
+        },
+        "scoreRule": {
+          "type": "string",
+          "const": "readiness-score/1",
+          "description": "The version of the scoring rule (docs/product/readiness-check.md); a change of weights bumps it."
+        },
+        "engineVersion": {
+          "type": "string"
+        },
+        "header": {
+          "type": "object",
+          "properties": {
+            "ifcSchema": {
+              "type": "string"
+            },
+            "authoringApp": {
+              "type": "string",
+              "description": "The authoring application (IfcApplication), else the header's originating system."
+            },
+            "modelView": {
+              "type": "string"
+            },
+            "sizeBytes": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "ifcSchema",
+            "sizeBytes"
+          ],
+          "additionalProperties": false
+        },
+        "elements": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "number"
+            },
+            "byClass": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ReadinessClassRow"
+              },
+              "description": "Most elements first."
+            }
+          },
+          "required": [
+            "total",
+            "byClass"
+          ],
+          "additionalProperties": false
+        },
+        "baseQuantities": {
+          "type": "object",
+          "properties": {
+            "elements": {
+              "type": "number"
+            },
+            "share": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "elements"
+          ],
+          "additionalProperties": false
+        },
+        "proxies": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "number"
+            },
+            "share": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "count"
+          ],
+          "additionalProperties": false
+        },
+        "materials": {
+          "type": "object",
+          "properties": {
+            "checked": {
+              "type": "number"
+            },
+            "missing": {
+              "type": "number"
+            },
+            "share": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "checked",
+            "missing"
+          ],
+          "additionalProperties": false,
+          "description": "Elements of the classes that need a material (walls, slabs, beams, columns, coverings…) without one."
+        },
+        "typeNames": {
+          "type": "object",
+          "properties": {
+            "missing": {
+              "type": "number"
+            },
+            "share": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "missing"
+          ],
+          "additionalProperties": false
+        },
+        "names": {
+          "type": "object",
+          "properties": {
+            "distinct": {
+              "type": "number",
+              "description": "Distinct (field, name) pairs the model uses: materials, layer materials, type names, room names."
+            },
+            "unrecognised": {
+              "type": "number"
+            },
+            "top": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "number"
+                  },
+                  "readByRules": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "field",
+                  "name",
+                  "count",
+                  "readByRules"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Unrecognised names, the ones a rule reads first, then by how many elements carry them (at most 20)."
+            }
+          },
+          "required": [
+            "distinct",
+            "unrecognised",
+            "top"
+          ],
+          "additionalProperties": false
+        },
+        "storeys": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "number"
+            },
+            "list": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "elevation": {
+                    "type": "number"
+                  },
+                  "elements": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "elements"
+                ],
+                "additionalProperties": false
+              },
+              "description": "By elevation."
+            },
+            "elementsWithoutStorey": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "count",
+            "list",
+            "elementsWithoutStorey"
+          ],
+          "additionalProperties": false
+        },
+        "questions": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "number"
+            },
+            "blocking": {
+              "type": "number"
+            },
+            "byKind": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "count"
+                ],
+                "additionalProperties": false
+              },
+              "description": "At most 10 kinds, most questions first."
+            },
+            "ruleSet": {
+              "type": "string",
+              "description": "The preset the default run used (`id@version`) and its dictionaries."
+            },
+            "dictionaries": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "total",
+            "blocking",
+            "byKind",
+            "ruleSet",
+            "dictionaries"
+          ],
+          "additionalProperties": false
+        },
+        "openings": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "number"
+            },
+            "withoutHost": {
+              "type": "number"
+            },
+            "withoutFilling": {
+              "type": "number"
+            },
+            "doorsAndWindows": {
+              "type": "number"
+            },
+            "doorsAndWindowsWithoutOpening": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "total",
+            "withoutHost",
+            "withoutFilling",
+            "doorsAndWindows",
+            "doorsAndWindowsWithoutOpening"
+          ],
+          "additionalProperties": false
+        },
+        "trades": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReadinessTradeScore"
+          }
+        },
+        "fixes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ReadinessFix"
+          },
+          "description": "Most severe first."
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "scoreRule",
+        "engineVersion",
+        "header",
+        "elements",
+        "baseQuantities",
+        "proxies",
+        "materials",
+        "typeNames",
+        "names",
+        "storeys",
+        "questions",
+        "openings",
+        "trades",
+        "fixes"
+      ],
+      "additionalProperties": false
+    },
+    "ReadinessClassRow": {
+      "type": "object",
+      "properties": {
+        "ifcClass": {
+          "type": "string",
+          "description": "Normalised IFC class (`IfcWallStandardCase` counts as `IfcWall`)."
+        },
+        "count": {
+          "type": "number"
+        },
+        "withBaseQuantities": {
+          "type": "number",
+          "description": "Elements of the class with at least one IFC base quantity set (`BaseQuantities`, `Qto_*`)."
+        },
+        "baseQuantityShare": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "ifcClass",
+        "count",
+        "withBaseQuantities",
+        "baseQuantityShare"
+      ],
+      "additionalProperties": false
+    },
+    "ReadinessTradeScore": {
+      "type": "object",
+      "properties": {
+        "trade": {
+          "$ref": "#/definitions/ReadinessTrade"
+        },
+        "elements": {
+          "type": "number",
+          "description": "Elements of the model in the trade's classes."
+        },
+        "score": {
+          "type": "number",
+          "description": "0..100; absent when the model has no element of the trade."
+        },
+        "band": {
+          "type": "string",
+          "enum": [
+            "good",
+            "fair",
+            "poor"
+          ],
+          "description": "`good` from 80, `fair` from 50, else `poor`; absent with the score."
+        },
+        "parts": {
+          "type": "object",
+          "properties": {
+            "baseQuantities": {
+              "type": "number"
+            },
+            "geometry": {
+              "type": "number"
+            },
+            "materials": {
+              "type": "number"
+            },
+            "typeNames": {
+              "type": "number"
+            },
+            "storeys": {
+              "type": "number"
+            },
+            "questions": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false,
+          "description": "The shares the score is made of (see `scoreRule`); a part no element of the trade needs is absent."
+        }
+      },
+      "required": [
+        "trade",
+        "elements"
+      ],
+      "additionalProperties": false
+    },
+    "ReadinessTrade": {
+      "type": "string",
+      "enum": [
+        "structure",
+        "walls",
+        "openings",
+        "finishes"
+      ],
+      "description": "The trades the check scores."
+    },
+    "ReadinessFix": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/ReadinessFixCode"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "count": {
+          "type": "number",
+          "description": "Elements, names, openings or questions the finding is about."
+        },
+        "share": {
+          "type": "number",
+          "description": "Their share of the model's elements (or of the names, the openings), when it has one."
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Slugs of public guides on booqlet.com (`/{lang}/blog/{slug}`) that explain the fix."
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "count",
+        "links"
+      ],
+      "additionalProperties": false
+    },
+    "ReadinessFixCode": {
+      "type": "string",
+      "enum": [
+        "base_quantities",
+        "proxy_elements",
+        "missing_materials",
+        "missing_type_names",
+        "unrecognised_names",
+        "no_storeys",
+        "open_geometry",
+        "orphan_openings",
+        "unhosted_doors_windows",
+        "open_questions"
+      ],
+      "description": "What a top fix is about; the app words it (messages `readiness.fixes.<code>`), the engine only picks and counts."
+    }
+  }
+}

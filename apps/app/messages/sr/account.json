@@ -10,6 +10,8 @@
   "languages": {
     "en": "English",
     "sr": "Srpski (latinica)",
+    "de": "Deutsch",
+    "hr": "Hrvatski",
     "en-XA": "Pseudo-locale (layout testing)"
   },
   "save": "Sačuvaj",

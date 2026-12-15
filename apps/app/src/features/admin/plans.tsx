@@ -35,12 +35,13 @@ import { draftEntitlements, MAX_ENTITLEMENT, overMaxEntitlement, parsePrice, sav
 
 type Apply = "now" | "renewal" | "never";
 
-/** Review D-18: whether the draft changes the plan's terms (entitlements or price), which makes a new version. */
-function termsChanged(plan: AdminPlan, entitlements: Record<string, unknown> | undefined, amount: number | null | undefined, period: string): boolean {
+/** Review D-18: whether the draft changes the plan's terms (entitlements, price or price per year), which makes a new version. */
+function termsChanged(plan: AdminPlan, entitlements: Record<string, unknown> | undefined, amount: number | null | undefined, period: string, annual: number | null | undefined = null): boolean {
   if (!entitlements) return false;
   const saved = plan.entitlements as Record<string, unknown>;
   const keys = new Set([...Object.keys(saved), ...Object.keys(entitlements)]);
   if ([...keys].some((key) => saved[key] !== entitlements[key])) return true;
+  if ((plan.annualPrice ? Number(plan.annualPrice.amount) : null) !== (annual ?? null)) return true;
   const price = plan.price ? `${Number(plan.price.amount)} ${plan.price.period}` : "";
   return price !== (amount === null || amount === undefined ? "" : `${amount} ${period}`);
 }
@@ -152,7 +153,12 @@ interface Draft {
   public: boolean;
   defaultPlan: boolean;
   price: string;
-  period: "month" | "year";
+  period: "month" | "year" | "once";
+  /** The price per year of a subscription plan, next to `price` per month; empty: none. */
+  annualPrice: string;
+  recommended: boolean;
+  kind: "subscription" | "pass" | "contact";
+  passDays: string;
   entitlements: EntitlementDraft;
   trialPlanId: string;
   trialDays: string;
@@ -168,6 +174,10 @@ function startDraft(keys: EntitlementKey[], plan: AdminPlan | undefined, positio
     defaultPlan: plan?.defaultPlan ?? false,
     price: plan?.price ? String(plan.price.amount) : "",
     period: plan?.price?.period ?? "month",
+    annualPrice: plan?.annualPrice ? String(plan.annualPrice.amount) : "",
+    recommended: plan?.recommended ?? false,
+    kind: plan?.kind ?? "subscription",
+    passDays: plan?.passDays ? String(plan.passDays) : "60",
     entitlements: draftEntitlements(keys, (plan?.entitlements ?? {}) as Record<string, unknown>),
     trialPlanId: plan?.trialPlanId ?? "",
     trialDays: plan?.trialDays ? String(plan.trialDays) : "14",
@@ -201,19 +211,25 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
 
   const entitlements = useMemo(() => savedEntitlements(draft.entitlements), [draft.entitlements]);
   const amount = parsePrice(draft.price);
+  // A pass is paid once and lasts its days; only a subscription plan has a price per year (and a period to choose).
+  const pass = draft.kind === "pass";
+  const period: Draft["period"] = pass ? "once" : draft.period === "once" ? "month" : draft.period;
+  const annual = pass ? null : parsePrice(draft.annualPrice);
+  const passDays = /^\d{1,4}$/.test(draft.passDays.trim()) ? Number(draft.passDays.trim()) : undefined;
+  const passValid = !pass || (passDays !== undefined && passDays >= 1 && passDays <= 3650);
   const positionValue = /^\d{1,5}$/.test(draft.position.trim()) ? Number(draft.position.trim()) : undefined;
   const idValid = plan !== undefined || (/^[a-z0-9][a-z0-9-]{0,62}$/.test(draft.id) && draft.id !== "new");
   // Review D-16: a trial is another plan for 1 to 365 days, or none.
   const trialDays = /^\d{1,3}$/.test(draft.trialDays.trim()) ? Number(draft.trialDays.trim()) : undefined;
   const trialValid = draft.trialPlanId === "" || (trialDays !== undefined && trialDays >= 1 && trialDays <= 365);
-  const valid = idValid && draft.name.trim() !== "" && entitlements !== undefined && amount !== undefined && positionValue !== undefined && positionValue <= 10_000 && trialValid;
+  const valid = idValid && draft.name.trim() !== "" && entitlements !== undefined && amount !== undefined && annual !== undefined && passValid && positionValue !== undefined && positionValue <= 10_000 && trialValid;
   // Asked once typing pauses, not on every keystroke.
   const asked = useDebounced(entitlements, 400);
   const impact = useAdminPlanImpact(plan && asked ? plan.id : null, asked ?? {});
   // Review D-18: new terms are a new version; the orgs already on the plan get it now, at their renewal or never.
   const [apply, setApply] = useState<Apply>("now");
   const [deleting, setDeleting] = useState(false);
-  const newTerms = plan !== undefined && termsChanged(plan, entitlements, amount, draft.period);
+  const newTerms = plan !== undefined && termsChanged(plan, entitlements, amount, period, annual);
 
   const body = () => ({
     name: draft.name.trim(),
@@ -221,7 +237,11 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
     public: draft.public,
     defaultPlan: draft.defaultPlan,
     position: positionValue!,
-    ...(amount !== null && amount !== undefined ? { price: { amount, period: draft.period } } : {}),
+    ...(amount !== null && amount !== undefined ? { price: { amount, period } } : {}),
+    ...(annual !== null && annual !== undefined ? { annualPrice: annual } : {}),
+    recommended: draft.recommended,
+    kind: draft.kind,
+    ...(pass ? { passDays: passDays! } : {}),
     entitlements: entitlements!,
     trialPlanId: draft.trialPlanId === "" ? null : draft.trialPlanId,
     trialDays: draft.trialPlanId === "" ? null : trialDays!,
@@ -302,12 +322,34 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
             <Input id="plan-price" inputMode="decimal" value={draft.price} onChange={(e) => set({ price: e.target.value })} data-testid="plan-price" />
           </Field>
           <Field id="plan-period" label={t("period")}>
-            <NativeSelect id="plan-period" value={draft.period} onChange={(e) => set({ period: e.target.value as Draft["period"] })} disabled={amount === null} data-testid="plan-period">
-              <option value="month">{t("perMonth")}</option>
-              <option value="year">{t("perYear")}</option>
+            <NativeSelect id="plan-period" value={period} onChange={(e) => set({ period: e.target.value as Draft["period"] })} disabled={amount === null || pass} data-testid="plan-period">
+              {pass ? (
+                <option value="once">{t("once")}</option>
+              ) : (
+                <>
+                  <option value="month">{t("perMonth")}</option>
+                  <option value="year">{t("perYear")}</option>
+                </>
+              )}
             </NativeSelect>
           </Field>
         </div>
+        <Field id="plan-kind" label={t("kind")} hint={t("kindHint")}>
+          <NativeSelect id="plan-kind" className="w-64" value={draft.kind} onChange={(e) => set({ kind: e.target.value as Draft["kind"] })} data-testid="plan-kind">
+            <option value="subscription">{t("kindSubscription")}</option>
+            <option value="pass">{t("kindPass")}</option>
+            <option value="contact">{t("kindContact")}</option>
+          </NativeSelect>
+        </Field>
+        {pass ? (
+          <Field id="plan-pass-days" label={t("passDays")} hint={t("passDaysHint")} error={passValid ? undefined : t("passDaysInvalid")}>
+            <Input id="plan-pass-days" inputMode="numeric" className="w-24" value={draft.passDays} onChange={(e) => set({ passDays: e.target.value })} data-testid="plan-pass-days" />
+          </Field>
+        ) : (
+          <Field id="plan-annual-price" label={t("annualPriceField", { currency })} hint={t("annualPriceHint")} error={annual === undefined ? t("priceInvalid") : undefined}>
+            <Input id="plan-annual-price" inputMode="decimal" className="w-48" value={draft.annualPrice} onChange={(e) => set({ annualPrice: e.target.value })} data-testid="plan-annual-price" />
+          </Field>
+        )}
         <Field id="plan-position" label={t("position")} hint={t("positionHint")}>
           <Input id="plan-position" inputMode="numeric" className="w-32" value={draft.position} onChange={(e) => set({ position: e.target.value })} data-testid="plan-position" />
         </Field>
@@ -329,6 +371,10 @@ function Editor({ plan, keys, currency, position, others }: { plan: AdminPlan | 
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={draft.public} onChange={(e) => set({ public: e.target.checked })} data-testid="plan-public" />
           {t("publicField")}
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={draft.recommended} onChange={(e) => set({ recommended: e.target.checked })} data-testid="plan-recommended" />
+          {t("recommendedField")}
         </label>
         <label className="flex items-center gap-2">
           <input

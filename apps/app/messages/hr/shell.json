@@ -1,0 +1,131 @@
+{
+  "skipToContent": "Preskoči na sadržaj",
+  "mainNav": "Glavni izbornik",
+  "openNav": "Izbornik",
+  "nav": {
+    "dashboard": "Nadzorna ploča",
+    "projects": "Projekti",
+    "library": "Knjižnica",
+    "team": "Tim",
+    "settings": "Postavke"
+  },
+  "theme": {
+    "label": "Tema",
+    "current": "Tema: {value}",
+    "light": "Svijetla",
+    "dark": "Tamna",
+    "system": "Prema sustavu"
+  },
+  "home": "{appName}, početna",
+  "user": {
+    "menu": "izbornik računa",
+    "signOut": "Odjava",
+    "account": "Račun",
+    "admin": "Administrator platforme"
+  },
+  "palette": {
+    "open": "Traži ili idi na…",
+    "title": "Pretraga i naredbe",
+    "description": "Pronađite projekt, troškovnik, model, stavku Knjižnice ili stranicu, stavku prema tekstu ili šifri, element prema GlobalId-u ili ovdje pokrenite radnju. {key} ovo otvara s bilo kojeg mjesta.",
+    "placeholder": "Projekti, troškovnici, stavke, šifre, GlobalId-ovi, modeli, stavke Knjižnice, stranice…",
+    "results": "Rezultati",
+    "inProject": "u {project}",
+    "inBoq": "u {boq} · {project}",
+    "archived": "arhivirano",
+    "empty": "Ništa ne odgovara upitu „{q}”.",
+    "searching": "Pretraživanje…",
+    "error": "Pretraga nije odgovorila. Stranice i radnje i dalje rade.",
+    "groups": {
+      "actions": "Ovdje",
+      "project": "Projekti",
+      "boq": "Troškovnici",
+      "line": "Stavke",
+      "element": "Elementi",
+      "model": "Modeli",
+      "preset": "Knjižnica",
+      "pages": "Stranice"
+    },
+    "presetKinds": {
+      "rule_set": "Pravila mjerenja",
+      "classification": "Popis stavki",
+      "dictionary": "Nazivi",
+      "federation": "Postavke objedinjavanja",
+      "resolution": "Postavke razrješavanja"
+    },
+    "pages": {
+      "dashboard": "Nadzorna ploča",
+      "projects": "Projekti",
+      "newProject": "Novi projekt",
+      "library": "Knjižnica",
+      "general": "Postavke: općenito",
+      "members": "Postavke: članovi",
+      "billing": "Postavke: naplata",
+      "usage": "Postavke: korištenje",
+      "shares": "Postavke: poveznice za dijeljenje",
+      "audit": "Postavke: dnevnik promjena",
+      "account": "Vaš račun",
+      "notifications": "Obavijesti"
+    }
+  },
+  "plan": {
+    "projectsLocked": "{count, plural, one {# projekt je samo za čitanje} few {# projekta su samo za čitanje} other {# projekata je samo za čitanje}}: paket dopušta {max} {max, plural, one {aktivan projekt} few {aktivna projekta} other {aktivnih projekata}}. Ništa nije izbrisano.",
+    "projectsWhat": "Da biste odabrali koji ostaju za pisanje, arhivirajte projekt koji vam više ne treba i u njegovim Postavkama omogućite pisanje projektu koji je samo za čitanje. Veći paket ponovno omogućuje pisanje u svima.",
+    "seatsOver": "Organizacija koristi {used} od {max} {max, plural, one {mjesta} few {mjesta} other {mjesta}}.",
+    "seatsWhat": "Pozivnice koje trebaju mjesto čekaju dok se jedno ne oslobodi: uklonite člana ili prijeđite na veći paket.",
+    "billing": "Paketi i naplata"
+  },
+  "breadcrumb": "Putanja",
+  "announcements": {
+    "label": "Najave",
+    "more": "Više",
+    "dismiss": "Odbaci",
+    "levels": {
+      "info": "Informacija",
+      "warning": "Upozorenje",
+      "critical": "Važno"
+    }
+  },
+  "dismiss": "Odbaci",
+  "rail": {
+    "label": "Navigacija",
+    "expand": "Proširi bočnu traku",
+    "collapse": "Sažmi"
+  },
+  "closeNav": "Zatvori izbornik",
+  "shortcuts": {
+    "title": "Tipkovnički prečaci",
+    "intro": "Slova ne djeluju dok upisujete u polje.",
+    "open": "Tipkovnički prečaci",
+    "everywhere": "Posvuda",
+    "workspace": "U radnom prostoru troškovnika",
+    "keys": {
+      "palette": {
+        "key": "Ctrl+K ili ⌘K",
+        "does": "Pronađi projekt, troškovnik, model ili stranicu ili pokreni radnju"
+      },
+      "rail": {
+        "key": "[",
+        "does": "Sažmi ili proširi bočnu traku"
+      },
+      "goDashboard": {
+        "key": "g pa d",
+        "does": "Idi na nadzornu ploču"
+      },
+      "goProjects": {
+        "key": "g pa p",
+        "does": "Idi na projekte"
+      },
+      "goLibrary": {
+        "key": "g pa l",
+        "does": "Idi na knjižnicu"
+      },
+      "help": {
+        "key": "?",
+        "does": "Prikaži ovaj popis"
+      }
+    }
+  },
+  "navHints": {
+    "library": "Pravila mjerenja, popisi stavki, nazivi"
+  }
+}

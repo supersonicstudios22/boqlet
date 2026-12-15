@@ -773,7 +773,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Choose a plan through the payment provider (F14, review D-15). A provider with a hosted checkout answers `redirect` and its page; one without (the stub, manual billing, D7) answers `requested`: the choice is recorded for the platform admin, who is emailed and sets the plan (`adminSetSubscription`, review D-19). Asking again for the plan already asked for changes nothing; asking for another plan replaces the open request. */
+        /** @description Choose a plan through the payment provider (F14, review D-15). A provider with a hosted checkout answers `redirect` and its page; one without (the stub, manual billing, D7) answers `requested`: the choice is recorded for the platform admin, who is emailed and sets the plan (`adminSetSubscription`, review D-19). Asking again for the plan already asked for changes nothing; asking for another plan replaces the open request. With Paddle, a plan Paddle has no price for (a `contact` plan such as Enterprise) is a request too; an org with an active Paddle subscription changes it in place (prorated) and `redirect` goes back to `returnUrl`; a pass while such a subscription runs is `409 subscription_active`; Paddle refusing or unreachable is `502 billing_provider_error`. */
         post: operations["createCheckout"];
         delete?: never;
         options?: never;
@@ -811,7 +811,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Called by the payment provider (review D-15). The provider's adapter verifies the signature over the raw body and maps it to a subscription change; an event id already applied is accepted again without effect. A refusal (`unsupported_provider`, `invalid_signature`, `invalid_event`) is audited and counted on the admin health page. */
+        /** @description Called by the payment provider (review D-15). The provider's adapter verifies the signature over the raw body and maps it to a subscription change; an event id already applied is accepted again without effect. A refusal (`unsupported_provider`, `invalid_signature`, `invalid_event`) is audited and counted on the admin health page. An event the provider sends that boqlet does not act on (Paddle: another event type, a renewal payment) is answered 200 and audited `billing.webhook_ignored`, so the provider doesn't retry it. */
         post: operations["billingWebhook"];
         delete?: never;
         options?: never;
@@ -2955,6 +2955,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The public contact form's token (`formToken`): signed by the server with the time it was issued, as the sign-up form's is, so the time the form was open is measured on the server. Absent when the server has no signing secret; the form is then sent without one. */
+        get: operations["getContactForm"];
+        put?: never;
+        /** @description A message from the public contact form (no account, no session). Stored for the platform admin (Admin › Support) and emailed to the operator (`BOQLET_CONTACT_TO`, else the support address, else each platform admin) with the sender as Reply-To. Kept 12 months. Bot protection as for sign-up: a filled `website` (a field people don't see) or a form sent within 3 seconds of its `formToken` being issued is accepted with `202` and nothing is kept or sent; a missing or altered `formToken` is `400 invalid_form`, one older than an hour `400 form_expired`. When the operator turned a human check on (`BOQLET_HUMAN_CHECK`), `challengeResponse` is its widget's answer: a refused or missing answer is `400 human_check_failed`; while the provider can't be reached the message is accepted under a stricter limit. Five messages an hour per source address and three per sender email (`429 rate_limited`). `400 invalid_body` with `details.field` names the field to correct; `consent` must be true (`details.field` `consent`). */
+        post: operations["sendContactMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/announcements": {
         parameters: {
             query?: never;
@@ -3001,7 +3019,7 @@ export interface paths {
         /** @description Whether anyone may create an account (P57, the platform setting `publicSignUp`) and, while it is open, the sign-up form's token (`formToken`, review D-12): signed by the server with the time it was issued, so the time the form was open is measured on the server. */
         get: operations["getSignUpStatus"];
         put?: never;
-        /** @description Public sign-up (P57). Emails the address a one-hour link to set a password (`/sign-up?token=…`), which proves the address; the account is made when the password is set, and its first org starts on the default plan. An address that already has an account gets an email saying so instead. The answer is `202` either way, so it doesn't tell which addresses have accounts. Bot protection: a filled `website` (a field people don't see), a form sent within 3 seconds of its `formToken` being issued (measured by the server; the browser's `elapsedMs` is ignored, review D-12) or a failed human check (`challengeResponse`, a pluggable captcha or proof-of-work provider; none by default) is accepted with `202` and nothing is sent. A missing or altered `formToken` is `400 invalid_form`, one older than an hour `400 form_expired`. Throttled per source and per email (`429 auth_throttled`). `403 sign_up_closed` while public sign-up is off. */
+        /** @description Public sign-up (P57). Emails the address a one-hour link to set a password (`/sign-up?token=…`), which proves the address; the account is made when the password is set, and its first org starts on the default plan. An address that already has an account gets an email saying so instead. The answer is `202` either way, so it doesn't tell which addresses have accounts. Bot protection: a filled `website` (a field people don't see), a form sent within 3 seconds of its `formToken` being issued (measured by the server; the browser's `elapsedMs` is ignored, review D-12) or a failed human check (`challengeResponse`, the widget's answer when the operator turned on Cloudflare Turnstile or Friendly Captcha with `BOQLET_HUMAN_CHECK`; none by default) is accepted with `202` and nothing is sent; while the provider can't be reached a request is let through under a stricter limit. `attribution` (the sign-up page's own `utm_*` and `ref` query values, no cookies) is kept with the new account for the platform admin. A missing or altered `formToken` is `400 invalid_form`, one older than an hour `400 form_expired`. Throttled per source and per email (`429 auth_throttled`). `403 sign_up_closed` while public sign-up is off. */
         post: operations["requestSignUp"];
         delete?: never;
         options?: never;
@@ -3378,6 +3396,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/email-unsubscribe/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: components["parameters"]["Token"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description One-click unsubscribe (RFC 8058) from an email category, without signing in: the token, from the email's unsubscribe link and `List-Unsubscribe` header, is signed and names the person and the category (today `onboarding`). The category is set off in the person's email preferences; using a link again answers the same. Mail clients post `List-Unsubscribe=One-Click` as a form body; any body is ignored, and no Origin is required. A token that isn't valid, or whose person is gone, is `404`. */
+        post: operations["unsubscribeEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/readiness-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Starts a free readiness check of one IFC file, without an account. Off unless `BOQLET_READINESS_CHECK=true`
+         *     (then `404 not_found`). The human check (`challengeResponse`) is checked first; then at most
+         *     `BOQLET_READINESS_PER_HOUR` (3) checks an hour per address (`429 rate_limited`). The file goes to `upload.url`
+         *     (one PUT, at most `BOQLET_READINESS_MAX_MB` MB, 50 by default); then `completeReadinessCheck`. `id` is the
+         *     check's only handle: unguessable, shown to nobody else. The file and the report are deleted one hour after
+         *     the check ends (`expiresAt`), and a check never belongs to an organisation.
+         */
+        post: operations["startReadinessCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/readiness-checks/{token}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: components["parameters"]["Token"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The file is uploaded. The API checks its size and its first bytes (`ISO-10303-21;`) and queues the check. */
+        post: operations["completeReadinessCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/readiness-checks/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: components["parameters"]["Token"];
+            };
+            cookie?: never;
+        };
+        /** @description The check's state, and its report once it has succeeded. Poll it every few seconds while it is `queued` or `processing`. */
+        get: operations["getReadinessCheck"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/overview": {
         parameters: {
             query?: never;
@@ -3746,6 +3845,42 @@ export interface paths {
         head?: never;
         /** @description Marks a support message handled, or open again (review D-57). Audited (`admin.support_handled`, `admin.support_reopened`). */
         patch: operations["adminUpdateSupportMessage"];
+        trace?: never;
+    };
+    "/admin/contact-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Messages from the public contact form, newest first, at most 200; the open ones by default. Kept 12 months. Audited (`admin.contact_listed`). */
+        get: operations["adminListContactMessages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/contact-messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Marks a contact message handled, or open again. Audited (`admin.contact_handled`, `admin.contact_reopened`). */
+        patch: operations["adminUpdateContactMessage"];
         trace?: never;
     };
     "/admin/announcements": {
@@ -4166,6 +4301,50 @@ export interface components {
                 week?: string;
                 counts?: number[];
             }[];
+            /** @description Accounts made in the period by where their sign-up came from (`Attribution.utmSource`, else `ref`; null: none given), the most first, at most 20, with how many of them own an org now. */
+            signUpSources?: {
+                source?: string | null;
+                accounts: number;
+                orgsCreated: number;
+            }[];
+        };
+        /** @description Where a visitor came from, as the page's own URL said (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `ref`); read from the query of the page, never from a cookie. Each at most 100 characters. */
+        Attribution: {
+            utmSource?: string;
+            utmMedium?: string;
+            utmCampaign?: string;
+            utmContent?: string;
+            ref?: string;
+        };
+        /** @enum {string} */
+        ContactTopic: "demo" | "pricing" | "pilot" | "partnership" | "support" | "other";
+        ContactForm: {
+            /** @description the token to send with the contact form; valid for an hour */
+            formToken?: string;
+        };
+        /** @description A message from the public contact form, for the platform admin. */
+        ContactMessage: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            email: string;
+            company?: string | null;
+            country?: string | null;
+            topic: components["schemas"]["ContactTopic"];
+            message: string;
+            locale?: string | null;
+            page?: string | null;
+            attribution?: components["schemas"]["Attribution"];
+            /**
+             * @description whether the human check was off, passed, or skipped because its provider couldn't be reached
+             * @enum {string}
+             */
+            humanCheck?: "off" | "passed" | "unavailable";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            handledAt: string | null;
+            handledBy?: components["schemas"]["UserRef"];
         };
         /** @description The SSE event `boq.presence` carries the same shape. */
         BoqPresence: {
@@ -4256,6 +4435,7 @@ export interface components {
                 /** Format: date-time */
                 lastActiveAt?: string | null;
                 activeSession?: boolean;
+                signUpAttribution?: components["schemas"]["Attribution"];
             }[];
             /** @description projectsActive, projectsArchived, models, versions, boqs, confirmedBoqs, runs, exports, shareLinks; plus module counters */
             counts?: {
@@ -4294,6 +4474,8 @@ export interface components {
             activeSession?: components["schemas"]["Session"];
             /** Format: date-time */
             createdAt?: string;
+            /** @description where the account's public sign-up came from; absent when it gave none */
+            signUpAttribution?: components["schemas"]["Attribution"];
         };
         AdminNote: {
             /** Format: uuid */
@@ -4323,6 +4505,13 @@ export interface components {
             /** @description the order of the plans, lowest first */
             position: number;
             price?: components["schemas"]["PlanPrice"];
+            /** @description the price per year (period year), next to `price` per month */
+            annualPrice?: components["schemas"]["PlanPrice"];
+            /** @description the plan the pricing and billing pages highlight */
+            recommended?: boolean;
+            kind?: components["schemas"]["PlanKind"];
+            /** @description a pass: how many days it lasts */
+            passDays?: number | null;
             entitlements: components["schemas"]["Entitlements"];
             /** @description orgs on this plan now */
             orgCount: number;
@@ -4343,6 +4532,7 @@ export interface components {
             version: number;
             entitlements: components["schemas"]["Entitlements"];
             price?: components["schemas"]["PlanPrice"];
+            annualPrice?: components["schemas"]["PlanPrice"];
             /**
              * @description how it was published to the orgs already on the plan; absent for the first version
              * @enum {string}
@@ -4362,8 +4552,11 @@ export interface components {
         };
         AdminPlanPriceInput: {
             amount: number;
-            /** @enum {string} */
-            period: "month" | "year";
+            /**
+             * @description once: a pass's one payment
+             * @enum {string}
+             */
+            period: "month" | "year" | "once";
         };
         /** @description Everything a plan holds; a save replaces all of it. A change of the terms (entitlements or price) is a new version of the plan, applied to the orgs on it as `apply` says (review D-18; default now, as P57). `entitlements` may hold only the keys of `AdminPlans.entitlementKeys`: a number is a non-negative whole number (left out: unlimited), a feature true or false. */
         AdminPlanInput: {
@@ -4374,6 +4567,14 @@ export interface components {
             defaultPlan: boolean;
             position: number;
             price?: components["schemas"]["AdminPlanPriceInput"];
+            /** @description the price per year of a subscription plan; left out: none */
+            annualPrice?: number;
+            /** @description highlighted on the pricing and billing pages; left out: false */
+            recommended?: boolean;
+            /** @description left out: subscription */
+            kind?: components["schemas"]["PlanKind"];
+            /** @description required for a pass, refused otherwise */
+            passDays?: number;
             entitlements: {
                 [key: string]: unknown;
             };
@@ -4397,6 +4598,14 @@ export interface components {
             defaultPlan: boolean;
             position: number;
             price?: components["schemas"]["AdminPlanPriceInput"];
+            /** @description the price per year of a subscription plan; left out: none */
+            annualPrice?: number;
+            /** @description highlighted on the pricing and billing pages; left out: false */
+            recommended?: boolean;
+            /** @description left out: subscription */
+            kind?: components["schemas"]["PlanKind"];
+            /** @description required for a pass, refused otherwise */
+            passDays?: number;
             entitlements: {
                 [key: string]: unknown;
             };
@@ -4818,6 +5027,145 @@ export interface components {
                 sizeBytes: number;
             }[];
         };
+        StartReadinessCheckRequest: {
+            /** @description An `.ifc` file's name (kept only to show it back) */
+            fileName: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** @description The human-check widget's answer, when a provider is configured */
+            challengeResponse?: string;
+        };
+        ReadinessCheckStarted: {
+            /** @description The check's unguessable handle: `getReadinessCheck` and `completeReadinessCheck` take it */
+            id: string;
+            upload: components["schemas"]["UploadInstructions"];
+            maxMb: number;
+            /**
+             * Format: date-time
+             * @description An upload not completed by then is deleted
+             */
+            expiresAt: string;
+        };
+        ReadinessCheck: {
+            /** @enum {string} */
+            status: "awaiting_upload" | "queued" | "processing" | "succeeded" | "failed";
+            fileName?: string;
+            /** @description `queued`: checks ahead of this one */
+            position?: number;
+            /** @description `processing`: the engine's stage and percent */
+            progress?: {
+                stage?: string;
+                pct?: number;
+            };
+            report?: components["schemas"]["ReadinessReport"];
+            error?: components["schemas"]["Error"];
+            /**
+             * Format: date-time
+             * @description When the file and the report are deleted
+             */
+            expiresAt: string;
+        };
+        /** @description Mirrors ReadinessReport in packages/types/src/readiness.ts (validated by the engine against packages/types/schema/readiness-report.schema.json) */
+        ReadinessReport: {
+            /** @enum {string} */
+            schemaVersion: "1";
+            scoreRule: string;
+            engineVersion: string;
+            header: {
+                ifcSchema: string;
+                authoringApp?: string;
+                modelView?: string;
+                /** Format: int64 */
+                sizeBytes: number;
+            };
+            elements: {
+                total: number;
+                byClass: {
+                    ifcClass: string;
+                    count: number;
+                    withBaseQuantities: number;
+                    baseQuantityShare: number;
+                }[];
+            };
+            baseQuantities: {
+                elements: number;
+                share?: number;
+            };
+            proxies: {
+                count: number;
+                share?: number;
+            };
+            materials: {
+                checked: number;
+                missing: number;
+                share?: number;
+            };
+            typeNames: {
+                missing: number;
+                share?: number;
+            };
+            names: {
+                distinct: number;
+                unrecognised: number;
+                top: {
+                    field: string;
+                    name: string;
+                    count: number;
+                    readByRules: boolean;
+                }[];
+            };
+            storeys: {
+                count: number;
+                list: {
+                    name?: string;
+                    elevation?: number;
+                    elements: number;
+                }[];
+                elementsWithoutStorey: number;
+            };
+            questions: {
+                total: number;
+                blocking: number;
+                byKind: {
+                    kind: string;
+                    count: number;
+                }[];
+                ruleSet: string;
+                dictionaries: string[];
+            };
+            openings: {
+                total: number;
+                withoutHost: number;
+                withoutFilling: number;
+                doorsAndWindows: number;
+                doorsAndWindowsWithoutOpening: number;
+            };
+            trades: {
+                /** @enum {string} */
+                trade: "structure" | "walls" | "openings" | "finishes";
+                elements: number;
+                score?: number;
+                /** @enum {string} */
+                band?: "good" | "fair" | "poor";
+                parts?: {
+                    baseQuantities?: number;
+                    geometry?: number;
+                    materials?: number;
+                    typeNames?: number;
+                    storeys?: number;
+                    questions?: number;
+                };
+            }[];
+            fixes: {
+                /** @enum {string} */
+                code: "base_quantities" | "proxy_elements" | "missing_materials" | "missing_type_names" | "unrecognised_names" | "no_storeys" | "open_geometry" | "orphan_openings" | "unhosted_doors_windows" | "open_questions";
+                /** @enum {string} */
+                severity: "high" | "medium" | "low";
+                count: number;
+                share?: number;
+                links: string[];
+            }[];
+        };
         /** @description What the caller may do on this resource (UI hints; the API enforces anyway) */
         Permissions: {
             [key: string]: boolean;
@@ -5124,10 +5472,14 @@ export interface components {
             removed: string[];
         };
         NotificationPreferences: {
-            /** @description Category → on/off. Core categories: jobs, versions, reviews, membership, limits; modules add theirs (e.g. pricing) */
+            /** @description Category → on/off. Core categories: jobs, versions, reviews, membership, limits, and `onboarding` (the getting-started tips, listed only while the server sends them, `BOQLET_ONBOARDING_EMAILS`); modules add theirs (e.g. offers). A category not stored is on. */
             email?: {
                 [key: string]: boolean;
             };
+        };
+        EmailUnsubscribed: {
+            /** @description The email category now off, e.g. `onboarding` */
+            category: string;
         };
         /** @description Core limits and features; modules add their own keys (e.g. pricingModule, openOfferRequests). */
         Entitlements: {
@@ -5155,19 +5507,37 @@ export interface components {
             name: string;
             /** @description a line for the plan card; empty when the platform admin wrote none */
             description?: string;
+            /** @description per month for a subscription plan; the one payment (period once) for a pass */
             price?: components["schemas"]["PlanPrice"];
+            /** @description per year (period year), when the plan can be paid yearly */
+            annualPrice?: components["schemas"]["PlanPrice"];
+            /** @description the plan to highlight; only true is sent */
+            recommended?: boolean;
+            kind?: components["schemas"]["PlanKind"];
+            /** @description a pass: the days it lasts from the payment */
+            passDays?: number;
             /** @description The plan new orgs start on (review C-43: without a price it reads "Free"); only true is sent */
             default?: boolean;
             entitlements: components["schemas"]["Entitlements"];
         };
-        /** @description The plan's price as shown to customers, in the platform's one currency (P57). Shown only; no payment provider charges it yet (D7). A plan without `price` shows none. */
+        /** @description The plan's price as shown to customers, in the platform's one currency (P57). Shown only; what a payment provider charges is the provider's price (Paddle's, with its per-country prices and taxes). A plan without `price` shows none. */
         PlanPrice: {
             amount: number;
             /** @description ISO 4217 code, the platform setting `currency` */
             currency: string;
-            /** @enum {string} */
-            period: "month" | "year";
+            /**
+             * @description once: a pass, one payment
+             * @enum {string}
+             */
+            period: "month" | "year" | "once";
         };
+        /**
+         * @description subscription: paid per month or year; pass: one payment for `passDays`, then the org drops back to its plan; contact: no self-serve price, choosing it asks the boqlet team
+         * @enum {string}
+         */
+        PlanKind: "subscription" | "pass" | "contact";
+        /** @enum {string} */
+        BillingInterval: "month" | "year";
         EntitlementsResponse: {
             planId: string;
             limits: components["schemas"]["Entitlements"];
@@ -5228,9 +5598,11 @@ export interface components {
             planVersion?: number;
             /** @description review D-18: newer terms of the plan the org gets at its renewal (`currentPeriodEnd`) */
             nextPlanVersion?: number | null;
-            /** @description who set the plan: manual (the platform admin), or the payment provider's id (stub, ...) */
+            /** @description who set the plan: manual (the platform admin), or the payment provider's id (stub, paddle) */
             provider: string;
-            /** @description the payment provider has a customer portal (`createBillingPortal`); false for the stub (review D-15) */
+            /** @description the billing period of the provider's subscription; absent without one */
+            interval?: components["schemas"]["BillingInterval"];
+            /** @description the payment provider has a customer portal for this org (`createBillingPortal`); false for the stub (review D-15) and before the org's first Paddle purchase */
             portal?: boolean;
             /** @description the payment provider has a hosted checkout; false for the stub, where choosing a plan sends a request (review D-19) */
             checkout?: boolean;
@@ -6645,7 +7017,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
-        /** @description The engine's job types: parse, run, preview, diff, export_xlsx, import_boq_edits (`names` is an rpc, not a job; no module adds a job type) */
+        /** @description The engine's job types: parse, run, preview, diff, export_xlsx, import_boq_edits, readiness (the public readiness check's, never listed or read through `/jobs`; `names` is an rpc, not a job; no module adds a job type) */
         JobType: string;
         /** @enum {string} */
         JobStatus: "queued" | "running" | "succeeded" | "failed" | "cancelled";
@@ -8905,6 +9277,8 @@ export interface operations {
                     returnUrl: string;
                     /** @description for the boqlet team, with a request (review D-19) */
                     message?: string;
+                    /** @description the billing period of a subscription plan, default year; ignored for a pass */
+                    interval?: components["schemas"]["BillingInterval"];
                 };
             };
         };
@@ -8920,8 +9294,17 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
-            /** @description The org is on this plan already (`plan_current`) */
+            /** @description The org is on this plan already (`plan_current`), or it buys a pass while a paid subscription runs (`subscription_active`) */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The payment provider refused the request or could not be reached (`billing_provider_error`) */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8958,8 +9341,17 @@ export interface operations {
                 };
             };
             400: components["responses"]["BadRequest"];
-            /** @description The provider has no portal (`portal_unavailable`) */
+            /** @description The provider has no portal, or the org has no customer with it yet (`portal_unavailable`) */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The payment provider refused the request or could not be reached (`billing_provider_error`) */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12819,6 +13211,79 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
+    getContactForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactForm"];
+                };
+            };
+        };
+    };
+    sendContactMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    email: string;
+                    company?: string;
+                    country?: string;
+                    topic: components["schemas"]["ContactTopic"];
+                    message: string;
+                    /** @description the page's language, a BCP 47 tag */
+                    locale?: string;
+                    /** @description the sender agrees to be contacted about the message; must be true */
+                    consent: boolean;
+                    /** @description the site path the form was sent from, such as /en/contact */
+                    page?: string;
+                    attribution?: components["schemas"]["Attribution"];
+                    /** @description left empty by people (hidden in the form) */
+                    website?: string;
+                    /** @description the `formToken` of `GET /contact` */
+                    formToken?: string;
+                    /** @description the human check's answer, when a provider is configured */
+                    challengeResponse?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            /** @description Not from the app's origin (`invalid_origin`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
     listAnnouncements: {
         parameters: {
             query?: never;
@@ -12908,6 +13373,7 @@ export interface operations {
                     formToken: string;
                     /** @description the human check's answer, when a provider is configured */
                     challengeResponse?: string;
+                    attribution?: components["schemas"]["Attribution"];
                     /**
                      * @deprecated
                      * @description ignored since review D-12 (the server measures the time from `formToken`)
@@ -13662,6 +14128,140 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    unsubscribeEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: components["parameters"]["Token"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The category is off */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailUnsubscribed"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    startReadinessCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartReadinessCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Created; PUT the file to `upload.url` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadinessCheckStarted"];
+                };
+            };
+            /** @description `invalid_body`; `not_ifc` (only `.ifc` files); `file_too_large` (`details.maxMb`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `human_check_failed`: the human check did not pass */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["RateLimited"];
+            /** @description `readiness_busy`: too many checks are waiting; try again later (`Retry-After`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    completeReadinessCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: components["parameters"]["Token"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Queued */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadinessCheck"];
+                };
+            };
+            /** @description `upload_missing`, `upload_size_mismatch`, `not_ifc` (the check is then `failed`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    getReadinessCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: components["parameters"]["Token"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadinessCheck"];
+                };
             };
             404: components["responses"]["NotFound"];
             429: components["responses"]["RateLimited"];
@@ -14425,6 +15025,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupportMessage"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    adminListContactMessages: {
+        parameters: {
+            query?: {
+                status?: "open" | "handled" | "all";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactMessage"][];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    adminUpdateContactMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    handled: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactMessage"];
                 };
             };
             404: components["responses"]["NotFound"];

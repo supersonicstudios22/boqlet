@@ -242,9 +242,9 @@ public class NativeCredentials {
         var digest = hash(rawToken);
         var operator = db.query("""
                 DELETE FROM native_setup_links WHERE token_hash = ? AND expires_at > now()
-                RETURNING email, purpose, nonce IS NOT NULL AS emailed
+                RETURNING email, purpose, nonce IS NOT NULL AS emailed, attribution::text
                 """, (row, index) -> new Setup(row.getString("email"), row.getString("purpose").equals("reset"),
-                        row.getBoolean("emailed")), digest)
+                        row.getBoolean("emailed"), row.getString("attribution")), digest)
                 .stream().findFirst().orElse(null);
         String email = operator == null ? db.query("""
                 SELECT lower(i.email) FROM org_invitations i JOIN orgs o ON o.id = i.org_id
@@ -283,8 +283,12 @@ public class NativeCredentials {
             return user;
         }
         UUID user = Ids.newId();
-        int created = db.update("INSERT INTO users (id, auth_subject, email, name) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
-                user, "native:" + user, email, name == null || name.isBlank() ? email : name.strip());
+        // Where a public sign-up came from (its page's utm_* and ref), kept with the account for the platform admin.
+        int created = db.update("""
+                INSERT INTO users (id, auth_subject, email, name, signup_attribution) VALUES (?, ?, ?, ?, CAST(? AS jsonb))
+                ON CONFLICT DO NOTHING
+                """, user, "native:" + user, email, name == null || name.isBlank() ? email : name.strip(),
+                operator == null || operator.reset() ? null : operator.attribution());
         if (created != 1) throw invalidLink();
         db.update("INSERT INTO native_credentials (user_id, password_hash) VALUES (?, ?)", user, encoded);
         String via = operator == null ? "invitation" : operator.emailed() ? "sign_up" : "setup_link";
@@ -300,6 +304,12 @@ public class NativeCredentials {
      */
     @Transactional
     public void requestSignUp(String email, String locale) {
+        requestSignUp(email, locale, null);
+    }
+
+    /** Public sign-up with where it came from (`Attributions`, a JSON object or null), kept on the link until the account is made. */
+    @Transactional
+    public void requestSignUp(String email, String locale, String attribution) {
         record Existing(boolean deleted) {}
         var existing = db.query("SELECT deleted_at IS NOT NULL FROM users WHERE lower(email) = ? ORDER BY deleted_at NULLS FIRST LIMIT 1",
                 (row, index) -> new Existing(row.getBoolean(1)), email).stream().findFirst();
@@ -307,7 +317,7 @@ public class NativeCredentials {
             if (!existing.get().deleted()) enqueue("account_exists", Ids.newId(), email, locale);
             return;
         }
-        issueLink(email, "setup", locale);
+        issueLink(email, "setup", locale, attribution);
     }
 
     /** Self-service reset (P57): an account with a password gets a one-hour reset link; other addresses get nothing. */
@@ -318,19 +328,19 @@ public class NativeCredentials {
                 SELECT u.id, u.locale FROM users u WHERE lower(u.email) = ? AND u.deleted_at IS NULL AND """ + RESETTABLE,
                 (row, index) -> new Account(row.getObject(1, UUID.class), row.getString(2)), email).stream().findFirst();
         if (account.isEmpty()) return;
-        issueLink(email, "reset", account.get().locale());
+        issueLink(email, "reset", account.get().locale(), null);
         sessions.record(null, null, "user.password_reset_requested", account.get().id(), JsonNodeFactory.instance.objectNode());
     }
 
     /** One link per address: a new one replaces the last (whose email then no longer works). */
-    private void issueLink(String email, String purpose, String locale) {
+    private void issueLink(String email, String purpose, String locale, String attribution) {
         UUID nonce = UUID.randomUUID();
         db.update("""
-                INSERT INTO native_setup_links (email, token_hash, expires_at, purpose, nonce)
-                VALUES (?, ?, now() + interval '1 hour', ?, ?)
+                INSERT INTO native_setup_links (email, token_hash, expires_at, purpose, nonce, attribution)
+                VALUES (?, ?, now() + interval '1 hour', ?, ?, CAST(? AS jsonb))
                 ON CONFLICT (email) DO UPDATE SET token_hash = excluded.token_hash, expires_at = excluded.expires_at,
-                    purpose = excluded.purpose, nonce = excluded.nonce
-                """, email, hash(links.token(nonce)), purpose, nonce);
+                    purpose = excluded.purpose, nonce = excluded.nonce, attribution = excluded.attribution
+                """, email, hash(links.token(nonce)), purpose, nonce, attribution);
         enqueue("account_link", nonce, email, locale);
     }
 
@@ -402,5 +412,5 @@ public class NativeCredentials {
     }
 
     private record Credential(UUID user, String hash) {}
-    private record Setup(String email, boolean reset, boolean emailed) {}
+    private record Setup(String email, boolean reset, boolean emailed, String attribution) {}
 }

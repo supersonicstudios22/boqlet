@@ -31,7 +31,15 @@ public class Orgs {
             "notifications", "onboarding", "s", "session-conflict", "sign-in", "sign-up", "settings",
             "help", "support", "docs", "status", "www", "static", "public", "areas", "terms", "privacy", "legal",
             // Top-level app routes too (BUG-145): an org with one of these slugs couldn't be reached.
-            "reset-password", "sso", "csp-report");
+            "reset-password", "sso", "csp-report",
+            // The one-click unsubscribe page of the getting-started emails (F13).
+            "unsubscribe",
+            // The public site (apps/app proxy.ts): its languages are the first segment of its pages (`/de/pricing`),
+            // `site` is where they are served from, and the pages without a language redirect to one. `checkout`: the
+            // Paddle checkout page (the default payment link, plans-and-limits.md).
+            "en", "de", "sr", "hr", "it", "es", "fr", "site", "pricing", "blog", "contact", "checkout",
+            // The public IFC readiness check (`/{lang}/ifc-check`; `/ifc-check` redirects to a language).
+            "ifc-check");
     private static final Map<String, Object> DEFAULT_SETTINGS = Map.of(
             "fourEyes", false, "approvalRequired", false, "publicLinksAllowed", true,
             "defaultLocale", "en", "defaultLanguage", "en", "defaultCurrency", "EUR", "defaultUnitSystem", "metric",
@@ -47,11 +55,13 @@ public class Orgs {
     private final com.boqlet.api.billing.SubscriptionTerms terms;
     private final com.boqlet.api.library.PresetPolicy presetPolicy;
     private final com.boqlet.api.extension.CoreModules modules;
+    private final com.boqlet.api.mail.Onboarding onboarding;
 
     Orgs(JdbcTemplate database, OrgAccess access, StoredJson json, IdentityService identities, AuditWriter audit,
          EntitlementService limits, com.boqlet.api.billing.SubscriptionTerms terms, com.boqlet.api.library.PresetPolicy presetPolicy,
-         com.boqlet.api.extension.CoreModules modules) {
+         com.boqlet.api.extension.CoreModules modules, com.boqlet.api.mail.Onboarding onboarding) {
         this.modules = modules;
+        this.onboarding = onboarding;
         this.presetPolicy = presetPolicy;
         this.terms = terms;
         this.database = database;
@@ -86,6 +96,7 @@ public class Orgs {
         database.update("INSERT INTO memberships (org_id, user_id, role) VALUES (?, ?, 'owner')", org, actor);
         database.update("INSERT INTO subscriptions (org_id, plan_id) VALUES (?, ?)", org, plan);
         terms.startTrial(org, plan);       // review D-16: the default plan's trial, when it has one
+        onboarding.enrol(org, actor);      // the getting-started emails, when they are on (F13)
         record(org, actor, "org.created", "org", org, Map.of("name", name, "slug", request.getSlug()));
         return access.require(org, actor).org();
     }

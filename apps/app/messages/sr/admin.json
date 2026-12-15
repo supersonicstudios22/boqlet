@@ -13,10 +13,10 @@
     "announcements": "Obaveštenja"
   },
   "period": {
-    "label": "Period",
     "7": "Poslednjih 7 dana",
     "30": "Poslednjih 30 dana",
     "90": "Poslednjih 90 dana",
+    "label": "Period",
     "custom": "Prilagođeno",
     "from": "Od",
     "to": "Do"
@@ -72,6 +72,14 @@
       "first_boq": "Prvi predmer obračunat",
       "first_saved_version": "Prva sačuvana verzija",
       "first_export_or_share": "Prvi izvoz ili link za deljenje"
+    },
+    "sources": {
+      "title": "Odakle su došle registracije",
+      "intro": "Nalozi napravljeni u periodu, prema parametru utm_source stranice za registraciju, a ako ga nema prema ref (bez kolačića), i koliko njih sada ima svoju organizaciju.",
+      "source": "Izvor",
+      "none": "Nije naveden",
+      "accounts": "Nalozi",
+      "orgs": "Vlasnici organizacije"
     }
   },
   "measures": {
@@ -282,7 +290,8 @@
     "suspendBody": "Članovi zadržavaju pristup za čitanje i mogu da izvoze; svaka izmena i svako novo generisanje predmera odbijaju se dok se organizacija ponovo ne aktivira.",
     "reactivateBody": "Članovi odmah ponovo mogu da rade.",
     "saved": "Sačuvano",
-    "more": "Još radnji"
+    "more": "Još radnji",
+    "signUpSource": "Izvor registracije"
   },
   "planRequests": {
     "title": "Zahtevi za plan",
@@ -321,7 +330,9 @@
     "ended": "Sesija je završena",
     "none": "Nema korisnika koji odgovaraju.",
     "more": "Učitaj još",
-    "orgRole": "{org} ({role})"
+    "orgRole": "{org} ({role})",
+    "source": "Izvor registracije",
+    "noSource": "—"
   },
   "health": {
     "title": "Stanje sistema",
@@ -354,7 +365,7 @@
     "public": "Javni",
     "hidden": "Skriven",
     "priceColumn": "Cena",
-    "price": "{amount} {period, select, year {godišnje} other {mesečno}}",
+    "price": "{amount} {period, select, year {godišnje} once {jednokratno} other {mesečno}}",
     "noPrice": "Bez cene",
     "orgs": "Organizacije",
     "default": "Podrazumevani",
@@ -368,7 +379,7 @@
     "description": "Opis",
     "descriptionHint": "Jedan red na kartici plana.",
     "priceField": "Cena ({currency})",
-    "priceHint": "Ako je prazno, cena se ne prikazuje. Cena je samo informativna; još se ništa ne naplaćuje.",
+    "priceHint": "Ako je prazno, cena se ne prikazuje. Prikazuje se klijentima; naplaćuje se cena koju za plan ima platni servis.",
     "priceInvalid": "Unesite cenu od 0 ili više, sa najviše dve decimale.",
     "period": "Period",
     "perMonth": "Mesec",
@@ -417,7 +428,19 @@
     "deleteBody": "Nijedna organizacija nije na ovom planu. Plan se trajno uklanja.",
     "deleted": "Plan je obrisan",
     "details": "Plan",
-    "more": "Još radnji"
+    "more": "Još radnji",
+    "once": "Jednokratno",
+    "kind": "Vrsta",
+    "kindHint": "Pretplata se plaća mesečno ili godišnje; pas se plaća jednom i traje zadati broj dana; plan na upit nema cenu za samostalnu kupovinu (klijenti vas kontaktiraju).",
+    "kindSubscription": "Pretplata",
+    "kindPass": "Pas (plaća se jednom)",
+    "kindContact": "Na upit (kontaktirajte nas)",
+    "passDays": "Trajanje pasa (dana)",
+    "passDaysHint": "Koliko pas traje od plaćanja; zatim se organizacija vraća na svoj plan.",
+    "passDaysInvalid": "Unesite od 1 do 3650 dana.",
+    "annualPriceField": "Godišnja cena ({currency})",
+    "annualPriceHint": "Ako je prazno, plan se plaća samo mesečno. Klijenti biraju mesečnu ili godišnju naplatu na svojoj strani za naplatu.",
+    "recommendedField": "Preporučen: istaknut na stranama sa cenama i za naplatu"
   },
   "settings": {
     "title": "Podešavanja platforme",
@@ -432,15 +455,17 @@
     "legalPlaceholders": "Uslovi korišćenja ili obaveštenje o privatnosti i dalje su privremeni tekst. Ko napravi nalog prihvata uslove; objavite tekstove vlasnika ispod pre nego što otvorite pravljenje naloga.",
     "legal": {
       "title": "Uslovi i privatnost",
-      "intro": "Tekstovi vlasnika, u Markdownu (naslovi sa #, liste sa -, **podebljano**, [linkovi](https://…)). boqlet ih ne piše. Svako objavljivanje je nova verzija.",
+      "intro": "Tekstovi vlasnika, u Markdownu (naslovi sa #, liste sa -, **podebljano**, [linkovi](https://…)). Svako objavljivanje je nova verzija. „Umetni podrazumevani tekst“ popunjava uređivač sopstvenim engleskim tekstom sajta (sa unetim podacima operatera), tako da je verzija koju ljudi prihvataju upravo tekst koji sajt prikazuje.",
       "placeholder": "Nije objavljeno: strana je privremena.",
       "current": "Verzija {version}, objavljena {date}.",
       "publish": "Objavi novu verziju",
       "publishNeeded": "Izmenite tekst da biste objavili novu verziju.",
       "publishTitle": "Objavljivanje: {document}",
       "publishTermsBody": "Svi koji imaju nalog biće zamoljeni da prihvate novu verziju sledeći put kada koriste boqlet.",
-      "publishPrivacyBody": "Nova verzija se prikazuje na /privacy i povezana je sa strane za pravljenje naloga; niko ne mora da je prihvati.",
-      "published": "Objavljeno"
+      "publishPrivacyBody": "Strana o privatnosti prikazuje broj i datum nove verzije, a strana za registraciju vodi do nje; niko ne mora da je prihvati.",
+      "published": "Objavljeno",
+      "insertDefault": "Umetni podrazumevani tekst",
+      "noDefault": "Sajt nema podrazumevani tekst za ovaj dokument."
     },
     "supportEmail": "E-pošta podrške",
     "supportEmailHint": "Prikazuje se u meniju Pomoć, ispod strana za prijavu i tamo gde poruka o grešci kaže da nas kontaktirate. Ostavite prazno dok je nema.",
@@ -534,5 +559,39 @@
     },
     "window": "{start} do {end}",
     "dismissals": "{count, plural, one {# osoba ga je sklonila} few {# osobe su ga sklonile} other {# osoba ga je sklonilo}}"
+  },
+  "contact": {
+    "title": "Kontakt obrazac",
+    "intro": "Poruke sa kontakt obrasca javnog sajta, od ljudi bez naloga. Odgovorite e-poštom; svaka se briše 12 meseci nakon što je stigla.",
+    "empty": "Ovde nema poruka. Nove stižu i e-poštom na kontakt adresu.",
+    "from": "Od",
+    "company": "Kompanija",
+    "country": "Zemlja",
+    "topic": "Tema",
+    "received": "Primljeno",
+    "language": "Jezik",
+    "page": "Poslato sa {page}",
+    "source": "Došlo sa",
+    "humanCheck": "Provera da je čovek",
+    "humanChecks": {
+      "off": "Isključena",
+      "passed": "Prošla",
+      "unavailable": "Preskočena: servis nije bio dostupan"
+    },
+    "topics": {
+      "demo": "Prikaz",
+      "pricing": "Cene",
+      "pilot": "Pilot",
+      "partnership": "Partnerstvo",
+      "support": "Podrška",
+      "other": "Ostalo"
+    },
+    "sender": "{name} ({email})",
+    "reply": "Odgovori e-poštom",
+    "replySubject": "Odg: vaša poruka za boqlet",
+    "markHandled": "Označi kao rešeno",
+    "reopen": "Ponovo otvori",
+    "handled": "Rešeno {date}",
+    "handledBy": "Rešeno {date}, {name}"
   }
 }

@@ -1,0 +1,16 @@
+{
+  "terms": "Conditions d'utilisation",
+  "privacy": "Politique de confidentialité",
+  "version": "Version {version}, publiée le {date}",
+  "placeholder": "Ce texte n'a pas encore été publié. D'ici là, demandez à l'équipe boqlet les conditions applicables à votre compte.",
+  "loading": "Chargement du texte…",
+  "unavailable": "Le texte ne peut pas être chargé pour le moment. Réessayez dans un instant.",
+  "otherDocument": "Voir aussi : <link>{document}</link>",
+  "accept": "J'accepte les <terms>conditions d'utilisation</terms> et j'ai lu la <privacy>politique de confidentialité</privacy>.",
+  "acceptRequired": "Acceptez les conditions d'utilisation pour créer votre compte.",
+  "updatedTitle": "Les conditions d'utilisation ont changé",
+  "updatedBody": "Veuillez lire les nouvelles <terms>conditions d'utilisation</terms> (version {version}) et les accepter pour continuer à utiliser boqlet. La <privacy>politique de confidentialité</privacy> explique comment vos données sont traitées.",
+  "acceptUpdated": "Accepter et continuer",
+  "signOut": "Se déconnecter",
+  "changedSince": "Les conditions ont été mises à jour pendant votre lecture. Rouvrez-les pour voir la nouvelle version."
+}

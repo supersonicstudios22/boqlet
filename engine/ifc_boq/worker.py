@@ -18,7 +18,7 @@ from typing import Any
 
 import jsonschema
 
-from . import __version__, presets, service
+from . import __version__, presets, readiness, service
 from .diff import compare
 from .export_formats import FORMATS
 from .expr import ExprError
@@ -31,7 +31,7 @@ from .sheets import boq_import, diff_export
 from .storage import Storage, StorageDenied, granted, read_json_gzip, validate_key, write_json_gzip
 
 CONTRACT = "1"
-JOB_TYPES = {"parse", "run", "preview", "diff", "export_xlsx", "import_boq_edits"}
+JOB_TYPES = {"parse", "run", "preview", "diff", "export_xlsx", "import_boq_edits", "readiness"}
 logger = logging.getLogger(__name__)
 Progress = Callable[[str, float, str], None]
 Output = tuple[dict[str, Any], dict[str, Any]]
@@ -105,72 +105,9 @@ def _copy_in(storage: Storage, key: str, target: Path) -> None:
 
 
 def _parse(job: dict[str, Any], storage: Storage, prefix: str, progress: Progress) -> Output:
-    filename = job["fileName"]
-    suffix = Path(filename).suffix.lower()
-    if suffix not in {".ifc", ".ifczip"}:
-        raise JobError("not_ifc", "Expected an IFC or IFCZIP file")
-    limit = int(os.environ.get("ENGINE_MAX_MODEL_MB", "1024")) * (1 << 20)
     with TemporaryDirectory() as directory:
         path = Path(directory)
-        source = path / ("model" + suffix)
-        progress("download", 0, "Downloading model")
-        size = 0
-        with storage.open(job["sourceKey"]) as src, source.open("wb") as dst:
-            while chunk := src.read(1 << 20):
-                size += len(chunk)
-                if size > limit:
-                    raise JobError("too_large", "The model exceeds the worker upload limit")
-                dst.write(chunk)
-
-        if suffix == ".ifczip":
-            try:
-                with zipfile.ZipFile(source) as archive:
-                    entries = [entry for entry in archive.infolist() if not entry.is_dir()]
-                    models = sum(1 for entry in entries if Path(entry.filename).suffix.lower() == ".ifc")
-                    if len(entries) != 1 and models:        # BUG-020: IFC files, but not one alone: not "not an IFC"
-                        raise JobError("archive_entries", f"A .ifczip must hold exactly one IFC file and nothing else: "
-                                                          f"this one holds {len(entries)} files, {models} of them IFC. "
-                                                          f"Upload each model as its own file.",
-                                       details={"files": len(entries), "ifcFiles": models})
-                    if not models:
-                        raise JobError("not_ifc", "Expected one IFC file in the archive")
-                    if entries[0].file_size > limit:
-                        raise JobError("too_large", "The expanded model exceeds the worker upload limit")
-                    ifc = path / "model.ifc"
-                    with archive.open(entries[0]) as src, ifc.open("wb") as dst:
-                        shutil.copyfileobj(src, dst)
-            except (zipfile.BadZipFile, RuntimeError) as exc:
-                raise JobError("corrupt_file", "Could not read IFCZIP") from exc
-        else:
-            ifc = source
-        with ifc.open("rb") as stream:
-            if not stream.read(4096).lstrip(b"\xef\xbb\xbf \t\r\n").startswith(b"ISO-10303-21;"):
-                raise JobError("not_ifc", "Missing IFC STEP header")
-
-        try:
-            parsed, parser = parse_file(str(ifc), overlaps=job.get("options", {}).get("overlaps", True),
-                                        progress=progress)
-        except JobCancelled:
-            raise
-        except IfcFileError as exc:                   # not_ifc / truncated_file / no_project (A-32), too_complex (B-22)
-            raise JobError(exc.code, str(exc), details=exc.details) from exc
-        except Exception as exc:
-            import ifcopenshell
-
-            if isinstance(exc, ifcopenshell.SchemaError):
-                raise JobError("unsupported_schema", "Unsupported IFC schema") from exc
-            found = damaged_at(str(ifc))              # BUG-062: say where, when the file holds bytes no text has
-            if found:
-                line, byte = found
-                raise JobError("corrupt_file", f"The file is damaged at line {line:,} (byte {byte:,}): it holds bytes "
-                                               f"that are not text, so the model cannot be read. Export it again.",
-                               details={"line": line, "byte": byte}) from exc
-            raise JobError("parse_error", "Could not parse IFC model") from exc
-
-        parsed["header"]["source"].update(fileName=filename, sizeBytes=size)
-        if source != ifc:
-            parsed["header"]["source"]["sha256"] = sha256(source)
-        validate(parsed, "parsed-model", remember=False)
+        parsed, parser, size = _read_model(job, storage, path, progress)
         progress("write", 90, "Writing model artifacts")
         artifacts = {"parsedKey": prefix + "parsed.json.gz", "meshesKey": prefix + "meshes.npz",
                      "geometryKey": prefix + "geometry.glb", "sceneKey": prefix + "scene.json"}
@@ -188,6 +125,96 @@ def _parse(job: dict[str, Any], storage: Storage, prefix: str, progress: Progres
         return {"summary": summary, "artifacts": artifacts, "sha256": digest}, {
             "elementCount": summary["elementCount"], "modelBytes": size,
         }
+
+
+def _read_model(job: dict[str, Any], storage: Storage, path: Path, progress: Progress,
+                limit: int | None = None) -> tuple[dict[str, Any], Any, int]:
+    """Download `sourceKey` into `path`, check it is an IFC (or one IFC in an IFCZIP) and parse it: the parsed
+    model, the parser (meshes, glb) and the file's size. `limit` (bytes) defaults to `ENGINE_MAX_MODEL_MB`."""
+    filename = job["fileName"]
+    suffix = Path(filename).suffix.lower()
+    if suffix not in {".ifc", ".ifczip"}:
+        raise JobError("not_ifc", "Expected an IFC or IFCZIP file")
+    if limit is None:
+        limit = int(os.environ.get("ENGINE_MAX_MODEL_MB", "1024")) * (1 << 20)
+    source = path / ("model" + suffix)
+    progress("download", 0, "Downloading model")
+    size = 0
+    with storage.open(job["sourceKey"]) as src, source.open("wb") as dst:
+        while chunk := src.read(1 << 20):
+            size += len(chunk)
+            if size > limit:
+                raise JobError("too_large", "The model exceeds the worker upload limit")
+            dst.write(chunk)
+
+    if suffix == ".ifczip":
+        try:
+            with zipfile.ZipFile(source) as archive:
+                entries = [entry for entry in archive.infolist() if not entry.is_dir()]
+                models = sum(1 for entry in entries if Path(entry.filename).suffix.lower() == ".ifc")
+                if len(entries) != 1 and models:        # BUG-020: IFC files, but not one alone: not "not an IFC"
+                    raise JobError("archive_entries", f"A .ifczip must hold exactly one IFC file and nothing else: "
+                                                      f"this one holds {len(entries)} files, {models} of them IFC. "
+                                                      f"Upload each model as its own file.",
+                                   details={"files": len(entries), "ifcFiles": models})
+                if not models:
+                    raise JobError("not_ifc", "Expected one IFC file in the archive")
+                if entries[0].file_size > limit:
+                    raise JobError("too_large", "The expanded model exceeds the worker upload limit")
+                ifc = path / "model.ifc"
+                with archive.open(entries[0]) as src, ifc.open("wb") as dst:
+                    shutil.copyfileobj(src, dst)
+        except (zipfile.BadZipFile, RuntimeError) as exc:
+            raise JobError("corrupt_file", "Could not read IFCZIP") from exc
+    else:
+        ifc = source
+    with ifc.open("rb") as stream:
+        if not stream.read(4096).lstrip(b"\xef\xbb\xbf \t\r\n").startswith(b"ISO-10303-21;"):
+            raise JobError("not_ifc", "Missing IFC STEP header")
+
+    try:
+        parsed, parser = parse_file(str(ifc), overlaps=job.get("options", {}).get("overlaps", True),
+                                    progress=progress)
+    except JobCancelled:
+        raise
+    except IfcFileError as exc:                   # not_ifc / truncated_file / no_project (A-32), too_complex (B-22)
+        raise JobError(exc.code, str(exc), details=exc.details) from exc
+    except Exception as exc:
+        import ifcopenshell
+
+        if isinstance(exc, ifcopenshell.SchemaError):
+            raise JobError("unsupported_schema", "Unsupported IFC schema") from exc
+        found = damaged_at(str(ifc))              # BUG-062: say where, when the file holds bytes no text has
+        if found:
+            line, byte = found
+            raise JobError("corrupt_file", f"The file is damaged at line {line:,} (byte {byte:,}): it holds bytes "
+                                           f"that are not text, so the model cannot be read. Export it again.",
+                           details={"line": line, "byte": byte}) from exc
+        raise JobError("parse_error", "Could not parse IFC model") from exc
+
+    parsed["header"]["source"].update(fileName=filename, sizeBytes=size)
+    if source != ifc:
+        parsed["header"]["source"]["sha256"] = sha256(source)
+    validate(parsed, "parsed-model", remember=False)
+    return parsed, parser, size
+
+
+def _readiness(job: dict[str, Any], storage: Storage, prefix: str, progress: Progress) -> Output:
+    """The public readiness check (no account): parse the file, run the illustrative default preset on it and
+    report how ready the model is for quantity takeoff (`readiness.report`). Writes nothing: the report is the
+    job's output, and the API keeps it for an hour. `maxBytes` caps the file (the API's readiness limit)."""
+    limit = job.get("maxBytes")
+    if limit is not None and (not isinstance(limit, int) or isinstance(limit, bool) or limit <= 0):
+        raise JobError("invalid_input", "maxBytes must be a positive integer")
+    with TemporaryDirectory() as directory:
+        parsed, parser, size = _read_model({**job, "options": {}}, storage, Path(directory), progress, limit)
+        progress("check", 70, "Checking the model for quantity takeoff")
+        try:
+            report = readiness.report(parsed, parser.meshes, size_bytes=size)
+        except InvariantError as exc:
+            raise JobError("result_invalid", f"The engine's result breaks its own rules: {exc}") from exc
+        validate(report, "readiness-report", remember=False)
+        return {"report": report}, {"elementCount": parsed["stats"]["elementCount"], "modelBytes": size}
 
 
 def _load_models(job: dict[str, Any], storage: Storage) -> list[dict[str, Any]]:
@@ -479,7 +506,7 @@ def _import_boq_edits(job: dict[str, Any], storage: Storage, prefix: str, progre
 
 
 OPERATIONS: dict[str, Callable[[dict[str, Any], Storage, str, Progress], Output]] = {"parse": _parse, "run": _run, "preview": _preview, "diff": _diff,
-              "export_xlsx": _export_xlsx, "import_boq_edits": _import_boq_edits}
+              "export_xlsx": _export_xlsx, "import_boq_edits": _import_boq_edits, "readiness": _readiness}
 
 
 def execute(envelope: dict[str, Any], storage: Storage, progress: Progress | None = None) -> dict[str, Any]:

@@ -10,6 +10,7 @@ import { keys } from "@/api/keys";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { useLegalDocument, type LegalKind } from "@/features/legal/legal-documents";
+import { defaultLegalText } from "@/features/site/default-legal";
 import { ReasonDialog } from "./reason-dialog";
 
 /**
@@ -47,6 +48,11 @@ function LegalText({ kind }: { kind: LegalKind }) {
     },
   });
   const changed = text.trim() !== "" && text.trim() !== (doc.data?.body ?? "").trim();
+  // The site's own English text (content/legal/en), placeholders filled: publishing it records the text people read.
+  const insertDefault = useMutation({
+    mutationFn: () => defaultLegalText(kind),
+    onSuccess: (value) => (value ? setDraft(value) : toast.error(t("noDefault"))),
+  });
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={`legal-${kind}`} className="font-semibold">{tl(kind)}</label>
@@ -63,6 +69,16 @@ function LegalText({ kind }: { kind: LegalKind }) {
         onChange={(e) => setDraft(e.target.value)}
         data-testid={`admin-legal-${kind}`}
       />
+      <div className="flex flex-wrap gap-2">
+      <Button
+        variant="outline"
+        className="self-start"
+        loading={insertDefault.isPending}
+        onClick={() => insertDefault.mutate()}
+        data-testid={`admin-legal-${kind}-default`}
+      >
+        {t("insertDefault")}
+      </Button>
       <ReasonDialog
         testId={`admin-legal-${kind}-publish`}
         trigger={<Button className="self-start" variant="outline" disabled={!changed} reason={t("publishNeeded")} data-testid={`admin-legal-${kind}-publish`}>{t("publish")}</Button>}
@@ -72,6 +88,7 @@ function LegalText({ kind }: { kind: LegalKind }) {
         canSubmit={changed}
         onSubmit={(reason) => publish.mutateAsync(reason)}
       />
+      </div>
     </div>
   );
 }

@@ -60,7 +60,19 @@
       "limits": {
         "label": "Plan limits",
         "hint": "When your organisation nears or reaches a limit"
+      },
+      "onboarding": {
+        "label": "Tips for getting started",
+        "hint": "A few short emails in your first weeks with boqlet"
       }
     }
+  },
+  "unsubscribe": {
+    "title": "Email preferences",
+    "working": "Saving your choice…",
+    "done": "{category, select, onboarding {You won't get any more tips for getting started.} other {You won't get these emails any more.}} Other emails, such as invitations and review requests, are not affected.",
+    "undo": "To turn them back on, open your account's email preferences.",
+    "account": "Email preferences",
+    "invalid": "This unsubscribe link doesn't work. Sign in and turn the emails off in your account's email preferences."
   }
 }

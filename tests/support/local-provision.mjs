@@ -50,6 +50,10 @@ export async function provisionLocal() {
     SELECT studio.id, m.user_id::uuid, m.role FROM studio, (VALUES (${id("olivia")}, 'owner'), (${id("ivana")}, 'library_editor'),
            (${id("marko")}, 'member'), (${id("ana")}, 'member'), (${id("victor")}, 'member')) AS m(user_id, role)
     UNION ALL SELECT small.id, ${id("olivia")}::uuid, 'owner' FROM small;`);
+  // The suites check the default plan's limits on the orgs they make: the default plan starts no trial here, as in the
+  // Java tests (services/api/src/test/resources/db/migration/afterMigrate__suites_start_on_free.sql); V65 seeds a
+  // 30-day Studio trial on Free, which plans.test.ts sets and clears itself.
+  sql(`UPDATE plans SET trial_plan_id = NULL, trial_days = NULL WHERE id = 'free' AND trial_plan_id = 'studio';`);
   process.env.BOQLET_JAVA_SUITE_USERS = JSON.stringify(users);
   console.log(`[tests] local stack ${root}: run ${run}, seeded people <key>-${run}@example.com, orgs ${process.env.BOQLET_SUITE_STUDIO_SLUG}, ${process.env.BOQLET_SUITE_SMALL_FIRM_SLUG}`);
 }

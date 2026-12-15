@@ -20,7 +20,8 @@ Schemas in `packages/types/schema`. The database stores them as `jsonb` (or as a
 - **Tenancy:** everything below `Org` carries `org_id`, directly or through its parent, and every query filters by
   it (BR-50). Another org's resource answers `404` ([security.md](security.md)).
 - **Personal data (PII)** is held in `users.email` and `name`, `org_invitations.email`, `audit_events.ip`,
-  `support_messages.body` (the person's own text), and in the pricing module the vendor's company and phone and a
+  `support_messages.body` (the person's own text), `contact_messages` (a site visitor's name, email, company and
+  text; kept 12 months, no IP address), and in the pricing module the vendor's company and phone and a
   vendor link's email and names. How it is handled (export, deletion, retention): [security.md](security.md).
   A deleted account is anonymised, not erased (see User below).
 - **State machines** for model versions, BoQs, revisions, runs, jobs and share links:
@@ -264,6 +265,10 @@ V48, V49 and V50 were never used (numbers skipped). Views are in italics.
 | V61 run_line_summaries | `run_lines.summary`: a line as a `/lines` page sends it |
 | V62 event_order_lock_at_commit | `realtime_outbox`, moved to `realtime_events` at commit (D314) |
 | V63 version_label_case | `boq_revisions.label_case_duplicate`; label unique ignoring case (BR-26) |
+| V65 plan_tiers_and_paddle | plans `annual_price_amount` (also on `plan_versions`, mirrored), `recommended`, `kind`, `pass_days`, price period `once`; the tiers upserted, Professional hidden (its orgs on Studio), Free's 30-day Studio trial; `billing_accounts` (provider references per org) |
+| V66 contact_messages | `contact_messages` (the public contact form; deleted after 12 months); `users.signup_attribution`, `native_setup_links.attribution` (sign-up utm_* and ref) |
+| V67 onboarding_emails | `onboarding_orgs` (the orgs in the getting-started series) and `onboarding_emails` (one row per org and step: 0, 1, 3, 5, 8, 12, 16 days); the opt-out is the `onboarding` email category in `users.notification_preferences` |
+| V68 readiness_checks | `readiness_checks` (the public IFC check: token, status, report; deleted an hour after it ends); `jobs.org_id` and `created_by` nullable for `readiness` jobs only (`jobs_owner` check) |
 
 `R__Sync_system_presets` (Java, repeatable, D81) runs after them whenever a file under `presets/` changes: a system
 preset whose file differs from its latest published version, or whose parent has a newer version, gets the next

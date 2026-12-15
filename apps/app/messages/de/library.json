@@ -1,0 +1,1192 @@
+{
+  "names": {
+    "storey_elevation": {
+      "label": "Geschosshöhenlage"
+    },
+    "length": {
+      "label": "Länge",
+      "help": "Entlang der Achse des Bauteils"
+    },
+    "width": {
+      "label": "Breite"
+    },
+    "height": {
+      "label": "Höhe"
+    },
+    "thickness": {
+      "label": "Dicke"
+    },
+    "depth": {
+      "label": "Tiefe"
+    },
+    "diameter": {
+      "label": "Durchmesser"
+    },
+    "cross_section_area": {
+      "label": "Querschnittsfläche"
+    },
+    "slope": {
+      "label": "Neigung"
+    },
+    "elevation_base": {
+      "label": "Höhe Unterkante"
+    },
+    "elevation_top": {
+      "label": "Höhe Oberkante"
+    },
+    "profile_girth": {
+      "label": "Abwicklungsbreite",
+      "help": "Abgewickelte Breite eines Profils (Abdeckungen, Rinnen)"
+    },
+    "gross_area": {
+      "label": "Bruttofläche",
+      "help": "Hauptfläche, vor Abzug der Öffnungen"
+    },
+    "net_area": {
+      "label": "Nettofläche",
+      "help": "Hauptfläche, nach Abzug aller Öffnungen"
+    },
+    "footprint_area": {
+      "label": "Grundrissfläche",
+      "help": "Projektion auf den Grundriss"
+    },
+    "developed_area": {
+      "label": "Abgewickelte Fläche",
+      "help": "Tatsächliche geneigte oder abgewickelte Fläche (Dächer, Treppen)"
+    },
+    "vertical_face_area": {
+      "label": "Vertikale Seitenfläche",
+      "help": "Fundamente, Stützen und Träger: Seiten und Stirnflächen aus der Form, abzüglich der Anschlüsse an andere Bauteile"
+    },
+    "soffit_area": {
+      "label": "Untersichtfläche",
+      "help": "Nur Träger: die Unterseite aus der Form, abzüglich der Auflagerflächen auf anderen Bauteilen"
+    },
+    "floor_area": {
+      "label": "Raumbodenfläche",
+      "help": "Nur Räume"
+    },
+    "ceiling_area": {
+      "label": "Raumdeckenfläche",
+      "help": "Nur Räume"
+    },
+    "wall_area": {
+      "label": "Raumwandfläche",
+      "help": "Nur Räume, vor Abzug der Öffnungen"
+    },
+    "wall_area_net": {
+      "label": "Raumwandfläche, netto",
+      "help": "Nur Räume, abzüglich Türen und Fenstern"
+    },
+    "skirting_length": {
+      "label": "Sockelleistenlänge im Raum",
+      "help": "Nur Räume, Umfang abzüglich Türbreiten"
+    },
+    "gross_volume": {
+      "label": "Bruttovolumen",
+      "help": "Vor Abzug der Öffnungen"
+    },
+    "net_volume": {
+      "label": "Nettovolumen",
+      "help": "Nach Abzug der Öffnungen"
+    },
+    "perimeter": {
+      "label": "Umfang",
+      "help": "Außenkante und Kanten der Öffnungen zusammen"
+    },
+    "perimeter_outer": {
+      "label": "Außenumfang",
+      "help": "Nur die Außenkante, ohne die Kanten der Öffnungen"
+    },
+    "perimeter_openings": {
+      "label": "Öffnungsumfang",
+      "help": "Die Kanten der Öffnungen im Bauteil"
+    },
+    "mass": {
+      "label": "Masse",
+      "help": "Wie im Modell angegeben, falls vorhanden"
+    },
+    "nominal_mass_per_length": {
+      "label": "Nennmasse pro Meter",
+      "help": "Aus der Profilbezeichnung"
+    },
+    "density": {
+      "label": "Dichte"
+    },
+    "bar_diameter": {
+      "label": "Stabdurchmesser"
+    },
+    "bar_count": {
+      "label": "Stabanzahl"
+    },
+    "bar_length": {
+      "label": "Stablänge",
+      "help": "Pro Stab"
+    },
+    "insulation_thickness": {
+      "label": "Dämmstoffdicke"
+    },
+    "connection_count": {
+      "label": "Anzahl Anschlüsse"
+    },
+    "ifc_class": {
+      "label": "IFC-Klasse",
+      "help": "z. B. \"IfcWall\""
+    },
+    "predefined_type": {
+      "label": "Vordefinierter Typ",
+      "help": "z. B. \"FLOORING\""
+    },
+    "type_name": {
+      "label": "Typname"
+    },
+    "family": {
+      "label": "Messfamilie",
+      "help": "linear, flächig, volumetrisch, zählbar …"
+    },
+    "family_name": {
+      "label": "Familienname",
+      "help": "Familie im Autorenwerkzeug, z. B. eine Revit-Familie"
+    },
+    "name": {
+      "label": "Name"
+    },
+    "material": {
+      "label": "Material",
+      "help": "Eine Bedeutung aus Ihren Namen, z. B. UNDER([Material], \"concrete\")"
+    },
+    "material_raw": {
+      "label": "Material wie im Modell"
+    },
+    "element_type": {
+      "label": "Bauteiltyp",
+      "help": "Die Bedeutung, die Ihre Namen dem Typnamen geben"
+    },
+    "strength_class": {
+      "label": "Festigkeitsklasse",
+      "help": "z. B. \"C30/37\""
+    },
+    "space_type": {
+      "label": "Raumtyp",
+      "help": "Die Bedeutung, die Ihre Namen dem Raumnamen geben"
+    },
+    "discipline": {
+      "label": "Fachbereich"
+    },
+    "storey": {
+      "label": "Geschoss"
+    },
+    "space": {
+      "label": "Raum"
+    },
+    "space_name": {
+      "label": "Raumname"
+    },
+    "zone": {
+      "label": "Zone"
+    },
+    "status": {
+      "label": "Status",
+      "help": "new, existing, demolish, temporary"
+    },
+    "is_external": {
+      "label": "Außen",
+      "help": "true / false"
+    },
+    "load_bearing": {
+      "label": "Tragend",
+      "help": "true / false"
+    },
+    "system": {
+      "label": "System"
+    },
+    "profile": {
+      "label": "Profil",
+      "help": "Profilbezeichnung, z. B. \"IPE200\""
+    },
+    "nominal_size": {
+      "label": "Nennweite",
+      "help": "z. B. \"DN50\""
+    },
+    "tag": {
+      "label": "Kennzeichen"
+    },
+    "guid": {
+      "label": "GlobalId"
+    },
+    "openings": {
+      "label": "Öffnungen",
+      "help": "Türen, Fenster und Aussparungen im Bauteil"
+    },
+    "layers": {
+      "label": "Schichten",
+      "help": "Materialschichten des Aufbaus"
+    },
+    "faces": {
+      "label": "Flächen",
+      "help": "Seiten des Bauteils (Wände: Seite a und b, mit dem Raum auf jeder Seite)"
+    },
+    "children": {
+      "label": "Teile",
+      "help": "Teile einer Baugruppe (Treppenläufe, Dachflächen)"
+    },
+    "kind": {
+      "label": "Öffnungsart",
+      "help": "\"door\", \"window\", \"void\" oder \"recess\""
+    },
+    "area": {
+      "label": "Fläche"
+    },
+    "volume": {
+      "label": "Volumen"
+    },
+    "side": {
+      "label": "Flächenseite",
+      "help": "\"a\", \"b\", \"top\", \"bottom\", \"edge\""
+    },
+    "index": {
+      "label": "Schichtnummer",
+      "help": "0 = erste Schicht"
+    },
+    "function": {
+      "label": "Schichtfunktion",
+      "help": "structure, insulation, finish, membrane, air_gap"
+    },
+    "qty": {
+      "label": "Positionsmenge",
+      "help": "Die Menge der Quellposition"
+    },
+    "unit": {
+      "label": "Positionseinheit"
+    },
+    "building": {
+      "label": "Gebäude",
+      "help": "Werte für das ganze Gebäude; das Protokoll zeigt, ob jeder aus dem Modell stammt oder abgeleitet ist"
+    },
+    "gross_floor_area": {
+      "label": "Brutto-Grundfläche",
+      "help": "Gebäude: Grundrissflächen der Geschossdecken oder der Wert des Modells"
+    },
+    "net_floor_area": {
+      "label": "Netto-Raumfläche",
+      "help": "Gebäude: Summe der Raumbodenflächen oder der Wert des Modells"
+    },
+    "space_volume": {
+      "label": "Raumvolumen",
+      "help": "Gebäude: Summe der Raumvolumen"
+    },
+    "model": {
+      "label": "Modell"
+    },
+    "embedded": {
+      "label": "Durchdringende Bauteile",
+      "help": "Stützen und Träger durch eine Decke oder Wand"
+    },
+    "filling_class": {
+      "label": "Füllungsklasse",
+      "help": "IFC-Klasse der Tür oder des Fensters in einer Öffnung"
+    },
+    "keys": {
+      "label": "Positionsschlüssel",
+      "help": "Die Werte, die die Quellposition aufteilen, z. B. Positionsschlüssel › Typname"
+    },
+    "storeys": {
+      "label": "Anzahl Geschosse"
+    }
+  },
+  "formula": {
+    "unclosed": "„{text}“ hat kein schließendes ]",
+    "unknown": "Unbekannter Name {label}. Wählen Sie einen aus den Namen."
+  },
+  "kinds": {
+    "rule_set": "Messregeln",
+    "classification": "Codelisten",
+    "dictionary": "Namen",
+    "federation": "Modellverbund",
+    "resolution": "Namensauflösung"
+  },
+  "kindsOne": {
+    "rule_set": "Messregeln",
+    "classification": "Codeliste",
+    "dictionary": "Namen",
+    "federation": "Einstellungen zum Modellverbund",
+    "resolution": "Einstellungen zur Namensauflösung"
+  },
+  "layers": {
+    "system": "Eingebaut",
+    "org": "Ihr Büro",
+    "project": "Dieses Projekt"
+  },
+  "hints": {
+    "rule_set": "Welche Bauteile zu welchen LV-Positionen werden, wie sie gemessen werden und was jede Position aussagt. Ändert die Zahlen.",
+    "classification": "Positionsnummern, Gruppen und Codetexte für jede Position. Ändert nie eine Zahl.",
+    "dictionary": "Was die Namen in Ihren Modellen bedeuten, damit die Regeln jedes Modell verstehen.",
+    "federation": "Welches Fachmodell welche Bauteile bestimmt, wenn mehrere Modelle in ein LV eingehen.",
+    "resolution": "Wie Namen Bedeutungen zugeordnet werden und wann nachgefragt wird."
+  },
+  "home": {
+    "title": "Bibliothek",
+    "intro": "Der Standard Ihres Büros als Daten, die Ihnen gehören: Messregeln, Codelisten und Namen, versioniert und von allen Projekten genutzt.",
+    "answersLink": "Antworten projektübergreifend",
+    "moreActions": "Weitere Aktionen",
+    "projectIntro": "Die meisten Projekte brauchen hier nichts; Antworten zu Namen aus den Rückfragen landen hier. Alles hier gehört nur zu diesem Projekt.",
+    "kinds": "Arten",
+    "layer": "Inhaber",
+    "allLayers": "Alle Inhaber",
+    "showArchived": "Archivierte anzeigen",
+    "empty": "Noch nichts vorhanden. Ein Bibliotheksbearbeiter legt etwas an, oder die geführte Einrichtung erstellt die ersten für das Büro.",
+    "emptyProject": "Dieses Projekt hat keine eigenen: Es nutzt die des Büros. Legen Sie hier eine an, wenn das Projekt eigene braucht.",
+    "new": {
+      "rule_set": "Neue Messregeln",
+      "classification": "Neue Codeliste",
+      "dictionary": "Neue Namensliste",
+      "federation": "Neue Einstellungen zum Modellverbund",
+      "resolution": "Neue Einstellungen zur Namensauflösung"
+    },
+    "advanced": "Erweitert",
+    "emptyLead": "Noch nichts vorhanden.",
+    "standard": {
+      "title": "Der Standard Ihres Büros",
+      "intro": "Drei Teile, am besten in dieser Reihenfolge einrichten. Neue Projekte starten mit den als Standard markierten Versionen.",
+      "does": {
+        "rule_set": "Welche Bauteile zu welchen LV-Positionen werden und wie sie gemessen werden. Ändert die Zahlen.",
+        "classification": "Positionsnummern und Codetexte für jede Position. Ändert nie eine Zahl.",
+        "dictionary": "Was die Namen in Ihren Modellen bedeuten, damit die Regeln jedes Modell verstehen."
+      },
+      "none": "Noch keine",
+      "noneRuleSet": "Noch keine: Neue Projekte nutzen die eingebauten Regeln „Wie modelliert“",
+      "draftProblems": "Entwurf mit {n, plural, one {# Problem} other {# Problemen}}",
+      "draft": "Entwurf, bereit zur Veröffentlichung",
+      "version": "Version {n}",
+      "versionDefault": "Version {n} · Standard für neue Projekte",
+      "inUse": "Version {n} in Verwendung",
+      "setUp": "Einrichten",
+      "new": "Neu",
+      "open": "Öffnen",
+      "fix": "{n, plural, one {# Problem} other {# Probleme}} beheben",
+      "publish": "Version {n} veröffentlichen"
+    }
+  },
+  "columns": {
+    "name": "Name",
+    "layer": "Inhaber",
+    "basedOn": "Referenz",
+    "version": "Version",
+    "edited": "Zuletzt bearbeitet",
+    "usedBy": "Verwendet von"
+  },
+  "preset": {
+    "tabs": "Ansichten",
+    "tab": {
+      "edit": "Bearbeiten",
+      "versions": "Versionen",
+      "usage": "Verwendung"
+    },
+    "backToLibrary": "‹ Bibliothek",
+    "backToProject": "‹ Projektbibliothek",
+    "versionN": "Version {n}",
+    "unpublished": "Noch nicht veröffentlicht",
+    "draft": "Entwurf",
+    "draftProblems": "Entwurf · {n, plural, one {# Problem} other {# Probleme}}",
+    "problems": "{n, plural, one {# Problem} other {# Probleme}}",
+    "noProblems": "keine Probleme",
+    "basedOn": "Referenz",
+    "latest": "Neueste",
+    "lastEdit": "Letzte Änderung",
+    "editedBy": "{name}, {when}",
+    "starred": "Markiert",
+    "starredHint": "Ein Favorit. Standards für neue Projekte werden getrennt gewählt.",
+    "star": "Markieren",
+    "unstar": "Markierung entfernen",
+    "archived": "Archiviert",
+    "archivedNote": "Dies ist archiviert: Es wird in den Auswahllisten nicht angezeigt und kann nicht bearbeitet werden. LVs, die es verwendet haben, behalten ihre Zahlen.",
+    "unavailable": "Nicht heruntergeladen",
+    "makeCopy": "Kopie erstellen",
+    "editDetails": "Details bearbeiten",
+    "detailsHint": "Der Name und die Notizen, die in der Bibliothek und in der LV-Einrichtung angezeigt werden.",
+    "save": "Speichern",
+    "archive": "Archivieren",
+    "archiveTitle": "{name} archivieren?",
+    "archiveBody": "Es verschwindet aus der Bibliothek und aus allen Auswahllisten. LVs und gespeicherte Versionen, die es verwendet haben, behalten ihre Zahlen und ihre Kopie davon.",
+    "archivedToast": "{name} archiviert",
+    "default": "Standard für neue Projekte",
+    "defaultHint": "Neue Projekte starten mit der neuesten Version. Bestehende Projekte behalten ihre Standards.",
+    "defaultRuleSet": "Standard für neue Projekte (ein Satz Messregeln; die Wahl ersetzt den aktuellen Standard)",
+    "defaultMany": "Standard für neue Projekte",
+    "defaultNeedsVersion": "Veröffentlichen Sie zuerst eine Version.",
+    "unarchive": "Wiederherstellen",
+    "unarchivedToast": "{name} ist zurück in der Bibliothek. Markieren Sie es erneut als Standard, falls es einer war.",
+    "builtOnShort": "Aufbauend auf {name} v{n}",
+    "builtOnLabel": "Aufbauend auf",
+    "startFrom": "Eigene Regeln darauf aufbauen",
+    "startFromHint": "Neue Messregeln auf Basis dieser: Sie beantworten nur, was abweicht, und sie erhalten deren spätere Versionen.",
+    "independentCopy": "Unabhängige Kopie",
+    "rowMenu": "Mehr für {name}",
+    "parentVersion": "{name} v{n}"
+  },
+  "create": {
+    "title": {
+      "rule_set": "Neue Messregeln",
+      "classification": "Neue Codeliste",
+      "dictionary": "Neue Namensliste",
+      "federation": "Neue Einstellungen zum Modellverbund",
+      "resolution": "Neue Einstellungen zur Namensauflösung"
+    },
+    "forProject": "Für das Projekt {project}",
+    "name": "Name",
+    "description": "Notizen",
+    "optional": "optional",
+    "basedOn": "Referenz",
+    "basedOnHint": "Freitext für Ihre eigene Orientierung, z. B. das Regelwerk, dem Sie folgen. boqlet prüft ihn nicht gegen einen Standard.",
+    "start": "Ausgangspunkt",
+    "modes": {
+      "empty": "Leer",
+      "copy": "Eine unabhängige Kopie",
+      "patch": "Aufbauend auf bestehenden Regeln (empfohlen)",
+      "blank": "Leer (für Experten)"
+    },
+    "modeHints": {
+      "empty": "Mit nichts beginnen und hinzufügen, was Sie brauchen.",
+      "copy": "Eine vollständige Kopie einer Version. Spätere Versionen des Originals erreichen sie nicht.",
+      "patch": "Sie beantworten nur, was abweicht, und sie erhält die späteren Versionen des Originals.",
+      "blank": "Keine Rückfragen und keine LV-Positionen, bis Sie welche hinzufügen."
+    },
+    "copyOf": "Kopie von",
+    "patchOn": "Aufbauend auf",
+    "version": "Version",
+    "copyName": "{name} (Kopie)",
+    "submit": "Anlegen",
+    "cancel": "Abbrechen",
+    "notAllowed": "Sie können diese hier ansehen und auswählen, das Anlegen ist aber Bibliotheksbearbeitern vorbehalten (und in einem Projekt dessen Projektleitung und Bearbeitern).",
+    "licenceTitle": "Eigene Lizenz mitbringen",
+    "licence": "Regeln auf Basis eines Messstandards gehören Ihnen: Schreiben Sie sie anhand einer Kopie des Standards, für den Sie lizenziert sind. boqlet liefert keine Regeln oder Texte eines Standards mit und bestätigt nie, dass ein LV einem Standard entspricht.",
+    "licenceOk": "Verstanden",
+    "nameNeeded": "Geben Sie einen Namen ein und wählen Sie den Ausgangspunkt, um es anzulegen.",
+    "details": "Details",
+    "excel": "Lieber Excel? Laden Sie die Rückfragen als Arbeitsmappe herunter",
+    "excelWhere": "Füllen Sie sie aus; sobald dies angelegt ist, laden Sie sie oben auf der Seite mit „Aus Excel hochladen“ wieder hoch.",
+    "patchName": "Regeln von {org}"
+  },
+  "edit": {
+    "draftSaved": "Entwurf · gespeichert {when}",
+    "draftOver": "Veröffentlichen Sie Version {next}, um sie zu verwenden; bis dahin bleibt Version {n} in Verwendung.",
+    "noDraft": "Version {n} ist die neueste. Ihre erste Änderung beginnt einen Entwurf; Version {n} bleibt in Verwendung, bis Sie ihn veröffentlichen.",
+    "system": "Eingebaut und schreibgeschützt. Erstellen Sie daraus Ihre eigene Version, um sie zu ändern.",
+    "discard": "Entwurf verwerfen",
+    "discardTitle": "Entwurf verwerfen?",
+    "discardBody": "Seine Änderungen gehen verloren. Die veröffentlichten Versionen bleiben unverändert.",
+    "discardBodyNoVersion": "Seine Änderungen gehen verloren. Es ist noch nichts veröffentlicht, daher bleibt es leer, bis Sie neu beginnen.",
+    "readOnly": "Schreibgeschützt. Bibliotheksbearbeiter ändern die des Büros; Projektleitung und Bearbeiter eines Projekts ändern die eigenen des Projekts.",
+    "problems": "{n, plural, one {# Problem} other {# Probleme}} vor der Veröffentlichung zu beheben",
+    "problemsHint": "Von der Prüfung der Engine beim Speichern des Entwurfs gefunden.",
+    "statusIdle": "Änderungen werden laufend gespeichert.",
+    "statusPending": "Ungespeicherte Änderungen …",
+    "statusSaving": "Speichern …",
+    "statusSaved": "Alle Änderungen gespeichert.",
+    "statusConflict": "Nicht gespeichert: Der Entwurf wurde anderswo geändert.",
+    "statusError": "Nicht gespeichert.",
+    "conflictTitle": "Jemand anderes hat diesen Entwurf gespeichert",
+    "conflictBody": "Der Entwurf wurde in einem anderen Tab oder von einer Kollegin oder einem Kollegen gespeichert, nachdem Sie ihn geöffnet haben. Laden Sie deren Version (Ihre ungespeicherten Änderungen gehen verloren) oder speichern Sie Ihre darüber.",
+    "conflictReload": "Deren laden",
+    "conflictOverwrite": "Meine behalten",
+    "behind": "Version {n} wurde veröffentlicht, nachdem dieser Entwurf mit Version {base} begonnen hat.",
+    "behindDictionary": "Beim Veröffentlichen wird übernommen, was Version {n} hinzugefügt hat. Wo Sie beide dieselbe Namensregel geändert haben, wählen Sie, welche bleibt.",
+    "behindOther": "Das Veröffentlichen wartet auf Ihre Wahl: Ihre Änderungen behalten und die von Version {n} hinzufügen oder mit Version {n} neu beginnen.",
+    "keepMine": "Meine Änderungen behalten und die von Version {n} hinzufügen",
+    "takeTheirs": "Mit Version {n} neu beginnen",
+    "takeTheirsTitle": "Mit Version {n} neu beginnen?",
+    "takeTheirsBody": "Die Änderungen Ihres Entwurfs werden durch Version {n} ersetzt. Die veröffentlichten Versionen bleiben unverändert.",
+    "rebased": "Der Entwurf basiert jetzt auf Version {n}.",
+    "chooseEntries": "{count, plural, one {Für # Namensregel wählen …} other {Für # Namensregeln wählen …}}",
+    "rebaseOn": "Auf Version {n} aktualisieren",
+    "rebaseBody": "Der Entwurf basierte auf Version {base}. Was nur Sie oder nur Version {n} geändert haben, wird zusammengeführt; wo beide dieselbe Namensregel geändert haben, wählen Sie, welche bleibt.",
+    "draftFirst": "Veröffentlichen Sie Version 1, um sie zu verwenden."
+  },
+  "versions": {
+    "hint": "Veröffentlichte Versionen ändern sich nie. Haken Sie zwei an, um sie zu vergleichen.",
+    "none": "Noch keine Versionen.",
+    "compare": "Vergleichen",
+    "pick": "Wählen",
+    "pickOne": "{version} zum Vergleichen wählen",
+    "version": "Version",
+    "note": "Änderungsnotiz",
+    "by": "Von",
+    "at": "Wann",
+    "view": "Ansehen",
+    "readOnly": "Schreibgeschützt. Stellen Sie sie als Entwurf wieder her, um damit zu arbeiten.",
+    "restore": "Als Entwurf wiederherstellen",
+    "restoreTitle": "Version {n} als Entwurf wiederherstellen?",
+    "restoreBody": "Der aktuelle Entwurf wird durch das Dokument von Version {n} ersetzt.",
+    "restored": "Version {n} ist jetzt der Entwurf",
+    "diffTitle": "{older} → {newer}",
+    "diffSame": "Die beiden Versionen sind gleich.",
+    "diffSummary": "{added, plural, one {# Zeile hinzugefügt} other {# Zeilen hinzugefügt}}, {removed, plural, one {# Zeile entfernt} other {# Zeilen entfernt}}",
+    "diffSkip": "{n, plural, one {# unveränderte Zeile} other {# unveränderte Zeilen}}",
+    "jsonDiff": "Technische Details (JSON)",
+    "whatChanged": "Was sich geändert hat",
+    "noEntryChanged": "Keine LV-Position, Positionsnummer, Namensregel oder Antwort hat sich geändert; nur die gespeicherte Struktur unterscheidet sich.",
+    "settingsChanged": "Außerdem geändert:",
+    "fields": "({fields})",
+    "unchanged": "{n, plural, one {# weitere unverändert} other {# weitere unverändert}}",
+    "change": {
+      "added": "Hinzugefügt",
+      "changed": "Geändert",
+      "removed": "Entfernt"
+    },
+    "sections": {
+      "items": "LV-Positionen aus dem Modell",
+      "derived": "Berechnete LV-Positionen",
+      "manual": "Von Hand erfasste LV-Positionen",
+      "params": "Ihre Antworten",
+      "codes": "Positionsnummern",
+      "maps": "Welchen Code jede Zeile erhält",
+      "entries": "Namensregeln",
+      "terms": "Bedeutungen",
+      "extractors": "Aus Namen gelesene Werte",
+      "sections": "Abschnitte",
+      "setupSteps": "Einrichtungsschritte",
+      "lineKeyWords": "Wörter für Positionsfelder",
+      "disciplines": "Fachbereiche",
+      "name": "Name",
+      "description": "Beschreibung",
+      "meta": "Details",
+      "scope": "Geltungsbereich",
+      "defaults": "Standards",
+      "remove": "Aus dem Original ausgelassen",
+      "extends": "Aufbauend auf",
+      "levels": "Ebenen",
+      "separator": "Trennzeichen",
+      "licence": "Lizenz",
+      "locales": "Sprachen",
+      "layer": "Inhaber",
+      "publisher": "Herausgeber",
+      "kind": "Art",
+      "codeList": "Codes",
+      "map": "Welchen Code jede Zeile erhält",
+      "rules": "Regeln nach Bedingung",
+      "sources": "Woher die Nummern stammen",
+      "ifc": "Nummern in der IFC-Datei",
+      "id": "ID"
+    }
+  },
+  "usage": {
+    "none": "Noch kein LV verwendet dies.",
+    "project": "Projekt",
+    "boq": "LV",
+    "revision": "LV-Version",
+    "status": "Status",
+    "version": "Verwendete Version",
+    "statuses": {
+      "draft": "In Arbeit",
+      "in_review": "In Prüfung",
+      "approved": "Freigegeben",
+      "issued": "Herausgegeben"
+    },
+    "moveIntro": "Einige LVs in Arbeit verwenden eine ältere Version. Gespeicherte Versionen behalten ihre; LVs in Arbeit wechseln nur auf Ihren Wunsch.",
+    "moveDefaults": "Auch die Standards der Projekte umstellen (für deren neue LVs)",
+    "move": "LVs in Arbeit auf Version {n} umstellen",
+    "moved": "{boqs, plural, =0 {Kein LV umgestellt} one {# LV umgestellt} other {# LVs umgestellt}}, {projects, plural, =0 {keine Projektstandards} one {# Projektstandard} other {# Projektstandards}}. Berechnen Sie sie neu, um die neuen Zahlen zu sehen.",
+    "skipped": {
+      "no_permission": "{name}: Sie dürfen es nicht ändern",
+      "in_review": "{name}: in Prüfung; es wird nach der Prüfung umgestellt",
+      "project_archived": "{name}: das Projekt ist archiviert"
+    }
+  },
+  "document": {
+    "title": "Dokument",
+    "download": "JSON herunterladen",
+    "truncated": "Die ersten {shown} von {total} Zeilen werden angezeigt"
+  },
+  "vocab": {
+    "ops": {
+      "eq": "ist",
+      "neq": "ist nicht",
+      "in": "ist eines von",
+      "not_in": "ist keines von",
+      "gt": ">",
+      "gte": "≥",
+      "lt": "<",
+      "lte": "≤",
+      "between": "zwischen",
+      "contains": "enthält",
+      "starts_with": "beginnt mit",
+      "matches": "entspricht dem Muster",
+      "exists": "ist ausgefüllt",
+      "missing": "fehlt",
+      "under": "ist eine Art von"
+    },
+    "quantityKinds": {
+      "count": "Anzahl",
+      "length": "Länge",
+      "area": "Fläche",
+      "volume": "Volumen",
+      "mass": "Masse",
+      "perimeter": "Umfang",
+      "choose": "Eine Antwort wählen lassen",
+      "when": "Wenn / sonst",
+      "formula": "Formel"
+    },
+    "quantityKindWords": {
+      "count": "Zählen",
+      "length": "Länge",
+      "area": "Fläche",
+      "volume": "Volumen",
+      "mass": "Gewicht",
+      "perimeter": "Umfang",
+      "formula": "Meine eigene Formel",
+      "when": "Hängt von einer Bedingung ab (wenn / sonst)",
+      "choose": "Eine Ihrer Antworten wählen lassen"
+    },
+    "surfaces": {
+      "main": "Hauptfläche",
+      "side_a": "eine Fläche (Seite a)",
+      "side_b": "die andere Fläche (Seite b)",
+      "both": "beide Flächen",
+      "larger": "die größere Fläche",
+      "smaller": "die kleinere Fläche",
+      "mean": "Mittel beider Flächen",
+      "top": "Oberseite",
+      "bottom": "Unterseite",
+      "edges": "Kanten",
+      "footprint": "Grundrissfläche",
+      "developed": "tatsächliche geneigte / abgewickelte Fläche"
+    },
+    "lengthBases": {
+      "axis": "entlang der Achse",
+      "overall": "gesamt, mit Überlappungen",
+      "clear": "lichte Weite",
+      "centreline": "Mittellinie",
+      "girth": "Abwicklung (abgewickelte Breite)",
+      "perimeter": "Umfang"
+    },
+    "massBases": {
+      "nominal_per_length": "Länge × kg/m des Profils",
+      "volume_density": "Volumen × Dichte",
+      "reported": "wie im Modell angegeben"
+    },
+    "start": {
+      "gross": "brutto, Öffnungen nicht abgezogen",
+      "net": "netto, die Öffnungen des Modells abgezogen"
+    },
+    "deductWhat": {
+      "openings": "Öffnungen",
+      "doors": "Türen",
+      "windows": "Fenster",
+      "voids": "Löcher ohne Tür oder Fenster",
+      "embedded": "durchdringende Bauteile",
+      "recesses": "Nischen"
+    },
+    "deductModes": {
+      "none": "nie",
+      "all": "alle",
+      "over_threshold": "nur die über einer Größe, vollständig",
+      "excess_only": "nur der Teil über einer Größe",
+      "per_element_sum": "alle, wenn sie zusammen eine Größe überschreiten"
+    },
+    "breakdowns": {
+      "element": "ganze Bauteile",
+      "layer": "jede Materialschicht",
+      "face": "jede Fläche (Seite)",
+      "material": "jedes Material",
+      "child": "jeder Teil einer Baugruppe"
+    },
+    "nameGroups": {
+      "measured": "Am Bauteil gemessen",
+      "describes": "Das Bauteil beschreibend",
+      "lists": "Listen (mit SUM, COUNT, MIN, MAX, AVG verwenden)",
+      "items": "Felder von Listeneinträgen (innerhalb von WHERE oder nach einer Liste: Öffnungen › Fläche)",
+      "line": "In einer LV-Position (berechnete Positionen je Zeile)",
+      "building": "Das ganze Gebäude (nach Gebäude ›, z. B. [Gebäude › Bruttovolumen])"
+    },
+    "classGroups": {
+      "building": "Gebäude",
+      "structure": "Tragwerk",
+      "services": "Gebäudetechnik (TGA)",
+      "rooms": "Räume",
+      "furniture": "Möbel und Ausstattung",
+      "site": "Infrastruktur und Außenanlagen"
+    },
+    "classWords": {
+      "IfcBeam": "Träger",
+      "IfcBearing": "Lager",
+      "IfcBuildingElementPart": "Bauteilteile",
+      "IfcBuildingElementProxy": "nicht klassifizierte Objekte (Proxys)",
+      "IfcCableCarrierFitting": "Kabeltrassen-Formteile",
+      "IfcCableCarrierSegment": "Kabeltrassen",
+      "IfcCableFitting": "Kabelverbinder",
+      "IfcCableSegment": "Kabel",
+      "IfcCaissonFoundation": "Senkkastengründungen",
+      "IfcChimney": "Schornsteine",
+      "IfcColumn": "Stützen",
+      "IfcCourse": "Straßenschichten",
+      "IfcCovering": "Bekleidungen (Beläge, Verkleidungen)",
+      "IfcCurtainWall": "Vorhangfassaden",
+      "IfcDeepFoundation": "Tiefgründungen",
+      "IfcDiscreteAccessory": "Einzelzubehör",
+      "IfcDistributionChamberElement": "Schächte und Gruben",
+      "IfcDistributionControlElement": "Sensoren und Steuerungen",
+      "IfcDoor": "Türen",
+      "IfcDuctFitting": "Kanal-Formteile",
+      "IfcDuctSegment": "Kanäle",
+      "IfcEarthworksCut": "Erdarbeiten Aushub",
+      "IfcEarthworksFill": "Erdarbeiten Auffüllung",
+      "IfcElementAssembly": "Baugruppen",
+      "IfcEnergyConversionDevice": "Kessel, Kältemaschinen, Wärmepumpen",
+      "IfcFastener": "Befestigungsmittel",
+      "IfcFlowController": "Ventile, Klappen, Schalter",
+      "IfcFlowFitting": "Rohrformteile",
+      "IfcFlowMovingDevice": "Pumpen und Ventilatoren",
+      "IfcFlowSegment": "Rohre und Kanäle (allgemein)",
+      "IfcFlowStorageDevice": "Behälter",
+      "IfcFlowTerminal": "Endgeräte (Sanitär, Leuchten, Auslässe)",
+      "IfcFlowTreatmentDevice": "Aufbereitungsgeräte",
+      "IfcFooting": "Fundamente",
+      "IfcFurnishingElement": "Einrichtung",
+      "IfcFurniture": "Möbel",
+      "IfcGeographicElement": "Bäume und Geländemerkmale",
+      "IfcJunctionBox": "Abzweigdosen",
+      "IfcKerb": "Bordsteine",
+      "IfcMechanicalFastener": "mechanische Befestigungsmittel",
+      "IfcMember": "Stäbe (Ständer, Sparren, Pfosten)",
+      "IfcOpeningElement": "Öffnungen",
+      "IfcPavement": "Befestigungen",
+      "IfcPile": "Pfähle",
+      "IfcPipeFitting": "Rohrverbinder",
+      "IfcPipeSegment": "Rohre",
+      "IfcPlate": "Platten und Paneele",
+      "IfcRail": "Schienen",
+      "IfcRailing": "Geländer",
+      "IfcRamp": "Rampen",
+      "IfcRampFlight": "Rampenläufe",
+      "IfcReinforcedSoil": "bewehrte Böden",
+      "IfcReinforcingBar": "Bewehrungsstäbe",
+      "IfcReinforcingMesh": "Bewehrungsmatten",
+      "IfcRoof": "Dächer",
+      "IfcShadingDevice": "Sonnenschutz",
+      "IfcSign": "Schilder",
+      "IfcSignal": "Signale",
+      "IfcSlab": "Decken und Platten",
+      "IfcSpace": "Räume",
+      "IfcStair": "Treppen",
+      "IfcStairFlight": "Treppenläufe",
+      "IfcSurfaceFeature": "Oberflächenmerkmale",
+      "IfcSystemFurnitureElement": "Systemmöbelelemente",
+      "IfcTendon": "Spannglieder",
+      "IfcTendonAnchor": "Spanngliedanker",
+      "IfcTrackElement": "Gleiselemente",
+      "IfcTransportElement": "Aufzüge und Fahrtreppen",
+      "IfcVibrationIsolator": "Schwingungsdämpfer",
+      "IfcVoidingFeature": "Aussparungsmerkmale",
+      "IfcWall": "Wände",
+      "IfcWindow": "Fenster",
+      "IfcZone": "Zonen"
+    },
+    "families": {
+      "linear": "Linear (Länge)",
+      "planar": "Flächig (Fläche)",
+      "volumetric": "Volumetrisch (Volumen)",
+      "countable": "Zählbar (Anzahl)",
+      "reinforcement": "Bewehrung",
+      "assembly": "Baugruppe (aus Teilen)",
+      "space": "Räume",
+      "void": "Öffnungen"
+    }
+  },
+  "fields": {
+    "unknownOption": "{value} (unbekannt)",
+    "remove": "{what} entfernen",
+    "add": "Hinzufügen …",
+    "key": "Schlüssel",
+    "value": "Wert",
+    "removeRow": "Zeile entfernen",
+    "addRow": "+ Zeile hinzufügen",
+    "exprHelp": {
+      "operators": {
+        "term": "Operatoren",
+        "text": "+ - * / ( ) = != > >= < <= AND OR NOT"
+      },
+      "functions": {
+        "term": "Funktionen",
+        "text": "IF(condition, then, else) MIN MAX ROUND(x, step) CEIL FLOOR ABS SQRT PI() COALESCE UNDER(term, \"root\") CONTAINS(text, \"x\") LOWER LABEL(x)"
+      },
+      "lists": {
+        "term": "Listen",
+        "text": "SUM([Openings › Area] WHERE [Area] > 0.5) · COUNT([Openings] WHERE [Opening kind] = \"door\") · auch AVG, MIN, MAX"
+      },
+      "names": {
+        "term": "Namen",
+        "text": "In eckigen Klammern, wie unter Namen aufgeführt. Text in Anführungszeichen wird wörtlich genommen. Nur von der Engine geprüft und berechnet."
+      }
+    },
+    "example": "z. B. {text}",
+    "formula": "Formel",
+    "namesTitle": "Namen, die eine Formel verwenden kann",
+    "names": "Namen",
+    "syntaxTitle": "Formelsyntax",
+    "fx": "Syntaxhilfe",
+    "codeTitle": "Die Formel genau so anzeigen, wie sie gespeichert ist",
+    "code": "Wie gespeichert anzeigen",
+    "findName": "Namen suchen",
+    "answersHere": "Antworten in diesem Regelwerk",
+    "advancedNames": "Erweiterte Namen",
+    "advancedNamesHint": "Listen der Teile eines Bauteils (Öffnungen, Schichten, Flächen) und die Werte jedes Teils, für SUM, COUNT und WHERE.",
+    "now": "jetzt {value}",
+    "propertySets": "Property-Sets: props[\"Pset_WallCommon.FireRating\"]. Ein Wert, den das Bauteil nicht hat, gilt als leer.",
+    "notDefined": "nicht definiert",
+    "yes": "ja",
+    "no": "nein",
+    "customFormula": "eigene Formel",
+    "emptyFormula": "(leere Formel)",
+    "slot": "Rückfrage",
+    "slotNotDefined": "{name} (nicht definiert)",
+    "useFixed": "Stattdessen einen festen Wert eingeben",
+    "useSlot": "Diesen Wert aus der Antwort auf eine Rückfrage übernehmen (Einstellungen)",
+    "slotToggle": "Aus einer Rückfrage",
+    "follows": "Folgt <q>{question}</q> (jetzt {value})",
+    "andMore": "+ und …",
+    "removeCondition": "Bedingung entfernen",
+    "groupType": "Gruppentyp",
+    "allOf": "Alle diese",
+    "anyOf": "Eine dieser",
+    "noneOf": "Keine dieser",
+    "removeGroup": "Gruppe entfernen",
+    "ungroup": "Gruppierung aufheben",
+    "addCondition": "+ Bedingung",
+    "addGroup": "+ Gruppe",
+    "filter": "Filter",
+    "addItem": "+ Hinzufügen",
+    "nothingYet": "Noch nichts vorhanden.",
+    "noAllowance": "keine",
+    "percent": "{n} %",
+    "template": {
+      "showStored": "Wie gespeichert anzeigen",
+      "showWords": "In Worten anzeigen",
+      "insert": "Einfügen",
+      "insertValue": "+ {what}",
+      "textPart": "Text",
+      "names": {
+        "element_type": "Ihr Name für den Typ (aus den Namen)",
+        "space_type": "Raumart",
+        "ifc_class": "Bauteilart"
+      },
+      "inMm": "{label} in mm",
+      "pill": "{label} ({conds})",
+      "condSep": ", ",
+      "filled": "wenn ausgefüllt",
+      "when": "wenn „{question}“ ja ist",
+      "noOwnName": "wenn der Typ keinen Namen von Ihnen hat",
+      "literal": "„{text}“",
+      "formula": "Formel: {text}",
+      "formulaTitle": "Formel",
+      "formulaNote": "Ein als Formel geschriebener Teil. Um ihn zu ändern, zeigen Sie den Text wie gespeichert an.",
+      "pillMenu": "{what} ändern",
+      "printedOnly": "Nur gedruckt {conds}.",
+      "skipEmpty": "Bei leerem Wert weglassen",
+      "skipEmptyNumber": "Eine Zahl kann bei leerem Wert nicht weggelassen werden.",
+      "sep": "Text davor",
+      "sepHint": "Wird nur zusammen mit dem Wert gedruckt, damit ein leerer Wert kein überflüssiges Komma hinterlässt.",
+      "remove": "Entfernen"
+    },
+    "technicalNames": "Technische Namen",
+    "technicalNamesHint": "Die im Dokument gespeicherten und in Formeln verwendeten Namen. Sie werden aus der Bezeichnung gebildet; ändern Sie sie nur, wenn es sein muss."
+  },
+  "json": {
+    "note": "Der Entwurf genau so, wie er gespeichert wird. Bearbeiten und anwenden; die Formulare werden daraus aktualisiert.",
+    "label": "Dokument als JSON",
+    "apply": "JSON anwenden",
+    "discard": "Verwerfen",
+    "invalid": "Kein gültiges JSON: {error}"
+  },
+  "story": {
+    "and": "{head} und {last}",
+    "or": "{head} oder {last}",
+    "comma": ", ",
+    "property": "Eigenschaft {name}",
+    "isFilledIn": "ist ausgefüllt",
+    "isEmpty": "ist leer",
+    "orWord": "oder",
+    "kindOf": "{what} ist eine Art von {term}",
+    "classIs": "Bauteilart ist {classes}",
+    "classIsNot": "Bauteilart ist nicht {classes}",
+    "logic": {
+      "and": "und",
+      "or": "oder",
+      "not": "nicht"
+    }
+  },
+  "preview": {
+    "title": "Vorschau",
+    "run": "Vorschau",
+    "runNeeded": "Wählen Sie eine Modellversion für die Vorschau.",
+    "running": "Läuft …",
+    "project": "Projekt",
+    "model": "Modell",
+    "version": "Modellversion",
+    "pickProject": "Projekt wählen …",
+    "pickModel": "Modell wählen …",
+    "pickVersion": "Version wählen …",
+    "noReadyVersion": "Keine bereite Version",
+    "versionN": "v{n}",
+    "follow": "Meinen Änderungen folgen (läuft nach jedem Speichern erneut)",
+    "summary": "{lines, plural, one {# Zeile} other {# Zeilen}}, {questions, plural, =0 {keine Rückfragen} one {# Rückfrage} other {# Rückfragen}}.",
+    "changed": "Gegenüber Version {n}: {added} hinzugefügt, {removed} entfernt, {changed} geändert.",
+    "noCompare": "Noch nichts Veröffentlichtes zum Vergleichen.",
+    "onlyChanged": "Nur geänderte Zeilen",
+    "description": "Beschreibung",
+    "quantity": "Menge",
+    "unit": "Einheit",
+    "toConfirm": "zu bestätigen",
+    "added": "neu",
+    "changedAgainst": "Gegenüber {name}: {added} hinzugefügt, {removed} entfernt, {changed} geändert.",
+    "useSample": "Vorschau an Ihrem Beispielprojekt",
+    "needsModel": "Wählen Sie ein Modell, um zu sehen, wie sich Ihre Zeilen beim Antworten ändern."
+  },
+  "publish": {
+    "noteNeeded": "Schreiben Sie zuerst eine Änderungsnotiz.",
+    "open": "Version {n} veröffentlichen",
+    "title": "{name} als Version {n} veröffentlichen",
+    "body": "Version {n} kann danach nicht mehr geändert werden. LVs behalten die Version, die sie verwenden, bis jemand die neue wählt.",
+    "note": "Was sich geändert hat",
+    "noteHint": "Wird im Versionsverlauf angezeigt, z. B. \"Öffnungen bis 0,5 m² bleiben in Wänden\".",
+    "cancel": "Abbrechen",
+    "confirm": "Version {n} veröffentlichen",
+    "done": "Version {n} veröffentlicht",
+    "problems": "{n, plural, one {Der Entwurf hat ein Problem} other {Der Entwurf hat # Probleme}}, das zuerst behoben werden muss (oberhalb des Editors aufgeführt).",
+    "conflict": "Der Entwurf wurde anderswo geändert. Laden Sie zuerst neu oder behalten Sie Ihren.",
+    "merged": "{n, plural, one {# Änderung} other {# Änderungen}} aus Version {v} wurden in die neue Version übernommen.",
+    "submitOpen": "Zur Freigabe einreichen",
+    "submitTitle": "{name} als Version {n} zur Freigabe einreichen",
+    "submitBody": "Ihre Organisation verlangt für Änderungen an der Bibliothek eine zweite Person: Ein anderer Inhaber, Administrator oder Bibliotheksbearbeiter gibt den Entwurf frei, wodurch er als Version {n} veröffentlicht wird, oder sendet ihn zurück.",
+    "submitConfirm": "Einreichen",
+    "submitted": "Zur Freigabe eingereicht"
+  },
+  "approval": {
+    "submitted": "Zur Freigabe eingereicht von {name}, {when}.",
+    "note": "„{note}“",
+    "approve": "Freigeben und Version {n} veröffentlichen",
+    "comment": "Was zu ändern ist (optional)",
+    "sendBack": "Änderungen anfordern",
+    "withdraw": "Zurückziehen"
+  },
+  "clone": {
+    "open": "Kopie erstellen",
+    "title": "Kopie von {name} erstellen",
+    "copyName": "{name} (Kopie)",
+    "name": "Name",
+    "how": "Wie",
+    "body": "Eine Kopie in der Bibliothek Ihres Büros, als Entwurf. Spätere Versionen des Originals erreichen sie nicht.",
+    "bodyRuleSet": "Neue Messregeln in der Bibliothek Ihres Büros, als Entwurf.",
+    "modes": {
+      "patch": "Darauf aufbauend (empfohlen)",
+      "copy": "Unabhängige Kopie"
+    },
+    "modeHints": {
+      "patch": "Sie beantworten nur, was abweicht, und sie erhält die späteren Versionen des Originals.",
+      "copy": "Eine vollständige Kopie. Spätere Versionen des Originals erreichen sie nicht."
+    },
+    "cancel": "Abbrechen",
+    "confirm": "Kopie erstellen",
+    "openRuleSet": "Eigene Regeln darauf aufbauen",
+    "titleRuleSet": "Eigene Regeln auf {name} aufbauen",
+    "confirmRuleSet": "Beginnen"
+  },
+  "template": {
+    "nothingToApply": "Die Datei ändert hier nichts.",
+    "download": "Als Excel herunterladen",
+    "upload": "Aus Excel hochladen",
+    "reading": "Wird gelesen …",
+    "emptyTemplate": "Leere Vorlage herunterladen",
+    "reviewTitle": "Änderungen aus der Arbeitsmappe",
+    "changes": "{n, plural, one {# Änderung} other {# Änderungen}} auf den Entwurf anzuwenden. Nichts wird gespeichert, bevor Sie es anwenden.",
+    "noChanges": "Die Arbeitsmappe ändert nichts am Entwurf.",
+    "problems": "{n, plural, one {# Zeile konnte nicht gelesen werden} other {# Zeilen konnten nicht gelesen werden}}",
+    "problemsHint": "Zeilen mit einem Problem werden ausgelassen. Beheben Sie sie in Excel und laden Sie erneut hoch, oder wenden Sie den Rest an.",
+    "where": "{hasRow, select, yes {Blatt {sheet}, Zeile {row}, Spalte {column}: } other {Blatt {sheet}: }}",
+    "cancel": "Abbrechen",
+    "apply": "Auf den Entwurf anwenden",
+    "downloadHint": "Als Arbeitsmappe herunterladen, in Excel bearbeiten und hier mit „Aus Excel hochladen“ wieder einspielen.",
+    "downloadHintRuleSet": "Lieber Excel? Laden Sie die Rückfragen als Arbeitsmappe herunter, füllen Sie sie aus und spielen Sie sie hier mit „Aus Excel hochladen“ wieder ein.",
+    "uploadHint": "Eine hier heruntergeladene Arbeitsmappe: Sie sehen ihre Änderungen, bevor sie in den Entwurf übernommen werden."
+  },
+  "guided": {
+    "open": "Geführter Modus",
+    "full": "Im vollständigen Editor öffnen",
+    "itemsIntro": "Importieren Sie Ihre Codeliste (Codes › Importieren) und wählen Sie dann den Code, den jede Art von Zeile erhält (Welchen Code jede Zeile erhält). Alles andere steht unter Erweitert."
+  },
+  "resolution": {
+    "contradictions": "Angegebene Mengen gegenüber der Geometrie",
+    "contradictionsHint": "Wenn ein in der Datei angegebenes Volumen, eine Fläche oder Dicke von dem aus der Geometrie des Modells gemessenen Wert abweicht, fragt das LV, welcher gelten soll. Ein angegebener Wert, der das Tausendfache der Geometrie beträgt, gilt als Einheitenfehler und blockiert nie.",
+    "warnPct": "Nachfragen ab (%)",
+    "warnPctHint": "Eine Abweichung darüber fragt, welcher Wert gelten soll. Leer: {n} %.",
+    "blockPct": "Blockieren ab (%)",
+    "blockPctHint": "Darüber muss die Rückfrage beantwortet werden, bevor das LV vollständig ist. Leer: {n} %. Nicht unter „Nachfragen ab“."
+  },
+  "newer": {
+    "available": "{kind} {name}: Version {newer} ist veröffentlicht (verwendet wird Version {current})",
+    "archived": "{kind} {name} ist archiviert. Es funktioniert weiter; wählen Sie ein anderes.",
+    "use": "Version {n} verwenden",
+    "kinds": {
+      "rule_set": "Messregeln",
+      "classification": "Codeliste",
+      "dictionary": "Namen",
+      "federation": "Einstellungen zum Modellverbund",
+      "resolution": "Einstellungen zur Namensauflösung"
+    },
+    "summary": "{count, plural, one {# Bibliothekseintrag hat} other {# Bibliothekseinträge haben}} eine neuere Version oder {count, plural, one {ist} other {sind}} archiviert",
+    "review": "Prüfen"
+  },
+  "examples": {
+    "show": "Beispiele anzeigen",
+    "tag": "Beispiel",
+    "title": "Beispiele ({n})",
+    "hint": "Mit boqlet gelieferte Demonstrationen: erfundene Unternehmen und Gewerke, die zeigen, was jeder Teil kann. Sie sind keine Standards. Öffnen Sie eines, um zu sehen, wie es funktioniert, oder erstellen Sie eine Kopie als Ausgangspunkt für Ihr eigenes."
+  },
+  "answers": {
+    "title": "Antworten projektübergreifend",
+    "link": "Antworten projektübergreifend",
+    "intro": "Wie die aktiven Projekte des Büros dieselben Rückfragen beantwortet haben. Eine Rückfrage, die unterschiedlich beantwortet wurde, ist ein Konflikt: Dasselbe Modell ergibt dann unterschiedliche Mengen. Für das Büro vorgeschlagene Antworten stehen oben und warten darauf, übernommen oder abgelehnt zu werden.",
+    "notAllowed": "Nur Inhaber, Administratoren und Bibliotheksbearbeiter sehen die projektübergreifenden Antworten.",
+    "conflictsOnly": "Nur Konflikte",
+    "empty": "Noch kein Projekt hat eine Rückfrage beantwortet. Antworten werden im Tab Rückfragen eines LV gegeben und erscheinen hier.",
+    "emptyConflicts": "Keine widersprüchlichen Antworten. Deaktivieren Sie „Nur Konflikte“, um alle Antworten zu sehen.",
+    "truncated": "Die ersten 1000 Rückfragen werden angezeigt.",
+    "question": "Rückfrage",
+    "answers": "Antworten",
+    "conflict": "Konflikt",
+    "firm": "Antwort des Büros: {answer}",
+    "inProjects": "{answer}: {projects}",
+    "openProposals": "{count, plural, one {# Vorschlag wartet} other {# Vorschläge warten}}",
+    "promote": "In allen Projekten verwenden …",
+    "newMeaning": "Neue Bedeutung in den Namen des Büros anlegen",
+    "proposals": "Für das Büro vorgeschlagen",
+    "noProposals": "Nichts wartet. Wenn jemand die Antwort eines Projekts für das Büro vorschlägt (Antworten › ⋯ › Für das Büro vorschlagen …), wartet sie hier.",
+    "proposedBy": "{name}, {project}, {when}",
+    "proposedNote": "„{note}“",
+    "decline": "Ablehnen …",
+    "makeFirm": "Zur Antwort des Büros machen …",
+    "useInAll": "In allen Projekten verwenden …",
+    "acceptName": "Der Name und seine Bedeutung kommen als neue veröffentlichte Version in die von Ihnen gewählten Namen des Büros.",
+    "acceptOtherTitle": "Zur Antwort des Büros machen",
+    "acceptNameTitle": "Die Antwort in allen Projekten verwenden",
+    "acceptOther": "Die Antwort wird zur Antwort des Büros auf diese Rückfrage und angeboten, sobald ein Projekt sie gestellt bekommt. Sie ändert von sich aus keine Antwort eines Projekts.",
+    "dictionary": "Namen",
+    "noDictionary": "Ihr Büro hat noch keine eigenen Namen. Legen Sie sie zuerst in der Bibliothek an.",
+    "declineTitle": "Den Vorschlag ablehnen",
+    "reason": "Grund (optional)",
+    "cancel": "Abbrechen",
+    "confirmOther": "Zur Antwort des Büros machen",
+    "confirmName": "In allen Projekten verwenden",
+    "confirmDecline": "Ablehnen"
+  },
+  "parentRebase": {
+    "behind": "Aufbauend auf {name} Version {pinned}; Version {n} ist erschienen. Aktualisieren Sie darauf: Ihre Änderungen bleiben.",
+    "open": "Auf {name} Version {n} aktualisieren",
+    "title": "Auf {name} Version {n} aktualisieren",
+    "body": "Ihre Regeln bauen dann auf Version {n} statt auf Version {pinned} auf. Was Sie geändert haben und das Original nicht, bleibt unverändert.",
+    "noConflicts": "Version {n} hat nichts geändert, was Sie geändert haben: Alle Ihre Änderungen bleiben.",
+    "conflicts": "{count, plural, one {# Ihrer Änderungen wurde} other {# Ihrer Änderungen wurden}} auch in Version {n} geändert. Wählen Sie für jede: Ihre behalten oder die von Version {n} übernehmen.",
+    "allMine": "Alle meine behalten",
+    "allTheirs": "Alle von Version {n} übernehmen",
+    "keepMine": "Meine behalten",
+    "takeTheirs": "Die von Version {n} übernehmen",
+    "show": "Beide anzeigen",
+    "mine": "Ihre",
+    "theirs": "Version {n}",
+    "none": "(keine)",
+    "cancel": "Abbrechen",
+    "confirm": "Auf Version {n} aktualisieren",
+    "done": "Ihre Regeln bauen jetzt auf Version {n} auf. Prüfen Sie sie und veröffentlichen Sie.",
+    "keys": {
+      "items": "LV-Position aus dem Modell",
+      "derived": "Berechnete LV-Position",
+      "manual": "Von Hand erfasste LV-Position",
+      "remove": "Ausgelassen",
+      "params": "Ihre Antwort",
+      "sections": "Rückfragegruppe",
+      "lineKeyWords": "Wörter für ein Positionsfeld",
+      "meta": "Info",
+      "defaults": "Standard",
+      "entries": "Namensregel",
+      "terms": "Bedeutung",
+      "extractors": "Aus Namen gelesener Wert",
+      "field": "Teil"
+    }
+  },
+  "renameId": {
+    "newIdNeeded": "Geben Sie zuerst eine andere ID ein.",
+    "titleRule": "{id} überall umbenennen",
+    "titleTerm": "Den Begriff {id} überall umbenennen",
+    "bodyRule": "Die ID ändert sich hier und in den darauf aufbauenden Regelwerken: Quellen berechneter Positionen, ausgelassene Positionen und Formeln, die ihre Zeilen lesen. Änderungen werden als Entwürfe gespeichert, die Sie prüfen und veröffentlichen.",
+    "bodyTerm": "Die ID ändert sich hier und überall, wo die Namenswörterbücher, Regelwerke und Klassifikationen Ihres Büros sie verwenden. Änderungen werden als Entwürfe gespeichert, die Sie prüfen und veröffentlichen.",
+    "newId": "Neue ID",
+    "newIdHint": "Buchstaben, Ziffern, _ - . oder :, höchstens 100 Zeichen.",
+    "warningRule": "Zeilenänderungen, Antworten und Entscheidungen zu Zeilen von {id} in LVs passen nach der Veröffentlichung der Umbenennung nicht mehr.",
+    "warningTerm": "Antworten und Entscheidungen, die {id} in Projekten nennen, passen nach der Veröffentlichung der Umbenennung nicht mehr.",
+    "cancel": "Abbrechen",
+    "check": "Änderungen anzeigen",
+    "confirm": "Umbenennen",
+    "done": "{from} in {to} umbenannt{others, plural, =0 {} one {, und in # anderer Vorlage} other {, und in # anderen Vorlagen}}.",
+    "problems": "{n, plural, one {# Problem} other {# Probleme}} nach der Umbenennung",
+    "clean": "Diese Vorlage besteht die Prüfung nach der Umbenennung weiterhin ohne Beanstandung.",
+    "relation": {
+      "self": "diese Vorlage",
+      "based_on": "darauf aufbauend",
+      "refers": "verwendet sie"
+    },
+    "status": {
+      "written": "{n, plural, one {# Stelle umbenannt} other {# Stellen umbenannt}}",
+      "planned": "{n, plural, one {# Stelle umzubenennen} other {# Stellen umzubenennen}}",
+      "read_only": "{n, plural, one {# Stelle} other {# Stellen}}, nicht geändert: Sie dürfen sie nicht bearbeiten",
+      "submitted": "{n, plural, one {# Stelle} other {# Stellen}}, nicht geändert: der Entwurf ist zur Freigabe eingereicht",
+      "clash": "nicht geändert: verwendet bereits die neue ID",
+      "listed": "{n, plural, one {# Stelle} other {# Stellen}}, nicht geändert: Eine Zuordnung kann andere Regelwerke bedienen; prüfen Sie sie"
+    }
+  },
+  "seeds": {
+    "own": "Die Sprache des Projekts hat eine eigene Namensliste: {name}. Damit werden Namen in dieser Sprache ab der ersten Berechnung verstanden.",
+    "add": "{name} hinzufügen",
+    "others": "{count, plural, one {Eine Vorlage für eine andere Sprache liegt} other {Vorlagen für andere Sprachen liegen}} in der Bibliothek: {names}. Fügen Sie eine hinzu, wenn die Namen im Modell in dieser Sprache sind."
+  },
+  "problems": {
+    "show": "Anzeigen",
+    "schema": "Die gespeicherte Form ist bei {path} nicht gültig ({problem}). Beheben Sie es unter Erweitert.",
+    "formula_syntax": "{hasOwner, select, true {Eine Formel in „{owner}“ kann nicht gelesen werden: {problem}} other {Eine Formel kann nicht gelesen werden: {problem}}}",
+    "regex_invalid": "{hasOwner, select, true {Ein Textmuster in „{owner}“ ist nicht gültig: {problem}} other {Ein Textmuster ist nicht gültig: {problem}}}",
+    "extends_unknown": "Diese Regeln bauen auf Regeln auf, die nicht gefunden werden können ({parent}).",
+    "extends_loop": "Diese Regeln bauen auf Regeln auf, die ihrerseits auf diesen aufbauen: Die Kette läuft im Kreis.",
+    "rule_set_unreadable": "Die Messregeln können nicht gelesen werden: {problem}",
+    "ids_unreadable": "Die Eingabeanforderungen (IDS) können nicht gelesen werden: {problem}",
+    "derived_source_missing": "Die berechnete Position „{item}“ wird aus einer Position berechnet, die nicht mehr existiert ({source}).",
+    "question_undefined": "„{owner}“ verwendet eine Rückfrage, die nicht definiert ist ({param}).",
+    "unit_unknown": "„{item}“ verwendet eine unbekannte Einheit ({unit}).",
+    "unit_dimension": "„{item}“ gibt seine Menge in {unit} an, was nicht zu dem passt, was gemessen wird. Verwenden Sie eine von: {units}.",
+    "setup_step_duplicate": "Zwei Schritte der geführten Einrichtung haben dieselbe ID.",
+    "setup_step_reserved": "Ein Schritt der geführten Einrichtung kann nicht „skip“ heißen: Dieses Wort ist für Rückfragen reserviert, die eine Position ein- oder ausschalten.",
+    "setup_skip_needs_switch": "Die Rückfrage „{question}“ ist aus der geführten Einrichtung ausgenommen; das kann nur eine Ja-Nein-Rückfrage sein, die eine Position ein- oder ausschaltet.",
+    "setup_step_unknown": "Die Rückfrage „{question}“ steht in einem Schritt der geführten Einrichtung, der nicht existiert ({step}).",
+    "setup_step_empty": "Der Schritt „{step}“ der geführten Einrichtung hat keine Rückfragen.",
+    "question_new_untyped": "Die Rückfrage „{question}“ gibt es in den Regeln, auf denen diese aufbauen, nicht: Eine neue Rückfrage braucht einen Typ und eine Bezeichnung.",
+    "answer_not_number": "Ihre Antwort auf „{question}“ ({value}) ist keine Zahl.",
+    "answer_not_yes_no": "Ihre Antwort auf „{question}“ ({value}) ist nicht Ja oder Nein.",
+    "answer_not_option": "Ihre Antwort auf „{question}“ ({value}) ist keine der möglichen Antworten: {options}.",
+    "answer_not_text": "Ihre Antwort auf „{question}“ ist kein Text.",
+    "answer_formula_syntax": "Die Formel in Ihrer Antwort auf „{question}“ kann nicht gelesen werden: {problem}",
+    "choice_formula_syntax": "Die Formel der vorgefertigten Antwort „{choice}“ auf „{question}“ kann nicht gelesen werden: {problem}",
+    "answer_out_of_range": "Ihre Antwort auf „{question}“ ({value}) liegt außerhalb des zulässigen Bereichs: {bounds, select, both {{min} bis {max}} min {mindestens {min}} other {höchstens {max}}}.",
+    "section_unknown": "Die Rückfrage „{question}“ steht in einem Abschnitt, der nicht existiert ({section}).",
+    "meaning_broader_unknown": "Die Bedeutung „{meaning}“ ist unter einer Bedeutung eingeordnet, die nicht existiert ({broader}).",
+    "entry_meaning_unknown": "Die Namensregel für „{name}“ verweist auf eine Bedeutung, die nicht existiert ({meaning}).",
+    "entry_duplicate": "Zwei Namensregeln haben dieselbe ID; eine davon gilt für „{name}“.",
+    "contradiction_block_below_warn": "Eine Abweichung blockiert die Berechnung ab {block} %, wird aber erst ab {warn} % nachgefragt: Es muss nachgefragt werden, bevor sie blockieren kann.",
+    "storey_tolerance_negative": "Die Geschosstoleranz ({value} m) liegt unter 0: Sie ist ein Abstand.",
+    "duplicate_overlap_range": "Die Duplikatüberlappung ({value}) muss über 0 und höchstens 1 liegen: Sie ist ein Anteil der kleineren Box.",
+    "item_text_syntax": "Der Codetext von {code} hat eine Lücke, die nicht gelesen werden kann ({blank}): {problem}",
+    "item_text_field": "Der Codetext von {code} verwendet ein Feld, das nicht existiert ({field}).",
+    "code_no_title": "Die Nummer {code} hat keinen Titel.",
+    "code_duplicate": "Die Nummer {code} kommt mehr als einmal vor.",
+    "code_parent_missing": "Die Nummer {code} steht unter {parent}, das nicht in der Liste ist.",
+    "map_code_list_mismatch": "Die Zuordnung gilt für eine andere Codeliste ({mapCodeList}) als diese ({codeList}).",
+    "map_code_missing": "Eine Zuordnungsregel vergibt die Nummer {code}, die nicht in der Liste ist.",
+    "unmapped_code_missing": "Die Nummer für Zeilen, die keine Regel zuordnet ({code}), ist nicht in der Liste."
+  }
+}

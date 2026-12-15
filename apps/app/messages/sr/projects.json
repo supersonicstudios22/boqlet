@@ -247,6 +247,7 @@
       "admin_plan_requests_listed": "Pregledani zahtevi za plan (administrator platforme)",
       "billing_webhook_applied": "Platni servis je promenio plan",
       "billing_webhook_rejected": "Odbijen je poziv platnog servisa",
+      "billing_webhook_ignored": "Primljen je događaj platnog servisa, bez daljih radnji",
       "org_suspended": "Suspendovana organizacija (administrator platforme)",
       "org_reactivated": "Ponovo aktivirana organizacija (administrator platforme)",
       "user_deleted": "Obrisan sopstveni nalog",
@@ -312,7 +313,11 @@
       "admin_support_reopened": "Poruka podršci ponovo otvorena (administrator platforme)",
       "admin_announcement_created": "Objavljeno obaveštenje (administrator platforme)",
       "admin_announcement_updated": "Izmenjeno obaveštenje (administrator platforme)",
-      "admin_announcement_deleted": "Obrisano obaveštenje (administrator platforme)"
+      "admin_announcement_deleted": "Obrisano obaveštenje (administrator platforme)",
+      "admin_contact_listed": "Pregledane poruke sa kontakt obrasca (administrator platforme)",
+      "admin_contact_handled": "Poruka sa kontakt obrasca označena kao rešena (administrator platforme)",
+      "admin_contact_reopened": "Poruka sa kontakt obrasca ponovo otvorena (administrator platforme)",
+      "human_check_unavailable": "Servis za proveru da je čovek nije bio dostupan; obrazac je propušten"
     },
     "unknownAction": "Druga izmena",
     "subject": "„{name}“"

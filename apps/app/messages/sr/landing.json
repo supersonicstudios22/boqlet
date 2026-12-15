@@ -6,11 +6,7 @@
     "appCategory": "Obračun količina i predmeri"
   },
   "nav": {
-    "label": "Glavni meni",
-    "home": "{appName}, početna",
-    "what": "Šta je to",
-    "how": "Kako radi",
-    "signIn": "Prijavi se"
+    "home": "{appName}, početna"
   },
   "rail": {
     "s0": "00",
@@ -18,7 +14,8 @@
     "s2": "02",
     "s3": "03",
     "s4": "04",
-    "s5": "05"
+    "s5": "05",
+    "s6": "06"
   },
   "hero": {
     "label": "IFC → predmer · predmeri iz modela",
@@ -27,7 +24,8 @@
     "seeHow": "Pogledajte kako radi",
     "toAccess": "Kako do pristupa",
     "area": "267,16 m²",
-    "elements": "12 elemenata"
+    "elements": "12 elemenata",
+    "sample": "Pogledajte primer predmera"
   },
   "what": {
     "label": "01 — Šta je to",
@@ -120,25 +118,25 @@
       "draft": "Rezultat je nacrt koji proverava i odobrava stručno lice."
     }
   },
+  "limits": {
+    "label": "05 — Šta (još) ne radi",
+    "title": "Šta (još) ne radi.",
+    "items": {
+      "takeoff2d": "Nema obračuna iz 2D crteža ili PDF-a. Meri ono što je modelovano; za ostalo dodajete ručne stavke.",
+      "prices": "Nema baze cena. Daje količine; cene su vaše.",
+      "draft": "Rezultat je nacrt koji proverava i odobrava stručno lice.",
+      "gaeb": "Još nema GAEB izvoza. Predmer izlazi kao Excel radna sveska ili link za deljenje."
+    }
+  },
   "access": {
-    "label": "05 — Pristup",
+    "label": "06 — Pristup",
     "title": "Izmerite svoj sledeći model uz {appName}.",
     "openBody": "{appName} je u zatvorenom pilot-programu, a registracija je otvorena. Napravite nalog sa poslovnom adresom e-pošte i poslaćemo vam link za početak.",
     "openAction": "Napravi nalog",
     "closedBody": "{appName} je u zatvorenom pilot-programu i nalozi se za sada otvaraju na poziv. Ako ste pozvani, otvorite link iz e-pošte ili se prijavite.",
     "closedAction": "Prijavi se",
-    "lines": "Svaka stavka sa poreklom iz modela"
-  },
-  "footer": {
-    "drawing": "Crtež",
-    "drawingValue": "IFC → predmer",
-    "sheet": "List",
-    "sheetValue": "01 od 01",
-    "scale": "Razmera",
-    "scaleValue": "1 : 1",
-    "copyright": "©",
-    "copyrightValue": "{year} {appName}",
-    "account": "Nalog",
-    "signIn": "Prijavi se"
+    "lines": "Svaka stavka sa poreklom iz modela",
+    "pricing": "Pogledajte cene",
+    "contact": "Pišite nam"
   }
 }

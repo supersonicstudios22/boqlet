@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -19,10 +20,10 @@ import org.springframework.stereotype.Component;
 /**
  * The alerts of pilot.md "Observability" (BE-025), checked every minute by each API instance:
  * queue wait over 5 min, job failure rate over 5 % in the last hour, API 5xx over 1 % in the last
- * 5 min, database connections over 80 % of the pool, and storage errors (a probe). Alerts go to the
- * log only for now (the owner, 2026-11-21): a WARN line `alert.firing` when one starts and an INFO
- * line `alert.resolved` when it ends, each with `alert`, `value` and `threshold` fields, plus a
- * `boqlet.alerts.firing` gauge per alert for a monitoring system to route later.
+ * 5 min, database connections over 80 % of the pool, and storage errors (a probe). Each change of state
+ * is a log line: WARN `alert.firing` when one starts and INFO `alert.resolved` when it ends, each with
+ * `alert`, `value` and `threshold` fields, plus a `boqlet.alerts.firing` gauge per alert. When a
+ * destination is configured, {@link AlertDelivery} also sends them (webhook and/or email, deduplicated).
  */
 @Component
 public class AlertMonitor {
@@ -45,12 +46,19 @@ public class AlertMonitor {
     private final MeterRegistry meters;
     private final ObjectStorage storage;
     private final boolean storageConfigured;
+    private final AlertDelivery delivery;
     private final Map<String, AtomicInteger> firing = new ConcurrentHashMap<>();
     /** (total, 5xx) request counts at each of the last minutes, for a 5-minute window. */
     private final ArrayDeque<long[]> requests = new ArrayDeque<>();
 
+    AlertMonitor(JdbcTemplate database, MeterRegistry meters, ObjectStorage storage, String bucket) {
+        this(database, meters, storage, bucket, AlertDelivery.none());
+    }
+
+    @Autowired
     public AlertMonitor(JdbcTemplate database, MeterRegistry meters, ObjectStorage storage,
-                        @Value("${boqlet.storage.bucket:}") String bucket) {
+                        @Value("${boqlet.storage.bucket:}") String bucket, AlertDelivery delivery) {
+        this.delivery = delivery;
         this.database = database;
         this.meters = meters;
         this.storage = storage;
@@ -71,16 +79,22 @@ public class AlertMonitor {
         judge(STORAGE, storageProbe());
     }
 
-    /** Logs a change of state (firing or resolved); an unknown reading keeps the state. Returns whether it fires. */
+    /**
+     * Logs a change of state (firing or resolved) and hands the alert to {@link AlertDelivery} (every firing check, so
+     * it can repeat; the end once); an unknown reading keeps the state. Returns whether it fires.
+     */
     boolean judge(String alert, Reading reading) {
         var state = firing.get(alert);
         if (!reading.known()) return state.get() == 1;
         int now = reading.over() ? 1 : 0;
-        if (state.getAndSet(now) != now) {
+        int before = state.getAndSet(now);
+        if (before != now) {
             var line = (now == 1 ? log.atWarn() : log.atInfo()).addKeyValue("alert", alert)
                     .addKeyValue("value", reading.value()).addKeyValue("threshold", reading.threshold());
             line.log(now == 1 ? "alert.firing {}: {} > {}" : "alert.resolved {}: {} <= {}", alert, reading.value(), reading.threshold());
         }
+        if (now == 1) delivery.firing(alert, reading.value(), reading.threshold());
+        else if (before == 1) delivery.resolved(alert, reading.value(), reading.threshold());
         return now == 1;
     }
 
@@ -97,11 +111,15 @@ public class AlertMonitor {
         return seconds == null ? new Reading(0, 300, true) : new Reading(seconds, 300, true);
     }
 
-    /** Failed share of the jobs finished in the last hour; judged from 20 jobs on. */
+    /**
+     * Failed share of the jobs finished in the last hour; judged from 20 jobs on. The public readiness check's jobs
+     * don't count: anyone can send a broken file to it, which is not an outage.
+     */
     Reading jobFailures() {
         var counts = database.queryForMap("""
                 SELECT count(*) AS total, count(*) FILTER (WHERE status = 'failed') AS failed FROM jobs
                 WHERE finished_at > now() - interval '1 hour' AND status IN ('succeeded', 'failed')
+                    AND type <> 'readiness'
                 """);
         long total = ((Number) counts.get("total")).longValue();
         long failed = ((Number) counts.get("failed")).longValue();

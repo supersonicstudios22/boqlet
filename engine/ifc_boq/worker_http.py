@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Any
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from starlette.responses import StreamingResponse
 
-from . import rpc
+from . import error_tracking, rpc
 from .paths import CACHE
 from .storage import LocalStorage, NoStorage, S3Storage, Storage, StorageDenied
 from .worker import JOB_TYPES, JobCancelled, execute, health
@@ -40,6 +40,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.slots = asyncio.Semaphore(max(1, int(os.environ.get("ENGINE_HTTP_CONCURRENCY", "1"))))
     if not os.environ.get(TOKEN_ENV):
         logger.warning("%s is not set: /jobs and /rpc accept calls without a credential", TOKEN_ENV)
+    error_tracking.init("http")
     yield
 
 
@@ -74,7 +75,7 @@ def storage() -> Storage:
 
 # Review D-45: a parse spends minutes in native geometry calls that never reach a cancel checkpoint; it runs in a
 # process of its own (the queue worker's, one per job) that a cancel terminates, so the slot is free within seconds.
-ISOLATED = {"parse"}
+ISOLATED = {"parse", "readiness"}
 CANCEL_GRACE_S = 5.0
 
 
@@ -83,8 +84,12 @@ def _isolated(envelope: dict[str, Any], send: _ConnectionBase[Any, Any], local: 
     def progress(stage: str, pct: float, message: str) -> None:
         send.send({"stage": stage, "pct": pct, "message": message})
 
-    with send:
-        send.send(execute(envelope, local or storage(), progress))
+    error_tracking.init("http-job")
+    try:
+        with send:
+            send.send(execute(envelope, local or storage(), progress))
+    finally:
+        error_tracking.flush()
 
 
 def execute_isolated(envelope: dict[str, Any], progress: Progress, cancelled: Event) -> dict[str, Any]:

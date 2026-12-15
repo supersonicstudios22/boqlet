@@ -60,7 +60,19 @@
       "limits": {
         "label": "Ograničenja plana",
         "hint": "Kada se vaša organizacija približi ograničenju ili ga dostigne"
+      },
+      "onboarding": {
+        "label": "Saveti za početak",
+        "hint": "Nekoliko kratkih poruka e-pošte u prvim nedeljama sa boqlet-om"
       }
     }
+  },
+  "unsubscribe": {
+    "title": "Podešavanja e-pošte",
+    "working": "Čuvanje vašeg izbora…",
+    "done": "{category, select, onboarding {Više nećete dobijati savete za početak.} other {Više nećete dobijati ove poruke e-pošte.}} To ne utiče na ostale poruke, kao što su pozivnice i zahtevi za pregled.",
+    "undo": "Da biste ih ponovo uključili, otvorite podešavanja e-pošte svog naloga.",
+    "account": "Podešavanja e-pošte",
+    "invalid": "Ovaj link za odjavu ne radi. Prijavite se i isključite poruke u podešavanjima e-pošte svog naloga."
   }
 }

@@ -1,0 +1,16 @@
+{
+  "terms": "Termini di servizio",
+  "privacy": "Informativa sulla privacy",
+  "version": "Versione {version}, pubblicata il {date}",
+  "placeholder": "Questo testo non è ancora stato pubblicato. Fino ad allora, chiedete al team di boqlet quali termini si applicano al vostro account.",
+  "loading": "Caricamento del testo…",
+  "unavailable": "Al momento non è possibile caricare il testo. Riprovate tra poco.",
+  "otherDocument": "Vedete anche: <link>{document}</link>",
+  "accept": "Accetto i <terms>termini di servizio</terms> e ho letto l’<privacy>informativa sulla privacy</privacy>.",
+  "acceptRequired": "Accettate i termini di servizio per creare il vostro account.",
+  "updatedTitle": "I termini di servizio sono cambiati",
+  "updatedBody": "Leggete i nuovi <terms>termini di servizio</terms> (versione {version}) e accettateli per continuare a usare boqlet. L’<privacy>informativa sulla privacy</privacy> spiega come vengono trattati i vostri dati.",
+  "acceptUpdated": "Accetto e continuo",
+  "signOut": "Disconnessione",
+  "changedSince": "I termini sono stati aggiornati mentre li leggevate. Riapriteli per vedere la nuova versione."
+}

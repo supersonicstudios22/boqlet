@@ -14,6 +14,7 @@ import { PageTitle } from "@/components/shell/page-chrome";
 import { EmptyState, Panel } from "@/components/ui/panel";
 import { sessionDevice } from "@/auth/session-device";
 import { useDebounced } from "@/lib/use-debounced";
+import { attributionLabel } from "@/lib/attribution";
 
 /** S36 users (F19 §5): orgs and roles, last sign-in, the active session; end it for a support case. */
 export function AdminUsersView() {
@@ -52,6 +53,7 @@ export function AdminUsersView() {
               <TableHead>{t("orgs")}</TableHead>
               <TableHead>{t("lastSignIn")}</TableHead>
               <TableHead>{t("created")}</TableHead>
+              <TableHead>{t("source")}</TableHead>
               <TableHead>{t("session")}</TableHead>
             </TableRow>
           </TableHeader>
@@ -63,6 +65,8 @@ export function AdminUsersView() {
                 <TableCell>{(u.orgs ?? []).map((o) => t("orgRole", { org: o.orgName ?? "", role: o.role && tr.has(o.role) ? tr(o.role) : (o.role ?? "") })).join(", ")}</TableCell>
                 <TableCell>{date(u.lastSignInAt)}</TableCell>
                 <TableCell>{date(u.createdAt)}</TableCell>
+                {/* Where the account's public sign-up came from (its page's utm_* and ref). */}
+                <TableCell data-testid={`users-source-${u.email}`}>{attributionLabel(u.signUpAttribution) || t("noSource")}</TableCell>
                 <TableCell>
                   {u.activeSession ? (
                     <div className="flex items-center gap-3">

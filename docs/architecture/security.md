@@ -29,9 +29,8 @@ email and password on the boqlet domain; the Java API owns the credentials:
   3 s of it (measured by the server; the browser's `elapsedMs` is ignored), a hidden `website` field
   filled in, or a failed `HumanCheck` is accepted and sends nothing; a missing or altered token is
   `400 invalid_form`, one older than an hour `400 form_expired`. Every request counts, 20 per source
-  address and 3 per email in 15 minutes (`LINK_REQUESTS_PER_*`, `429 auth_throttled`). `HumanCheck`
-  is the place for a captcha or proof-of-work provider (a bean of that type); none is configured, so
-  the default passes every request.
+  address and 3 per email in 15 minutes (`LINK_REQUESTS_PER_*`, `429 auth_throttled`). An optional
+  captcha (`BOQLET_HUMAN_CHECK`, [below](#human-check)) adds the provider's verdict; off by default.
 - Rate limits on sign-in and set-password (`native_auth_limits`, 15-minute windows; Q56, P54,
   TF-122): only failures count, 45 failed sign-ins and password setups per source address and 12
   failed sign-ins per email; successes count separately against a generous cap of 600 per address,
@@ -124,6 +123,58 @@ by default, Settings in the admin console), or an org's shorter one for its memb
 a person's orgs): every check uses the SQL function `session_idle(user)` (V30, review D-13); expired
 by `maintenance/Maintenance.java`. A session records the browser and system named by its
 User-Agent (`UserAgents.java`; no versions, no IP geolocation) for the takeover question.
+
+## Human check
+
+An optional captcha on the public forms (sign-up and the [contact form](#public-contact-form)), behind the
+`HumanCheck` seam (`identity/HumanCheck.java`, `RemoteHumanCheck.java`, `HumanVerification.java`). Off by default:
+the signed form token, the hidden field and throttling are then the protection.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `BOQLET_HUMAN_CHECK` | `off` | `off`, `turnstile` (Cloudflare Turnstile) or `friendly-captcha` (Friendly Captcha v2). Read by the API and the app |
+| `BOQLET_HUMAN_CHECK_SITE_KEY` | empty | The provider's public site key: the app renders the widget with it (no key, no widget); the API sends it to Friendly Captcha with each verification |
+| `BOQLET_HUMAN_CHECK_SECRET` | empty | API only: Turnstile's secret key, or Friendly Captcha's API key (`X-API-Key`). A provider without it stops the API from starting |
+| `BOQLET_HUMAN_CHECK_ENDPOINT` | `global` | Friendly Captcha: `eu` uses its EU endpoint (verification at `eu.frcapi.com`, the widget's `apiEndpoint: "eu"`); a full URL overrides the verification URL (a proxy, or a test stand-in; Turnstile too) |
+
+- **Configure** the same provider and site key on the app and the API, and the secret on the API only. In the
+  provider's dashboard, allow only the site's hostname (`booqlet.com`; for Turnstile the widget's hostname list, for
+  Friendly Captcha the application's allowed domains) so the site key can't be used elsewhere. Turnstile's
+  documented test keys (always pass, always fail) work for local trials.
+- **Browser.** The root layout reads the variables at request time and passes the configuration down
+  (`features/human-check`); the sign-up page and the contact form render the widget and send its answer as
+  `challengeResponse`, and wait for it before sending (an answer is good for one submission; the widget resets after
+  each attempt). Turnstile's script is loaded from Cloudflare with `render=explicit` (never copied or pinned, as
+  Cloudflare requires); Friendly Captcha's SDK is pinned to one version from its CDN with a Subresource Integrity hash.
+  Both scripts carry the response's CSP nonce. A line of text names the check and says what to do if it doesn't load
+  (a blocker).
+- **Server.** Turnstile: `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` (form: secret, answer, the
+  request's address); Friendly Captcha: `POST https://{global|eu}.frcapi.com/api/v2/captcha/siteverify` (JSON: answer
+  and site key; the API key in a header). 3 s to connect, 5 s for the answer, no redirects. Neither the answer nor the
+  address is logged.
+- **Verdicts.** A pass lets the request on. The provider's refusal of the answer (invalid, expired, used, missing)
+  **fails closed**: sign-up answers `202` and sends nothing (as for the other bot signals, so it reveals nothing),
+  the contact form answers `400 human_check_failed` so a person can try again. **Unavailable** (a timeout, a network
+  error, the provider's 5xx, or a reply that says our own key or secret is wrong) **lets the request through** so an
+  outage at the provider doesn't lock everyone out, under a stricter limit: 3 sign-ups per source address in 15
+  minutes (instead of 20) and 3 contact messages per source address an hour (instead of 5); each such request writes
+  an audit row without an org (`human_check.unavailable`, with the form and the provider) and a warning to the log,
+  and a contact message records `human_check = unavailable` for the admin.
+
+## Public contact form
+
+`POST /api/v1/contact` (`support/ContactController.java`, `ContactMessages.java`; no session, the exact-Origin check
+applies like every state-changing request) stores a message from the site's contact page for the platform admin and
+emails the operator. Abuse controls, in order: every request counts against **5 an hour per source address**
+(`RateLimits`, the refused ones too; `429 rate_limited` with `Retry-After`); the fields are checked (lengths, an
+email's shape, no control characters in single-line fields, consent required; `400 invalid_body` with
+`details.field`); **3 an hour per sender email**; the **signed form token** (`GET /contact`, `FormTokens` with the
+purpose `contact`: a sign-up token is refused here and the other way round; a form sent within 3 s of being issued,
+or a filled hidden `website` field, is answered `202` and dropped); then the [human check](#human-check). The
+operator's email has the sender as Reply-To and only header-safe values in its subject (a name with a line break is
+refused). Stored: the fields, the page's language, path and attribution, when consent was given and how the human
+check went; **not** the sender's IP address (it is hashed into the throttling buckets only). Retention: deleted
+12 months after arrival, hourly, with any unsent email (`ContactMessages.forgetOld`).
 
 ## Authorisation
 
@@ -222,6 +273,15 @@ User-Agent (`UserAgents.java`; no versions, no IP geolocation) for the takeover 
   the operations that carry engine documents or batches; larger answers `413 too_large` before
   anything parses them (TF-174).
 
+### The public readiness check
+
+The only routes besides sign-in that take a POST without a session are the readiness check's
+(`/public/readiness-checks`, `…/{token}/complete`; `RequestPaths.publicAction`), off unless
+`BOQLET_READINESS_CHECK=true`. They keep the Origin check. A start passes the human check (`HumanCheck`) and the
+throttles (per address hash and in all), the upload is a signed PUT of the declared size under `readiness/`, the
+engine work is capped and queued last, and the check belongs to no organisation; its token is stored only as a hash
+and everything is deleted within hours ([readiness check](../product/readiness-check.md#abuse-resistance-and-privacy)).
+
 ## Data protection
 
 - TLS everywhere (Traefik on the pilot). HSTS (`max-age=31536000; includeSubDomains`) is sent by the
@@ -255,6 +315,13 @@ User-Agent (`UserAgents.java`; no versions, no IP geolocation) for the takeover 
   - With both off, no outbound call is made (`NameProposalsTest`). A proposal is never applied: a
     person picks it, and it is stored as their decision. Lookups count against the 60-a-minute rpc
     limit per person.
+- **Optional services of the public site**, each only when the operator turns it on (no org data, no project
+  content):
+  - *Human check* (`BOQLET_HUMAN_CHECK`, off by default): on the sign-up and contact forms the visitor's browser
+    loads the provider's widget, and the API sends the widget's answer (Turnstile: with the visitor's IP address) to
+    the provider to verify ([human check](#human-check)). Named in the privacy notice as an optional service.
+  - *Web analytics* (`BOQLET_ANALYTICS_SCRIPT_URL` and `BOQLET_ANALYTICS_DOMAIN`, off by default): see
+    [web analytics](#web-analytics).
 - Region: cloud-neutral (P09). The deployment chooses the region. EU hosting is recommended for
   European customers.
 
@@ -270,7 +337,11 @@ User-Agent (`UserAgents.java`; no versions, no IP geolocation) for the takeover 
   `connect-src` `'self'` plus the storage origin (`BOQLET_STORAGE_ORIGIN`; signed URLs for uploads, geometry and
   Excel); `worker-src 'self' blob:`; `object-src 'none'`; `base-uri` and `form-action 'self'`; `frame-ancestors
   'none'`; `report-uri /csp-report`, which logs each violation as one `csp.violation` line (tokens masked, 60 a
-  minute). Every page renders dynamically (the root layout reads the request), so every page gets a nonce. A
+  minute). Every page renders dynamically (the root layout reads the request), so every page gets a nonce.
+  Optional third parties are allowed only while configured (`thirdPartyOrigins`): the [human check](#human-check)
+  (Turnstile: `script-src` and `frame-src` `https://challenges.cloudflare.com`; Friendly Captcha: `script-src`
+  `https://cdn.jsdelivr.net`, `connect-src` and `frame-src` `https://*.frcapi.com`) and the [web analytics](#web-analytics)
+  script's origin (`script-src`, `connect-src`). `frame-src` is sent only when a widget needs it. A
   production build sends it as `Content-Security-Policy-Report-Only` until `BOQLET_CSP=enforce` (the pilot:
   `docs/operations/pilot.md`); `next dev` and the browser smoke enforce it, and `main-flow.spec.ts` fails on any
   violation (upload, 3D view, sheet, Excel, share page).
@@ -290,9 +361,22 @@ User-Agent (`UserAgents.java`; no versions, no IP geolocation) for the takeover 
   text-direction formatting characters (`400 invalid_body`), as model file names do.
 - Logs: the access log masks share and invitation tokens in paths (`/api/v1/public/shares/***`,
   TF-042).
-- Webhooks: `POST /webhooks/billing/{provider}` answers `400 unsupported_provider`, since there is
-  no billing provider (manual billing, D7). Signature verification, a 5 min replay window and
-  idempotency by event id are required once a provider is added.
+- Webhooks: `POST /webhooks/billing/{provider}` answers `400 unsupported_provider` for any provider but the one
+  in use (`BOQLET_BILLING_PROVIDER`). The stub and Paddle verify an HMAC-SHA256 signature over the raw body in
+  constant time, with a 5 min replay window and idempotency by event id (a Paddle pass by its transaction id);
+  without a secret every webhook is refused. Refusals are audited. The Paddle API key is sent only as the bearer
+  token and never logged; the Paddle origins are in the CSP only on `/checkout` and only when Paddle is configured.
+
+## Web analytics
+
+Page views on the public site can be counted with a Plausible-compatible script (Plausible, or a compatible
+self-hosted server), on only when the operator sets both `BOQLET_ANALYTICS_SCRIPT_URL` (the script's https URL) and
+`BOQLET_ANALYTICS_DOMAIN` (the site's domain as registered there). `features/analytics/analytics-script.tsx`
+(`AnalyticsScript`, a server component the site puts on its public pages, never in the signed-in app) reads both at
+request time and renders `<script defer data-domain=… src=…>` with the CSP nonce; the CSP then allows the script's
+origin for `script-src` and `connect-src` (page views go to `{origin}/api/event`). Cookieless by design: the script
+sets no cookie and stores nothing in the browser, so it needs no consent banner; the privacy notice names it as an
+optional service.
 
 ## Audit
 

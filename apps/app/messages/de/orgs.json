@@ -1,0 +1,75 @@
+{
+  "suspended": "Diese Organisation ist gesperrt. Sie können weiterhin alles ansehen und exportieren, aber nichts kann geändert und kein LV berechnet werden. Wenden Sie sich an den Support, um sie wieder zu aktivieren.",
+  "switcher": {
+    "label": "Organisationen",
+    "trigger": "{name}, Organisation wechseln",
+    "current": "Aktuelle Organisation",
+    "create": "Neue Organisation"
+  },
+  "start": {
+    "pick": "Organisation wählen"
+  },
+  "onboarding": {
+    "step": "NR. 01 — IHR BÜRO",
+    "title": "Organisation erstellen",
+    "intro": "Der Bereich Ihres Büros für Projekte, Modelle und Leistungsverzeichnisse. Kolleginnen und Kollegen können Sie unter Einstellungen › Mitglieder einladen, soweit Ihr Tarif es erlaubt.",
+    "name": "Name der Organisation",
+    "slug": "Webadresse",
+    "slugHint": "Die Webadresse Ihrer Organisation: {address}",
+    "change": "Ändern",
+    "slugNeeded": "Wählen Sie eine Webadresse: 3 bis 40 Kleinbuchstaben a–z, Ziffern und Bindestriche.",
+    "slugTaken": "Diese Adresse ist vergeben. Wählen Sie eine andere.",
+    "slugInvalid": "Verwenden Sie 3 bis 40 Kleinbuchstaben, Ziffern und Bindestriche.",
+    "currency": "Währung",
+    "country": "Land",
+    "units": "Einheiten",
+    "metric": "Metrisch",
+    "imperial": "Imperial",
+    "optional": "Optional",
+    "create": "Organisation erstellen",
+    "nameMissing": "Geben Sie den Namen Ihrer Organisation ein."
+  },
+  "inviteStep": {
+    "step": "NR. 02 — IHR TEAM",
+    "title": "Kollegen einladen",
+    "intro": "Sie erhalten eine E-Mail mit einem Link zum Beitreten. Ihr Tarif hat Platz für {seats, plural, one {# weitere Person} other {# weitere Personen}}; weitere können Sie später unter Einstellungen › Mitglieder einladen.",
+    "email": "Kollege {n}: E-Mail",
+    "role": "Kollege {n}: Rolle",
+    "emailPlaceholder": "name@example.com",
+    "more": "Weitere hinzufügen",
+    "sent": "Einladung an {email} gesendet",
+    "send": "Einladungen senden",
+    "continue": "Weiter",
+    "skip": "Vorerst überspringen",
+    "emailInvalid": "Geben Sie eine E-Mail-Adresse wie name@example.com ein."
+  },
+  "codes": {
+    "country": "Land",
+    "currency": "Währung",
+    "notSet": "Nicht festgelegt",
+    "countryPlaceholder": "Land eingeben",
+    "currencyPlaceholder": "Währung eingeben",
+    "none": "Nichts passt. Geben Sie einen Namen oder Code ein."
+  },
+  "invite": {
+    "loading": "Einladung wird geladen…",
+    "notFound": "Diesen Einladungslink gibt es nicht. Bitten Sie um einen neuen.",
+    "label": "EINLADUNG",
+    "title": "{org} beitreten",
+    "body": "Diese Einladung gilt für {email}, als {role}.",
+    "bodyFrom": "{inviter} hat {email} eingeladen, als {role} beizutreten.",
+    "createIntro": "Wählen Sie Ihren Namen und ein Passwort, um Ihr Konto zu erstellen und beizutreten.",
+    "createAndJoin": "Konto erstellen und beitreten",
+    "haveAccount": "Ich habe bereits ein Konto",
+    "signInFirst": "Melden Sie sich mit dieser E-Mail-Adresse an oder registrieren Sie sich, um anzunehmen.",
+    "signIn": "Zum Annehmen anmelden",
+    "mismatch": "Sie sind als {signedIn} angemeldet, aber die Einladung gilt für {invited}. Melden Sie sich mit dieser Adresse an, um anzunehmen.",
+    "otherAccount": "Mit einem anderen Konto anmelden",
+    "accept": "Annehmen und beitreten",
+    "status": {
+      "accepted": "Diese Einladung wurde bereits angenommen.",
+      "revoked": "Diese Einladung wurde zurückgezogen. Bitten Sie um eine neue.",
+      "expired": "Diese Einladung ist abgelaufen. Bitten Sie um eine neue."
+    }
+  }
+}

@@ -53,5 +53,11 @@
     "all": "{n, plural, one {# unos} few {# unosa} other {# unosa}}",
     "loadedSoFar": "Učitano do sada: {n}; ostali unosi se učitavaju dok se pomerate.",
     "loadingMore": "Učitava se još…"
+  },
+  "humanCheck": {
+    "label": "Kratka provera da ste čovek, preko servisa {provider, select, turnstile {Cloudflare Turnstile} other {Friendly Captcha}}. Obično se završi sama.",
+    "loadFailed": "Provera se nije učitala. Ponovo učitajte stranicu; ako je uključen bloker sadržaja ili skripti, dozvolite proveru na ovoj stranici.",
+    "failed": "Provera nije uspela. Sačekajte trenutak i pokušaće ponovo, ili ponovo učitajte stranicu.",
+    "needed": "Sačekajte da se provera iznad završi, pa ponovo pošaljite obrazac."
   }
 }

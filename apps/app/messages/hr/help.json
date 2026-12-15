@@ -1,0 +1,124 @@
+{
+  "menu": "Pomoć",
+  "guide": "Vodič",
+  "measuring": "Kako boqlet mjeri",
+  "howTo": "Kako da…",
+  "gettingStarted": "Prvi koraci",
+  "contact": "Kontaktirajte podršku",
+  "outline": "Na ovoj stranici",
+  "supportLine": "Trebate pomoć? Pišite na <link>{email}</link>.",
+  "supportLineNone": "Trebate pomoć? Pitajte tim boqleta ili kolegu koji vas je pozvao.",
+  "helpLink": "Pomoć za ovu stranicu",
+  "terms": "Uvjeti",
+  "privacy": "Privatnost",
+  "guideTitle": "Vodič",
+  "guideIntro": "Kratak vodič za izradu troškovnika s boqletom, od modela do Excela koji šaljete.",
+  "measuringTitle": "Kako boqlet mjeri",
+  "measuringIntro": "Odakle dolazi svaki broj u troškovniku i što boqlet radi kad model to ne kaže.",
+  "howToTitle": "Kako da…",
+  "howToIntro": "Kratki recepti za ono što novi korisnici boqleta najčešće pitaju, svaki s mjestom na koje treba kliknuti.",
+  "sections": {
+    "gettingStarted": {
+      "title": "Prvi koraci",
+      "body": "Popis **Prvi koraci** na vašoj nadzornoj ploči i pregledu projekta vodi vas od modela do Excela koji možete poslati: dodajte model, izračunajte troškovnik, odgovorite na blokirajuća pitanja, otvorite stavku, namjestite da se stavka čita po vašem, spremite verziju ili izvezite. Svaki se korak sam označi kad je gotov.\n\nKratki **savjeti** upućuju na kontrolu koju treba koristiti prvi put kad otvorite zaslon. Svaki se prikaže jednom; **Ne prikazuj savjete** ih isključuje."
+    },
+    "start": {
+      "title": "Početak: modeli i projekt",
+      "body": "**Projekt** sadrži modele jedne zgrade: arhitekturu, konstrukciju, instalacije. Prenesite IFC datoteku svake discipline kao **model**; novi izvoz iste datoteke nova je **verzija** tog modela, a boqlet usporedi verzije umjesto vas.\n\nPrvi put **postavljanje** pita kako vaša tvrtka mjeri, šifrira i imenuje stvari. Predloženo postavljanje je jedan klik: mjeri ono što model sadrži, s neutralnim odgovorima koje možete kasnije promijeniti u **Knjižnici**."
+    },
+    "line": {
+      "title": "Kako nastaje stavka",
+      "body": "Svaka stavka troškovnika nastaje u četiri koraka, uvijek ovim redom:\n\n1. **Nazivi** (rječnik): što znači naziv u modelu. “Beton C25” je beton; “Door CI30 double” može značiti vaš tip vrata “Vrata T2”.\n2. **Pravila mjerenja** (skup pravila): koji elementi postaju koja stavka pravila, kako se mjere i odbijaju, kako se dijele na stavke i što svaka stavka kaže.\n3. **Popis šifri** (klasifikacija): koju šifru svaka stavka dobiva i tekst šifre koji se ispisuje. Nikad ne mijenja količinu.\n4. **Vaše izmjene** u ovom troškovniku: promijenjen tekst, jedinica ili količina, koji se zadržavaju kad se model promijeni.\n\nOtvorite stavku i pogledajte **Odakle ova stavka dolazi**: njezin tekst, šifra, jedinica i količina navode koji ih je korak odredio, s poveznicom za promjenu na tom mjestu. **Preimenuj…** pita vrijedi li novi tekst samo za ovaj troškovnik, za svaki troškovnik s ovim tipom modela ili za svaku stavku s ovom šifrom."
+    },
+    "library": {
+      "title": "Standard vaše tvrtke: Knjižnica",
+      "body": "**Knjižnica** čuva standard vaše tvrtke jednom, za sve projekte, u tri dijela:\n\n- **Pravila mjerenja** određuju brojeve. Krenite od **Kako je modelirano** i odgovorite samo na pitanja na koja vaš pravilnik odgovara drugačije (zidovi u m³, otvori preko 0,5 m² se odbijaju…). Gotovi odgovori su na prvom mjestu; formulu rijetko trebate upisivati.\n- **Popis šifri** daje šifre i tekstove šifri. Uvezite svoj popis iz Excela, pa neka **Predloži šifre** predloži koju šifru dobiva svaka stavka.\n- **Nazivi** određuju što znače nazivi u vašim modelima. Otvorite **Nazivi u modelu**, odaberite model i dodijelite značenje nazivima koji su važni.\n\nSvaki dio je nacrt dok ga ne **objavite**; troškovnici zadržavaju verziju koju su koristili dok ih ne prebacite na novu. **Vođeno postavljanje** prolazi kroz sva tri; svaki se dio može i preuzeti kao Excel radna knjiga koju možete ispuniti i prenijeti natrag."
+    },
+    "questions": {
+      "title": "Pitanja",
+      "body": "boqlet pita kad model ne može odrediti broj: element koji nijedno pravilo ne mjeri, naziv koji ne poznaje, dva izvora koji se ne slažu (količina iz datoteke i geometrija), vrijednost koja nedostaje.\n\n- **Blokirajuća** pitanja sprječavaju da troškovnik bude potpun dok netko ne odgovori.\n- Svako pitanje kaže na koje stavke utječe i što bi učinio svaki odgovor.\n- Odgovor je **odluka**: bilježi se tko ju je donio i kada, a koristi se ponovno za sljedeću verziju modela."
+    },
+    "boq": {
+      "title": "Tablica troškovnika",
+      "body": "Svaka stavka prikazuje svoju količinu, jedinicu, šifru i opis. Otvorite stavku da vidite **kako se izračunava**: formulu, vrijednosti koje su u nju ušle i elemente iza nje, koje možete prikazati u 3D prikazu.\n\nStavku možete urediti (izmjena je označena i zadržava se kroz izračune), dodati stavke za radove kojih nema u modelu i grupirati tablicu po šifri, etaži ili načinu mjerenja stavke."
+    },
+    "versions": {
+      "title": "Verzije, pregled i dijeljenje",
+      "body": "Spremite **verziju** troškovnika kad je spreman za slanje; s uključenim odobravanjem prvo ga odobrava recenzent. Kartica **Promjene** uspoređuje dva izračuna ili verzije stavku po stavku.\n\n**Poveznica za dijeljenje** prikazuje troškovnik nekome bez računa, samo za čitanje. Izvozi idu u Excel, u radnom ili izdavačkom izgledu."
+    },
+    "billing": {
+      "title": "Paketi i ograničenja",
+      "body": "Paket vaše organizacije određuje njezina ograničenja: mjesta, aktivne projekte, veličinu modela, minute obrade i značajke poput poveznica za dijeljenje i odobravanja. **Postavke, Naplata** prikazuju svako ograničenje i koliko je iskorišteno. Kad se ograničenje dosegne, radnja to kaže prije početka; arhiviranje projekta oslobađa njegovo mjesto. Za promjenu paketa obratite se podršci."
+    },
+    "support": {
+      "title": "Dobivanje pomoći",
+      "body": "Koristite **Pomoć** u gornjoj traci za ovaj vodič i adresu podrške. Kad pišete, navedite koji projekt i troškovnik mislite te što ste očekivali vidjeti."
+    },
+    "sources": {
+      "title": "Dva izvora za svaku količinu",
+      "body": "IFC model može nositi količine koje je upisao alat za izradu (njegovi skupovi količina) i uvijek nosi geometriju. boqlet čita oboje. Kad se slažu, koristi se količina iz datoteke. Kad se razlikuju za više od male tolerancije, boqlet izmjeri geometriju, preporuči vjerojatnu vrijednost i pita vas koju koristiti; stavka je označena dok ne odgovorite."
+    },
+    "rules": {
+      "title": "Pravila biraju, ne mjere",
+      "body": "**Skup pravila** određuje koji elementi postaju koje stavke, u kojoj jedinici, što se odbija i kako se stavke dijele. Samo bira i kombinira izmjerene vrijednosti; nikad ne izmišlja broj. Svaka formula prikazana je na stavci koju daje."
+    },
+    "nothing": {
+      "title": "Ništa se ne izostavlja šutke",
+      "body": "Element koji nijedno pravilo ne mjeri postaje pitanje, a ne stavka koja nedostaje. Vrijednost koja nedostaje postaje označena stavka ili pitanje. Svaka odluka je u dnevniku, s autorom."
+    },
+    "codes": {
+      "title": "Šifre nikad ne mijenjaju broj",
+      "body": "**Klasifikacija** daje stavkama šifre i grupe. Njezina promjena mijenja način na koji je troškovnik organiziran, nikad količinu."
+    },
+    "limits": {
+      "title": "Što boqlet ne može znati",
+      "body": "boqlet mjeri ono što je modelirano. Radovi kojih nema u modelu (privremeni radovi, pripremni radovi, stavke ispod razine detalja modela) dodaju se kao vaše stavke. Pogrešan model daje na isti način pogrešan troškovnik: prije slanja provjerite pitanja i upozorenja o vjerojatnosti."
+    },
+    "rename": {
+      "title": "Neka se stavka čita drugačije",
+      "body": "Otvorite stavku u tablici i odaberite **Preimenuj…** pod **Odakle ova stavka dolazi**:\n\n- **Samo u ovom troškovniku**: najbrže; zadržava se kad se model promijeni, ali samo ovdje.\n- **Svaki troškovnik: ovaj tip**: naziv tipa iz modela dobiva vaš naziv u **Nazivima** tvrtke, a stavka troškovnika ga od tada ispisuje (urednici knjižnice).\n- **Svaka stavka s ovom šifrom**: mijenja tekst šifre u vašem **Popisu šifri**.\n\nZatim izračunajte ponovno."
+    },
+    "wallsVolume": {
+      "title": "Mjerenje zidova u m³",
+      "body": "**Knjižnica › Pravila mjerenja** › pravila vaše tvrtke › **Vaši odgovori** › Zidovi: postavite *Jedinica zida* na *m³ (obujam)*. Pogledajte pretpregled, pa **Objavi**. Troškovnik koji koristi stariju verziju nudi prelazak na novu pod **Ulazi**; zatim izračunajte ponovno."
+    },
+    "openings": {
+      "title": "Odbijanje otvora preko 0,5 m²",
+      "body": "U svojim pravilima mjerenja, **Vaši odgovori** › Otvori i odbici: postavite *Odbitak otvora na zidu* na *Odbij otvore veće od zadane veličine, u cijelosti* i *Granica veličine otvora na zidu* na 0,5 m². Svaki odgovor kaže koje stavke pravila mijenja (**Koristi**)."
+    },
+    "itemList": {
+      "title": "Uvoz mog popisa šifri iz Excela",
+      "body": "**Knjižnica › Popisi šifri** › vaš popis šifri › **Šifre** › **Uvezi iz Excela ili CSV-a**: odaberite list i stupce šifre, naslova i opisa. Radi i radna knjiga troškovnika naručitelja."
+    },
+    "itemNumbers": {
+      "title": "Dodjela šifri stavkama",
+      "body": "U popisu šifri, **Koju šifru dobiva svaka stavka** navodi svaku stavku pravila. Pritisnite **Predloži šifre** i prihvatite prijedloge jedan po jedan ili sve odjednom, ili odaberite šifru za redak. Redovi bez šifre prikazuju se pod “Nesvrstano”."
+    },
+    "teachName": {
+      "title": "Naučite boqlet naziv",
+      "body": "Odgovorite na pitanje o nazivu u **Pitanjima** troškovnika; **Koristi u svim projektima…** stavlja odgovor u Nazive tvrtke. Ili otvorite **Knjižnica › Nazivi › Nazivi u modelu**, odaberite model i izaberite značenje za svaki naziv; odaberite više njih da im date jedno značenje ili jedno pravilo za svaki naziv koji počinje istim riječima."
+    },
+    "notModelled": {
+      "title": "Dodavanje radova kojih nema u modelu",
+      "body": "boqlet mjeri ono što modeli sadrže. Ostalo (organizacija gradilišta, privremeni iznosi, stavke ispod detalja modela) dodajte s **+ Stavka** u tablici: broj ili udio druge stavke."
+    },
+    "share": {
+      "title": "Slanje troškovnika",
+      "body": "**Spremi verziju** zamrzava troškovnik kakav jest; **Izvozi** daje Excel za slanje (*Za slanje*) ili radnu radnu knjigu; **Dijeli** izrađuje poveznicu samo za čitanje za naručitelja, bez potrebe za računom."
+    }
+  },
+  "contactPage": {
+    "title": "Kontaktirajte podršku",
+    "intro": "Pišite ljudima koji vode boqlet. Odgovaramo e-poštom na {email}.",
+    "org": "Odnosi se na",
+    "noOrg": "Nijedna posebna organizacija",
+    "subject": "Predmet",
+    "message": "Poruka",
+    "messageHint": "Što ste radili, što ste očekivali i što se dogodilo. Nikad ne šaljite zaporku.",
+    "send": "Pošalji",
+    "sendNeeded": "Napišite predmet i poruku da je pošaljete.",
+    "sent": "Poslano. Odgovorit ćemo e-poštom na {email}.",
+    "another": "Napiši drugu poruku",
+    "orEmail": "Možete pisati i na <link>{email}</link>."
+  }
+}

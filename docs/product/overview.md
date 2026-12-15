@@ -98,7 +98,7 @@ Where each feature is described:
 | **New model version** (FL-3) | Upload v2 → BoQs on v1 show "new version available" → "Use v2" in the working version → Generate (only new questions; answers and edits carried over) → Changes tab against the last saved version → save the next version |
 | **Encode the office standard** (FL-6) | `/{org}/library`: rule sets, classifications, dictionaries, resolution settings; a draft (autosaved and checked), preview against a model version, publish version n; Excel round trip; mark as default for new projects |
 | **Hand over** (FL-11) | Exports tab (workbook profiles, frozen version Excel, edits import, change report); Share → public `/s/{token}`; every link of the org at `/{org}/settings/shares` |
-| **Plans** (FL-8) | A limit answers `402` and the app shows which limit; "Request this plan" records a request for the boqlet team, and a platform admin changes the plan (billing is manual, [plans-and-limits.md](plans-and-limits.md)) |
+| **Plans** (FL-8) | A limit answers `402` and the app shows which limit; with Paddle configured a plan is bought at checkout; without it "Request this plan" records a request for the boqlet team and a platform admin changes the plan ([plans-and-limits.md](plans-and-limits.md)) |
 | **Operate** (FL-12) | `/admin`: overview, funnel, orgs (notes, tags, plan and trial changes with a reason), users, health, support inbox |
 | **Pricing** (FL-4, FL-5) | Only with the module on: [pricing-module.md](pricing-module.md) |
 
@@ -148,8 +148,10 @@ Every decision should keep these. The engineering form of several of them is the
 **Released as v1.0.0 (2026-11-21)** and running as an **invite-only pilot** at booqlet.com, the only deployed
 environment, which counts as development (P51). Every green push to `main` deploys there. Java is the only backend
 (P53); it runs locally in Docker. Everything in O1–O9 is built; the pricing module (O10) is built and optional, with no
-further work planned. The UI ships in English and Serbian (Latin script), plus the pseudo-locale `en-XA` for testing
-(D155). Billing is manual: prices are shown, not charged.
+further work planned. The UI ships in English, Serbian (Latin script), German and Croatian, plus the pseudo-locale `en-XA` for testing
+(D155); the public site at `/{lang}` adds Italian, Spanish and French (P73). Billing is manual until the operator
+configures Paddle (P73); the plans are Free with a 30-day Studio trial, Solo, Studio, Team, a Project Pass and
+Enterprise.
 
 **How we know the build works:** the engine reproduces the hand-made Duplex BoQ exactly (`engine/tests/test_duplex.py`,
 and through the API in `tests/scenarios/duplex.test.ts`); the shared contract and scenario suites, the Java tests and

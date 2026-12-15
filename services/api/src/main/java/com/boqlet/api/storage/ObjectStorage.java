@@ -293,8 +293,11 @@ public class ObjectStorage {
 
     public void deletePrefix(String prefix) {
         configured();
-        if (!prefix.startsWith("orgs/") || !prefix.endsWith("/") || prefix.length() <= "orgs/".length()) {
-            throw new IllegalArgumentException("Expected an organisation artifact prefix.");
+        // An organisation's artifacts, or one readiness check's (`readiness/{id}/`, the public check: no organisation).
+        boolean org = prefix.startsWith("orgs/") && prefix.length() > "orgs/".length();
+        boolean check = prefix.startsWith(READINESS_PREFIX) && prefix.length() > READINESS_PREFIX.length();
+        if (!(org || check) || !prefix.endsWith("/")) {
+            throw new IllegalArgumentException("Expected an organisation or readiness check artifact prefix.");
         }
         for (var page : client.listMultipartUploadsPaginator(request -> request.bucket(bucket).prefix(prefix))) {
             for (var upload : page.uploads()) abort(upload.key(), upload.uploadId());
@@ -323,7 +326,7 @@ public class ObjectStorage {
     /** Deletes the objects under `prefix` last written before `before`, e.g. the throwaway preset templates. */
     public int deleteOlderThan(String prefix, java.time.Instant before) {
         configured();
-        if (!prefix.endsWith("/") || !(prefix.startsWith("orgs/") || prefix.startsWith("system/"))) {
+        if (!prefix.endsWith("/") || !(prefix.startsWith("orgs/") || prefix.startsWith("system/") || prefix.equals(READINESS_PREFIX))) {
             throw new IllegalArgumentException("Expected an artifact prefix.");
         }
         int deleted = 0;
@@ -350,6 +353,13 @@ public class ObjectStorage {
         } catch (S3Exception error) {
             if (error.statusCode() != 404) throw error;
         }
+    }
+
+    /** Where the public readiness check keeps a file while it is checked (no organisation, deleted within hours). */
+    public static final String READINESS_PREFIX = "readiness/";
+
+    public static String readinessPrefix(UUID check) {
+        return READINESS_PREFIX + check + "/";
     }
 
     public static String orgPrefix(UUID org) {

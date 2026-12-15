@@ -58,6 +58,12 @@ public class Jobs {
      * that is already writing a workbook is not taken back.
      */
     public static final int SAVED_VERSION_EXPORT = 7;
+    /**
+     * The free public readiness check (no account, `readiness/ReadinessChecks`): claimed after every job of every
+     * firm, sample projects' included, so paying customers' work always goes first. Not an outage when it waits
+     * (the queue-wait alert counts only priorities below {@link #BACKGROUND}).
+     */
+    public static final int READINESS = 10;
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(Jobs.class);
     private final io.micrometer.core.instrument.MeterRegistry meters;
     private final JdbcTemplate database;
@@ -97,6 +103,11 @@ public class Jobs {
         this.handlers = handlers.stream().collect(Collectors.toUnmodifiableMap(JobHandler::type, Function.identity()));
     }
 
+    /** Jobs that read a model go to the model pool (a readiness check parses one), the rest to the general pool. */
+    private String pool(String type) {
+        return METERED.contains(type) || type.equals("diff") || type.equals("readiness") ? modelPool : generalPool;
+    }
+
     public record Attempt(UUID id, String type, UUID org, UUID project, UUID subject, UUID actor, String prefix,
                           JsonNode input, int number, int maxAttempts, String contract, OffsetDateTime startedAt, boolean metered) {
         public String attemptPrefix() {
@@ -108,8 +119,16 @@ public class Jobs {
         }
 
         Map<String, Object> envelope() {
-            return Map.of("jobId", id, "type", type, "orgId", org, "input", input,
-                    "outputPrefix", attemptPrefix(), "attempt", number, "contract", contract);
+            // A readiness check belongs to no organisation: its envelope has no `orgId`.
+            var envelope = new java.util.LinkedHashMap<String, Object>();
+            envelope.put("jobId", id);
+            envelope.put("type", type);
+            if (org != null) envelope.put("orgId", org);
+            envelope.put("input", input);
+            envelope.put("outputPrefix", attemptPrefix());
+            envelope.put("attempt", number);
+            envelope.put("contract", contract);
+            return envelope;
         }
     }
 
@@ -133,7 +152,7 @@ public class Jobs {
                                   input, priority, metered, transport, pool)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), ?, ?, ?, ?)
                 """, id, type, org, project, actor, subjectType, subject, prefix, json.object(input).toString(), priority,
-                metered, transport, METERED.contains(type) || type.equals("diff") ? modelPool : generalPool);
+                metered, transport, pool(type));
         if (transport.equals("postgres")) grantQueued(id);
         return id;
     }
@@ -153,7 +172,7 @@ public class Jobs {
                                   input, metered, transport, pool, status, error, finished_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), false, ?, ?, 'failed', CAST(? AS jsonb), now())
                 """, id, type, org, project, actor, subjectType, subject, prefix, json.object(input).toString(),
-                transport, METERED.contains(type) || type.equals("diff") ? modelPool : generalPool, error.toString());
+                transport, pool(type), error.toString());
         return id;
     }
 
@@ -532,6 +551,8 @@ public class Jobs {
     }
 
     private void readable(JobRow row, UUID actor) {
+        // A readiness check's job (no organisation) is nobody's to read through /jobs: its token is the only handle.
+        if (row.org() == null) throw new ApiException(HttpStatus.NOT_FOUND, "not_found", "The job was not found.", Map.of());
         if (row.project() == null) orgs.require(row.org(), actor);
         else projects.require(row.project(), actor);
     }

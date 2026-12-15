@@ -105,7 +105,7 @@ test("C-28: the password rule is checked in words on the page, not by the browse
   await expect(page).toHaveURL(/\/sign-up\?token=/);
   await page.locator('input[name="password"]').fill(PASSWORD);
   // Review D-10: without the terms accepted the account isn't made; the terms open in a new tab.
-  await expect(page.getByRole("link", { name: "terms of use" })).toHaveAttribute("href", "/terms");
+  await expect(page.getByRole("link", { name: "terms of use" })).toHaveAttribute("href", "/en/terms");
   await page.locator('button[type="submit"]').click();
   await expect(page.getByText("Accept the terms of use to create your account.")).toBeVisible();
   await expect(page).toHaveURL(/\/sign-up\?token=/);
@@ -114,11 +114,11 @@ test("C-28: the password rule is checked in words on the page, not by the browse
   await expect(page).toHaveURL(/\/onboarding$/);
 });
 
-test("D-10: the terms and privacy pages say they are placeholders until the platform admin publishes them", async ({ page }) => {
+test("D-10: /terms and /privacy lead to the site's texts in the visitor's language, and the footer links them", async ({ page }) => {
   await page.goto("/terms");
-  await expect(page.getByRole("heading", { name: "Terms of use" })).toBeVisible();
-  await expect(page.getByTestId("legal-placeholder")).toBeVisible();
-  await page.getByRole("link", { name: "Privacy notice" }).click();
-  await expect(page).toHaveURL(/\/privacy$/);
-  await expect(page.getByTestId("legal-placeholder")).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/terms$/);
+  await expect(page.getByTestId("legal-terms").getByRole("heading", { level: 1 })).toBeVisible();
+  await page.getByRole("contentinfo").getByRole("link", { name: "Privacy notice" }).click();
+  await expect(page).toHaveURL(/\/en\/privacy$/);
+  await expect(page.getByTestId("legal-privacy")).toBeVisible();
 });

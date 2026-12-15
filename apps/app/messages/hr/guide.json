@@ -1,0 +1,43 @@
+{
+  "tipLabel": "Savjet",
+  "gotIt": "Razumijem",
+  "tipsOff": "Ne prikazuj savjete",
+  "tips": {
+    "projectUpload": { "title": "Počnite sa svojim modelima", "body": "Izvezite svaku struku iz svog alata za izradu kao IFC i ispustite je ovdje. Čitanje modela traje nekoliko minuta." },
+    "boqNextStep": { "title": "Vaš sljedeći korak uvijek je ovdje", "body": "Ovaj se gumb mijenja s troškovnikom: izračunaj, odgovori na pitanja, spremi verziju, potvrdi." },
+    "questionsFirst": { "title": "boqlet pita umjesto da pogađa", "body": "Odgovorite na ono što model ne može odrediti. Odgovori se čuvaju i ponovno koriste za svaku novu verziju modela." },
+    "questionsApply": { "title": "Odgovori se primjenjuju pri sljedećem izračunu", "body": "Odgovorite na koliko god želite, a zatim jednom ponovno izračunajte da ih vidite u tablici." },
+    "sheetLine": { "title": "Svaki broj sam sebe objašnjava", "body": "Otvorite stavku da vidite kako je izračunata: formulu, vrijednosti i elemente iza nje." },
+    "sheetEdit": { "title": "Promijenite stavku ovdje", "body": "Dvaput kliknite opis, jedinicu ili količinu da je promijenite u ovom troškovniku. Vaše izmjene ostaju kad se model promijeni." },
+    "lineOrigin": { "title": "Odakle ova stavka dolazi", "body": "Tekst, šifra i jedinica pokazuju odakle dolaze i gdje ih promijeniti za svaki troškovnik." },
+    "libraryStandard": { "title": "Standard vaše tvrtke u tri dijela", "body": "Pravila mjerenja određuju brojeve, popis šifri šifre i tekstove šifri, a Nazivi što znače nazivi u vašim modelima. Počnite s prvim." },
+    "rulesAnswer": { "title": "Odgovarajte samo na ono što se razlikuje", "body": "Svako pitanje ima neutralan odgovor. Promijenite one koje vaš pravilnik propisuje drukčije i pratite kako se stavke mijenjaju u pregledu." },
+    "itemsImport": { "title": "Donesite svoj popis šifri", "body": "Uvezite svoje šifre i njihove tekstove iz Excela, pa pustite da boqlet predloži koju šifru dobiva koja stavka." },
+    "namesMeaning": { "title": "Recite što naziv znači, jednom", "body": "Odaberite značenje za naziv materijala ili tipa iz svog modela. Svaki ga projekt tada razumije." }
+  },
+  "checklist": {
+    "title": "Početak rada",
+    "intro": "Od vašeg modela do Excela koji možete poslati. Koraci se označavaju sami dok napredujete.",
+    "progress": "{done} od {total}",
+    "hide": "Sakrij",
+    "done": "(gotovo)",
+    "notDone": "(za učiniti)",
+    "stepNumber": "{n}.",
+    "steps": {
+      "model": { "title": "Dodajte model", "body": "Prenesite svoje IFC datoteke ili uvezite primjer projekta da prvo isprobate.", "go": "Prenesi" },
+      "generate": { "title": "Izračunajte troškovnik", "body": "Kad se model pročita, izračunajte troškovnik s postavkama svoje tvrtke. Sve možete promijeniti poslije.", "go": "Izračunaj" },
+      "answer": { "title": "Odgovorite na blokirajuća pitanja", "body": "boqlet pita o onome što model ne može odrediti. Odgovorite i zatim ponovno izračunajte.", "go": "Odgovori" },
+      "openLine": { "title": "Otvorite stavku", "body": "Pogledajte kako je količina izračunata i koji su elementi iza nje.", "go": "Otvori tablicu" },
+      "rename": { "title": "Prilagodite stavku sebi", "body": "Preimenujte stavku ili stavkama dajte svoje šifre. Pojedinosti stavke pokazuju gdje je promijeniti za svaki troškovnik.", "go": "Otvori tablicu" },
+      "share": { "title": "Spremite verziju ili izvezite Excel", "body": "Spremite verziju za slanje ili izvezite troškovnik u Excel.", "go": "Izvozi" },
+      "standard": { "title": "Postavite standard svoje tvrtke", "body": "Vaša pravila mjerenja, popis šifri i Nazivi, jednom za svaki projekt.", "go": "Knjižnica" }
+    }
+  },
+  "help": {
+    "title": "Početak rada",
+    "intro": "Popis zadataka i savjeti koji vas vode kroz vaš prvi troškovnik.",
+    "showChecklist": "Prikaži popis zadataka",
+    "showTips": "Ponovno prikaži savjete",
+    "tipsShown": "Savjeti su uključeni. Svaki će se prikazati još jednom."
+  }
+}

@@ -100,22 +100,28 @@ finish, even if nobody asked.
   is kept 7 days.
 - **Public sign-up has basic bot protection only** (P57): a hidden field, a minimum fill time of
   3 s measured by the server from a signed form token (review D-12) and throttling (20 sign-up or
-  reset requests per address and 3 per email in 15 minutes). No captcha or proof-of-work provider
-  is plugged in (`HumanCheck` is the interface for one); to add before sign-up gets traffic. Sign-up is off until the platform admin opens it (Settings in the
+  reset requests per address and 3 per email in 15 minutes). A human check (Turnstile or Friendly
+  Captcha, P73) is built but off until the operator sets `BOQLET_HUMAN_CHECK` and its keys; while the provider
+  can't be reached, sign-up and the contact form let requests through under 3 per hour per address and audit it. Sign-up is off until the platform admin opens it (Settings in the
   console).
 - **Help is a short in-app guide and a support email** (review D-11): `/help` (with Getting started, How a line is
   made and the Library, DEC-419), `/help/how-to` (eight recipes) and `/help/measuring`
   in English (the guide follows the UI locale once there are more), contextual links on Questions and
   Billing, and the support address the platform admin sets (until it is set, pages say to ask the boqlet
   team). No in-app chat, ticketing or searchable help centre.
-- **The terms of use and the privacy notice are placeholders** until the owner supplies the texts
-  and a platform admin publishes them (Settings in the console; review D-10). Until then `/terms`
-  and `/privacy` say so, sign-up still asks people to accept the terms and records version 0, and
-  the console warns before sign-up is opened. Accounts made before D-10 have no recorded acceptance;
+- **The legal texts are drafts no lawyer has reviewed** (P73): terms, privacy notice, DPA, subprocessors, trust and
+  imprint (`apps/app/content/legal`) fill the operator's details from `BOQLET_LEGAL_*`; a missing one shows
+  `[name not set]`. They state EU hosting, hourly off-host encrypted backups and restore tests, which are not true on
+  the pilot yet (backups are not installed), so the site shows them only with `BOQLET_LEGAL_TEXTS=live`; until then
+  the legal pages say the text is being prepared. The DPA is in English and German only; the translations say the English text prevails. Acceptance
+  is recorded only once a platform admin publishes a version (Settings in the console, "Insert the default text";
+  review D-10); until then sign-up records version 0 and the console warns before sign-up is opened. Accounts made before D-10 have no recorded acceptance;
   they are asked once version 1 is published.
-- **Plan prices are shown, not charged** (P57, D7); one currency for every plan. A change of a plan's
+- **Plan prices are charged only once Paddle is configured** (P73): until `BOQLET_BILLING_PROVIDER=paddle` and its
+  `BOQLET_PADDLE_*` values are set, billing stays manual (below). The site and the billing page show list prices in
+  one currency; Paddle's per-country prices change only what is charged. A change of a plan's
   terms is a version applied now, at renewal or never (review D-18); "at renewal" needs a billing
-  period end, which only a payment provider sets, so with manual billing it waits like "never" until
+  period end, which only the payment provider sets, so with manual billing it waits like "never" until
   the admin moves the org. Name, description and visibility changes reach every org at once. An older
   image (rollback) reads the current version's terms for every org while it runs.
 - `ownedOrgsPerUser` (Free: one owned org per person, P57) counts orgs on one plan; an org override
@@ -125,18 +131,17 @@ finish, even if nobody asked.
   project, whatever it was saved for; the share of lines counts every finished run in the period
   (reruns too); the setup-wizard time is a person check, not measured.
 - **Admin revenue is the configured prices, not money received** (review D-21): the overview's revenue
-  is the plan prices per month of the orgs on a priced plan (trials apart); nothing is charged, and an
+  is the plan prices per month of the orgs on a priced plan (trials apart); payments are in Paddle's dashboard, and an
   org given a priced plan for free (comped) counts like one billed by hand, since no flag tells them apart.
 - **Seats by role are two switches, viewers and approvers** (review D-20): an org admin or library
   editor always uses a seat, a member uses one once any project role isn't free, and the billing and
   members pages show one seat count (no separate count of the members who use none). Turning a switch
   off can leave an org over its seats; nothing is taken away, only new seats are refused.
-- **Billing is manual, behind a payment-provider seam with a stub** (review D-15): checkout, portal and
-  webhooks go through `PaymentProvider`; the only provider is the stub, so "Request this plan" records a
-  request for the boqlet team (emailed to the support address or the platform admins, listed in the admin
-  console, review D-19) instead of opening a checkout page, there is no billing portal, and only signed stub
-  webhooks change a subscription (refusals are audited and counted). A real provider waits for paid
-  self-service (BE-D7, DEC-04).
+- **The Paddle adapter is tested against a mock only** (P73): `PaddlePaymentProvider` has not run against Paddle's
+  sandbox or live; the CSP origins it allows on `/checkout` are the commonly documented ones, unverified. Paddle's
+  state arrives only by webhook (Paddle retries; no sync or reconciliation job); orgs moved from Professional to
+  Studio by V65 have no audit rows. Without Paddle the stub stays: "Request this plan" records a request for the
+  boqlet team (review D-19), there is no billing portal, and only signed stub webhooks change a subscription.
   Trials and passes end by an hourly job (review D-16), so an org may keep its plan up to an hour past the
   end; trials set before V36 keep their date as a label until the admin sets it again.
 - **A downgrade picks the read-only projects by last activity** (review D-17): the most recently active
@@ -146,29 +151,38 @@ finish, even if nobody asked.
 - The session takeover question names the other session's browser and system from its User-Agent
   ("Chrome on Windows"), not a town: there is no IP geolocation (review D-13).
 - Ownership moves by "make someone owner" (owner only); there is no separate transfer action.
-- **Org slugs `reset-password`, `sso` and `csp-report` are not refused** although the app has top-level routes
-  of those names (`Orgs.RESERVED` lists the others): an org given one would be unreachable, because the static
-  route wins over `/[org]`. A code bug: add them to `RESERVED`.
-- Emails are plain text (no HTML templates).
-- No real payment provider, so `syncSubscription` (pulling state from a provider) is not built and F14-AC2
-  (switching provider needs no frontend change) is untested.
+- **New reserved slugs** (P73: the site's languages, `site`, `pricing`, `blog`, `contact`, `checkout`, `ifc-check`,
+  `unsubscribe`): an org that already had one of them would be unreachable; the pilot's orgs were not checked.
+- Emails are plain text (no HTML templates), in English, Serbian, German and Croatian (the person's language).
+  Getting-started emails (F13) are off until `BOQLET_ONBOARDING_EMAILS=true`, go only to orgs created after V67,
+  and track no opens or clicks; some mailbox providers honour the one-click unsubscribe only with DKIM on the
+  sending domain. Contact form messages reach the operator in English.
+- `syncSubscription` (pulling state from the provider) is not built and F14-AC2 (switching provider needs no
+  frontend change) is untested.
 
-**Landing page** (P58)
-- **No way to ask for access while sign-up is closed.** The closing action follows public sign-up
-  (landing design review L-01): while it is open, "Create an account"; while it is closed, the page
-  says accounts are by invitation and offers "Sign in". A visitor who wasn't invited can't leave an
-  address: no contact form or published contact email yet (the owner has none to publish). The
-  state is read in the browser (`GET /auth/sign-up`), so a server render and a visit without
-  JavaScript always show the closed wording, and an open sign-up shows its wording a moment after
-  load.
-- Search engines see the English page (the language is a cookie, not a URL), so there are no
-  `hreflang` alternates. robots.txt lets them crawl only `/`, the legal pages and the shared image;
-  the sitemap lists `/` alone. Both name an origin only where `BOQLET_APP_URL` is set.
+**Public site** (P58, P73: `/{lang}` in English, German, Serbian, Croatian, Italian, Spanish and French)
+- **The translations are AI-made and not reviewed by native speakers**: the site's pages, the blog, the legal texts
+  and the German and Croatian app catalogues. Italian, Spanish and French cover the site only; the app's own
+  languages are English, Serbian, German and Croatian.
+- Bosnian and Montenegrin browsers land on the Serbian site, while emails for those languages are written in
+  Croatian (ijekavian); neither has its own catalogue.
+- **Detection by country needs an edge header the pilot doesn't have yet**: Traefik sends no country, so `/`,
+  `/pricing`, `/blog`, `/contact`, `/terms` and `/privacy` redirect by the browser's languages until a CDN or a GeoIP
+  middleware sets one (`BOQLET_COUNTRY_HEADER`). A `/{lang}` URL is always served as it is.
+- A page not written in a language answers in English with its canonical on the English page; the blog index
+  below 3 posts of its own fills with English posts marked "(English)". The blog has 9 articles per language; their
+  figures come from the corpus run of 2026-10-12.
+- The closing action reads public sign-up in the browser (`GET /auth/sign-up`): while it is closed the page offers
+  the contact form; a server render and a visit without JavaScript always show the closed wording, and an open
+  sign-up shows its wording a moment after load.
+- The public IFC readiness check (`/{lang}/ifc-check`) is off until `BOQLET_READINESS_CHECK=true`; one file of at
+  most 50 MB, 3 checks per hour per address, deleted after an hour.
+- Web analytics run only when `BOQLET_ANALYTICS_*` names a Plausible-compatible script; there is no funnel view
+  beyond sign-up attribution (`utm_*`, `ref`) in the admin console.
 - A browser whose session ended while it was closed still carries the signed-in hint, so its next
   visit to `/` opens the sign-in page instead of the landing page. That visit clears the hint.
 - The Lighthouse mobile performance target (95) is not confirmed: it measured 75–82 under load; measure on a quiet
-  machine, and if still short, look at the hero text's render delay (fonts and hydration). The Open Graph image and
-  canonical URL wait for the domain move.
+  machine, and if still short, look at the hero text's render delay (fonts and hydration).
 - **The signed-out pages have one fixed light look** (P66): the landing page, sign-in pages, legal texts and share
   links never follow the system's dark mode or the saved theme; an e2e test fails if they differ pixel for pixel.
   Since P67 the app has one look too, and since P68 no poster shapes remain (the project cards show plan drawings).
@@ -319,11 +333,11 @@ finish, even if nobody asked.
   In an export, a line's edit note and the Calculation's steps take the firm's decimal mark (QA BUG-080); an
   element's own explanation there (a formula's values, "source quantity edited to …") and the workbook's Log
   sheet keep the decimal point, as the run wrote them.
-- **Two UI languages: English and Serbian (Latin script)** (review D-08). The Serbian catalogue was
-  machine-assisted and needs a native review ([the Serbian glossary](../development/design.md));
-  dictionary terms, rule descriptions and code titles are data and stay as written. Emails exist in
-  English and Serbian and follow the recipient's UI language (an invitation: the invitee's, else the
-  inviter's). More languages are a catalogue folder each, by pilot demand.
+- **Four UI languages: English, Serbian (Latin script), German and Croatian** (review D-08, P73). The Serbian,
+  German and Croatian catalogues were machine-assisted and need a native review ([the Serbian glossary](../development/design.md));
+  dictionary terms, rule descriptions and code titles are data and stay as written. Emails exist in the same four
+  languages (Bosnian and Montenegrin read Croatian) and follow the recipient's UI language (an invitation: the
+  invitee's, else the inviter's). More languages are a catalogue folder each, by pilot demand.
 
 **Security**
 - User regexes run on RE2 (D97): `\b`, `\w` and `\d` know only A-Z and 0-9, so a pattern for a
@@ -364,7 +378,9 @@ finish, even if nobody asked.
   native review of Serbian, the viewer on a GPU, the timed first setup) are one list: `pilot.md`
   "Operator checklist" (D208).
 - Enrolling the first real owner and email delivery to outside addresses are not qualified yet.
-  Alerts are log lines only (no destination); no error tracking (needs an account); no exported
+  Alerts go to a webhook and an email and errors to Sentry only once `BOQLET_ALERT_*` and `BOQLET_SENTRY_DSN*` are
+  set (P73; none is set on the pilot yet, and the engine needs outbound access to Sentry); repeated alerts are
+  deduplicated in memory per instance, and the webhook's body is Slack-shaped. No exported
   trace store (needs a collector); `ops/pilot/backup.sh` is written and its restore is tested in
   CI, but it is not installed on the host and has no off-host destination (`BACKUP_REMOTE`).
 - Local Windows runs of the native queue worker: with two slots, a spawned job process now and then

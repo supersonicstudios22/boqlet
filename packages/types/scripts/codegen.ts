@@ -30,6 +30,7 @@ const targets: [file: string, type: string, out: string][] = [
   ["engine.ts", "Decision", "decision"],
   ["engine.ts", "FederationSettings", "federation-settings"],
   ["api.ts", "RunRequest", "run-request"],
+  ["readiness.ts", "ReadinessReport", "readiness-report"],
 ];
 
 mkdirSync(resolve(pkg, "schema"), { recursive: true });

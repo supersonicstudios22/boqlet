@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useSignUpOpen } from "@/auth/sign-up-open";
 import { buttonVariants } from "@/components/ui/button";
@@ -22,13 +21,15 @@ export function AccessAction() {
       <p className={cn(styles.lead, "max-w-[54ch]")} data-testid="landing-access-body">
         {t(open ? "openBody" : "closedBody", { appName: APP_NAME })}
       </p>
-      <Link
+      {/* A full page load, not a client navigation: the app's pages need the whole catalogue, which the site's root
+          layout doesn't send (app/layout.tsx). */}
+      <a
         href={open ? "/sign-up" : "/sign-in"}
         className={cn(buttonVariants(), "h-[52px] px-[26px] text-[15px]")}
         data-testid="landing-access"
       >
         {t(open ? "openAction" : "closedAction")}
-      </Link>
+      </a>
     </>
   );
 }

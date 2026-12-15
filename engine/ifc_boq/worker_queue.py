@@ -17,6 +17,7 @@ from uuid import UUID, uuid4
 import psycopg
 from psycopg.types.json import Jsonb
 
+from . import error_tracking
 from .worker import JOB_TYPES
 
 if TYPE_CHECKING:
@@ -63,8 +64,12 @@ def _process(envelope: dict[str, Any], send: _ConnectionBase[Any, Any]) -> None:
     def progress(stage: str, pct: float, message: str) -> None:
         send.send({"stage": stage, "pct": pct, "message": message})
 
-    with send:
-        send.send(execute(envelope, storage(), progress))
+    error_tracking.init("queue-job")          # the job's own process: its ERROR lines are where engine failures are
+    try:
+        with send:
+            send.send(execute(envelope, storage(), progress))
+    finally:
+        error_tracking.flush()
 
 
 @lru_cache(maxsize=1)
@@ -215,6 +220,7 @@ def main() -> None:
         parser.error("Concurrency, timeout and poll interval must be positive.")
 
     configure_logging()
+    error_tracking.init("queue")
     stopping = Event()
     for name in (signal.SIGINT, signal.SIGTERM):
         signal.signal(name, lambda signum, frame: stopping.set())

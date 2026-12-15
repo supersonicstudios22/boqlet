@@ -49,10 +49,13 @@ class AdminOrganisations {
 
     private final com.boqlet.api.billing.PlanRequests planRequests;
     private final org.springframework.beans.factory.ObjectProvider<com.boqlet.api.billing.SubscriptionTerms.PlanChangeListener> listeners;
+    private final com.boqlet.api.billing.PaymentProviders providers;
 
     AdminOrganisations(JdbcTemplate database, NamedParameterJdbcTemplate named, StoredJson json, AuditWriter audit,
                        EntitlementCatalogue catalogue, com.boqlet.api.billing.PlanRequests planRequests,
-                       org.springframework.beans.factory.ObjectProvider<com.boqlet.api.billing.SubscriptionTerms.PlanChangeListener> listeners) {
+                       org.springframework.beans.factory.ObjectProvider<com.boqlet.api.billing.SubscriptionTerms.PlanChangeListener> listeners,
+                       com.boqlet.api.billing.PaymentProviders providers) {
+        this.providers = providers;
         this.planRequests = planRequests;
         this.listeners = listeners;
         this.database = database;
@@ -148,6 +151,12 @@ class AdminOrganisations {
         if (database.queryForObject("SELECT count(*) FROM plans WHERE id = ?", Long.class, fallback) == 0) throw missing("plan");
         String before = database.queryForObject("SELECT plan_id FROM subscriptions WHERE org_id = ?", String.class, org);
         if (plan != null && !plan.equals(current.getPlanId())) {
+            // The org moves to manual billing: the subscription it pays through the provider ends now, or it would be
+            // charged for a plan it no longer has (PaymentProvider#cancel). A provider that can't be reached fails the change.
+            var provider = providers.current();
+            if (provider.id().equals(database.queryForObject("SELECT provider FROM subscriptions WHERE org_id = ?", String.class, org))) {
+                provider.cancel(org);
+            }
             if (database.update("""
                     UPDATE subscriptions SET plan_id = ?, provider = 'manual', updated_at = now()
                     WHERE org_id = ? AND EXISTS(SELECT 1 FROM plans WHERE id = ?)
@@ -277,7 +286,7 @@ class AdminOrganisations {
                     detail.planVersion(r.getInt("plan_version")).nextPlanVersion((Integer) r.getObject("next_plan_version"));
                 }, org);
         detail.members(database.query("""
-                SELECT u.id, u.name, u.email, m.role, greatest(m.last_active_at,
+                SELECT u.id, u.name, u.email, m.role, u.signup_attribution::text AS attribution, greatest(m.last_active_at,
                     (SELECT max(s.last_seen_at) FROM sessions s WHERE s.user_id = u.id)) AS active_at,
                     EXISTS(SELECT 1 FROM sessions s WHERE s.user_id = u.id AND s.status = 'active'
                         AND s.last_seen_at > now() - session_idle(s.user_id)) AS active
@@ -285,7 +294,8 @@ class AdminOrganisations {
                 WHERE m.org_id = ? AND u.deleted_at IS NULL ORDER BY lower(u.name), u.id
                 """, (r, index) -> new AdminOrgDetailAllOfMembers().userId(r.getObject("id", UUID.class))
                 .name(r.getString("name")).email(r.getString("email")).role(OrgRole.fromValue(r.getString("role")))
-                .lastActiveAt(time(r, "active_at")).activeSession(r.getBoolean("active")), org));
+                .lastActiveAt(time(r, "active_at")).activeSession(r.getBoolean("active"))
+                .signUpAttribution(com.boqlet.api.identity.Attributions.read(r.getString("attribution"))), org));
         detail.planHistory(database.query("""
                 SELECT a.data->>'to' AS plan, a.created_at AS at, u.name
                 FROM audit_events a LEFT JOIN users u ON u.id = a.actor_id

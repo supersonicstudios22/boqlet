@@ -16,12 +16,20 @@ describe("isSignedOutRoute (P66)", () => {
       "/privacy",
       "/terms",
       "/s/abc_DEF-123",
+      "/en",
+      "/de/pricing",
+      "/fr/blog/some-post",
+      "/hr/terms",
+      "/site/it/contact",
+      "/checkout",
+      "/ifc-check",
+      "/sr/ifc-check",
     ])
       expect(isSignedOutRoute(path), path).toBe(true);
   });
 
   it("the app's pages are not", () => {
-    for (const path of ["/app", "/acme", "/acme/projects", "/s", "/s/abc/more", "/sign-inx", "/account", "/admin", "/help", "/onboarding", null, undefined, ""])
+    for (const path of ["/app", "/acme", "/acme/projects", "/s", "/s/abc/more", "/sign-inx", "/account", "/admin", "/help", "/onboarding", "/english", "/xx/pricing", "/site", null, undefined, ""])
       expect(isSignedOutRoute(path), String(path)).toBe(false);
   });
 });

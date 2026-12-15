@@ -72,6 +72,14 @@
       "first_boq": "First BoQ generated",
       "first_saved_version": "First saved version",
       "first_export_or_share": "First export or share link"
+    },
+    "sources": {
+      "title": "Where sign-ups came from",
+      "intro": "Accounts made in the period by the sign-up page's utm_source, else ref (no cookies), and how many of them own an organisation now.",
+      "source": "Source",
+      "none": "None given",
+      "accounts": "Accounts",
+      "orgs": "Own an organisation"
     }
   },
   "measures": {
@@ -282,7 +290,8 @@
     "suspendBody": "Members keep read access and can still export; every change and every new BoQ run is refused until it is reactivated.",
     "reactivateBody": "Members can work again at once.",
     "saved": "Saved",
-    "more": "More actions"
+    "more": "More actions",
+    "signUpSource": "Sign-up source"
   },
   "planRequests": {
     "title": "Plan requests",
@@ -321,7 +330,9 @@
     "ended": "Session ended",
     "none": "No users match.",
     "more": "Load more",
-    "orgRole": "{org} ({role})"
+    "orgRole": "{org} ({role})",
+    "source": "Sign-up source",
+    "noSource": "—"
   },
   "health": {
     "title": "Health",
@@ -354,7 +365,7 @@
     "public": "Public",
     "hidden": "Hidden",
     "priceColumn": "Price",
-    "price": "{amount} per {period, select, year {year} other {month}}",
+    "price": "{amount} {period, select, year {per year} once {once} other {per month}}",
     "noPrice": "No price",
     "orgs": "Organisations",
     "default": "Default",
@@ -368,7 +379,7 @@
     "description": "Description",
     "descriptionHint": "One line on the plan card.",
     "priceField": "Price ({currency})",
-    "priceHint": "Empty: no price is shown. Shown only; nothing is charged yet.",
+    "priceHint": "Empty: no price is shown. Shown to customers; what is charged is the payment provider's price for the plan.",
     "priceInvalid": "Enter a price of 0 or more, with at most two decimals.",
     "period": "Per",
     "perMonth": "Month",
@@ -417,7 +428,19 @@
     "deleteBody": "No organisation is on this plan. It is removed for good.",
     "deleted": "Plan deleted",
     "details": "Plan",
-    "more": "More actions"
+    "more": "More actions",
+    "once": "Once",
+    "kind": "Kind",
+    "kindHint": "A subscription is paid per month or year; a pass is paid once and lasts its days; a plan to ask for has no self-serve price (customers contact you).",
+    "kindSubscription": "Subscription",
+    "kindPass": "Pass (paid once)",
+    "kindContact": "Ask for it (contact us)",
+    "passDays": "Pass days",
+    "passDaysHint": "How long the pass lasts from the payment; then the org drops back to its plan.",
+    "passDaysInvalid": "Enter 1 to 3650 days.",
+    "annualPriceField": "Price per year ({currency})",
+    "annualPriceHint": "Empty: the plan is paid per month only. Customers choose monthly or yearly on their billing page.",
+    "recommendedField": "Recommended: highlighted on the pricing and billing pages"
   },
   "settings": {
     "title": "Platform settings",
@@ -432,15 +455,17 @@
     "legalPlaceholders": "The terms of use or the privacy notice is still a placeholder. People who sign up accept the terms; publish the owner's texts below before opening sign-up.",
     "legal": {
       "title": "Terms and privacy",
-      "intro": "The owner's texts, in Markdown (headings with #, lists with -, **bold**, [links](https://…)). boqlet doesn't write them. Each publish is a new version.",
+      "intro": "The owner's texts, in Markdown (headings with #, lists with -, **bold**, [links](https://…)). Each publish is a new version. \"Insert the default text\" fills the editor with the site's own English text (with the operator's details filled in), so the version people accept is the text the site shows.",
       "placeholder": "Not published: the page is a placeholder.",
       "current": "Version {version}, published {date}.",
       "publish": "Publish a new version",
       "publishNeeded": "Change the text to publish a new version.",
       "publishTitle": "Publish the {document}",
       "publishTermsBody": "Everyone with an account will be asked to accept the new version the next time they use boqlet.",
-      "publishPrivacyBody": "The new version is shown at /privacy and linked from sign-up; nobody is asked to accept it.",
-      "published": "Published"
+      "publishPrivacyBody": "The privacy page shows the new version's number and date, and sign-up links to it; nobody is asked to accept it.",
+      "published": "Published",
+      "insertDefault": "Insert the default text",
+      "noDefault": "The site has no default text for this document."
     },
     "supportEmail": "Support email",
     "supportEmailHint": "Shown in the Help menu, under the sign-in pages and where an error says to contact us. Leave it empty while there is none.",
@@ -534,5 +559,39 @@
     },
     "window": "{start} to {end}",
     "dismissals": "{count, plural, one {# person dismissed it} other {# people dismissed it}}"
+  },
+  "contact": {
+    "title": "Contact form",
+    "intro": "Messages from the public site's contact form, from people without an account. Answer by email; each is deleted 12 months after it arrived.",
+    "empty": "No messages here. New ones also arrive by email at the contact address.",
+    "from": "From",
+    "company": "Company",
+    "country": "Country",
+    "topic": "Topic",
+    "received": "Received",
+    "language": "Language",
+    "page": "Sent from {page}",
+    "source": "Came from",
+    "humanCheck": "Human check",
+    "humanChecks": {
+      "off": "Off",
+      "passed": "Passed",
+      "unavailable": "Skipped: the provider couldn't be reached"
+    },
+    "topics": {
+      "demo": "Demo",
+      "pricing": "Pricing",
+      "pilot": "Pilot",
+      "partnership": "Partnership",
+      "support": "Support",
+      "other": "Other"
+    },
+    "sender": "{name} ({email})",
+    "reply": "Answer by email",
+    "replySubject": "Re: your message to boqlet",
+    "markHandled": "Mark handled",
+    "reopen": "Open again",
+    "handled": "Handled {date}",
+    "handledBy": "Handled {date} by {name}"
   }
 }

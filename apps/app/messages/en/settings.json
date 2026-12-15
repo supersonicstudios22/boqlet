@@ -221,10 +221,31 @@
       "viewerSeatsFree": "{n}",
       "approverSeatsFree": "{n}"
     },
-    "price": "{amount} per {period, select, year {year} other {month}}",
+    "price": "{amount} {period, select, year {per year} once {once} other {per month}}",
     "noPrice": "Price on request",
     "free": "Free",
-    "freeSeats": "{roles, select, viewer {On this plan a member whose project roles are all Viewer uses no seat.} approver {On this plan a member whose project roles are all Approver uses no seat.} other {On this plan a member whose project roles are all Viewer or Approver uses no seat.}} Owners, admins and library editors always use one."
+    "freeSeats": "{roles, select, viewer {On this plan a member whose project roles are all Viewer uses no seat.} approver {On this plan a member whose project roles are all Approver uses no seat.} other {On this plan a member whose project roles are all Viewer or Approver uses no seat.}} Owners, admins and library editors always use one.",
+    "billedEvery": "Billed {period, select, year {yearly} other {monthly}}",
+    "checkoutSuccess": "Thank you: the payment went through. Your plan changes here as soon as the payment provider confirms it, usually within a minute.",
+    "checkoutChanged": "Your plan change was sent to the payment provider. It shows here as soon as the provider confirms it; the difference is charged or credited pro rata.",
+    "periodLabel": "Billing period",
+    "periodYear": "Yearly",
+    "periodMonth": "Monthly",
+    "recommended": "Recommended",
+    "orPrice": "or {price}",
+    "passDays": "{days, plural, one {# day} other {# days}} from the payment, then back to your current plan",
+    "buyPass": "Buy pass",
+    "contactUs": "Contact us",
+    "contactTitle": "Talk to us about {plan}",
+    "contactBody": "{plan} has limits and terms agreed with your firm. The boqlet team gets your message by email and contacts you.",
+    "checkoutPage": {
+      "title": "Checkout",
+      "opening": "Opening the secure checkout of our payment provider, Paddle…",
+      "notConfigured": "Online payment is not set up on this site. Ask for the plan on your organisation's billing page instead.",
+      "noTransaction": "This checkout link is incomplete. Choose the plan again on your organisation's billing page.",
+      "failed": "The checkout could not be loaded. Check your connection or any content blocker, then try again.",
+      "back": "Back to billing"
+    }
   },
   "usage": {
     "notAllowed": "Only owners and admins see the usage.",

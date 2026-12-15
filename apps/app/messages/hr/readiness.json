@@ -1,0 +1,211 @@
+{
+  "title": "Provjera spremnosti IFC modela za količine",
+  "intro": "Prenesite jedan IFC model i pogledajte koliko je spreman za izmjeru količina: koji elementi nose količine, materijale i tipove, što bi vas pitao prvi troškovnik i što ispraviti u izvozu. Besplatno, bez računa.",
+  "privacy": "Vaša datoteka briše se čim provjera završi, a izvješće sat vremena kasnije. Nitko drugi ga ne može vidjeti.",
+  "upload": {
+    "label": "IFC datoteka",
+    "choose": "Odaberite IFC datoteku",
+    "hint": "Jedna .ifc datoteka, do {maxMb} MB.",
+    "start": "Provjeri model",
+    "again": "Provjeri drugi model",
+    "uploading": "Prijenos… {pct, number, percent}",
+    "progressLabel": "Napredak prijenosa"
+  },
+  "humanCheck": {
+    "label": "Potvrdite da ste čovjek",
+    "needed": "Prvo dovršite provjeru iznad."
+  },
+  "status": {
+    "awaiting_upload": "Čeka se datoteka…",
+    "queued": "U redu čekanja",
+    "queuedAhead": "U redu čekanja: ispred vaše {count, plural, one {je # provjera} few {su # provjere} other {je # provjera}}.",
+    "processing": "Provjera modela…",
+    "stage": "Provjera modela: {stage}",
+    "stages": {
+      "download": "čitanje datoteke",
+      "read": "čitanje modela",
+      "geometry": "mjerenje oblika",
+      "verify": "provjera podataka",
+      "check": "pisanje izvješća",
+      "waiting_for_worker": "čekanje na slobodno mjesto"
+    },
+    "live": "Stanje provjere",
+    "busyNote": "Rad korisnika koji plaćaju ima prednost, pa ovo može potrajati nekoliko minuta."
+  },
+  "errors": {
+    "not_ifc": "Mogu se provjeriti samo .ifc datoteke, a datoteka mora počinjati kao IFC datoteka (ISO-10303-21).",
+    "file_too_large": "Datoteka je veća od {maxMb} MB. Provjerite manji model ili stvorite račun za veće datoteke.",
+    "human_check_failed": "Provjera da ste čovjek nije prošla. Pokušajte ponovno.",
+    "rate_limited": "Iskoristili ste besplatne provjere za ovaj sat. Pokušajte ponovno za {minutes, plural, one {# minutu} few {# minute} other {# minuta}}.",
+    "readiness_busy": "Trenutno čeka mnogo provjera. Pokušajte ponovno za nekoliko minuta.",
+    "not_found": "Provjera nije dostupna ili je njezino izvješće već izbrisano.",
+    "upload": "Prijenos nije završio. Provjerite vezu i pokušajte ponovno.",
+    "too_large": "Model je veći nego što provjera prihvaća.",
+    "parse_error": "Model nije bilo moguće pročitati. Ponovno ga izvezite iz alata za modeliranje.",
+    "corrupt_file": "Datoteka je oštećena. Ponovno je izvezite iz alata za modeliranje.",
+    "unsupported_schema": "Model koristi IFC shemu koju provjera ne može čitati.",
+    "engine_timeout": "Provjera modela trajala je predugo. Pokušajte s manjim dijelom modela.",
+    "generic": "Provjeru nije bilo moguće dovršiti. Pokušajte ponovno kasnije."
+  },
+  "report": {
+    "heading": "Izvješće o spremnosti",
+    "file": "{name}",
+    "summary": "{schema} · {app} · {elements, plural, one {# element} few {# elementa} other {# elemenata}} · {size}",
+    "unknownApp": "alat za modeliranje nije naveden",
+    "expires": "Ovo izvješće briše se u {time}.",
+    "trades": {
+      "heading": "Spremnost po vrstama radova",
+      "intro": "Ocjena od 0 do 100 za svaku vrstu radova, prema udjelu njezinih elemenata koji imaju osnovne količine, zatvoren oblik, materijal, naziv tipa i etažu te o kojima prvi izračun ništa ne pita.",
+      "structure": "Konstrukcija i beton",
+      "walls": "Zidovi i zidanje",
+      "openings": "Vrata i prozori",
+      "finishes": "Završni radovi i prostorije",
+      "score": "{score} od 100",
+      "noElements": "Nije u ovom modelu",
+      "meter": "{trade}: {score} od 100, {band}",
+      "elements": "{count, plural, one {# element} few {# elementa} other {# elemenata}}",
+      "bands": {
+        "good": "dobro",
+        "fair": "prihvatljivo",
+        "poor": "slabo"
+      },
+      "rule": "Kako nastaje ocjena",
+      "parts": {
+        "baseQuantities": "Osnovne količine",
+        "geometry": "Zatvoren oblik",
+        "materials": "Materijal",
+        "typeNames": "Naziv tipa",
+        "storeys": "Na etaži",
+        "questions": "Bez otvorenog pitanja"
+      }
+    },
+    "fixes": {
+      "heading": "Najvažniji ispravci",
+      "none": "Za ovaj model nisu pronađeni ispravci.",
+      "severity": {
+        "high": "Visoko",
+        "medium": "Srednje",
+        "low": "Nisko"
+      },
+      "base_quantities": {
+        "title": "Izvezite IFC osnovne količine",
+        "body": "{count, plural, one {# element nema} few {# elementa nemaju} other {# elemenata nema}} skup osnovnih količina. Uključite osnovne količine u postavkama IFC izvoza kako bi duljine, površine i volumeni dolazili iz alata za modeliranje, a ne samo iz oblika."
+      },
+      "proxy_elements": {
+        "title": "Dodijelite proxy elementima pravu IFC klasu",
+        "body": "{count, plural, one {# element izvezen je} few {# elementa izvezena su} other {# elemenata izvezeno je}} kao općeniti proxy. U izvozu preslikajte te kategorije u njihove IFC klase (zid, ploča, stup…) kako bi se mogli mjeriti po vrstama radova."
+      },
+      "missing_materials": {
+        "title": "Dodijelite materijale",
+        "body": "{count, plural, one {# element kojem treba materijal nema ga} few {# elementa kojima treba materijal nemaju ga} other {# elemenata kojima treba materijal nema ga}}. Dodijelite materijal zidovima, pločama, gredama, stupovima i oblogama te izvezite materijale i skupove slojeva."
+      },
+      "missing_type_names": {
+        "title": "Koristite tipove s jasnim nazivima",
+        "body": "{count, plural, one {# element nema} few {# elementa nemaju} other {# elemenata nema}} naziv tipa. Po nazivima tipova količine se grupiraju u stavke."
+      },
+      "unrecognised_names": {
+        "title": "Koristite jasne nazive materijala i tipova",
+        "body": "{count, plural, one {# naziv nije prepoznat} few {# naziva nisu prepoznata} other {# naziva nije prepoznato}} u ugrađenim popisima naziva. U boqletu svaki naziv jednom preslikate u rječniku; jasni, dosljedni nazivi štede taj korak."
+      },
+      "no_storeys": {
+        "title": "Smjestite svaki element na etažu",
+        "body": "{count, plural, one {# element nije} few {# elementa nisu} other {# elemenata nije}} ni na jednoj etaži. Etaže omogućuju podjelu troškovnika po razinama."
+      },
+      "open_geometry": {
+        "title": "Provjerite oblike koji nisu zatvoreni",
+        "body": "{count, plural, one {# oblik nije zatvoren} few {# oblika nisu zatvorena} other {# oblika nije zatvoreno}}, pa se njihovom volumenu ne može vjerovati. Ovdje pomažu osnovne količine ili čišća tijela."
+      },
+      "orphan_openings": {
+        "title": "Otvori bez nositelja",
+        "body": "{count, plural, one {# otvor ne siječe} few {# otvora ne sijeku} other {# otvora ne siječe}} nijedan element, pa se za njih ništa ne može odbiti."
+      },
+      "unhosted_doors_windows": {
+        "title": "Vrata i prozori izvan zidova",
+        "body": "{count, plural, one {# element vrata ili prozora nije} few {# elementa vrata ili prozora nisu} other {# elemenata vrata ili prozora nije}} ni u jednom otvoru, pa se zid u kojem se nalaze za njih ne umanjuje."
+      },
+      "open_questions": {
+        "title": "Pitanja koja bi postavio prvi troškovnik",
+        "body": "Prvi izračun s neutralnim početnim predloškom postavlja {count, plural, one {# pitanje} few {# pitanja} other {# pitanja}} o ovom modelu. U boqletu na svako odgovarate jednom, a odgovor se čuva za sljedeću verziju modela."
+      }
+    },
+    "findings": {
+      "heading": "Što model sadrži",
+      "finding": "Nalaz",
+      "value": "Vrijednost",
+      "baseQuantities": "Elementi s osnovnim količinama",
+      "proxies": "Općeniti proxy elementi",
+      "materials": "Elementi kojima treba materijal, a nemaju ga",
+      "typeNames": "Elementi bez naziva tipa",
+      "names": "Nazivi koje ugrađeni popisi ne prepoznaju",
+      "storeys": "Etaže",
+      "withoutStorey": "Elementi ni na jednoj etaži",
+      "questions": "Pitanja koja postavlja prvi izračun",
+      "openings": "Otvori",
+      "openingsWithoutHost": "Otvori bez nositelja",
+      "openingsWithoutFilling": "Otvori bez vrata ili prozora",
+      "unhosted": "Vrata i prozori ni u jednom otvoru",
+      "countShare": "{count} ({share, number, percent})",
+      "countOf": "{count} od {total}"
+    },
+    "classes": {
+      "heading": "Elementi po IFC klasi",
+      "class": "IFC klasa",
+      "count": "Elementi",
+      "withBase": "S osnovnim količinama",
+      "more": "Prikaži sve klase ({count})"
+    },
+    "names": {
+      "heading": "Neprepoznati nazivi",
+      "intro": "Najprije nazivi koje čita neko pravilo neutralnog početnog predloška.",
+      "field": "Polje",
+      "name": "Naziv",
+      "count": "Elementi",
+      "readByRules": "Čita ga pravilo",
+      "yes": "Da",
+      "no": "Ne",
+      "fields": {
+        "material": "Materijal",
+        "layer_material": "Materijal sloja",
+        "type_name": "Naziv tipa",
+        "space_name": "Naziv prostorije"
+      }
+    },
+    "questions": {
+      "heading": "Pitanja koja postavlja prvi izračun",
+      "kind": "Vrsta",
+      "count": "Pitanja",
+      "blocking": "{count, plural, one {Na # od njih mora se odgovoriti} few {Na # od njih mora se odgovoriti} other {Na # od njih mora se odgovoriti}} prije nego što troškovnik bude potpun.",
+      "kinds": {
+        "unknown_name": "Naziv nije prepoznat",
+        "missing_data": "Nedostaje vrijednost",
+        "unmatched": "Nijedno pravilo ne mjeri element",
+        "double_claim": "Dva pravila mjere isti element",
+        "unclassified": "Stavka nema šifru",
+        "classification_conflict": "Šifre se ne slažu",
+        "contradiction": "Datoteka proturječi sama sebi",
+        "overlap": "Elementi se preklapaju",
+        "duplicate_conflict": "Kopije elementa se ne slažu",
+        "alignment": "Modeli nisu poravnati",
+        "orphan_override": "Uređena stavka je nestala",
+        "stale_override": "Uređena količina se promijenila"
+      }
+    },
+    "storeys": {
+      "heading": "Etaže",
+      "name": "Etaža",
+      "elevation": "Visinska kota (m)",
+      "elements": "Elementi",
+      "unnamed": "Etaža bez naziva"
+    },
+    "guides": {
+      "ifc-base-quantities-explained": "Vodič: IFC osnovne količine objašnjene",
+      "revit-ifc-export-for-quantities": "Vodič: IFC izvoz iz Revita za količine",
+      "archicad-ifc-translator-for-quantities": "Vodič: postavljanje Archicad IFC translatora za količine"
+    }
+  },
+  "cta": {
+    "heading": "Pretvorite ovo u troškovnik",
+    "body": "U boqletu birate kako mjeriti i šifrirati, na ova pitanja odgovarate jednom i dobivate troškovnik koji možete pratiti do svakog elementa.",
+    "action": "Pretvorite ovo u troškovnik: stvorite račun"
+  }
+}

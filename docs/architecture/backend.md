@@ -19,14 +19,14 @@ the ArchUnit test `CoreArchitectureTest` keeps the core free of module dependenc
 | `identity` | users, sessions, native_credentials, native_setup_links, native_auth_limits; in `identity.sso`: org_domains, org_sso_connections, sso_sign_ins, sso_identities | Native sign-in and setup links (`NativeAuthController`, `NativeCredentials`, `NativeIdentityFilter`), the one active session and takeover (`SessionController`, `Sessions`, `SessionConflict`), `GET /me` (`MeController`, `IdentityService`); SSO per org (review D-51: `SsoAuthController`, and in `identity.sso` `SsoSignIn`, `OidcClient`, `OutboundHttp`, `SsoConnections`, `OrgDomains`, `DomainVerifier`, `SecretBox`, `SsoSettingsController`) |
 | `org` | orgs, memberships, org_invitations, teams, team_members, org_data_exports | Orgs, members, invitations, teams (review D-31), settings, setup progress, the "Needs you" attention list (`OrgController`, `Orgs`, `Invitations`, `Teams`, `Attention`, `OrgAccess`); the org's data export, a zip written by the API itself (`OrgDataExports`, `OrgDataExportWriter`, review D-48) |
 | `scim` | org_scim_tokens, org_scim_users | SCIM 2.0 for an org's identity provider at `/api/v1/scim/v2` (review D-51): token (`ScimTokens`), Users (`ScimUsers`), Groups as teams (`ScimGroups`), `ScimController` |
-| `billing` | plans, subscriptions, limit_events, limit_notifications, plan_requests, billing_webhook_events | Plans, effective entitlements and limit checks (`EntitlementService`, `LimitReached` → `402`), limit alerts (`LimitAlerts`, [below](#limit-alerts)), billing endpoints through the payment provider (`BillingController`, `PaymentProvider`, "Payment provider" below) |
+| `billing` | plans, subscriptions, limit_events, limit_notifications, plan_requests, billing_webhook_events, billing_accounts | Plans, effective entitlements and limit checks (`EntitlementService`, `LimitReached` → `402`), limit alerts (`LimitAlerts`, [below](#limit-alerts)), billing endpoints through the payment provider (`BillingController`, `PaymentProvider`, "Payment provider" below) |
 | `project` | projects, project_members, sample_projects | Projects, membership, defaults, archive, sample projects from the catalogue and their fetch (`SampleCatalogue`, `SampleFetcher`; `ProjectController`, `Projects`, `ProjectAccess`, `ProjectPresets`, `SampleProjects`) |
 | `model` | models, model_versions | Upload instructions, complete, dedupe by sha256, version lifecycle, scene and geometry URLs, names rpc (`ModelController`, `Models`, `ParseJob`) |
 | `library` | presets, preset_versions | CRUD, drafts with ETag, publish, check (rpc), preview job, templates, code-list import (`LibraryController`, `Library`, `LibraryPreview`, `PreviewJob`, `LibraryFiles`, `PresetCatalog`) |
 | `boq` | boqs, boq_revisions, review_comments, decisions, line_overrides, manual_items, boq_presence, runs, run_lines, run_line_elements, run_questions, run_warnings, run_log_entries, run_diffs, diff_lines, diff_elements, exports, edits_import_reports, share_links | BoQ and version state machines, inputs, save version, review/approval, confirm/reopen (`BoqController`, `Boqs`, `BoqInputs`, `BoqAccess`); runs and their index (`RunController`, `Runs`, `RunJob`, `RunIndex`, `RunReads`); decisions and line edits (`DecisionController`, `Decisions`, `AdjustmentController`, `Adjustments`); diffs (`DiffController`, `DiffJob`, `Diffs`); exports and edits import (`ExportController`, `BoqExports`, `ExportJob`, `ImportEdits`, `ImportEditsJob`); share links and public shares (`ShareController`, `ShareLinks`, `PublicShares`); read interfaces for modules (`BoqReadService`, `ExportDataService`); list views load in bulk (`BoqAccess.Loads`: a fixed number of queries per list, review B-20) |
 | `worker` | jobs | Enqueue, dispatch over HTTP or ingest from the queue, retries, cancel, lost-job re-queue, rpc client, the signed storage URLs each job and storage rpc carries (review D-50), metrics (`Jobs`, `JobDispatcher`, `WorkerClient`, `StorageGrants`, `QueueWakeup`, `JobController`, `JobMetrics`) |
 | `realtime` | realtime_events, notifications | SSE (`EventController`, `Realtime`, `EventWakeup`), in-app notifications (`NotificationController`, `Notifications`) |
-| `mail` | email_outbox | SMTP outbox sender with retries, English and Serbian templates (`EmailDelivery`); an email the SMTP server refuses for good (a 5xx reply, an invalid address) is not retried and counts as a bounce (`bounced_at`, review D-57) |
+| `mail` | email_outbox | SMTP outbox sender with retries, English, Serbian, German and Croatian texts (`EmailDelivery`, `MailTexts`); an email the SMTP server refuses for good (a 5xx reply, an invalid address) is not retried and counts as a bounce (`bounced_at`, review D-57) |
 | `support` | support_messages, announcements, announcement_dismissals | The in-app support form and the platform's announcements (`SupportController`, `SupportMessages`, `Announcements`; review D-57); the admin console handles both through `admin/AdminSupport` |
 | `audit` | audit_events | Append-only writer used by all packages, queries and CSV (`AuditWriter`, `AuditReader`) |
 | `admin` | admin_notes (views admin_org_rows, admin_org_milestones) | Platform admin console API: overview, orgs, users, reports, CSV, the ops links of the platform settings, the support inbox and announcements (`AdminController`, `AdminReports`, `OpsLinks`, `AdminSupport`) |
@@ -148,23 +148,36 @@ month (`limit_notifications`). The admin console's limit hits read `limit_events
 ### Payment provider (review D-15)
 
 Checkout, the customer portal and webhooks go through `billing/PaymentProvider`; `BOQLET_BILLING_PROVIDER`
-picks the implementation (`PaymentProviders`), and the only one is `StubPaymentProvider` (a real provider is
-out of scope, DEC-04). Everything else about subscriptions (trials, passes, downgrades, plan requests) is core
-code that no provider changes.
+picks the implementation (`PaymentProviders`): `StubPaymentProvider` (default; manual billing) or
+`PaddlePaymentProvider` (Paddle Billing v2, merchant of record; [plans-and-limits.md](../product/plans-and-limits.md#paddle-payments)
+has its flows, settings and the operator's setup). Everything else about subscriptions (trials, passes, downgrades,
+plan requests) is core code that no provider changes. A provider reports its references with an event
+(`PaymentProvider.Account`: customer, subscription, status, period, the provider's event time); `BillingWebhooks` keeps
+them in `billing_accounts` (V65) and the Paddle adapter reads them for checkout, portal and cancel.
 
-- **Checkout** (`POST /orgs/{o}/billing/checkout`, owner): a public plan other than the current one. A provider
-  with a hosted page answers `outcome: redirect` and its URL; the stub has none, so the core records a
+- **Checkout** (`POST /orgs/{o}/billing/checkout`, owner): a public plan other than the current one, and `interval`
+  (default `year`). A provider with a hosted page answers `outcome: redirect` and its URL (Paddle: the app's
+  `/checkout?_ptxn=…`, or the billing page after changing a running subscription in place); the stub has none, nor
+  has Paddle for a plan without a Paddle price (a `contact` plan), so the core records a
   `plan_requests` row and answers `outcome: requested` with its time (`PlanRequests`, review D-19): one open
   request per org (the same plan again changes nothing, another plan replaces it), an `email_outbox` row of
   kind `plan_request` per operator address (the support address, else every platform admin), handled when
   the org's plan changes (the admin's `adminSetSubscription`, a webhook). `GET /admin/plan-requests` lists them;
   `Subscription.request` and `Subscription.checkout` tell the billing page.
-- **Portal**: `Subscription.portal` says whether the provider has one; the stub has none
-  (`409 portal_unavailable`).
+- **Portal**: `Subscription.portal` says whether the provider has one for the org (`hasPortal(org)`): the stub has
+  none (`409 portal_unavailable`); Paddle once the org has a Paddle customer. Paddle errors are
+  `502 billing_provider_error`.
+- **Cancel**: the platform admin changing the plan of an org whose plan the provider set calls `cancel(org)` first
+  (`AdminOrganisations`): Paddle ends the subscription at once and marks the account cancelled.
 - **Webhooks** (`POST /webhooks/billing/{provider}`, no session, no Origin): `WebhookBodyFilter` keeps the raw
   body, the provider verifies its signature and maps it to `subscription.activated | changed | past_due |
-  cancelled`; `BillingWebhooks` applies an event id once (`billing_webhook_events`) and audits it
-  (`billing.webhook_applied`, actor `system`). A refusal (`unsupported_provider`, `invalid_signature`,
+  cancelled`, `pass.purchased` (the pass plan for its `pass_days`, falling back to the org's plan), or `ignored`
+  (answered 200, audited `billing.webhook_ignored`, so the provider doesn't retry); `BillingWebhooks` applies an
+  event id once (`billing_webhook_events`) and audits it (`billing.webhook_applied`, actor `system`). With provider
+  references, an event older than the last one applied for the subscription, and a lapse (past due, cancelled) of a
+  subscription that isn't the org's or after the org left the provider's billing, are recorded and change nothing.
+  Paddle's signature: `Paddle-Signature: ts=…;h1=…`, hex HMAC-SHA256 of `ts:body` with
+  `BOQLET_PADDLE_WEBHOOK_SECRET`, at most five minutes old. A refusal (`unsupported_provider`, `invalid_signature`,
   `invalid_event`, including an unknown org or plan) is audited as `billing.webhook_rejected` in its own
   transaction and counted on the admin health page (30 days). The stub's signature: header
   `Boqlet-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "t.body">` with `BOQLET_BILLING_STUB_SECRET`,

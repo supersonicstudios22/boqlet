@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "title": "{appName}: computi metrici e computo delle quantità da modelli IFC",
+    "description": "Computi metrici da modelli IFC, misurati come misura il vostro studio. Ogni numero mostra la sua formula e gli elementi del modello da cui proviene, e una nuova versione del modello si rimisura in pochi minuti.",
+    "keywords": "IFC, BIM, computo metrico, computo metrico estimativo, BoQ, computo delle quantità, computo da BIM, computo da IFC, quantity takeoff, stima dei costi, preventivazione edile",
+    "appCategory": "Computo delle quantità e computi metrici"
+  },
+  "nav": {
+    "home": "{appName}, home"
+  },
+  "rail": {
+    "s0": "00",
+    "s1": "01",
+    "s2": "02",
+    "s3": "03",
+    "s4": "04",
+    "s5": "05",
+    "s6": "06"
+  },
+  "hero": {
+    "label": "IFC → computo · computi metrici dal modello",
+    "title": "Computi metrici da modelli IFC. Ogni numero mostra come è stato ottenuto.",
+    "lead": "Misurate il modello come misura il vostro studio, rielaboratelo in pochi minuti quando il progetto cambia e difendete ogni voce.",
+    "seeHow": "Scoprite come funziona",
+    "toAccess": "Come ottenere l'accesso",
+    "area": "267,16 m²",
+    "elements": "12 elementi",
+    "sample": "Guardate un computo di esempio"
+  },
+  "what": {
+    "label": "01 — Che cos'è",
+    "title": "Un motore di misurazione che mostra i suoi calcoli.",
+    "lead": "{appName} legge un modello IFC e redige il computo metrico come lo farebbe un computista, poi mostra come ha ottenuto ogni numero.",
+    "items": {
+      "traceable": {
+        "title": "Ogni numero è tracciabile",
+        "body": "Aprite una quantità qualsiasi: la formula, i valori usati e gli elementi del modello da cui proviene."
+      },
+      "asks": {
+        "title": "Chiede invece di indovinare",
+        "body": "Un muro con due spessori, un nome che non conosce: ve lo chiede, una volta sola. La risposta resta valida per la volta successiva."
+      },
+      "rules": {
+        "title": "Le regole del vostro studio",
+        "body": "Misurate come misura il vostro studio. Regole, codici delle voci e descrizioni sono dati vostri, con versioni e modificabili."
+      },
+      "revisions": {
+        "title": "Le revisioni costano poco",
+        "body": "Una nuova versione del modello riusa ogni risposta. La nuova misurazione richiede pochi minuti e le modifiche sono elencate voce per voce."
+      }
+    }
+  },
+  "how": {
+    "label": "02 — Come funziona",
+    "title": "Il modello entra. Le quantità escono.",
+    "step": "Passo {n}",
+    "steps": {
+      "upload": {
+        "title": "Caricate il modello",
+        "body": "Un file IFC da qualsiasi software di authoring. Più modelli disciplinari possono formare un unico computo."
+      },
+      "measure": {
+        "title": "Scegliete come misurare",
+        "body": "Scegliete un insieme di regole e una classificazione. Il motore misura ogni elemento secondo queste."
+      },
+      "answer": {
+        "title": "Rispondete a ciò che non può stabilire",
+        "body": "Nomi e valori poco chiari diventano brevi domande, ciascuna con una risposta suggerita."
+      },
+      "export": {
+        "title": "Esportate e condividete",
+        "body": "Capitoli, subtotali e la tracciatura di ogni voce, come foglio di calcolo o come link. Modificate il foglio di calcolo e riportate le modifiche."
+      }
+    }
+  },
+  "calc": {
+    "label": "03 — Come viene calcolato",
+    "title": "Scegliete una voce qualsiasi. Vedete da dove viene.",
+    "caption": "Voci di esempio di un computo metrico",
+    "columns": {
+      "code": "Codice",
+      "description": "Descrizione",
+      "qty": "Q.tà",
+      "unit": "U.m.",
+      "source": "Fonte"
+    },
+    "rows": {
+      "wall": "Muro esterno – mattoni su blocchi, 417 mm",
+      "footing": "Fondazione portante, 900 × 300",
+      "slab": "Solaio, platea su terreno da 127 mm",
+      "formwork": "Casseratura dei muri, entrambe le facce",
+      "site": "Allestimento del cantiere e servizi"
+    },
+    "units": {
+      "m2": "m²",
+      "m3": "m³",
+      "item": "cad."
+    },
+    "derived": "Derivata",
+    "toConfirm": "Da confermare",
+    "heading": "Come viene calcolata",
+    "gross": "Superficie lorda di 12 elementi",
+    "openings": "Meno 26 aperture, tutte detratte",
+    "rounded": "Arrotondata come prevede l'insieme di regole",
+    "result": "267,16 m²",
+    "amount": "{value} m²",
+    "formula": "Formula: superficie (principale, lorda) − aperture[tutte]",
+    "footnote": "Voci tratte da un modello di edificio reale. Su questo modello il motore coincide voce per voce con un computo metrico misurato a mano."
+  },
+  "notes": {
+    "label": "04 — Note generali",
+    "title": "Chiaro su ciò che fa.",
+    "number": "{n}.",
+    "items": {
+      "modelled": "Misura ciò che è nel modello. Le lavorazioni non modellate, come scavi, intonaci o ponteggi, entrano nel computo solo se le vostre regole le derivano o se le aggiungete voi.",
+      "standards": "Non include regole né testi di alcuna norma e non dichiara mai che un computo sia conforme a una norma. Le regole le portate voi.",
+      "formats": "Legge IFC2x3 e IFC4. Testato su modelli provenienti da 30 software di authoring.",
+      "draft": "Il risultato è una bozza che una persona qualificata controlla e approva."
+    }
+  },
+  "limits": {
+    "label": "05 — Cosa non fa (ancora)",
+    "title": "Cosa non fa (ancora).",
+    "items": {
+      "takeoff2d": "Nessun computo da 2D o PDF. Misura ciò che è modellato; per il resto aggiungete voci manuali.",
+      "prices": "Nessun prezzario. Produce quantità; i prezzi sono vostri.",
+      "draft": "Il risultato è una bozza che una persona qualificata controlla e approva.",
+      "gaeb": "Nessun export GAEB per ora. Un computo esce come cartella di lavoro Excel o come link di condivisione."
+    }
+  },
+  "access": {
+    "label": "06 — Accesso",
+    "title": "Misurate il vostro prossimo modello con {appName}.",
+    "openBody": "{appName} è in un pilota privato e la registrazione è aperta. Create un account con la vostra email di lavoro e vi invieremo un link per iniziare.",
+    "openAction": "Aprite un account",
+    "closedBody": "{appName} è in un pilota privato e per ora gli account si creano solo su invito. Se avete ricevuto un invito, aprite il link nella vostra email o accedete.",
+    "closedAction": "Accedete",
+    "lines": "Ogni voce tracciabile fino al modello",
+    "pricing": "Scoprite i prezzi",
+    "contact": "Parlate con noi"
+  }
+}

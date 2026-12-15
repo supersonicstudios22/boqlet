@@ -98,6 +98,8 @@ services:
       BOQLET_WORKER_TOKEN: *worker-token
       # The pricing module (P36, D-60): off unless the shell sets it (`BOQLET_MODULES_PRICING_ENABLED=true npm run local:up`).
       BOQLET_MODULES_PRICING_ENABLED: ${BOQLET_MODULES_PRICING_ENABLED:-false}
+      # The public IFC readiness check (docs/product/readiness-check.md): off unless the shell sets it.
+      BOQLET_READINESS_CHECK: ${BOQLET_READINESS_CHECK:-false}
 
 volumes:
   db:

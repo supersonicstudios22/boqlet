@@ -53,10 +53,14 @@ tags:
       SCIM token (`scim` scheme), never by a session. Bodies are `application/scim+json` (`application/json` accepted).
   - name: sharing
   - name: public
+  - name: readiness
+    description: The free IFC quantity readiness check (public, no account; off unless `BOQLET_READINESS_CHECK=true`).
   - name: legal
     description: Public platform pages (reviews D-10, D-11) - the terms of use and the privacy notice the platform admin publishes, and the support contact.
   - name: support
     description: Help from inside the app (review D-57) - a message to the platform's support inbox and the platform's announcements.
+  - name: contact
+    description: The public site's contact form - a message from anyone, no account, to the operator and the admin console.
   - name: admin
 
 paths:
@@ -821,7 +825,11 @@ paths:
         answers `redirect` and its page; one without (the stub, manual billing, D7) answers `requested`:
         the choice is recorded for the platform admin, who is emailed and sets the plan
         (`adminSetSubscription`, review D-19). Asking again for the plan already asked for changes
-        nothing; asking for another plan replaces the open request.
+        nothing; asking for another plan replaces the open request. With Paddle, a plan Paddle has no
+        price for (a `contact` plan such as Enterprise) is a request too; an org with an active Paddle
+        subscription changes it in place (prorated) and `redirect` goes back to `returnUrl`; a pass while
+        such a subscription runs is `409 subscription_active`; Paddle refusing or unreachable is
+        `502 billing_provider_error`.
       requestBody:
         required: true
         content:
@@ -833,11 +841,13 @@ paths:
                 planId: { type: string, maxLength: 64 }
                 returnUrl: { type: string, maxLength: 2048 }
                 message: { type: string, maxLength: 2000, description: "for the boqlet team, with a request (review D-19)" }
+                interval: { $ref: "#/components/schemas/BillingInterval", description: "the billing period of a subscription plan, default year; ignored for a pass" }
       responses:
         "200": { description: Where to go next, content: { application/json: { schema: { $ref: "#/components/schemas/CheckoutResult" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
-        "409": { description: "The org is on this plan already (`plan_current`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: "The org is on this plan already (`plan_current`), or it buys a pass while a paid subscription runs (`subscription_active`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "502": { description: "The payment provider refused the request or could not be reached (`billing_provider_error`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /orgs/{orgId}/billing/portal:
     parameters: [{ $ref: "#/components/parameters/OrgId" }]
     post:
@@ -858,7 +868,8 @@ paths:
       responses:
         "200": { description: Redirect target, content: { application/json: { schema: { $ref: "#/components/schemas/RedirectUrl" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
-        "409": { description: "The provider has no portal (`portal_unavailable`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: "The provider has no portal, or the org has no customer with it yet (`portal_unavailable`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "502": { description: "The payment provider refused the request or could not be reached (`billing_provider_error`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /webhooks/billing/{provider}:
     parameters:
       - { name: provider, in: path, required: true, schema: { type: string } }
@@ -870,7 +881,9 @@ paths:
         Called by the payment provider (review D-15). The provider's adapter verifies the signature over
         the raw body and maps it to a subscription change; an event id already applied is accepted again
         without effect. A refusal (`unsupported_provider`, `invalid_signature`, `invalid_event`) is
-        audited and counted on the admin health page.
+        audited and counted on the admin health page. An event the provider sends that boqlet does not act
+        on (Paddle: another event type, a renewal payment) is answered 200 and audited
+        `billing.webhook_ignored`, so the provider doesn't retry it.
       requestBody:
         required: true
         content: { application/json: { schema: { type: object } } }
@@ -2962,6 +2975,58 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/RateLimited" }
+  /contact:
+    get:
+      tags: [contact]
+      operationId: getContactForm
+      security: []
+      description: >-
+        The public contact form's token (`formToken`): signed by the server with the time it was issued, as the
+        sign-up form's is, so the time the form was open is measured on the server. Absent when the server has no
+        signing secret; the form is then sent without one.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ContactForm" } } } }
+    post:
+      tags: [contact]
+      operationId: sendContactMessage
+      security: []
+      description: >-
+        A message from the public contact form (no account, no session). Stored for the platform admin
+        (Admin › Support) and emailed to the operator (`BOQLET_CONTACT_TO`, else the support address, else each
+        platform admin) with the sender as Reply-To. Kept 12 months. Bot protection as for sign-up: a filled
+        `website` (a field people don't see) or a form sent within 3 seconds of its `formToken` being issued is
+        accepted with `202` and nothing is kept or sent; a missing or altered `formToken` is `400 invalid_form`,
+        one older than an hour `400 form_expired`. When the operator turned a human check on (`BOQLET_HUMAN_CHECK`),
+        `challengeResponse` is its widget's answer: a refused or missing answer is `400 human_check_failed`; while
+        the provider can't be reached the message is accepted under a stricter limit. Five messages an hour per
+        source address and three per sender email (`429 rate_limited`). `400 invalid_body` with `details.field`
+        names the field to correct; `consent` must be true (`details.field` `consent`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, topic, message, consent]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 120 }
+                email: { type: string, maxLength: 254 }
+                company: { type: string, maxLength: 200 }
+                country: { type: string, maxLength: 100 }
+                topic: { $ref: "#/components/schemas/ContactTopic" }
+                message: { type: string, minLength: 1, maxLength: 5000 }
+                locale: { type: string, maxLength: 35, description: "the page's language, a BCP 47 tag" }
+                consent: { type: boolean, description: "the sender agrees to be contacted about the message; must be true" }
+                page: { type: string, maxLength: 500, description: "the site path the form was sent from, such as /en/contact" }
+                attribution: { $ref: "#/components/schemas/Attribution" }
+                website: { type: string, maxLength: 200, description: "left empty by people (hidden in the form)" }
+                formToken: { type: string, maxLength: 200, description: "the `formToken` of `GET /contact`" }
+                challengeResponse: { type: string, maxLength: 4000, description: "the human check's answer, when a provider is configured" }
+      responses:
+        "202": { description: Accepted }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { description: "Not from the app's origin (`invalid_origin`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "429": { $ref: "#/components/responses/RateLimited" }
   /announcements:
     get:
       tags: [support]
@@ -3004,8 +3069,11 @@ paths:
         addresses have accounts. Bot protection: a filled `website` (a field people don't see), a
         form sent within 3 seconds of its `formToken` being issued (measured by the server; the
         browser's `elapsedMs` is ignored, review D-12) or a failed human check (`challengeResponse`,
-        a pluggable captcha or proof-of-work provider; none by default) is accepted with `202` and
-        nothing is sent. A missing or altered `formToken` is `400 invalid_form`, one older than an
+        the widget's answer when the operator turned on Cloudflare Turnstile or Friendly Captcha with
+        `BOQLET_HUMAN_CHECK`; none by default) is accepted with `202` and nothing is sent; while the
+        provider can't be reached a request is let through under a stricter limit. `attribution` (the
+        sign-up page's own `utm_*` and `ref` query values, no cookies) is kept with the new account
+        for the platform admin. A missing or altered `formToken` is `400 invalid_form`, one older than an
         hour `400 form_expired`. Throttled per source and per email (`429 auth_throttled`).
         `403 sign_up_closed` while public sign-up is off.
       requestBody:
@@ -3021,6 +3089,7 @@ paths:
                 website: { type: string, maxLength: 200, description: "left empty by people (hidden in the form)" }
                 formToken: { type: string, maxLength: 200, description: "the `formToken` of `GET /auth/sign-up` (review D-12)" }
                 challengeResponse: { type: string, maxLength: 4000, description: "the human check's answer, when a provider is configured" }
+                attribution: { $ref: "#/components/schemas/Attribution" }
                 elapsedMs: { type: integer, minimum: 0, deprecated: true, description: "ignored since review D-12 (the server measures the time from `formToken`)" }
       responses:
         "202": { description: Accepted; an email is on its way when the address can sign up }
@@ -3386,6 +3455,69 @@ paths:
       security: []
       responses:
         "302": { description: Redirect to a short-lived signed URL of the Excel (only when included) }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /public/email-unsubscribe/{token}:
+    parameters: [{ $ref: "#/components/parameters/Token" }]
+    post:
+      tags: [notifications]
+      operationId: unsubscribeEmail
+      security: []
+      description: >-
+        One-click unsubscribe (RFC 8058) from an email category, without signing in: the token, from the email's
+        unsubscribe link and `List-Unsubscribe` header, is signed and names the person and the category (today
+        `onboarding`). The category is set off in the person's email preferences; using a link again answers the same.
+        Mail clients post `List-Unsubscribe=One-Click` as a form body; any body is ignored, and no Origin is required.
+        A token that isn't valid, or whose person is gone, is `404`.
+      responses:
+        "200": { description: The category is off, content: { application/json: { schema: { $ref: "#/components/schemas/EmailUnsubscribed" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ───────────────────────────── IFC quantity readiness check (public, no account) ─────────────────────────────
+  /public/readiness-checks:
+    post:
+      tags: [readiness]
+      operationId: startReadinessCheck
+      security: []
+      description: |
+        Starts a free readiness check of one IFC file, without an account. Off unless `BOQLET_READINESS_CHECK=true`
+        (then `404 not_found`). The human check (`challengeResponse`) is checked first; then at most
+        `BOQLET_READINESS_PER_HOUR` (3) checks an hour per address (`429 rate_limited`). The file goes to `upload.url`
+        (one PUT, at most `BOQLET_READINESS_MAX_MB` MB, 50 by default); then `completeReadinessCheck`. `id` is the
+        check's only handle: unguessable, shown to nobody else. The file and the report are deleted one hour after
+        the check ends (`expiresAt`), and a check never belongs to an organisation.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/StartReadinessCheckRequest" } } }
+      responses:
+        "201": { description: Created; PUT the file to `upload.url`, content: { application/json: { schema: { $ref: "#/components/schemas/ReadinessCheckStarted" } } } }
+        "400": { description: "`invalid_body`; `not_ifc` (only `.ifc` files); `file_too_large` (`details.maxMb`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: "`human_check_failed`: the human check did not pass", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { description: "`readiness_busy`: too many checks are waiting; try again later (`Retry-After`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /public/readiness-checks/{token}/complete:
+    parameters: [{ $ref: "#/components/parameters/Token" }]
+    post:
+      tags: [readiness]
+      operationId: completeReadinessCheck
+      security: []
+      description: The file is uploaded. The API checks its size and its first bytes (`ISO-10303-21;`) and queues the check.
+      responses:
+        "202": { description: Queued, content: { application/json: { schema: { $ref: "#/components/schemas/ReadinessCheck" } } } }
+        "400": { description: "`upload_missing`, `upload_size_mismatch`, `not_ifc` (the check is then `failed`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /public/readiness-checks/{token}:
+    parameters: [{ $ref: "#/components/parameters/Token" }]
+    get:
+      tags: [readiness]
+      operationId: getReadinessCheck
+      security: []
+      description: The check's state, and its report once it has succeeded. Poll it every few seconds while it is `queued` or `processing`.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ReadinessCheck" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/RateLimited" }
 
@@ -3790,6 +3922,35 @@ paths:
                 handled: { type: boolean }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SupportMessage" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /admin/contact-messages:
+    get:
+      tags: [admin]
+      operationId: adminListContactMessages
+      description: Messages from the public contact form, newest first, at most 200; the open ones by default. Kept 12 months. Audited (`admin.contact_listed`).
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, handled, all], default: open } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ContactMessage" } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /admin/contact-messages/{messageId}:
+    parameters: [{ name: messageId, in: path, required: true, schema: { type: string, format: uuid } }]
+    patch:
+      tags: [admin]
+      operationId: adminUpdateContactMessage
+      description: Marks a contact message handled, or open again. Audited (`admin.contact_handled`, `admin.contact_reopened`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [handled]
+              properties:
+                handled: { type: boolean }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ContactMessage" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
   /admin/announcements:
     get:
@@ -4418,6 +4579,55 @@ components:
             properties:
               week: { type: string }
               counts: { type: array, items: { type: integer } }
+        signUpSources:
+          type: array
+          description: >-
+            Accounts made in the period by where their sign-up came from (`Attribution.utmSource`, else `ref`; null:
+            none given), the most first, at most 20, with how many of them own an org now.
+          items:
+            type: object
+            required: [accounts, orgsCreated]
+            properties:
+              source: { type: [string, "null"] }
+              accounts: { type: integer }
+              orgsCreated: { type: integer }
+    Attribution:
+      type: object
+      description: >-
+        Where a visitor came from, as the page's own URL said (`utm_source`, `utm_medium`, `utm_campaign`,
+        `utm_content`, `ref`); read from the query of the page, never from a cookie. Each at most 100 characters.
+      properties:
+        utmSource: { type: string, maxLength: 100 }
+        utmMedium: { type: string, maxLength: 100 }
+        utmCampaign: { type: string, maxLength: 100 }
+        utmContent: { type: string, maxLength: 100 }
+        ref: { type: string, maxLength: 100 }
+    ContactTopic:
+      type: string
+      enum: [demo, pricing, pilot, partnership, support, other]
+    ContactForm:
+      type: object
+      properties:
+        formToken: { type: string, description: "the token to send with the contact form; valid for an hour" }
+    ContactMessage:
+      type: object
+      description: A message from the public contact form, for the platform admin.
+      required: [id, name, email, topic, message, createdAt, handledAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string }
+        company: { type: [string, "null"] }
+        country: { type: [string, "null"] }
+        topic: { $ref: "#/components/schemas/ContactTopic" }
+        message: { type: string }
+        locale: { type: [string, "null"] }
+        page: { type: [string, "null"] }
+        attribution: { $ref: "#/components/schemas/Attribution" }
+        humanCheck: { type: string, enum: [off, passed, unavailable], description: "whether the human check was off, passed, or skipped because its provider couldn't be reached" }
+        createdAt: { type: string, format: date-time }
+        handledAt: { type: [string, "null"], format: date-time }
+        handledBy: { $ref: "#/components/schemas/UserRef" }
     BoqPresence:
       type: object
       required: [boqId, users]
@@ -4491,6 +4701,7 @@ components:
                   role: { $ref: "#/components/schemas/OrgRole" }
                   lastActiveAt: { type: [string, "null"], format: date-time }
                   activeSession: { type: boolean }
+                  signUpAttribution: { $ref: "#/components/schemas/Attribution" }
             counts: { type: object, additionalProperties: { type: integer }, description: "projectsActive, projectsArchived, models, versions, boqs, confirmedBoqs, runs, exports, shareLinks; plus module counters" }
             usageByMonth: { type: array, items: { type: object, properties: { month: { type: string }, kind: { type: string }, minutes: { type: number } } } }
             limitEvents: { type: array, items: { type: object, properties: { limit: { type: string }, current: { type: number }, max: { type: number }, action: { type: string }, at: { type: string, format: date-time } } } }
@@ -4507,6 +4718,7 @@ components:
         lastSignInAt: { type: [string, "null"], format: date-time }
         activeSession: { $ref: "#/components/schemas/Session" }
         createdAt: { type: string, format: date-time }
+        signUpAttribution: { $ref: "#/components/schemas/Attribution", description: "where the account's public sign-up came from; absent when it gave none" }
     AdminNote:
       type: object
       required: [id, text, author, createdAt]
@@ -4533,6 +4745,10 @@ components:
         defaultPlan: { type: boolean, description: "the plan every new org starts on (one plan at a time)" }
         position: { type: integer, description: "the order of the plans, lowest first" }
         price: { $ref: "#/components/schemas/PlanPrice" }
+        annualPrice: { $ref: "#/components/schemas/PlanPrice", description: "the price per year (period year), next to `price` per month" }
+        recommended: { type: boolean, description: "the plan the pricing and billing pages highlight" }
+        kind: { $ref: "#/components/schemas/PlanKind" }
+        passDays: { type: [integer, "null"], description: "a pass: how many days it lasts" }
         entitlements: { $ref: "#/components/schemas/Entitlements" }
         orgCount: { type: integer, description: "orgs on this plan now" }
         trialPlanId: { type: [string, "null"], description: "review D-16: new orgs on this plan start on a trial of that plan" }
@@ -4552,6 +4768,7 @@ components:
         version: { type: integer }
         entitlements: { $ref: "#/components/schemas/Entitlements" }
         price: { $ref: "#/components/schemas/PlanPrice" }
+        annualPrice: { $ref: "#/components/schemas/PlanPrice" }
         apply: { type: string, enum: [now, renewal, never], description: "how it was published to the orgs already on the plan; absent for the first version" }
         orgCount: { type: integer, description: "orgs on this version now" }
         pendingOrgCount: { type: integer, description: "orgs that move to this version at their renewal" }
@@ -4568,7 +4785,7 @@ components:
       required: [amount, period]
       properties:
         amount: { type: number, minimum: 0, maximum: 1000000000 }
-        period: { type: string, enum: [month, year] }
+        period: { type: string, enum: [month, year, once], description: "once: a pass's one payment" }
     AdminPlanInput:
       type: object
       description: >-
@@ -4584,6 +4801,10 @@ components:
         defaultPlan: { type: boolean, description: "true makes this the default plan (the previous default stops being it); the default plan can't be unset, only replaced" }
         position: { type: integer, minimum: 0, maximum: 10000 }
         price: { $ref: "#/components/schemas/AdminPlanPriceInput" }
+        annualPrice: { type: number, minimum: 0, maximum: 1000000000, description: "the price per year of a subscription plan; left out: none" }
+        recommended: { type: boolean, description: "highlighted on the pricing and billing pages; left out: false" }
+        kind: { $ref: "#/components/schemas/PlanKind", description: "left out: subscription" }
+        passDays: { type: integer, minimum: 1, maximum: 3650, description: "required for a pass, refused otherwise" }
         entitlements: { type: object, additionalProperties: true }
         trialPlanId: { type: [string, "null"], maxLength: 64, description: "review D-16: an org that starts on this plan (the default plan) starts on a trial of this plan instead, for `trialDays`, then drops back; null: no trial" }
         trialDays: { type: [integer, "null"], minimum: 1, maximum: 365 }
@@ -4600,6 +4821,10 @@ components:
         defaultPlan: { type: boolean }
         position: { type: integer, minimum: 0, maximum: 10000 }
         price: { $ref: "#/components/schemas/AdminPlanPriceInput" }
+        annualPrice: { type: number, minimum: 0, maximum: 1000000000, description: "the price per year of a subscription plan; left out: none" }
+        recommended: { type: boolean, description: "highlighted on the pricing and billing pages; left out: false" }
+        kind: { $ref: "#/components/schemas/PlanKind", description: "left out: subscription" }
+        passDays: { type: integer, minimum: 1, maximum: 3650, description: "required for a pass, refused otherwise" }
         entitlements: { type: object, additionalProperties: true }
         trialPlanId: { type: [string, "null"], maxLength: 64, description: "review D-16: an org that starts on this plan (the default plan) starts on a trial of this plan instead, for `trialDays`, then drops back; null: no trial" }
         trialDays: { type: [integer, "null"], minimum: 1, maximum: 365 }
@@ -4977,6 +5202,153 @@ components:
               partNumber: { type: integer }
               etag: { type: string }
               sizeBytes: { type: integer }
+    StartReadinessCheckRequest:
+      type: object
+      required: [fileName, sizeBytes]
+      properties:
+        fileName: { type: string, maxLength: 200, description: "An `.ifc` file's name (kept only to show it back)" }
+        sizeBytes: { type: integer, format: int64, minimum: 1 }
+        challengeResponse: { type: string, maxLength: 4000, description: "The human-check widget's answer, when a provider is configured" }
+    ReadinessCheckStarted:
+      type: object
+      required: [id, upload, maxMb, expiresAt]
+      properties:
+        id: { type: string, description: "The check's unguessable handle: `getReadinessCheck` and `completeReadinessCheck` take it" }
+        upload: { $ref: "#/components/schemas/UploadInstructions" }
+        maxMb: { type: integer }
+        expiresAt: { type: string, format: date-time, description: An upload not completed by then is deleted }
+    ReadinessCheck:
+      type: object
+      required: [status, expiresAt]
+      properties:
+        status: { type: string, enum: [awaiting_upload, queued, processing, succeeded, failed] }
+        fileName: { type: string }
+        position: { type: integer, description: "`queued`: checks ahead of this one" }
+        progress:
+          type: object
+          description: "`processing`: the engine's stage and percent"
+          properties:
+            stage: { type: string }
+            pct: { type: number }
+        report: { $ref: "#/components/schemas/ReadinessReport" }
+        error: { $ref: "#/components/schemas/Error" }
+        expiresAt: { type: string, format: date-time, description: When the file and the report are deleted }
+    ReadinessReport:
+      type: object
+      description: Mirrors ReadinessReport in packages/types/src/readiness.ts (validated by the engine against packages/types/schema/readiness-report.schema.json)
+      required: [schemaVersion, scoreRule, engineVersion, header, elements, baseQuantities, proxies, materials, typeNames, names, storeys, questions, openings, trades, fixes]
+      properties:
+        schemaVersion: { type: string, enum: ["1"] }
+        scoreRule: { type: string }
+        engineVersion: { type: string }
+        header:
+          type: object
+          required: [ifcSchema, sizeBytes]
+          properties:
+            ifcSchema: { type: string }
+            authoringApp: { type: string }
+            modelView: { type: string }
+            sizeBytes: { type: integer, format: int64 }
+        elements:
+          type: object
+          required: [total, byClass]
+          properties:
+            total: { type: integer }
+            byClass:
+              type: array
+              items:
+                type: object
+                required: [ifcClass, count, withBaseQuantities, baseQuantityShare]
+                properties:
+                  ifcClass: { type: string }
+                  count: { type: integer }
+                  withBaseQuantities: { type: integer }
+                  baseQuantityShare: { type: number }
+        baseQuantities: { type: object, required: [elements], properties: { elements: { type: integer }, share: { type: number } } }
+        proxies: { type: object, required: [count], properties: { count: { type: integer }, share: { type: number } } }
+        materials: { type: object, required: [checked, missing], properties: { checked: { type: integer }, missing: { type: integer }, share: { type: number } } }
+        typeNames: { type: object, required: [missing], properties: { missing: { type: integer }, share: { type: number } } }
+        names:
+          type: object
+          required: [distinct, unrecognised, top]
+          properties:
+            distinct: { type: integer }
+            unrecognised: { type: integer }
+            top:
+              type: array
+              items:
+                type: object
+                required: [field, name, count, readByRules]
+                properties:
+                  field: { type: string }
+                  name: { type: string }
+                  count: { type: integer }
+                  readByRules: { type: boolean }
+        storeys:
+          type: object
+          required: [count, list, elementsWithoutStorey]
+          properties:
+            count: { type: integer }
+            list:
+              type: array
+              items:
+                type: object
+                required: [elements]
+                properties:
+                  name: { type: string }
+                  elevation: { type: number }
+                  elements: { type: integer }
+            elementsWithoutStorey: { type: integer }
+        questions:
+          type: object
+          required: [total, blocking, byKind, ruleSet, dictionaries]
+          properties:
+            total: { type: integer }
+            blocking: { type: integer }
+            byKind:
+              type: array
+              items: { type: object, required: [kind, count], properties: { kind: { type: string }, count: { type: integer } } }
+            ruleSet: { type: string }
+            dictionaries: { type: array, items: { type: string } }
+        openings:
+          type: object
+          required: [total, withoutHost, withoutFilling, doorsAndWindows, doorsAndWindowsWithoutOpening]
+          properties:
+            total: { type: integer }
+            withoutHost: { type: integer }
+            withoutFilling: { type: integer }
+            doorsAndWindows: { type: integer }
+            doorsAndWindowsWithoutOpening: { type: integer }
+        trades:
+          type: array
+          items:
+            type: object
+            required: [trade, elements]
+            properties:
+              trade: { type: string, enum: [structure, walls, openings, finishes] }
+              elements: { type: integer }
+              score: { type: integer, minimum: 0, maximum: 100 }
+              band: { type: string, enum: [good, fair, poor] }
+              parts:
+                type: object
+                properties:
+                  baseQuantities: { type: number }
+                  geometry: { type: number }
+                  materials: { type: number }
+                  typeNames: { type: number }
+                  storeys: { type: number }
+                  questions: { type: number }
+        fixes:
+          type: array
+          items:
+            type: object
+            required: [code, severity, count, links]
+            properties:
+              code: { type: string, enum: [base_quantities, proxy_elements, missing_materials, missing_type_names, unrecognised_names, no_storeys, open_geometry, orphan_openings, unhosted_doors_windows, open_questions] }
+              severity: { type: string, enum: [high, medium, low] }
+              count: { type: integer }
+              share: { type: number }
+              links: { type: array, items: { type: string } }
     Permissions:
       type: object
       description: What the caller may do on this resource (UI hints; the API enforces anyway)
@@ -5259,8 +5631,16 @@ components:
       properties:
         email:
           type: object
-          description: "Category → on/off. Core categories: jobs, versions, reviews, membership, limits; modules add theirs (e.g. pricing)"
+          description: >-
+            Category → on/off. Core categories: jobs, versions, reviews, membership, limits, and `onboarding` (the
+            getting-started tips, listed only while the server sends them, `BOQLET_ONBOARDING_EMAILS`); modules add theirs
+            (e.g. offers). A category not stored is on.
           additionalProperties: { type: boolean }
+    EmailUnsubscribed:
+      type: object
+      required: [category]
+      properties:
+        category: { type: string, description: "The email category now off, e.g. `onboarding`" }
 
     # ── billing ──
     Entitlements:
@@ -5288,17 +5668,28 @@ components:
         id: { type: string }
         name: { type: string }
         description: { type: string, description: "a line for the plan card; empty when the platform admin wrote none" }
-        price: { $ref: "#/components/schemas/PlanPrice" }
+        price: { $ref: "#/components/schemas/PlanPrice", description: "per month for a subscription plan; the one payment (period once) for a pass" }
+        annualPrice: { $ref: "#/components/schemas/PlanPrice", description: "per year (period year), when the plan can be paid yearly" }
+        recommended: { type: boolean, description: "the plan to highlight; only true is sent" }
+        kind: { $ref: "#/components/schemas/PlanKind" }
+        passDays: { type: integer, description: "a pass: the days it lasts from the payment" }
         default: { type: boolean, description: "The plan new orgs start on (review C-43: without a price it reads \"Free\"); only true is sent" }
         entitlements: { $ref: "#/components/schemas/Entitlements" }
     PlanPrice:
       type: object
-      description: The plan's price as shown to customers, in the platform's one currency (P57). Shown only; no payment provider charges it yet (D7). A plan without `price` shows none.
+      description: The plan's price as shown to customers, in the platform's one currency (P57). Shown only; what a payment provider charges is the provider's price (Paddle's, with its per-country prices and taxes). A plan without `price` shows none.
       required: [amount, currency, period]
       properties:
         amount: { type: number, minimum: 0 }
         currency: { type: string, description: "ISO 4217 code, the platform setting `currency`" }
-        period: { type: string, enum: [month, year] }
+        period: { type: string, enum: [month, year, once], description: "once: a pass, one payment" }
+    PlanKind:
+      type: string
+      enum: [subscription, pass, contact]
+      description: "subscription: paid per month or year; pass: one payment for `passDays`, then the org drops back to its plan; contact: no self-serve price, choosing it asks the boqlet team"
+    BillingInterval:
+      type: string
+      enum: [month, year]
     EntitlementsResponse:
       type: object
       required: [planId, limits, usage]
@@ -5365,8 +5756,9 @@ components:
         fallbackPlanId: { type: [string, "null"] }
         planVersion: { type: integer, description: "review D-18: the version of the plan's terms the org is on; its entry in `plans` shows that version's limits and price" }
         nextPlanVersion: { type: [integer, "null"], description: "review D-18: newer terms of the plan the org gets at its renewal (`currentPeriodEnd`)" }
-        provider: { type: string, description: "who set the plan: manual (the platform admin), or the payment provider's id (stub, ...)" }
-        portal: { type: boolean, description: "the payment provider has a customer portal (`createBillingPortal`); false for the stub (review D-15)" }
+        provider: { type: string, description: "who set the plan: manual (the platform admin), or the payment provider's id (stub, paddle)" }
+        interval: { $ref: "#/components/schemas/BillingInterval", description: "the billing period of the provider's subscription; absent without one" }
+        portal: { type: boolean, description: "the payment provider has a customer portal for this org (`createBillingPortal`); false for the stub (review D-15) and before the org's first Paddle purchase" }
         checkout: { type: boolean, description: "the payment provider has a hosted checkout; false for the stub, where choosing a plan sends a request (review D-19)" }
         request: { $ref: "#/components/schemas/PlanRequestSummary" }
         closedRequest: { $ref: "#/components/schemas/ClosedPlanRequest" }
@@ -6803,7 +7195,7 @@ components:
         jobId: { type: string, format: uuid }
         createdBy: { $ref: "#/components/schemas/UserRef" }
         createdAt: { type: string, format: date-time }
-    JobType: { type: string, description: "The engine's job types: parse, run, preview, diff, export_xlsx, import_boq_edits (`names` is an rpc, not a job; no module adds a job type)" }
+    JobType: { type: string, description: "The engine's job types: parse, run, preview, diff, export_xlsx, import_boq_edits, readiness (the public readiness check's, never listed or read through `/jobs`; `names` is an rpc, not a job; no module adds a job type)" }
     JobStatus: { type: string, enum: [queued, running, succeeded, failed, cancelled] }
     PreviewLine:
       type: object

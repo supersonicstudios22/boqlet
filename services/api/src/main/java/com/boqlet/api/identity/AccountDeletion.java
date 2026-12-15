@@ -105,7 +105,7 @@ public class AccountDeletion {
                 """, email);
         database.update("""
                 UPDATE users SET name = ?, email = ?, auth_subject = ?, platform_role = NULL, preferences = '{}',
-                    notification_preferences = '{}', deleted_at = now(), updated_at = now()
+                    notification_preferences = '{}', signup_attribution = NULL, deleted_at = now(), updated_at = now()
                 WHERE id = ?
                 """, DELETED_NAME, placeholderEmail(user), "deleted:" + user, user);
 

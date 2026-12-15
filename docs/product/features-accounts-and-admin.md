@@ -69,7 +69,13 @@ the firm get share links (P28).
     (`/reset-password`) sends a one-hour reset link; setting it ends the active session. Both answer `202` whatever
     the address and are throttled per 15 minutes (20 requests per address, 3 per email; `429 auth_throttled`).
     Bot protection: a filled hidden field or a form sent within 3 s (measured by the server from a signed form
-    token, D-12) is accepted and sends nothing; `HumanCheck` is the seam for a captcha provider. Closed, `/sign-up`
+    token, D-12) is accepted and sends nothing. When the operator turns on a **human check** (`BOQLET_HUMAN_CHECK`:
+    Cloudflare Turnstile or Friendly Captcha), the form shows the provider's widget and waits for its answer; a
+    refused answer sends nothing, and while the provider can't be reached a source address gets 3 sign-ups in 15
+    minutes ([security](../architecture/security.md#human-check)). **Attribution without cookies:** the page reads
+    `utm_source`, `utm_medium`, `utm_campaign`, `utm_content` and `ref` from its own URL and sends them with the
+    request (each at most 100 characters); they travel with the emailed link and are kept on the account it makes,
+    for the platform admin (users table, org members, the funnel's sources). Nothing is stored in the browser. Closed, `/sign-up`
     says accounts come from invitations and sign-in shows no sign-up link. Passwords need 15 characters, checked
     on the page in words ("12 / 15 characters"). **Setting the password signs the person in** (C-28) and goes on to
     onboarding or back to the invitation; with no other session open, no takeover question arises.
@@ -184,7 +190,8 @@ People are told when something needs them or finished, in the app and by email.
 **Channels.** In the app: a bell with an unread count and live updates over the SSE stream `GET /events`, toasts
 for one's own job results, and `/notifications`. In-app is always on. Email: only where someone must act or would
 want to know while away, switchable per category (not per event) on the account page. Core categories: `jobs`,
-`versions`, `reviews`, `membership`, `limits`; the pricing module adds `offers`.
+`versions`, `reviews`, `membership`, `limits`, and `onboarding` ("Tips for getting started", listed only while the
+server sends them; below); the pricing module adds `offers`.
 
 **Events** (core kinds, as the Java backend sends them; `apps/app/src/features/notifications/kinds.test.ts`
 mirrors this list). Whoever acts is not told of their own action, except a job's creator of its result.
@@ -193,7 +200,7 @@ mirrors this list). Whoever acts is not told of their own action, except a job's
 |---|---|---|
 | `job.succeeded` (run without blocking questions, preview, export, import) | the job's creator | no |
 | `job.failed` (any job type) | the job's creator | yes (`jobs`) |
-| `model_version.ready` | the uploader | yes when the parse took over 2 min (`jobs`) |
+| `model_version.ready` | the uploader | yes when the parse took over 2 min (`jobs`), whether or not they are online |
 | `run.needs_input` (a run finished with blocking questions) | the run's creator | no |
 | `boq.new_version_available` | leads and estimators of the project, and org owners and admins, for each working BoQ on an older version of the model | no |
 | `version.saved` | project members and org owners and admins | no |
@@ -225,20 +232,58 @@ request's sender `pricing.offer_submitted` and `pricing.offer_declined` (categor
   processed: file cut short", an export by its BoQ and file; the project shows under the text in the bell and on
   the notifications page. Email subjects carry the subject and the project ("A BoQ is ready for your review:
   Tender A · Duplex"); a review request carries the submitter's message and how many questions are open.
-- **Email language** follows the recipient's UI language (the user's `locale`): English or Serbian. An invitation,
-  which may have no user yet, uses the invitee's language when they have an account, else the inviter's (D155).
+- **Email language** follows the recipient's UI language (the user's `locale`): English, Serbian, German or
+  Croatian. `de-AT` reads German, `sr-Latn-RS` Serbian; Bosnian (`bs`) and Montenegrin (`cnr`) read the Croatian
+  texts (ijekavian, as theirs); any other language English. An invitation, which may have no user yet, uses the
+  invitee's language when they have an account, else the inviter's (D155).
 - Emails are plain text, rendered by the backend per kind and language, with one link into the app, and sent
-  through an SMTP outbox with retries (MailHog locally).
+  through an SMTP outbox with retries (MailHog locally). Their words are data, not code:
+  `services/api/src/main/resources/mail/{family}_{language}.properties` (UTF-8, `{named}` placeholders; the core's
+  family is `messages`, the pricing module's `pricing`), read by `MailTexts`. Every language has every key of English
+  with the same placeholders (`MailTextsTest`); a new language is four files and a line in `MailTexts.LANGUAGES`.
 - SSE event types: `job.progress`, `job.finished`, `notification.created`, `entity.changed`, `boq.line_edited`,
   `boq.presence`, `session.revoked`.
 
 API: `GET /notifications` (paged, `unreadOnly`), `POST /notifications/{id}/read`, `POST /notifications/read-all`,
 `GET`/`PUT /me/notification-preferences`, `GET /events`.
 
+**Onboarding emails** (getting-started tips). Off unless `BOQLET_ONBOARDING_EMAILS=true`. A short series from a person
+at boqlet (From name and signature `BOQLET_ONBOARDING_SENDER_NAME`, e.g. "Ana from boqlet"; blank: the address alone,
+signed "The boqlet team"; replies to `BOQLET_ONBOARDING_REPLY_TO`, else the support address), plain text, sent through
+the same outbox, to whoever created an org themselves: an org is enrolled when it is created while the emails are on
+and its creator is no platform admin, so neither invited members nor orgs made before get them. In the person's
+language; each has one link into the org and an opt-out line with a one-click link.
+
+| Day | Subject (English) | Link |
+|---|---|---|
+| 0 | Your first BoQ in 15 minutes: import a sample, generate it, open a line's "How it is calculated" | Projects |
+| 1 | Try it on your own model: the Revit and Archicad IFC export articles (`/{lang}/blog/…`), then upload | New project |
+| 3 | It asked you a question. Good.: questions instead of guesses; answers carry to the next version. Without a generated BoQ yet: "Stuck? Reply with your IFC export problem." | Projects |
+| 5 | Measure the way your office measures: the Library; importing items from an old BoQ | Library |
+| 8 | The second BoQ is the cheap one: a revised model, the change report | Projects |
+| 12 | Send it to the client without an account: share links, what the client sees | Projects |
+| 16 | 20 minutes on your model?: a setup call, by replying; only while the org is on a trial | Projects |
+
+The job (`Onboarding`, every `BOQLET_ONBOARDING_POLL_MS`, 10 minutes by default) queues the latest step whose day has
+come (days counted from the org's creation, in the database's time), at most one email in 20 hours, and never a
+step more than a day late (a missed one is skipped, not sent late). It stops for good when the person opts out, the
+org is suspended or being deleted, or the person no longer owns it; the outbox checks the same again when it sends.
+Several API instances are safe: each org is handled in its own transaction with its enrolment row locked, and the
+sent log (`onboarding_emails`, one row per org and step) makes a second attempt a no-op.
+
+**Unsubscribe.** The opt-out is the email category `onboarding`, also on the account page. The emails' link
+(`/unsubscribe/{token}`, a page that needs no sign-in) and their `List-Unsubscribe` header with
+`List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058) both use `POST /public/email-unsubscribe/{token}`: the
+token is signed with the link secret (`BOQLET_INVITATION_SECRET`) and names the person and the category, never
+expires, and needs no session or Origin. Without the link secret the onboarding emails are not sent.
+
 **Acceptance** (cited as F13-AC1…):
 - AC1 A run finishing in another tab shows a toast and updates the open BoQ page within 2 s.
 - AC2 A vendor gets the offer request by bell and email with a working deep link.
 - AC3 Turning off email for "Offers" stops offer emails and keeps bell notifications.
+- AC4 With onboarding emails on, a person who signs up and creates an org gets day 0's email in their language within
+  the poll interval; the unsubscribe link, opened without signing in, stops the rest and shows the category off on
+  the account page.
 
 ## F15 i18n, units, locale, currency
 
@@ -305,18 +350,20 @@ content: models, BoQ lines, item texts, decisions, offers, prices, file names or
 2. **Activation funnel:** sign-up → org created → setup wizard finished → first model ready → first BoQ generated →
    first saved version → first export or share link; conversion and median time per step (minutes under an hour),
    by sign-up week; click a step to list the orgs stuck there. The steps are the first audit event of each kind per
-   org. Below it, the **pilot measures** of the [overview](overview.md) for the same period (D-23,
-   `GET /admin/measures`).
+   org. Then **where sign-ups came from**: the period's new accounts by their sign-up page's `utm_source` (else
+   `ref`; "none given" for the rest), at most 20, with how many own an org now (`AdminFunnel.signUpSources`). Below
+   it, the **pilot measures** of the [overview](overview.md) for the same period (D-23, `GET /admin/measures`).
 3. **Orgs:** name, country, plan, subscription status, trial end, seats, active projects and processing minutes
    against their limits, limit hits in the last 30 days, last activity, created, owner email, tags; sort, filter
    (plan, status, country, tag, "hit a limit", "inactive 30 days", "trial ends in 7 days"), search, CSV export.
 4. **Org detail:** profile and settings; subscription and its history; plan version; effective entitlements with
-   overrides; members (last active, active session); counts; usage per month and kind; limit events (a
+   overrides; members (last active, active session, sign-up source); counts; usage per month and kind; limit events (a
    `LimitEvent` is written on every `402`); setup wizard progress; internal notes and tags. Actions, each with a
    required reason and audited: change plan (the `manual` billing provider), set a trial or a plan until a date (a
    pass; D-16), override an entitlement, suspend or reactivate. A suspended org shows a banner and the app hides
    every write; reads and billing stay (C-46).
-5. **Users:** name, email, orgs and roles, vendor, last sign-in, created. Action: end a user's active session.
+5. **Users:** name, email, orgs and roles, vendor, last sign-in, created, sign-up source (the attribution its public
+   sign-up sent). Action: end a user's active session.
 6. **Vendors:** counts only, from the pricing module (`GET /pricing/admin/vendors`, D-62).
 7. **Health:** failed jobs per day, job duration percentiles, billing webhooks the payment-provider seam refused
    and email bounces (emails the SMTP server refused for good at send time) in the last 30 days, and named links
@@ -329,6 +376,10 @@ content: models, BoQ lines, item texts, decisions, offers, prices, file names or
    optional link, a level (information, warning, critical), a start and an end; every signed-in person sees the
    running ones at the top of every page until they dismiss one (per account). The list shows each one's state and
    dismissals; end now, edit, delete.
+   **Contact form messages** (below the support inbox on `/admin/support`): messages from the public site's contact
+   form (below), open, handled or all, newest first, with the sender, company, country, topic, language, page, where
+   they came from and whether the human check passed or was skipped; answer by email, mark handled or open again
+   (`GET /admin/contact-messages`, `PATCH /admin/contact-messages/{messageId}`).
 9. **Plans and platform settings** (P57): the plans table and editor, with each change's effect on the orgs on the
    plan shown before saving and new terms published as a plan version (D-18); details in
    [plans and limits](plans-and-limits.md). Platform settings: the platform currency (ISO 4217), whether anyone may
@@ -342,13 +393,26 @@ content: models, BoQ lines, item texts, decisions, offers, prices, file names or
 Also: every admin read is audited with `actorKind: "platform_admin"` (Q59, TF-156): `admin.overview_viewed`,
 `admin.funnel_viewed`, `admin.measures_viewed`, `admin.health_viewed`, `admin.orgs_listed`, `admin.orgs_exported`,
 `admin.org_viewed`, `admin.notes_viewed`, `admin.users_listed`, `admin.plans_viewed`, `admin.settings_viewed`,
-`admin.plan_requests_listed`, `admin.support_listed`, `admin.announcements_listed`. Support and announcement changes
-are audited without their text (`admin.support_handled`, `admin.support_reopened`, `admin.announcement_created`,
+`admin.plan_requests_listed`, `admin.support_listed`, `admin.contact_listed`, `admin.announcements_listed`. Support,
+contact and announcement changes are audited without their text (`admin.support_handled`, `admin.support_reopened`,
+`admin.contact_handled`, `admin.contact_reopened`, `admin.announcement_created`,
 `admin.announcement_updated`, `admin.announcement_deleted`). Actions also appear in the org's own audit log; ending a
 session (`admin.session_ended`) in the log of each of the person's orgs. A trial ends on a day in UTC (TF-153). For
 everyone signed in: `POST /support/messages`, `GET /announcements`, `POST /announcements/{announcementId}/dismiss`.
 API: `openapi.yaml` `/admin/*`. Not built: see [known limitations](known-limitations.md#product-app-java-backend-worker)
 (revenue is configured prices, bounces at send time only, no threaded support, announcements to everyone).
+
+**Public contact form.** The site's `/{lang}/contact` page (the component `features/contact/contact-form.tsx`,
+`ContactForm({ locale, defaultTopic })`) asks for a name, a work email, the company and country (optional), a topic
+(demo, prices and plans, joining the pilot, partnership, help with an account, something else), a message (5,000
+characters) and consent to be contacted (required; next to a link to the privacy notice), with the human check's
+widget when configured. It sends the page's language and path and the page's own `utm_*` and `ref` (no cookies) to
+`POST /contact` (no account). The message is kept for the platform admin (above) and emailed to the operator:
+`BOQLET_CONTACT_TO`, else the support address, else each platform admin, with the sender as Reply-To. Abuse
+controls: a signed form token (`GET /contact`; a form sent within 3 s is a bot's), a hidden field, the human check,
+5 messages an hour per source address and 3 per sender email ([security](../architecture/security.md#public-contact-form)).
+**Retention:** a message is deleted 12 months after it arrived (hourly, with its unsent email); the sender's IP
+address is never stored.
 
 **Acceptance** (cited as F19-AC1…):
 - AC1 A non-admin calling any `/admin/*` endpoint gets `404` (isolation suite).

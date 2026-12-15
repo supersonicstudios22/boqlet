@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "title": "{appName} : métré et devis quantitatif à partir de maquettes IFC",
+    "description": "Des métrés issus de maquettes IFC, établis selon les règles de votre entreprise. Chaque chiffre montre sa formule et les éléments de la maquette dont il provient, et une nouvelle version de la maquette est remesurée en quelques minutes.",
+    "keywords": "IFC, BIM, métré, devis quantitatif, DQE, quantitatif, métré BIM, métré IFC, extraction de quantités, économie de la construction, estimation des coûts, chiffrage",
+    "appCategory": "Métré et devis quantitatifs"
+  },
+  "nav": {
+    "home": "{appName}, accueil"
+  },
+  "rail": {
+    "s0": "00",
+    "s1": "01",
+    "s2": "02",
+    "s3": "03",
+    "s4": "04",
+    "s5": "05",
+    "s6": "06"
+  },
+  "hero": {
+    "label": "IFC → métré · le devis quantitatif depuis la maquette",
+    "title": "Le métré à partir de maquettes IFC. Chaque chiffre montre son calcul.",
+    "lead": "Mesurez votre maquette selon les règles de votre entreprise, relancez le calcul en quelques minutes quand le projet change, et justifiez chaque ligne.",
+    "seeHow": "Voir le fonctionnement",
+    "toAccess": "Comment obtenir un accès",
+    "area": "267,16 m²",
+    "elements": "12 éléments",
+    "sample": "Voir un exemple de métré"
+  },
+  "what": {
+    "label": "01 — Ce que c'est",
+    "title": "Un moteur de métré qui montre son calcul.",
+    "lead": "{appName} lit une maquette IFC et rédige le métré qu'établirait un économiste de la construction, puis montre comment il a obtenu chaque chiffre.",
+    "items": {
+      "traceable": {
+        "title": "Chaque chiffre est traçable",
+        "body": "Ouvrez n'importe quelle quantité : la formule, les valeurs utilisées et les éléments de la maquette dont elle provient."
+      },
+      "asks": {
+        "title": "Il demande au lieu de deviner",
+        "body": "Un mur à deux épaisseurs, un nom qu'il ne connaît pas : il vous pose la question, une seule fois. La réponse est conservée pour la suite."
+      },
+      "rules": {
+        "title": "Les règles de votre entreprise",
+        "body": "Mesurez comme votre entreprise mesure. Règles, codes de poste et libellés sont vos données, versionnées et modifiables."
+      },
+      "revisions": {
+        "title": "Les révisions ne coûtent presque rien",
+        "body": "Une nouvelle version de la maquette reprend toutes les réponses. Remesurer prend quelques minutes, et les changements sont listés ligne par ligne."
+      }
+    }
+  },
+  "how": {
+    "label": "02 — Comment ça marche",
+    "title": "La maquette en entrée. Les quantités en sortie.",
+    "step": "Étape {n}",
+    "steps": {
+      "upload": {
+        "title": "Importer la maquette",
+        "body": "Un fichier IFC issu de n'importe quel outil de conception. Plusieurs maquettes de lots peuvent former un seul métré."
+      },
+      "measure": {
+        "title": "Choisir sa façon de mesurer",
+        "body": "Choisissez un jeu de règles et une classification. Le moteur mesure chaque élément en les appliquant."
+      },
+      "answer": {
+        "title": "Répondre à ce qu'il ne peut trancher",
+        "body": "Les noms et les valeurs ambigus deviennent de courtes questions, chacune avec une réponse suggérée."
+      },
+      "export": {
+        "title": "Exporter et partager",
+        "body": "Sections, sous-totaux et la trace de chaque ligne, sous forme de tableur ou de lien. Modifiez le tableur et réintégrez les changements."
+      }
+    }
+  },
+  "calc": {
+    "label": "03 — Comment c'est calculé",
+    "title": "Choisissez une ligne. Voyez d'où elle vient.",
+    "caption": "Exemple de lignes de métré",
+    "columns": {
+      "code": "Code",
+      "description": "Désignation",
+      "qty": "Qté",
+      "unit": "Unité",
+      "source": "Source"
+    },
+    "rows": {
+      "wall": "Mur, extérieur – brique sur bloc, 417 mm",
+      "footing": "Semelle porteuse, 900 × 300",
+      "slab": "Dalle, dallage sur terre-plein 127 mm",
+      "formwork": "Coffrage des murs, deux faces",
+      "site": "Installation de chantier et cantonnements"
+    },
+    "units": {
+      "m2": "m²",
+      "m3": "m³",
+      "item": "ft"
+    },
+    "derived": "Dérivé",
+    "toConfirm": "À confirmer",
+    "heading": "Comment c'est calculé",
+    "gross": "Surface brute de 12 éléments",
+    "openings": "Moins 26 ouvertures, toutes déduites",
+    "rounded": "Arrondi selon le jeu de règles",
+    "result": "267,16 m²",
+    "amount": "{value} m²",
+    "formula": "Formule : surface (principale, brute) − ouvertures[toutes]",
+    "footnote": "Lignes issues d'une vraie maquette de bâtiment. Sur celle-ci, le moteur retrouve ligne pour ligne un métré établi à la main."
+  },
+  "notes": {
+    "label": "04 — Remarques générales",
+    "title": "Clair sur ce qu'il fait.",
+    "number": "{n}.",
+    "items": {
+      "modelled": "Il mesure ce qui est dans la maquette. Les ouvrages non modélisés, comme les terrassements, les enduits ou les échafaudages, ne figurent dans le métré que si vos règles les en déduisent ou si vous les ajoutez.",
+      "standards": "Il n'embarque les règles ni les textes d'aucune norme et n'affirme jamais qu'un métré y est conforme. Vous apportez les vôtres.",
+      "formats": "Lit IFC2x3 et IFC4. Testé sur des maquettes issues de 30 outils de conception.",
+      "draft": "Le résultat est un brouillon qu'une personne qualifiée vérifie et valide."
+    }
+  },
+  "limits": {
+    "label": "05 — Ce qu'il ne fait pas (encore)",
+    "title": "Ce qu'il ne fait pas (encore).",
+    "items": {
+      "takeoff2d": "Pas de métré sur plans 2D ou PDF. Il mesure ce qui est modélisé ; vous ajoutez des lignes manuelles pour le reste.",
+      "prices": "Pas de base de prix. Il produit des quantités ; les prix sont les vôtres.",
+      "draft": "Le résultat est un brouillon qu'une personne qualifiée vérifie et valide.",
+      "gaeb": "Pas encore d'export GAEB. Un métré sort sous forme de classeur Excel ou de lien de partage."
+    }
+  },
+  "access": {
+    "label": "06 — Accès",
+    "title": "Mesurez votre prochaine maquette avec {appName}.",
+    "openBody": "{appName} est en pilote privé, et les inscriptions sont ouvertes. Créez un compte avec votre adresse e-mail professionnelle, et nous vous enverrons un lien pour commencer.",
+    "openAction": "Créer un compte",
+    "closedBody": "{appName} est en pilote privé, et les comptes sont pour l'instant créés sur invitation. Si vous avez été invité, ouvrez le lien reçu par e-mail ou connectez-vous.",
+    "closedAction": "Se connecter",
+    "lines": "Chaque ligne traçable jusqu'à la maquette",
+    "pricing": "Voir les tarifs",
+    "contact": "Nous contacter"
+  }
+}

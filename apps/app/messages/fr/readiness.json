@@ -1,0 +1,211 @@
+{
+  "title": "Diagnostic IFC : la maquette est-elle prête pour le métré",
+  "intro": "Importez une maquette IFC et voyez si elle est prête pour le métré : quels éléments portent des quantités, des matériaux et des types, quelles questions poserait un premier métré, et ce qu'il faut corriger à l'export. Gratuit, sans compte.",
+  "privacy": "Votre fichier est supprimé dès la fin du diagnostic, et le rapport une heure plus tard. Personne d'autre ne peut le voir.",
+  "upload": {
+    "label": "Fichier IFC",
+    "choose": "Choisir un fichier IFC",
+    "hint": "Un fichier .ifc, jusqu'à {maxMb} Mo.",
+    "start": "Vérifier la maquette",
+    "again": "Vérifier une autre maquette",
+    "uploading": "Envoi en cours… {pct, number, percent}",
+    "progressLabel": "Progression de l'envoi"
+  },
+  "humanCheck": {
+    "label": "Confirmez que vous êtes un humain",
+    "needed": "Effectuez d'abord la vérification ci-dessus."
+  },
+  "status": {
+    "awaiting_upload": "En attente du fichier…",
+    "queued": "En file d'attente",
+    "queuedAhead": "En file d'attente : {count, plural, one {# diagnostic} other {# diagnostics}} avant le vôtre.",
+    "processing": "Vérification de la maquette…",
+    "stage": "Vérification de la maquette : {stage}",
+    "stages": {
+      "download": "lecture du fichier",
+      "read": "lecture de la maquette",
+      "geometry": "mesure des formes",
+      "verify": "contrôle des données",
+      "check": "rédaction du rapport",
+      "waiting_for_worker": "attente d'un créneau libre"
+    },
+    "live": "État du diagnostic",
+    "busyNote": "Les travaux des clients payants passent en premier, cela peut donc prendre quelques minutes."
+  },
+  "errors": {
+    "not_ifc": "Seuls les fichiers .ifc peuvent être vérifiés, et le fichier doit commencer comme un fichier IFC (ISO-10303-21).",
+    "file_too_large": "Le fichier dépasse {maxMb} Mo. Vérifiez une maquette plus petite, ou créez un compte pour les fichiers plus volumineux.",
+    "human_check_failed": "La vérification anti-robot a échoué. Réessayez.",
+    "rate_limited": "Vous avez utilisé les diagnostics gratuits de cette heure. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+    "readiness_busy": "De nombreux diagnostics sont en attente en ce moment. Réessayez dans quelques minutes.",
+    "not_found": "Le diagnostic n'est pas disponible, ou son rapport a déjà été supprimé.",
+    "upload": "L'envoi n'a pas abouti. Vérifiez votre connexion et réessayez.",
+    "too_large": "La maquette dépasse la taille acceptée par le diagnostic.",
+    "parse_error": "La maquette n'a pas pu être lue. Exportez-la de nouveau depuis l'outil de conception.",
+    "corrupt_file": "Le fichier est endommagé. Exportez-le de nouveau depuis l'outil de conception.",
+    "unsupported_schema": "La maquette utilise un schéma IFC que le diagnostic ne sait pas lire.",
+    "engine_timeout": "La vérification de la maquette a pris trop de temps. Essayez avec une partie plus petite.",
+    "generic": "Le diagnostic n'a pas pu aboutir. Réessayez plus tard."
+  },
+  "report": {
+    "heading": "Rapport de diagnostic",
+    "file": "{name}",
+    "summary": "{schema} · {app} · {elements, plural, one {# élément} other {# éléments}} · {size}",
+    "unknownApp": "outil de conception non indiqué",
+    "expires": "Ce rapport sera supprimé à {time}.",
+    "trades": {
+      "heading": "Préparation par lot",
+      "intro": "Une note de 0 à 100 pour chaque lot, d'après la part de ses éléments qui portent des quantités de base, une forme fermée, un matériau, un nom de type et un étage, et sur lesquels un premier calcul ne pose aucune question.",
+      "structure": "Structure et béton",
+      "walls": "Maçonnerie et murs",
+      "openings": "Portes et fenêtres",
+      "finishes": "Finitions et locaux",
+      "score": "{score} sur 100",
+      "noElements": "Absent de cette maquette",
+      "meter": "{trade} : {score} sur 100, {band}",
+      "elements": "{count, plural, one {# élément} other {# éléments}}",
+      "bands": {
+        "good": "bon",
+        "fair": "moyen",
+        "poor": "faible"
+      },
+      "rule": "Comment la note est calculée",
+      "parts": {
+        "baseQuantities": "Quantités de base",
+        "geometry": "Forme fermée",
+        "materials": "Matériau",
+        "typeNames": "Nom de type",
+        "storeys": "Sur un étage",
+        "questions": "Aucune question ouverte"
+      }
+    },
+    "fixes": {
+      "heading": "Corrections prioritaires",
+      "none": "Aucune correction trouvée pour cette maquette.",
+      "severity": {
+        "high": "Élevée",
+        "medium": "Moyenne",
+        "low": "Faible"
+      },
+      "base_quantities": {
+        "title": "Exporter les quantités de base IFC",
+        "body": "{count, plural, one {# élément n'a} other {# éléments n'ont}} aucun jeu de quantités de base. Activez les quantités de base dans les paramètres d'export IFC, pour que les longueurs, surfaces et volumes viennent de l'outil de conception et pas seulement des formes."
+      },
+      "proxy_elements": {
+        "title": "Donner aux proxys leur vraie classe IFC",
+        "body": "{count, plural, one {# élément est exporté} other {# éléments sont exportés}} comme proxy générique. Associez ces catégories à leurs classes IFC (mur, dalle, poteau…) dans l'export, pour qu'ils puissent être mesurés par lot."
+      },
+      "missing_materials": {
+        "title": "Affecter des matériaux",
+        "body": "{count, plural, one {# élément qui requiert un matériau n'en a} other {# éléments qui requièrent un matériau n'en ont}} aucun. Donnez un matériau aux murs, dalles, poutres, poteaux et revêtements, et exportez les matériaux et les compositions de couches."
+      },
+      "missing_type_names": {
+        "title": "Utiliser des types aux noms clairs",
+        "body": "{count, plural, one {# élément n'a} other {# éléments n'ont}} aucun nom de type. Les noms de type servent à regrouper les quantités en lignes."
+      },
+      "unrecognised_names": {
+        "title": "Utiliser des noms de matériaux et de types clairs",
+        "body": "{count, plural, one {# nom n'est pas reconnu} other {# noms ne sont pas reconnus}} par les listes de noms intégrées. Dans boqlet, vous associez chaque nom une seule fois dans un dictionnaire ; des noms clairs et cohérents évitent cette étape."
+      },
+      "no_storeys": {
+        "title": "Placer chaque élément sur un étage",
+        "body": "{count, plural, one {# élément n'est} other {# éléments ne sont}} sur aucun étage. Les étages permettent de découper un métré par niveau."
+      },
+      "open_geometry": {
+        "title": "Vérifier les formes non fermées",
+        "body": "{count, plural, one {# forme n'est pas fermée} other {# formes ne sont pas fermées}}, leur volume n'est donc pas fiable. Les quantités de base, ou des solides plus propres, aident ici."
+      },
+      "orphan_openings": {
+        "title": "Ouvertures sans élément hôte",
+        "body": "{count, plural, one {# ouverture ne découpe} other {# ouvertures ne découpent}} aucun élément, rien ne peut donc être déduit pour elles."
+      },
+      "unhosted_doors_windows": {
+        "title": "Portes et fenêtres hors des murs",
+        "body": "{count, plural, one {# porte ou fenêtre ne remplit} other {# portes et fenêtres ne remplissent}} aucune ouverture, donc rien n'est déduit du mur qui les accueille."
+      },
+      "open_questions": {
+        "title": "Questions que poserait un premier métré",
+        "body": "Un premier calcul avec un préréglage de départ neutre pose {count, plural, one {# question} other {# questions}} sur cette maquette. Dans boqlet, vous répondez une seule fois à chacune, et la réponse est conservée pour la version suivante de la maquette."
+      }
+    },
+    "findings": {
+      "heading": "Ce que contient la maquette",
+      "finding": "Constat",
+      "value": "Valeur",
+      "baseQuantities": "Éléments avec quantités de base",
+      "proxies": "Éléments proxy génériques",
+      "materials": "Éléments sans le matériau requis",
+      "typeNames": "Éléments sans nom de type",
+      "names": "Noms non reconnus par les listes intégrées",
+      "storeys": "Étages",
+      "withoutStorey": "Éléments hors étage",
+      "questions": "Questions d'un premier calcul",
+      "openings": "Ouvertures",
+      "openingsWithoutHost": "Ouvertures sans élément hôte",
+      "openingsWithoutFilling": "Ouvertures sans porte ni fenêtre",
+      "unhosted": "Portes et fenêtres hors ouverture",
+      "countShare": "{count} ({share, number, percent})",
+      "countOf": "{count} sur {total}"
+    },
+    "classes": {
+      "heading": "Éléments par classe IFC",
+      "class": "Classe IFC",
+      "count": "Éléments",
+      "withBase": "Avec quantités de base",
+      "more": "Afficher les {count} classes"
+    },
+    "names": {
+      "heading": "Noms non reconnus",
+      "intro": "En premier, les noms lus par une règle du préréglage de départ neutre.",
+      "field": "Champ",
+      "name": "Nom",
+      "count": "Éléments",
+      "readByRules": "Lu par une règle",
+      "yes": "Oui",
+      "no": "Non",
+      "fields": {
+        "material": "Matériau",
+        "layer_material": "Matériau de couche",
+        "type_name": "Nom de type",
+        "space_name": "Nom de local"
+      }
+    },
+    "questions": {
+      "heading": "Questions d'un premier calcul",
+      "kind": "Type",
+      "count": "Questions",
+      "blocking": "{count, plural, one {# d'entre elles doit recevoir une réponse} other {# d'entre elles doivent recevoir une réponse}} avant que le métré soit complet.",
+      "kinds": {
+        "unknown_name": "Un nom n'est pas reconnu",
+        "missing_data": "Une valeur manque",
+        "unmatched": "Aucune règle ne mesure l'élément",
+        "double_claim": "Deux règles mesurent le même élément",
+        "unclassified": "Une ligne n'a pas de code",
+        "classification_conflict": "Les codes divergent",
+        "contradiction": "Le fichier se contredit",
+        "overlap": "Des éléments se chevauchent",
+        "duplicate_conflict": "Les copies d'un élément divergent",
+        "alignment": "Les maquettes ne sont pas alignées",
+        "orphan_override": "Une ligne modifiée a disparu",
+        "stale_override": "Une quantité modifiée a changé"
+      }
+    },
+    "storeys": {
+      "heading": "Étages",
+      "name": "Étage",
+      "elevation": "Altitude (m)",
+      "elements": "Éléments",
+      "unnamed": "Étage sans nom"
+    },
+    "guides": {
+      "ifc-base-quantities-explained": "Guide : les quantités de base IFC expliquées",
+      "revit-ifc-export-for-quantities": "Guide : exporter l'IFC depuis Revit pour le métré",
+      "archicad-ifc-translator-for-quantities": "Guide : configurer le traducteur IFC d'Archicad pour le métré"
+    }
+  },
+  "cta": {
+    "heading": "Transformez-le en métré",
+    "body": "Dans boqlet, vous choisissez comment mesurer et coder, vous répondez une seule fois à ces questions, et vous obtenez un métré traçable jusqu'à chaque élément.",
+    "action": "En faire un métré : créer un compte"
+  }
+}

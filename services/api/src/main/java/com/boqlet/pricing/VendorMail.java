@@ -3,12 +3,12 @@ package com.boqlet.pricing;
 import com.boqlet.api.db.Lenient;
 import com.boqlet.api.extension.CoreModule.EmailTemplate;
 import com.boqlet.api.extension.CoreModule.EmailText;
+import com.boqlet.api.mail.MailTexts;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,8 +19,8 @@ import tools.jackson.databind.JsonNode;
 /**
  * The module's emails (`notifications.kinds`, F13): to vendors through the core's outbox (`ModuleMail`), rendered when
  * due from the module's own tables (a revoked invitation or a request no longer open sends nothing; tokens are derived
- * again, never stored); to the firm's people as notifications in the module's category `offers`. English and Serbian,
- * as the core's emails.
+ * again, never stored); to the firm's people as notifications in the module's category `offers`. In the recipient's
+ * language, as the core's emails: the words are in `mail/pricing_{language}.properties` (`MailTexts`).
  */
 @Component
 class VendorMail {
@@ -82,15 +82,10 @@ class VendorMail {
                     String org = row.getString("org");
                     String inviter = row.getString("inviter") == null ? org : row.getString("inviter");
                     String until = row.getObject("expires_at", OffsetDateTime.class).withOffsetSameInstant(ZoneOffset.UTC).toLocalDate().toString();
-                    return serbian(locale)
-                            ? new EmailText(inviter + " vas poziva kao dobavljača firme " + org,
-                                    inviter + " iz firme " + org + " poziva " + row.getString("company_name") + " da daje ponude na boqlet-u: "
-                                    + "firma vam šalje predmere ili njihove delove, a vi ih cenite iz svojih cenovnika.\n\n"
-                                    + "Prihvatite poziv: " + url + "\n\nPoziv važi do " + until + " (UTC). Nalog dobavljača je besplatan.")
-                            : new EmailText(inviter + " invites you as a vendor of " + org,
-                                    inviter + " at " + org + " invites " + row.getString("company_name") + " to send offers on boqlet: "
-                                    + "the firm sends you bills of quantities, or parts of them, and you price them from your own price lists.\n\n"
-                                    + "Accept the invitation: " + url + "\n\nThe invitation works until " + until + " (UTC). A vendor account is free.");
+                    var t = texts(locale);
+                    return new EmailText(t.text("invited.subject", "inviter", inviter, "org", org),
+                            t.text("invited.body", "inviter", inviter, "org", org, "company", row.getString("company_name"),
+                                    "url", url, "until", until));
                 }, link, nonce).stream().findFirst().orElse(null);
     }
 
@@ -100,20 +95,16 @@ class VendorMail {
         if (link == null) return null;
         return database.query("""
                 SELECT o.name FROM pricing.vendor_links l JOIN public.orgs o ON o.id = l.org_id WHERE l.id = ? AND l.status = 'active'
-                """, (row, n) -> serbian(locale)
-                        ? new EmailText(row.getString(1) + " vas je dodala u svoje dobavljače",
-                                row.getString(1) + " vas je dodala u svoje dobavljače na boqlet-u. Izaberite koji cenovnik firma vidi: "
-                                + app + "/vendor/firms")
-                        : new EmailText(row.getString(1) + " added you to its vendors",
-                                row.getString(1) + " added you to its vendors on boqlet. Choose which price list the firm sees: "
-                                + app + "/vendor/firms"), link).stream().findFirst().orElse(null);
+                """, (row, n) -> new EmailText(texts(locale).text("linked.subject", "org", row.getString(1)),
+                        texts(locale).text("linked.body", "org", row.getString(1), "url", app + "/vendor/firms")),
+                link).stream().findFirst().orElse(null);
     }
 
     /** A request sent, an update, a reminder or a close: about one invitation, while it is still the vendor's. */
     EmailText request(String locale, JsonNode params, String kind) {
         UUID invitation = uuid(params, "invitationId");
         if (invitation == null) return null;
-        boolean sr = serbian(locale);
+        var t = texts(locale);
         return database.query("""
                 SELECT r.name, o.name AS org, r.deadline, r.status, r.current_update
                 FROM pricing.offer_invitations i JOIN pricing.offer_requests r ON r.id = i.request_id
@@ -127,29 +118,19 @@ class VendorMail {
                     String open = row.getString(4);
                     if (!OFFER_CLOSED.equals(kind) && !"open".equals(open)) return null;
                     String url = app + "/vendor/requests/" + invitation;
-                    String due = deadline == null ? "" : (sr ? "\nRok: " : "\nDeadline: ")
-                            + deadline.withOffsetSameInstant(ZoneOffset.UTC).toString().replace('T', ' ').replace("Z", " UTC");
+                    String due = deadline == null ? "" : "\n" + t.text("deadline", "date",
+                            deadline.withOffsetSameInstant(ZoneOffset.UTC).toString().replace('T', ' ').replace("Z", " UTC"));
                     return switch (kind) {
-                        case OFFER_UPDATED -> sr
-                                ? new EmailText(org + " je poslala izmenu: " + name, org + " je izmenila zahtev „" + name + "”: "
-                                        + Lenient.asInt(params.path("added")) + " dodato, " + Lenient.asInt(params.path("changed")) + " izmenjeno, "
-                                        + Lenient.asInt(params.path("removed")) + " uklonjeno. Cene su prenete gde je stavka ista; pošaljite ponudu ponovo.\n"
-                                        + note(params) + "\n" + url + due)
-                                : new EmailText(org + " sent an update: " + name, org + " updated \"" + name + "\": "
-                                        + Lenient.asInt(params.path("added")) + " added, " + Lenient.asInt(params.path("changed")) + " changed, "
-                                        + Lenient.asInt(params.path("removed")) + " removed. Your rates are carried over where the line is the same; "
-                                        + "submit your offer again.\n" + note(params) + "\n" + url + due);
-                        case OFFER_REMINDER -> sr
-                                ? new EmailText("Podsetnik: " + name, org + " čeka vašu ponudu za „" + name + "”.\n\n" + url + due)
-                                : new EmailText("Reminder: " + name, org + " is waiting for your offer on \"" + name + "\".\n\n" + url + due);
-                        case OFFER_CLOSED -> sr
-                                ? new EmailText("Zahtev je zatvoren: " + name, org + " je zatvorila zahtev „" + name + "”; ponude se više ne menjaju.\n\n" + url)
-                                : new EmailText("Request closed: " + name, org + " closed \"" + name + "\"; offers can no longer change.\n\n" + url);
-                        default -> sr
-                                ? new EmailText(org + " traži ponudu: " + name, org + " vam šalje zahtev za ponudu „" + name
-                                        + "”. Otvorite ga, cenite stavke iz svog cenovnika ili ih upišite, i pošaljite ponudu.\n\n" + url + due)
-                                : new EmailText(org + " asks for an offer: " + name, org + " sent you an offer request, \"" + name
-                                        + "\". Open it, price the lines from your price list or type the rates, and submit your offer.\n\n" + url + due);
+                        case OFFER_UPDATED -> new EmailText(t.text("updated.subject", "org", org, "name", name),
+                                t.text("updated.body", "org", org, "name", name, "added", Lenient.asInt(params.path("added")),
+                                        "changed", Lenient.asInt(params.path("changed")), "removed", Lenient.asInt(params.path("removed")))
+                                + "\n" + note(params) + "\n" + url + due);
+                        case OFFER_REMINDER -> new EmailText(t.text("reminder.subject", "name", name),
+                                t.text("reminder.body", "org", org, "name", name) + "\n\n" + url + due);
+                        case OFFER_CLOSED -> new EmailText(t.text("closed.subject", "name", name),
+                                t.text("closed.body", "org", org, "name", name) + "\n\n" + url);
+                        default -> new EmailText(t.text("requested.subject", "org", org, "name", name),
+                                t.text("requested.body", "org", org, "name", name) + "\n\n" + url + due);
                     };
                 }, invitation).stream().filter(java.util.Objects::nonNull).findFirst().orElse(null);
     }
@@ -160,22 +141,20 @@ class VendorMail {
         String request = Lenient.text(params.path("request"));
         String total = Lenient.text(params.path("total"), "");
         String currency = Lenient.text(params.path("currency"), "");
-        return serbian(locale)
-                ? new EmailText("Nova ponuda: " + vendor + " · " + request,
-                        vendor + " je poslao ponudu za „" + request + "”" + (total.isEmpty() ? "." : ", ukupno " + total + " " + currency + "."))
-                : new EmailText("New offer: " + vendor + " · " + request,
-                        vendor + " submitted an offer on \"" + request + "\"" + (total.isEmpty() ? "." : ", total " + total + " " + currency + "."));
+        var t = texts(locale);
+        return new EmailText(t.text("submitted.subject", "vendor", vendor, "request", request),
+                total.isEmpty() ? t.text("submitted.body", "vendor", vendor, "request", request)
+                        : t.text("submitted.bodyTotal", "vendor", vendor, "request", request, "total", total, "currency", currency));
     }
 
     EmailText declined(String locale, JsonNode params) {
         String vendor = Lenient.text(params.path("vendor"));
         String request = Lenient.text(params.path("request"));
         String reason = Lenient.text(params.path("reason"), "");
-        return serbian(locale)
-                ? new EmailText(vendor + " ne daje ponudu · " + request,
-                        vendor + " je odbio zahtev „" + request + "”" + (reason.isEmpty() ? "." : ": " + reason))
-                : new EmailText(vendor + " declined · " + request,
-                        vendor + " declined \"" + request + "\"" + (reason.isEmpty() ? "." : ": " + reason));
+        var t = texts(locale);
+        return new EmailText(t.text("declined.subject", "vendor", vendor, "request", request),
+                reason.isEmpty() ? t.text("declined.body", "vendor", vendor, "request", request)
+                        : t.text("declined.bodyReason", "vendor", vendor, "request", request, "reason", reason));
     }
 
     private static String note(JsonNode params) {
@@ -191,7 +170,8 @@ class VendorMail {
         }
     }
 
-    static boolean serbian(String locale) {
-        return locale != null && !locale.isBlank() && Locale.forLanguageTag(locale).getLanguage().equals("sr");
+    /** The module's texts (`mail/pricing_*.properties`) in the recipient's email language (`MailTexts.language`). */
+    static MailTexts texts(String locale) {
+        return MailTexts.of("pricing", locale);
     }
 }

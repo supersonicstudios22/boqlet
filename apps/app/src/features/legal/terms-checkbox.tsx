@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { siteLocaleOf } from "@/i18n/config";
 import { API_BASE_URL } from "@/config";
 
 /*
@@ -34,8 +35,11 @@ export function useTermsVersion(enabled: boolean) {
  */
 export function TermsCheckbox({ invalid, onChange }: { invalid?: boolean; onChange?: (checked: boolean) => void }) {
   const t = useTranslations("legal");
+  const locale = useLocale();
+  // The site's text in the person's language (`/{lang}/terms`), English where the site has none.
+  const site = siteLocaleOf(locale);
   const link = (kind: "terms" | "privacy") => function LegalLink(chunks: React.ReactNode) {
-    return <a className="text-link underline" href={`/${kind}`} target="_blank" rel="noopener noreferrer">{chunks}</a>;
+    return <a className="text-link underline" href={`/${site}/${kind}`} target="_blank" rel="noopener noreferrer">{chunks}</a>;
   };
   return (
     <div className="flex flex-col gap-1">

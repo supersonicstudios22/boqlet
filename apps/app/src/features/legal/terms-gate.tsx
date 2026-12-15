@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { siteLocaleOf } from "@/i18n/config";
 import { api } from "@/api/client";
 import { isApiError } from "@/api/errors";
 import { useMe } from "@/api/hooks/me";
@@ -26,6 +27,7 @@ import {
  */
 export function TermsGate() {
   const t = useTranslations("legal");
+  const locale = useLocale();
   const message = useErrorMessage();
   const me = useMe();
   const client = useQueryClient();
@@ -33,8 +35,10 @@ export function TermsGate() {
   const [error, setError] = useState("");
   const terms = me.data?.terms;
   if (!terms?.required) return null;
+  // The site's text in the person's language (`/{lang}/terms`), English where the site has none.
+  const site = siteLocaleOf(locale);
   const link = (kind: "terms" | "privacy") => function LegalLink(chunks: React.ReactNode) {
-    return <a className="text-link underline" href={`/${kind}`} target="_blank" rel="noopener noreferrer">{chunks}</a>;
+    return <a className="text-link underline" href={`/${site}/${kind}`} target="_blank" rel="noopener noreferrer">{chunks}</a>;
   };
 
   async function accept() {

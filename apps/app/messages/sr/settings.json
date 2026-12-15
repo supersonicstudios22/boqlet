@@ -221,10 +221,31 @@
       "viewerSeatsFree": "{n}",
       "approverSeatsFree": "{n}"
     },
-    "price": "{amount} {period, select, year {godišnje} other {mesečno}}",
+    "price": "{amount} {period, select, year {godišnje} once {jednokratno} other {mesečno}}",
     "noPrice": "Cena na upit",
     "free": "Besplatno",
-    "freeSeats": "{roles, select, viewer {Na ovom planu član čije su sve uloge na projektima Posmatrač ne zauzima mesto.} approver {Na ovom planu član čije su sve uloge na projektima Odobravalac ne zauzima mesto.} other {Na ovom planu član čije su sve uloge na projektima Posmatrač ili Odobravalac ne zauzima mesto.}} Vlasnici, administratori i urednici biblioteke uvek zauzimaju mesto."
+    "freeSeats": "{roles, select, viewer {Na ovom planu član čije su sve uloge na projektima Posmatrač ne zauzima mesto.} approver {Na ovom planu član čije su sve uloge na projektima Odobravalac ne zauzima mesto.} other {Na ovom planu član čije su sve uloge na projektima Posmatrač ili Odobravalac ne zauzima mesto.}} Vlasnici, administratori i urednici biblioteke uvek zauzimaju mesto.",
+    "billedEvery": "Naplata {period, select, year {godišnje} other {mesečno}}",
+    "checkoutSuccess": "Hvala: plaćanje je prošlo. Vaš plan se ovde menja čim ga platni servis potvrdi, obično u roku od minut.",
+    "checkoutChanged": "Promena plana je poslata platnom servisu. Ovde se prikazuje čim je servis potvrdi; razlika se naplaćuje ili odobrava srazmerno.",
+    "periodLabel": "Period naplate",
+    "periodYear": "Godišnje",
+    "periodMonth": "Mesečno",
+    "recommended": "Preporučeno",
+    "orPrice": "ili {price}",
+    "passDays": "{days, plural, one {# dan} few {# dana} other {# dana}} od plaćanja, zatim povratak na trenutni plan",
+    "buyPass": "Kupi pas",
+    "contactUs": "Kontaktirajte nas",
+    "contactTitle": "Razgovarajte sa nama o planu {plan}",
+    "contactBody": "{plan} ima ograničenja i uslove dogovorene sa vašom firmom. Tim boqlet dobija vašu poruku e-poštom i javlja vam se.",
+    "checkoutPage": {
+      "title": "Plaćanje",
+      "opening": "Otvaranje bezbedne stranice za plaćanje našeg platnog servisa Paddle…",
+      "notConfigured": "Plaćanje na mreži nije podešeno na ovom sajtu. Umesto toga zatražite plan na strani za naplatu svoje organizacije.",
+      "noTransaction": "Ovaj link za plaćanje je nepotpun. Ponovo izaberite plan na strani za naplatu svoje organizacije.",
+      "failed": "Stranica za plaćanje nije mogla da se učita. Proverite vezu ili bloker sadržaja, pa pokušajte ponovo.",
+      "back": "Nazad na naplatu"
+    }
   },
   "usage": {
     "notAllowed": "Potrošnju vide samo vlasnici i administratori.",

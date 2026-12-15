@@ -1,0 +1,2 @@
+org.springframework.boot.EnvironmentPostProcessor=\
+com.boqlet.api.observability.ErrorTrackingEnvironment
