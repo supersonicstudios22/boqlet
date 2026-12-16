@@ -238,6 +238,7 @@
       "share_link_revoked": "Freigabelink widerrufen",
       "org_deleted": "Organisation gelöscht",
       "org_entitlements_overridden": "Limits des Tarifs geändert (Plattform-Administrator)",
+      "org_billing_discount_set": "Rabatt für die Abrechnung vergeben oder entfernt (Plattform-Administrator)",
       "org_plan_changed": "Tarif geändert (Plattform-Administrator)",
       "org_trial_changed": "Testzeitraum geändert (Plattform-Administrator)",
       "org_pass_changed": "Enddatum des Tarifs geändert (Plattform-Administrator)",

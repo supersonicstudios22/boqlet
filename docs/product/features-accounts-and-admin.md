@@ -360,7 +360,9 @@ content: models, BoQ lines, item texts, decisions, offers, prices, file names or
    overrides; members (last active, active session, sign-up source); counts; usage per month and kind; limit events (a
    `LimitEvent` is written on every `402`); setup wizard progress; internal notes and tags. Actions, each with a
    required reason and audited: change plan (the `manual` billing provider), set a trial or a plan until a date (a
-   pass; D-16), override an entitlement, suspend or reactivate. A suspended org shows a banner and the app hides
+   pass; D-16), override an entitlement, set a billing discount (a regional level such as the Western Balkans, only for
+   a firm whose company ID and invoice address were checked; DEC-437, [plans](plans-and-limits.md#paddle-payments)),
+   suspend or reactivate. A suspended org shows a banner and the app hides
    every write; reads and billing stay (C-46).
 5. **Users:** name, email, orgs and roles, vendor, last sign-in, created, sign-up source (the attribution its public
    sign-up sent). Action: end a user's active session.

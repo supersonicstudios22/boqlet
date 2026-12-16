@@ -50,6 +50,20 @@ public interface PaymentProvider {
      */
     default Optional<BillingEvent> syncSubscription(UUID org) { return Optional.empty(); }
 
+    /**
+     * The discount names this provider can attach to an org's payments (DEC-437), e.g. `western-balkans`; a platform admin
+     * gives one to an org after checking its eligibility (`subscriptions.discount`). Empty when the provider has none
+     * (the stub: a manually billed org is invoiced at whatever amount the admin agrees).
+     */
+    default java.util.List<String> discounts() { return java.util.List.of(); }
+
+    /**
+     * The org's discount changed to `discount` (a name from {@link #discounts()}, or null: removed). A provider whose
+     * subscription for the org is running sets it there from the next billing period; throws when the provider can't be
+     * reached, so the change is not kept. Checkouts read the org's discount themselves.
+     */
+    default void discountChanged(UUID org, String discount) {}
+
     /** `interval`: `month` or `year`, the billing period of a subscription plan (ignored for a pass). */
     record CheckoutIntent(UUID org, String planId, UUID user, String returnUrl, String interval) {
         public CheckoutIntent(UUID org, String planId, UUID user, String returnUrl) {

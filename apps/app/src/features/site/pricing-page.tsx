@@ -84,6 +84,16 @@ export async function PricingPage({ lang, plans, signUpOpen, query }: { lang: Si
             })}
           </ul>
           <p className="text-muted-foreground">{t("trialNote")}</p>
+          {/* DEC-437: one price list for everyone; the regional discount is given after a check, so it is asked for. */}
+          <p className="text-muted-foreground" data-testid="pricing-regional">
+            {t.rich("regional", {
+              link: (chunks) => (
+                <a className={styles.link} href={contact}>
+                  {chunks}
+                </a>
+              ),
+            })}
+          </p>
         </>
       )}
       <section aria-labelledby="pricing-faq" className="flex flex-col gap-4">

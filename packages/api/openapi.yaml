@@ -3643,6 +3643,12 @@ paths:
     patch:
       tags: [admin]
       operationId: adminUpdateOrg
+      description: >-
+        Tags, status and the billing discount (DEC-437). `billingDiscount` names one of the discounts the payment provider
+        offers (`AdminOrgDetail.billingDiscounts`), and `null` removes it; another name is `400 invalid_body`. With Paddle
+        the discount is attached to the org's next checkouts and plan changes, and set on (or removed from) a running
+        Paddle subscription from its next billing period; Paddle refusing or unreachable is `502 billing_provider_error`
+        and nothing changes. Audited (`org.billing_discount_set`).
       requestBody:
         required: true
         content:
@@ -3653,9 +3659,12 @@ paths:
               properties:
                 tags: { type: [array, "null"], maxItems: 50, items: { type: string, maxLength: 64 } }
                 status: { type: string, enum: [active, suspended] }
+                billingDiscount: { type: [string, "null"], pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: "DEC-437: a discount name from `AdminOrgDetail.billingDiscounts`; null removes it" }
                 reason: { type: string, minLength: 1, maxLength: 4000 }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AdminOrgDetail" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "502": { description: "The payment provider refused the discount change or could not be reached (`billing_provider_error`)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /admin/orgs/{orgId}/subscription:
     parameters: [{ $ref: "#/components/parameters/OrgId" }]
     put:
@@ -4687,6 +4696,8 @@ components:
             fallbackPlanId: { type: [string, "null"], description: "review D-16: the plan the org then drops to" }
             planVersion: { type: integer, description: "review D-18: the version of its plan the org is on" }
             nextPlanVersion: { type: [integer, "null"], description: "review D-18: the version it moves to at its renewal" }
+            billingDiscount: { type: [string, "null"], description: "DEC-437: the discount the org's payments carry (e.g. western-balkans), set by a platform admin after checking eligibility" }
+            billingDiscounts: { type: array, items: { type: string }, description: "DEC-437: the discount names the payment provider in use offers (with Paddle, from BOQLET_PADDLE_DISCOUNTS); empty with manual billing" }
             entitlements: { type: object, additionalProperties: true }
             overrides: { type: object, additionalProperties: true }
             planHistory: { type: array, items: { type: object, properties: { planId: { type: string }, at: { type: string, format: date-time }, by: { type: string } } } }

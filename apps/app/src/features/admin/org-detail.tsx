@@ -129,6 +129,10 @@ export function AdminOrgDetailView({ orgId }: { orgId: string }) {
                 {o.nextPlanVersion ? ` · ${t("planVersionNext", { v: o.nextPlanVersion })}` : ""}
               </span>
             </KeyValue>
+            {/* DEC-437: one price list; a regional discount only for an org the admin has checked. */}
+            <KeyValue label={t("billingDiscount")}>
+              <span data-testid="admin-org-discount">{o.billingDiscount ?? t("billingDiscountNone")}</span>
+            </KeyValue>
           </KeyValueList>
           <PanelHeading as="h3">{t("planHistory")}</PanelHeading>
           {(o.planHistory ?? []).length === 0 ? (
@@ -225,7 +229,7 @@ export function AdminOrgDetailView({ orgId }: { orgId: string }) {
   );
 }
 
-type ActionDialog = "version" | "keepPlan" | "endTrial" | "override" | "suspend";
+type ActionDialog = "version" | "keepPlan" | "endTrial" | "override" | "discount" | "suspend";
 
 function Actions({ org }: { org: AdminOrgDetail }) {
   const t = useTranslations("admin.org");
@@ -245,6 +249,9 @@ function Actions({ org }: { org: AdminOrgDetail }) {
   const [pickedDay, setTrialDay] = useState(() => day(new Date(Date.now() + 14 * 86_400_000)));
   const [key, setKey] = useState(() => Object.keys(org.entitlements ?? {})[0] ?? "seats");
   const [value, setValue] = useState("");
+  const [discount, setDiscount] = useState(org.billingDiscount ?? "");
+  // The provider's discounts, and the org's own if the provider no longer offers it (it can still be removed).
+  const discounts = [...new Set([...(org.billingDiscounts ?? []), ...(org.billingDiscount ? [org.billingDiscount] : [])])];
   const suspended = org.status === "suspended";
   const parsed = parseOverrideValue(value);
   const saved = () => toast.success(t("saved"));
@@ -345,6 +352,15 @@ function Actions({ org }: { org: AdminOrgDetail }) {
             <DropdownMenuItem onClick={() => setDialog("override")} data-testid="admin-override">
               {t("override")}
             </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                setDiscount(org.billingDiscount ?? "");
+                setDialog("discount");
+              }}
+              data-testid="admin-discount"
+            >
+              {t("billingDiscountAction")}
+            </DropdownMenuItem>
             <DropdownMenuItem variant={suspended ? "default" : "destructive"} onClick={() => setDialog("suspend")} data-testid="admin-suspend">
               {suspended ? t("reactivate") : t("suspend")}
             </DropdownMenuItem>
@@ -426,6 +442,32 @@ function Actions({ org }: { org: AdminOrgDetail }) {
             data-testid="admin-override-value"
           />
         </Field>
+      </ReasonDialog>
+
+      <ReasonDialog
+        testId="admin-discount"
+        {...openFor("discount")}
+        title={t("billingDiscountAction")}
+        body={discounts.length === 0 ? t("billingDiscountUnavailable") : t("billingDiscountBody")}
+        submit={t("save")}
+        canSubmit={discount !== (org.billingDiscount ?? "")}
+        onSubmit={async (reason) => {
+          await update.mutateAsync({ billingDiscount: discount || null, reason });
+          saved();
+        }}
+      >
+        {discounts.length > 0 && (
+          <Field id="admin-discount-select" label={t("billingDiscountField")}>
+            <NativeSelect id="admin-discount-select" value={discount} onChange={(e) => setDiscount(e.target.value)} data-testid="admin-discount-select">
+              <option value="">{t("billingDiscountNone")}</option>
+              {discounts.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+        )}
       </ReasonDialog>
 
       <ReasonDialog

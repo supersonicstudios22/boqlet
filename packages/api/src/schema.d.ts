@@ -3610,6 +3610,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** @description Tags, status and the billing discount (DEC-437). `billingDiscount` names one of the discounts the payment provider offers (`AdminOrgDetail.billingDiscounts`), and `null` removes it; another name is `400 invalid_body`. With Paddle the discount is attached to the org's next checkouts and plan changes, and set on (or removed from) a running Paddle subscription from its next billing period; Paddle refusing or unreachable is `502 billing_provider_error` and nothing changes. Audited (`org.billing_discount_set`). */
         patch: operations["adminUpdateOrg"];
         trace?: never;
     };
@@ -4414,6 +4415,10 @@ export interface components {
             planVersion?: number;
             /** @description review D-18: the version it moves to at its renewal */
             nextPlanVersion?: number | null;
+            /** @description DEC-437: the discount the org's payments carry (e.g. western-balkans), set by a platform admin after checking eligibility */
+            billingDiscount?: string | null;
+            /** @description DEC-437: the discount names the payment provider in use offers (with Paddle, from BOQLET_PADDLE_DISCOUNTS); empty with manual billing */
+            billingDiscounts?: string[];
             entitlements?: {
                 [key: string]: unknown;
             };
@@ -14505,6 +14510,8 @@ export interface operations {
                     tags?: string[] | null;
                     /** @enum {string} */
                     status?: "active" | "suspended";
+                    /** @description DEC-437: a discount name from `AdminOrgDetail.billingDiscounts`; null removes it */
+                    billingDiscount?: string | null;
                     reason: string;
                 };
             };
@@ -14517,6 +14524,16 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminOrgDetail"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            /** @description The payment provider refused the discount change or could not be reached (`billing_provider_error`) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };

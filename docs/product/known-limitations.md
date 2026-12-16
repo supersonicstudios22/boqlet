@@ -119,7 +119,8 @@ finish, even if nobody asked.
   they are asked once version 1 is published.
 - **Plan prices are charged only once Paddle is configured** (P73): until `BOQLET_BILLING_PROVIDER=paddle` and its
   `BOQLET_PADDLE_*` values are set, billing stays manual (below). The site and the billing page show list prices in
-  one currency; Paddle's per-country prices change only what is charged. A change of a plan's
+  one currency, the same for everyone; a regional level is a discount a platform admin gives a checked org, and the
+  org sees it only at Paddle's checkout (DEC-437). A change of a plan's
   terms is a version applied now, at renewal or never (review D-18); "at renewal" needs a billing
   period end, which only the payment provider sets, so with manual billing it waits like "never" until
   the admin moves the org. Name, description and visibility changes reach every org at once. An older

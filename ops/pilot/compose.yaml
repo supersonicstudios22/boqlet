@@ -176,6 +176,8 @@ services:
       BOQLET_PADDLE_WEBHOOK_SECRET: ${PADDLE_WEBHOOK_SECRET:-}
       BOQLET_PADDLE_ENVIRONMENT: ${PADDLE_ENVIRONMENT:-}
       BOQLET_PADDLE_PRICES: ${PADDLE_PRICES:-}
+      # DEC-437: the discounts a platform admin may give a checked org, name=dsc_… (e.g. western-balkans=dsc_01…).
+      BOQLET_PADDLE_DISCOUNTS: ${PADDLE_DISCOUNTS:-}
       BOQLET_S3_BUCKET: boqlet-pilot
       BOQLET_S3_REGION: us-east-1
       BOQLET_S3_ENDPOINT: http://storage:8333

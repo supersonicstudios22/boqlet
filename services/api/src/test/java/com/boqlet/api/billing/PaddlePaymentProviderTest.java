@@ -35,8 +35,10 @@ class PaddlePaymentProviderTest {
     private final Map<String, Reply> replies = new HashMap<>();
     private final FakeAccounts accounts = new FakeAccounts();
 
+    private static final String DISCOUNTS = "western-balkans=dsc_01wb";
+
     private PaddlePaymentProvider paddle() {
-        var settings = PaddlePaymentProvider.Settings.of("pdl_sdbx_apikey_secret", SECRET, "sandbox", PRICES, "https://app.example.com/");
+        var settings = PaddlePaymentProvider.Settings.of("pdl_sdbx_apikey_secret", SECRET, "sandbox", PRICES, DISCOUNTS, "https://app.example.com/");
         return new PaddlePaymentProvider(settings, (method, path, body) -> {
             sent.add(new String[] {method, path, body});
             var reply = replies.getOrDefault(method + " " + path, new Reply(200, "{\"data\":{}}"));
@@ -258,7 +260,7 @@ class PaddlePaymentProviderTest {
     @Test
     void anotherProviderInUseLeavesPaddleOff() {
         // The Spring constructor checks the settings only when Paddle is chosen.
-        assertThat(new PaddlePaymentProvider(null, "stub", "", "", "", "", "").id()).isEqualTo("paddle");
+        assertThat(new PaddlePaymentProvider(null, "stub", "", "", "", "", "", "").id()).isEqualTo("paddle");
     }
 
     // ───────────────────────────── checkout, portal, cancel ─────────────────────────────
@@ -333,6 +335,55 @@ class PaddlePaymentProviderTest {
         accounts.account = new PaymentProvider.Account("ctm_known", "sub_running", "active", "year", null);
         assertThatThrownBy(() -> paddle().checkoutUrl(intent("project-pass", "year")))
                 .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getMessage()).contains("change the plan"));
+    }
+
+    // ───────────────────────────── discounts (DEC-437) ─────────────────────────────
+
+    @Test
+    void theDiscountsAreTheNamesInPaddleDiscountsAndAMalformedListStopsTheStart() {
+        assertThat(paddle().discounts()).containsExactly("western-balkans");
+        assertThat(PaddlePaymentProvider.Settings.of("k", SECRET, "sandbox", PRICES, "https://a.example").discounts()).isEmpty();
+        for (String bad : List.of("western-balkans", "Western=dsc_01", "wb=pri_01", "wb=dsc_01,wb=dsc_02")) {
+            assertThatThrownBy(() -> PaddlePaymentProvider.Settings.of("k", SECRET, "sandbox", PRICES, bad, "https://a.example"))
+                    .as(bad).isInstanceOf(IllegalStateException.class).hasMessageContaining("BOQLET_PADDLE_DISCOUNTS");
+        }
+    }
+
+    @Test
+    void anOrgWithADiscountHasItOnTheTransactionAndOthersPayTheListPrice() {
+        accounts.account = new PaymentProvider.Account("ctm_known", null, null, null, null);
+        replies.put("POST /transactions", new Reply(201, "{\"data\":{\"id\":\"txn_wb\"}}"));
+        paddle().checkoutUrl(intent("studio", "year"));
+        assertThat(json(sent.getFirst()[2]).has("discount_id")).isFalse();
+
+        accounts.discount = "western-balkans";
+        paddle().checkoutUrl(intent("studio", "year"));
+        assertThat(json(sent.get(1)[2]).path("discount_id").asString()).isEqualTo("dsc_01wb");
+
+        // A name Paddle no longer knows (removed from BOQLET_PADDLE_DISCOUNTS) charges the list price.
+        accounts.discount = "cee";
+        paddle().checkoutUrl(intent("studio", "year"));
+        assertThat(json(sent.get(2)[2]).has("discount_id")).isFalse();
+    }
+
+    @Test
+    void aDiscountChangeReachesARunningSubscriptionFromItsNextPeriodAndNothingElse() {
+        paddle().discountChanged(ORG, "western-balkans");
+        accounts.account = new PaymentProvider.Account("ctm_known", "sub_old", "canceled", "year", null);
+        paddle().discountChanged(ORG, "western-balkans");
+        assertThat(sent).as("no running subscription: the next checkout carries it").isEmpty();
+
+        accounts.account = new PaymentProvider.Account("ctm_known", "sub_running", "active", "year", null);
+        paddle().discountChanged(ORG, "western-balkans");
+        paddle().discountChanged(ORG, null);
+        assertThat(sent).extracting(call -> call[0] + " " + call[1])
+                .containsExactly("PATCH /subscriptions/sub_running", "PATCH /subscriptions/sub_running");
+        assertThat(json(sent.get(0)[2])).isEqualTo(json("{\"discount\":{\"id\":\"dsc_01wb\",\"effective_from\":\"next_billing_period\"}}"));
+        assertThat(json(sent.get(1)[2])).isEqualTo(json("{\"discount\":null}"));
+
+        replies.put("PATCH /subscriptions/sub_running", new Reply(422, "{\"error\":{\"code\":\"invalid_field\"}}"));
+        assertThatThrownBy(() -> paddle().discountChanged(ORG, "western-balkans"))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getMessage()).contains("payment provider"));
     }
 
     @Test
@@ -478,6 +529,10 @@ class PaddlePaymentProviderTest {
 
     private static final class FakeAccounts implements PaddlePaymentProvider.Accounts {
         PaymentProvider.Account account;
+        String discount;
+
+        @Override public Optional<String> discount(UUID org) { return Optional.ofNullable(discount); }
+
         final Map<UUID, String> customers = new HashMap<>();
         final Map<String, UUID> subscriptions = new HashMap<>();
         final List<UUID> cancelled = new ArrayList<>();

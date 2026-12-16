@@ -238,6 +238,7 @@
       "share_link_revoked": "Opozvan link za deljenje",
       "org_deleted": "Obrisana organizacija",
       "org_entitlements_overridden": "Izmenjena ograničenja plana (administrator platforme)",
+      "org_billing_discount_set": "Dodeljen ili uklonjen popust na naplatu (administrator platforme)",
       "org_plan_changed": "Promenjen plan (administrator platforme)",
       "org_trial_changed": "Izmenjen probni period (administrator platforme)",
       "org_pass_changed": "Promenjen datum isteka plana (administrator platforme)",

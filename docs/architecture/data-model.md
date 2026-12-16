@@ -269,6 +269,7 @@ V48, V49 and V50 were never used (numbers skipped). Views are in italics.
 | V66 contact_messages | `contact_messages` (the public contact form; deleted after 12 months); `users.signup_attribution`, `native_setup_links.attribution` (sign-up utm_* and ref) |
 | V67 onboarding_emails | `onboarding_orgs` (the orgs in the getting-started series) and `onboarding_emails` (one row per org and step: 0, 1, 3, 5, 8, 12, 16 days); the opt-out is the `onboarding` email category in `users.notification_preferences` |
 | V68 readiness_checks | `readiness_checks` (the public IFC check: token, status, report; deleted an hour after it ends); `jobs.org_id` and `created_by` nullable for `readiness` jobs only (`jobs_owner` check) |
+| V69 billing_discounts | `subscriptions.discount`: the org's regional discount name (e.g. `western-balkans`), set by a platform admin; the payment provider maps it to its own discount (DEC-437) |
 
 `R__Sync_system_presets` (Java, repeatable, D81) runs after them whenever a file under `presets/` changes: a system
 preset whose file differs from its latest published version, or whose parent has a newer version, gets the next

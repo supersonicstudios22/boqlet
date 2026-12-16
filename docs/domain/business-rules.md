@@ -92,7 +92,7 @@ test does not scan.
   `scim.group_created`, `scim.group_updated`, `scim.group_deleted`;
 - **platform:** the platform admin's `org.suspended`, `org.reactivated`, `org.plan_changed`,
   `org.plan_version_changed`, `org.trial_changed`, `org.pass_changed`, `org.plan_ended`,
-  `org.plan_request_closed`, `org.entitlements_overridden`, `plan.created`, `plan.updated`,
+  `org.plan_request_closed`, `org.entitlements_overridden`, `org.billing_discount_set` (DEC-437), `plan.created`, `plan.updated`,
   `plan.deleted`, `platform.settings_changed`, `platform.legal_published` and the `admin.*` views and
   actions; `billing.webhook_applied`, `billing.webhook_rejected`;
 - **account:** `user.created`, `user.password_set`, `user.password_reset_requested`,

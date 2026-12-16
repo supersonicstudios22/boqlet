@@ -52,6 +52,10 @@ import tools.jackson.databind.node.ObjectNode;
  *   <li><b>Webhooks</b>: `Paddle-Signature: ts=…;h1=…`, HMAC-SHA256 of `ts:body` with `BOQLET_PADDLE_WEBHOOK_SECRET`, at
  *       most five minutes old. Subscription events become the core's subscription events by the subscription's status;
  *       `transaction.completed` for a pass's price becomes `pass.purchased`; anything else is `ignored` (200, audited).</li>
+ *   <li><b>Discount</b> (DEC-437): an org a platform admin gave a discount (`subscriptions.discount`, a name from
+ *       `BOQLET_PADDLE_DISCOUNTS`, `name=dsc_…`) has its Paddle discount on every new transaction (`discount_id`), and on
+ *       its running subscription from the next billing period when the admin sets or removes it. A plan change keeps the
+ *       subscription's discount (Paddle's, unrestricted by price). Everyone sees the one price list.</li>
  *   <li><b>Portal</b>: a portal session for the org's Paddle customer. <b>Cancel</b>: ends the subscription at once.</li>
  *   <li><b>Reconciliation</b>: the subscription read back from Paddle and mapped as its webhook would be
  *       ({@link #syncSubscription}), for the job that repairs a missed webhook ({@link BillingSync}).</li>
@@ -86,8 +90,9 @@ public class PaddlePaymentProvider implements PaymentProvider {
                           @Value("${BOQLET_PADDLE_WEBHOOK_SECRET:}") String webhookSecret,
                           @Value("${BOQLET_PADDLE_ENVIRONMENT:}") String environment,
                           @Value("${BOQLET_PADDLE_PRICES:}") String prices,
+                          @Value("${BOQLET_PADDLE_DISCOUNTS:}") String discounts,
                           @Value("${BOQLET_APP_URL:}") String appUrl) {
-        this(ID.equals(chosen) ? Settings.of(apiKey, webhookSecret, environment, prices, appUrl) : Settings.OFF, null,
+        this(ID.equals(chosen) ? Settings.of(apiKey, webhookSecret, environment, prices, discounts, appUrl) : Settings.OFF, null,
                 new JdbcAccounts(database), Clock.systemUTC());
     }
 
@@ -107,6 +112,27 @@ public class PaddlePaymentProvider implements PaymentProvider {
     }
 
     @Override public boolean hasCheckout() { return true; }
+
+    @Override public List<String> discounts() { return List.copyOf(settings.discounts().keySet()); }
+
+    @Override
+    public void discountChanged(UUID org, String discount) {
+        var account = accounts.find(org).filter(a -> a.subscriptionId() != null && RUNNING.contains(a.status()));
+        if (account.isEmpty()) return;
+        ObjectNode change = JSON.createObjectNode();
+        String id = discount == null ? null : settings.discounts().get(discount);
+        if (id == null) {
+            change.putNull("discount");
+        } else {
+            change.putObject("discount").put("id", id).put("effective_from", "next_billing_period");
+        }
+        call("PATCH", "/subscriptions/" + segment(account.get().subscriptionId()), change);
+    }
+
+    /** The Paddle discount of the org's discount, when it has one Paddle knows. */
+    private Optional<String> discountOf(UUID org) {
+        return accounts.discount(org).map(name -> settings.discounts().get(name));
+    }
 
     // ───────────────────────────── checkout ─────────────────────────────
 
@@ -144,6 +170,7 @@ public class PaddlePaymentProvider implements PaymentProvider {
         transaction.putArray("items").addObject().put("price_id", price.get()).put("quantity", 1);
         transaction.put("customer_id", customer);
         transaction.put("collection_mode", "automatic");
+        discountOf(intent.org()).ifPresent(discount -> transaction.put("discount_id", discount));
         transaction.set("custom_data", custom);
         String id = Lenient.text(call("POST", "/transactions", transaction).path("id"), "");
         if (!id.matches("txn_[A-Za-z0-9]+")) throw unavailable("POST /transactions answered no transaction id");
@@ -523,13 +550,19 @@ public class PaddlePaymentProvider implements PaymentProvider {
     }
 
     /** What the adapter needs from the environment; `OFF` while another provider is in use. */
-    record Settings(String apiKey, String webhookSecret, String apiUrl, Prices prices, String appUrl) {
-        static final Settings OFF = new Settings("", "", "", Prices.NONE, "");
+    record Settings(String apiKey, String webhookSecret, String apiUrl, Prices prices, Map<String, String> discounts, String appUrl) {
+        static final Settings OFF = new Settings("", "", "", Prices.NONE, Map.of(), "");
 
-        @Override public String toString() { return "Settings[apiUrl=" + apiUrl + ", prices=" + prices.byKey() + ", appUrl=" + appUrl + "]"; }
+        @Override public String toString() {
+            return "Settings[apiUrl=" + apiUrl + ", prices=" + prices.byKey() + ", discounts=" + discounts + ", appUrl=" + appUrl + "]";
+        }
+
+        static Settings of(String apiKey, String webhookSecret, String environment, String prices, String appUrl) {
+            return of(apiKey, webhookSecret, environment, prices, "", appUrl);
+        }
 
         /** Fails the start when Paddle is chosen and a setting is missing or malformed (the names, never the values). */
-        static Settings of(String apiKey, String webhookSecret, String environment, String prices, String appUrl) {
+        static Settings of(String apiKey, String webhookSecret, String environment, String prices, String discounts, String appUrl) {
             var missing = new ArrayList<String>();
             if (blank(apiKey)) missing.add("BOQLET_PADDLE_API_KEY");
             if (blank(webhookSecret)) missing.add("BOQLET_PADDLE_WEBHOOK_SECRET");
@@ -551,7 +584,24 @@ public class PaddlePaymentProvider implements PaymentProvider {
                 throw new IllegalStateException(malformed.getMessage(), malformed);
             }
             if (parsed.byKey().isEmpty()) throw new IllegalStateException("BOQLET_PADDLE_PRICES names no price");
-            return new Settings(apiKey.strip(), webhookSecret.strip(), api, parsed, app);
+            return new Settings(apiKey.strip(), webhookSecret.strip(), api, parsed, parseDiscounts(discounts), app);
+        }
+
+        /** `BOQLET_PADDLE_DISCOUNTS` (optional, DEC-437): `name=dsc_…`, comma-separated, e.g. `western-balkans=dsc_01…`. */
+        static Map<String, String> parseDiscounts(String value) {
+            var byName = new LinkedHashMap<String, String>();
+            for (String entry : (value == null ? "" : value).split(",", -1)) {
+                if (entry.isBlank()) continue;
+                String[] pair = entry.strip().split("=", 2);
+                String name = pair[0].strip();
+                if (pair.length != 2 || !name.matches("[a-z0-9][a-z0-9-]{0,39}")) {
+                    throw new IllegalStateException("BOQLET_PADDLE_DISCOUNTS: \"" + entry.strip() + "\" is not name=dsc_…");
+                }
+                String id = pair[1].strip();
+                if (!id.matches("dsc_[A-Za-z0-9]+")) throw new IllegalStateException("BOQLET_PADDLE_DISCOUNTS: the discount of " + name + " is not a Paddle discount id (dsc_…)");
+                if (byName.put(name, id) != null) throw new IllegalStateException("BOQLET_PADDLE_DISCOUNTS names " + name + " twice");
+            }
+            return Collections.unmodifiableMap(byName);
         }
 
         private static boolean blank(String value) { return value == null || value.isBlank(); }
@@ -574,6 +624,9 @@ public class PaddlePaymentProvider implements PaymentProvider {
         Optional<String> planKind(String planId);
 
         Optional<Person> person(UUID user);
+
+        /** The org's discount name (`subscriptions.discount`, DEC-437), if a platform admin gave it one. */
+        default Optional<String> discount(UUID org) { return Optional.empty(); }
     }
 
     static final class JdbcAccounts implements Accounts {
@@ -611,6 +664,11 @@ public class PaddlePaymentProvider implements PaymentProvider {
         @Override public Optional<Person> person(UUID user) {
             return database.query("SELECT email, name FROM users WHERE id = ? AND deleted_at IS NULL",
                     (row, index) -> new Person(row.getString(1), row.getString(2)), user).stream().findFirst();
+        }
+
+        @Override public Optional<String> discount(UUID org) {
+            return database.queryForList("SELECT discount FROM subscriptions WHERE org_id = ? AND discount IS NOT NULL", String.class, org)
+                    .stream().findFirst();
         }
     }
 }

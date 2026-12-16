@@ -264,12 +264,23 @@ or malformed, the API refuses to start and names it (never its value).
 | `BOQLET_PADDLE_WEBHOOK_SECRET` | api | none (required with paddle) | the notification destination's secret key, for `Paddle-Signature` |
 | `BOQLET_PADDLE_ENVIRONMENT` | api, app | none (required with paddle) | `sandbox` (`sandbox-api.paddle.com`) or `production` (`api.paddle.com`); the app also takes it from the token's prefix |
 | `BOQLET_PADDLE_PRICES` | api | none (required with paddle) | `planId:interval=pri_…` per subscription plan and period, `planId=pri_…` for a pass, comma-separated, e.g. `solo:month=pri_01…,solo:year=pri_01…,studio:month=…,studio:year=…,team:month=…,team:year=…,project-pass=pri_01…` |
+| `BOQLET_PADDLE_DISCOUNTS` | api | none (no discounts) | DEC-437: the discounts a platform admin may give an org, `name=dsc_…`, comma-separated, e.g. `western-balkans=dsc_01…`; a malformed list stops the start |
 | `BOQLET_PADDLE_CLIENT_TOKEN` | app | none (checkout page off) | client-side token for Paddle.js (`test_…` / `live_…`); unset, `/checkout` says payment isn't set up and the CSP allows no Paddle origin |
 | `BOQLET_APP_URL` | api | (already set) | the origin `/checkout` is on |
 | `BOQLET_PADDLE_SYNC_POLL_MS` | api | `21600000` (6 h) | how often the reconciliation reads subscriptions back from Paddle |
 
 On the pilot these come from `pilot.env` as `BILLING_PROVIDER`, `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`,
-`PADDLE_ENVIRONMENT`, `PADDLE_PRICES` and `PADDLE_CLIENT_TOKEN` (`ops/pilot/compose.yaml`).
+`PADDLE_ENVIRONMENT`, `PADDLE_PRICES`, `PADDLE_DISCOUNTS` and `PADDLE_CLIENT_TOKEN` (`ops/pilot/compose.yaml`).
+
+**Regional discounts** (DEC-437). Everyone sees and is charged the one price list; there are no per-country prices. A
+regional level (the Western Balkans, −50 %) is a **discount a platform admin gives an org** after checking its
+eligibility (company ID and invoice address): Admin console › Organisations › the org › ⋯ › Set billing discount, with a
+reason (audited, `org.billing_discount_set`). The name must be one `BOQLET_PADDLE_DISCOUNTS` offers; with manual billing
+(the stub) there are none and the org is invoiced at the agreed amount. With Paddle, every new transaction of the org
+carries the discount (`discount_id`), and setting or removing it on an org with a running subscription changes that
+subscription from its next billing period (`PATCH /subscriptions/{id}` with `discount`; Paddle refusing is `502` and
+nothing changes). A plan change keeps the subscription's discount. There is no code to type or pass on. The site's
+pricing page says "Firms in the Western Balkans: ask us about regional pricing" with a link to the contact form.
 
 **CSP.** On `/checkout` only, and only with a client-side token, the policy adds `https://cdn.paddle.com` to `script-src`
 and `style-src`, `frame-src https://buy.paddle.com https://sandbox-buy.paddle.com`, and `https://*.paddle.com` to
@@ -280,9 +291,10 @@ commonly documented set: check the browser's CSP reports (`/csp-report`) in the 
 
 1. **Products and prices.** One product per paid plan (Solo, Studio, Team, Project Pass). Solo, Studio and Team each get a
    monthly and a yearly recurring price (billing cycle 1 month / 1 year) at the amounts in the plan table; Project Pass a
-   one-time price, each with the tax category Paddle offers for software (SaaS). **Per-country prices** (price overrides on a Paddle
-   price, e.g. a lower amount in one country or another currency) are set on the Paddle prices themselves and need no
-   code: boqlet shows its catalogue price and Paddle charges the override in the customer's country.
+   one-time price, each with the tax category Paddle offers for software (SaaS). No per-country price overrides (DEC-437).
+   **Regional discount**: Catalog › Discounts, one per level, e.g. "Western Balkans": percentage 50 %, **recurring with no
+   end** (renewals keep it), **not restricted** to prices (an upgrade keeps it), no code needed; its id (`dsc_…`) goes into
+   `BOQLET_PADDLE_DISCOUNTS` as `western-balkans=dsc_…`.
 2. **`BOQLET_PADDLE_PRICES`**: the price ids (`pri_…`) by plan and period, as above.
 3. **Default payment link** (Checkout › Checkout settings): `https://<host>/checkout`, and the domain approved
    (production only; the sandbox needs no approval).

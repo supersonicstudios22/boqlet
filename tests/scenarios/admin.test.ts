@@ -128,6 +128,19 @@ describe("F19 actions", () => {
     expect((await ent()).data!.limits.seats).toBe(planSeats);
   });
 
+  it("DEC-437: a billing discount must be one the payment provider offers; the stub offers none, and null removes nothing quietly", async () => {
+    const { org } = await freshOrg("discount");
+    const detail = (await admin().GET("/admin/orgs/{orgId}", { params: { path: { orgId: org.id } } })).data!;
+    expect(detail.billingDiscount ?? null).toBeNull();
+    expect(detail.billingDiscounts).toEqual([]);
+    const refused = await admin().PATCH("/admin/orgs/{orgId}", { params: { path: { orgId: org.id } }, body: { billingDiscount: "western-balkans", reason: "Verified JIB" } });
+    expect(refused.response.status).toBe(400);
+    expect(refused.error).toMatchObject({ code: "invalid_body", details: { field: "billingDiscount" } });
+    const cleared = await admin().PATCH("/admin/orgs/{orgId}", { params: { path: { orgId: org.id } }, body: { billingDiscount: null, reason: "No discount" } });
+    expect(cleared.response.status).toBe(200);
+    expect(cleared.data!.billingDiscount ?? null).toBeNull();
+  });
+
   it("a suspended org is read-only until it is reactivated", async () => {
     const { owner, org } = await freshOrg("suspend");
     const api = client(owner.token);

@@ -128,7 +128,30 @@ class AdminOrganisations {
             record(actor, org, status.equals("suspended") ? "org.suspended" : "org.reactivated", "org", org,
                     Map.of("from", current.getStatus(), "to", status, "reason", reason));
         }
+        if (request.getBillingDiscount().isPresent()) discount(actor, org, request.getBillingDiscount().orElse(null), reason);
         return detail(org);
+    }
+
+    /**
+     * DEC-437: one price list, and a regional discount only for an org the platform admin has checked. The name must be
+     * one the provider in use offers; the provider is told first (a running Paddle subscription gets it from its next
+     * billing period), so a refusal there keeps the old discount (the transaction rolls back).
+     */
+    private void discount(UUID actor, UUID org, String requested, String reason) {
+        var provider = providers.current();
+        if (requested != null && !provider.discounts().contains(requested)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_body", "Unknown billing discount.", Map.of("field", "billingDiscount"));
+        }
+        String before = database.queryForObject("SELECT discount FROM subscriptions WHERE org_id = ?", String.class, org);
+        if (Objects.equals(before, requested)) return;
+        database.update("UPDATE subscriptions SET discount = ?, updated_at = now() WHERE org_id = ?", requested, org);
+        provider.discountChanged(org, requested);
+        var data = new LinkedHashMap<String, Object>();
+        data.put("from", before);
+        data.put("to", requested);
+        data.put("provider", provider.id());
+        data.put("reason", reason);
+        record(actor, org, "org.billing_discount_set", "org", org, data);
     }
 
     @Transactional
@@ -272,7 +295,7 @@ class AdminOrganisations {
         var detail = json.read(json.object(row).toString(), AdminOrgDetail.class);
         database.query("""
                 SELECT o.settings::text, o.setup::text, v.entitlements::text, s.overrides::text, s.provider, s.current_period_end,
-                       s.ends_at, s.fallback_plan_id, s.plan_version, s.next_plan_version
+                       s.ends_at, s.fallback_plan_id, s.plan_version, s.next_plan_version, s.discount
                 FROM orgs o JOIN admin_org_rows v ON v.id = o.id JOIN subscriptions s ON s.org_id = o.id WHERE o.id = ?
                 """, r -> {
                     detail.settings(json.read(r.getString("settings"), OrgSettings.class));
@@ -284,7 +307,9 @@ class AdminOrganisations {
                     detail.endsAt(time(r, "ends_at"));
                     detail.fallbackPlanId(r.getString("fallback_plan_id"));
                     detail.planVersion(r.getInt("plan_version")).nextPlanVersion((Integer) r.getObject("next_plan_version"));
+                    detail.billingDiscount(r.getString("discount"));
                 }, org);
+        detail.billingDiscounts(providers.current().discounts());
         detail.members(database.query("""
                 SELECT u.id, u.name, u.email, m.role, u.signup_attribution::text AS attribution, greatest(m.last_active_at,
                     (SELECT max(s.last_seen_at) FROM sessions s WHERE s.user_id = u.id)) AS active_at,

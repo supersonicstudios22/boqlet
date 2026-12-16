@@ -238,6 +238,7 @@
       "share_link_revoked": "Revoked a share link",
       "org_deleted": "Deleted the organisation",
       "org_entitlements_overridden": "Changed the plan's limits (platform admin)",
+      "org_billing_discount_set": "Gave or removed a billing discount (platform admin)",
       "org_plan_changed": "Changed the plan (platform admin)",
       "org_trial_changed": "Changed the trial (platform admin)",
       "org_pass_changed": "Changed the plan's end date (platform admin)",

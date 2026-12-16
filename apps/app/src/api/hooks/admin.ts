@@ -116,7 +116,7 @@ function useOrgAction<V>(orgId: string, call: (v: V) => Promise<AdminOrgDetail>)
 }
 
 export function useAdminUpdateOrg(orgId: string) {
-  return useOrgAction(orgId, async (body: { tags?: string[]; status?: "active" | "suspended"; reason: string }) => (await api.PATCH("/admin/orgs/{orgId}", { params: { path: { orgId } }, body })).data!);
+  return useOrgAction(orgId, async (body: { tags?: string[]; status?: "active" | "suspended"; billingDiscount?: string | null; reason: string }) => (await api.PATCH("/admin/orgs/{orgId}", { params: { path: { orgId } }, body })).data!);
 }
 
 export function useAdminSetSubscription(orgId: string) {
